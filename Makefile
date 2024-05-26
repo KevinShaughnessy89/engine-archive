@@ -1,0 +1,23 @@
+
+renderPath := /home/kevinshaughnessy89/engine/src/rendering/
+
+	#OBJS specifies which files to compile as part of the project
+OBJS = main.cpp $(renderPath)Display.cpp $(renderPath)IOpenGL.h $(renderPath)ShaderProgram.cpp $(renderPath)Util.cpp $(renderPath)Model.cpp $(renderPath)Mesh.cpp $(renderPath)stb_image.h $(renderPath)stbi_define.cpp
+
+#CC specifies which compiler we're using
+CC = g++
+
+#COMPILER_FLAGS specifies the additional compilation options we're using
+# -w suppresses all warnings
+COMPILER_FLAGS = -w -std=c++11 -ggdb3 -Og
+
+#LINKER_FLAGS specifies the libraries we're linking against
+LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp -g
+
+#OBJ_NAME specifies the name of our exectuable
+OBJ_NAME = engine
+
+#This is the target that compiles our executable
+
+all : $(OBJS)
+	$(CC) $(OBJS) $(COMPILER_FLAGS) $(LINKER_FLAGS) -o $(OBJ_NAME)

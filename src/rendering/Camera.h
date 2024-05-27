@@ -43,20 +43,34 @@ class Camera {
             return mouseSensitivity;
         }
 
+        glm::mat4 getViewMatrix() {
+            return viewMatrix;
+        }
+
+        glm::mat4 getProjectionMatrix() {
+            return projectionMatrix;
+        }
+
         glm::vec3 getCameraPOS() {
             return cameraPOS;
         }
 
         int getModelLoc() {
-            return glGetUniformLocation(1, "model");
+            GLint prog = 0;
+            glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
+            return glGetUniformLocation(prog, "model");
         }
 
         int getViewLoc() {
-            return glGetUniformLocation(1, "view");
+            GLint prog = 0;
+            glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
+            return glGetUniformLocation(prog, "view");
         }
 
         int getProjectionLoc() {
-            return glGetUniformLocation(1, "projection");
+            GLint prog = 0;
+            glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
+            return glGetUniformLocation(prog, "projection");
         }
 
     private:

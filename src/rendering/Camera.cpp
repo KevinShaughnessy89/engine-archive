@@ -13,12 +13,14 @@ Camera::Camera() {
     cameraUp = glm::normalize(glm::cross(cameraDirection, cameraRight));
     yaw = 0.0f;
     pitch = 0.0f;
+    mouseSensitivity = 1.0f;
     // Initial camera location
     glm::mat4 view = glm::mat4(1.0f);
     viewMatrix = glm::translate( view, glm::vec3(0.0f, 0.0f, -3.0f) );
 
     glm::mat4 projection = glm::mat4(1.0f);
-    projectionMatrix = glm::perspective( glm::radians(45.0f), 800.0f/ 600.0f, 0.1f, 100.0f );
+    projectionMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
+
 }
 
 Camera::~Camera() {
@@ -56,6 +58,7 @@ void Camera::setPitch(float value) {
 }
 
 void Camera::updateCameraVectors() {
+        //std::cout << "yaw: " << yaw << " pitch: " << pitch << std::endl;
         glm::vec3 front;
         front.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
         front.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
@@ -66,6 +69,7 @@ void Camera::updateCameraVectors() {
 }
 
 void Camera::sendMatricesToShader() {
+    std::cout << "cameraFront output to shader: " << glm::to_string(cameraFront) << std::endl;
     glUniformMatrix4fv( getViewLoc(), 1, GL_FALSE, glm::value_ptr(this->viewMatrix) );
     glUniformMatrix4fv( getProjectionLoc(), 1, GL_FALSE, glm::value_ptr(this->projectionMatrix));
 }
@@ -80,15 +84,18 @@ void Camera::moveDown() {
 
 void Camera::moveRight() {
     cameraPOS += glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
+    std::cout << glm::to_string(cameraPOS) << " moveRight()" << std::endl;
     recalculateViewMatrix();
 }
 
 void Camera::moveUp() { 
     cameraPOS += cameraSpeed * cameraFront;
+    std::cout << glm::to_string(cameraPOS) << " moveUp()" << std::endl;
     recalculateViewMatrix();
 }
 
 void Camera::moveLeft() {
     cameraPOS -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
+    std::cout << glm::to_string(cameraPOS) << " moveLeft()" << std::endl;
     recalculateViewMatrix();
 }

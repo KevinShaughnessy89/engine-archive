@@ -8,6 +8,7 @@
 #include <chrono>
 #include "ShaderProgram.h"
 #include "Display.h"
+#include "Camera.h"
 
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
 
@@ -15,12 +16,17 @@ bool initGL( int argc, char** argv, GLFWwindow* &window );
 
 bool loadMedia();
 
-void update();
-
 void init_arrays_buffers();
 
-void render();
+void render(GLFWwindow* window);
 
 GLenum glCheckError_(const char *file, int line);
+
+void processInput(GLFWwindow *window);
+
+void mouseMovement(GLFWwindow*, double xposIn, double yposIn);
+
+void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+
 
 #endif

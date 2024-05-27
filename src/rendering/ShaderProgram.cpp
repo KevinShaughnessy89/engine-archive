@@ -90,6 +90,7 @@ ShaderProgram::ShaderProgram(std::string vertexPath,std::string fragmentPath, st
 void ShaderProgram::use() 
 { 
 	glUseProgram(ID); 
+
 }
 // utility uniform functions
 // ------------------------------------------------------------------------

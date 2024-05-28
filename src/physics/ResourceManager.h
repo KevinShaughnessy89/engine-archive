@@ -42,13 +42,18 @@ namespace std {
 class ResourceManager {
 
     public:
-        ResourceManager();
-        void buildAssetRegistry(std::string assetsFilePath);
-        Asset addAsset(std::string assetFileLine);
+        ResourceManager(std::string assetListFilePath);
+        void buildAssetList(std::string assetListFilePath);
+        Asset addAssetToList(std::string assetListFileLine);
         void getAssetRegistryInfo();
 
+        // TODO - load asset list, then choose the necessary models for the current scene.
+        // Then load them up and render. modelRegistry will keep pointers to all models that 
+        // need to be rendered at that moment.
+
     private:
-        std::unordered_set<Asset> assetRegistry;
+        std::unordered_set<Asset> assetList;
+        std::vector<Model*> modelRegistry;
 };
 
 #endif

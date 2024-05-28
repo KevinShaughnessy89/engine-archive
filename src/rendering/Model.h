@@ -19,6 +19,8 @@
 #include <vector>
 using namespace std;
 
+unsigned int TextureFromFile(const char *path, const string &directory, bool gamma = false);
+
 class Model 
 {
 public:
@@ -55,10 +57,12 @@ private:
             return;
         }
         // retrieve the directory path of the filepath
-        directory = path.substr(0, path.find_last_of('/'));
+        this->directory = path.substr(0, path.find_last_of('/'));
 
         // process ASSIMP's root node recursively
         processNode(scene->mRootNode, scene);
+
+        std::cout << "Model loaded...\n";
     }
 
     // processes a node in a recursive fashion. Processes each individual mesh located at the node and repeats this process on its children nodes (if any).
@@ -192,13 +196,12 @@ private:
                 texture.path = str.C_Str();
                 textures.push_back(texture);
                 textures_loaded.push_back(texture);  // store it as texture loaded for entire model, to ensure we won't unnecessary load duplicate textures.
-            }
         }
+            }
         return textures;
     }
 
-    unsigned int TextureFromFile(const char *path, const string &directory, bool gamma = false)
-    {
+    unsigned int TextureFromFile(const char *path, const string &directory, bool gamma = false) {
         string filename = string(path);
         filename = directory + '/' + filename;
 

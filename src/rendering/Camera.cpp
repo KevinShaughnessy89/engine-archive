@@ -69,7 +69,7 @@ void Camera::updateCameraVectors() {
 }
 
 void Camera::sendMatricesToShader() {
-    std::cout << "cameraFront output to shader: " << glm::to_string(cameraFront) << std::endl;
+    //std::cout << "cameraFront output to shader: " << glm::to_string(cameraFront) << std::endl;
     glUniformMatrix4fv( getViewLoc(), 1, GL_FALSE, glm::value_ptr(this->viewMatrix) );
     glUniformMatrix4fv( getProjectionLoc(), 1, GL_FALSE, glm::value_ptr(this->projectionMatrix));
 }
@@ -78,24 +78,24 @@ void Camera::sendMatricesToShader() {
 
 void Camera::moveDown() {
     cameraPOS -= cameraSpeed * cameraFront;
-    std::cout << glm::to_string(cameraPOS) << " moveDown()" << std::endl;
+    //std::cout << glm::to_string(cameraPOS) << " moveDown()" << std::endl;
     recalculateViewMatrix();
 }
 
 void Camera::moveRight() {
     cameraPOS += glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
-    std::cout << glm::to_string(cameraPOS) << " moveRight()" << std::endl;
+    //std::cout << glm::to_string(cameraPOS) << " moveRight()" << std::endl;
     recalculateViewMatrix();
 }
 
 void Camera::moveUp() { 
     cameraPOS += cameraSpeed * cameraFront;
-    std::cout << glm::to_string(cameraPOS) << " moveUp()" << std::endl;
+    //std::cout << glm::to_string(cameraPOS) << " moveUp()" << std::endl;
     recalculateViewMatrix();
 }
 
 void Camera::moveLeft() {
     cameraPOS -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
-    std::cout << glm::to_string(cameraPOS) << " moveLeft()" << std::endl;
+    //std::cout << glm::to_string(cameraPOS) << " moveLeft()" << std::endl;
     recalculateViewMatrix();
 }

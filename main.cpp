@@ -21,8 +21,6 @@ int main( int argc, char** argv ) {
     
     processInput(window);
     
-    init_arrays_buffers();
-
     render(window);
 
     glfwPollEvents();

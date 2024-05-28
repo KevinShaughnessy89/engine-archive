@@ -1,1 +1,1 @@
-basic_sphere /models/sphere.obj model
+backpack /home/kevinshaughnessy89/engine/assets/models/backpack.obj model

@@ -1,7 +1,7 @@
 #include "ResourceManager.h"
 
-ResourceManager::ResourceManager() {
-
+ResourceManager::ResourceManager(std::string assetFilePath) {
+    buildAssetRegistry(assetFileLine);
 }
 
 Asset ResourceManager::addAsset(std::string assetFileLine) {

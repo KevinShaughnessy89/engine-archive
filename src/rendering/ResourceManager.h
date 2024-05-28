@@ -8,6 +8,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include "Model.h"
 
 struct Asset {
     std::string UID;
@@ -33,8 +34,8 @@ struct Asset {
 
 namespace std {
     template<> struct hash<Asset> {
-        size_t operator()(const Asset& asset) const noexcept {
-            asset(asset);
+        std::size_t operator()(const Asset& asset) const noexcept {
+            return asset(asset);
         }
     };
 }
@@ -42,13 +43,16 @@ namespace std {
 class ResourceManager {
 
     public:
-        ResourceManager();
+        ResourceManager(std::string assetsFilePath);
         void buildAssetRegistry(std::string assetsFilePath);
         Asset addAsset(std::string assetFileLine);
+        void buildModelLibrary();
         void getAssetRegistryInfo();
+        void drawModelLibrary(ShaderProgram* shader);
 
     private:
         std::unordered_set<Asset> assetRegistry;
+        std::vector<Model*> modelLibrary;
 };
 
 #endif

@@ -1,7 +1,7 @@
 #include "ResourceManager.h"
 
-ResourceManager::ResourceManager() {
-
+ResourceManager::ResourceManager(std::string assetsFilePath) {
+    buildAssetRegistry(assetsFilePath);
 }
 
 Asset ResourceManager::addAsset(std::string assetFileLine) {
@@ -39,16 +39,22 @@ void ResourceManager::buildAssetRegistry(std::string assetsFilePath) {
 void ResourceManager::getAssetRegistryInfo() {
     int count = 0;
     for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
-        std::cout << "Asset number " << count << ": " << i->UID << " " << i->assetType << std::endl;
+        std::cout << "Asset number " << count << ": " << i->UID << " " << i->assetType << std::endl << " " << i->filePath;
         count++;
     }
 }
 
-int main(int argc, char** argv) {
-    ResourceManager rm;
-    rm.buildAssetRegistry("/home/kevinshaughnessy89/engine/assets/assets.txt");
-    rm.getAssetRegistryInfo();
+void ResourceManager::buildModelLibrary() {
+    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
+        if (i->assetType == "model") {
+            Model *newModel = new Model(i->filePath);
+            modelLibrary.push_back(newModel);
+        }
+    }
+}
 
-    return 1;
-
+void ResourceManager::drawModelLibrary(ShaderProgram* shader) {
+    for (auto i = modelLibrary.begin(); i != modelLibrary.end(); i++) {
+        (*i)->Draw(*shader);
+    }
 }

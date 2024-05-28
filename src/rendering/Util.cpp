@@ -2,9 +2,9 @@
 
 std::string vertexPath = "/home/kevinshaughnessy89/engine/src/rendering/glPosition.vertex";
 std::string fragmentPath =  "/home/kevinshaughnessy89/engine/src/rendering/color.fragment";
-Display DisplayManager;
-
-Model *ourModel;
+std::string assetsPath = "/home/kevinshaughnessy89/engine/assets/assets.txt";
+Display* _DisplayManager;
+ResourceManager* _ResourceManager;
 
 GLuint VBO, VAO;
 
@@ -38,69 +38,14 @@ float lastX = SCREEN_WIDTH / 2;
 float movementSpeed = 2;
 float lastY = SCREEN_HEIGHT / 2;
 
-float vertices[] = {
-  -0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-  0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
-  0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-  0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-  -0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-  -0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-
-  -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-  0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-  0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-  0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-  -0.5f,  0.5f,  0.5f,  0.0f, 1.0f,
-  -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-
-  -0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-  -0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-  -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-  -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-  -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-  -0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-
-  0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-  0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-  0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-  0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-  0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-  0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-
-  -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-  0.5f, -0.5f, -0.5f,  1.0f, 1.0f,
-  0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-  0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-  -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-  -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-
-  -0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-  0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-  0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-  0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-  -0.5f,  0.5f,  0.5f,  0.0f, 0.0f,
-  -0.5f,  0.5f, -0.5f,  0.0f, 1.0f
-};
-    // world space positions of our cubes
-glm::vec3 cubePositions[] = {
-  glm::vec3( 0.0f,  0.0f,  0.0f),
-  glm::vec3( 2.0f,  5.0f, -15.0f),
-  glm::vec3(-1.5f, -2.2f, -2.5f),
-  glm::vec3(-3.8f, -2.0f, -12.3f),
-  glm::vec3( 2.4f, -0.4f, -3.5f),
-  glm::vec3(-1.7f,  3.0f, -7.5f),
-  glm::vec3( 1.3f, -2.0f, -2.5f),
-  glm::vec3( 1.5f,  2.0f, -2.5f),
-  glm::vec3( 1.5f,  0.2f, -1.5f),
-  glm::vec3(-1.3f,  1.0f, -1.5f)
-};
-
 bool initGL(int argc, char **argv, GLFWwindow* &window) {
 
   if (!glfwInit()) {
     std::cout <<"Error initializing glfw...\n";
   }
-  
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
   window = glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "engine", NULL, NULL);
   if (window == NULL) {
       std::cout << "Failed to create GLFW window" << std::endl;
@@ -116,11 +61,10 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
     return false;
   } 
 
-  //stbi_set_flip_vertically_on_load(true);
+  stbi_set_flip_vertically_on_load(true);
   
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
   glfwSetCursorPosCallback(window, mouseMovement);
-
   glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
   // Set the viewport
@@ -129,49 +73,25 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   glClearColor(0.f, 0.f, 0.f, 1.f);
 
   glEnable(GL_DEPTH_TEST);
-
-  DisplayManager.loadShader(vertexPath, fragmentPath);
-  DisplayManager.getShader()->use();
   std::cout << glGetString(GL_VERSION) << std::endl;
+
+  _DisplayManager = new Display();
+  _DisplayManager->loadShader(vertexPath, fragmentPath);
+  _DisplayManager->getShader()->use();
+    
+  _ResourceManager = new ResourceManager(assetsPath);
+  _ResourceManager->buildModelLibrary();
+  _ResourceManager->getAssetRegistryInfo(); std::cout << std::endl;
+  
   return true;
-}
-
-void init_arrays_buffers() {
-
-    glGenVertexArrays(1, &VAO);
-    glBindVertexArray(VAO);
-
-    glGenBuffers(1, &VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-    // position attribute
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glBindVertexArray(0);
 }
 
 void render(GLFWwindow* window) {  
 
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
-
-  // render boxes
-  glBindVertexArray(VAO);
-  for (unsigned int i = 0; i < 10; i++) {
-      // calculate the model matrix for each object and pass it to shader before drawing
-      glm::mat4 model = glm::mat4(1.0f); // make sure to initialize matrix to identity matrix first
-      model = glm::translate(model, cubePositions[i]);
-      float angle = 20.0f * i;
-      model = glm::rotate(model, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
-      DisplayManager.getShader()->setMat4("model", model);
-      CameraManager.sendMatricesToShader();
-
-      glDrawArrays(GL_TRIANGLES, 0, 36);
-  }
-
+  _ResourceManager->drawModelLibrary(_DisplayManager->getShader());
+  CameraManager.sendMatricesToShader();
   glfwSwapBuffers(window);
- 
 }
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {

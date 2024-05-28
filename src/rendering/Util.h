@@ -9,6 +9,7 @@
 #include "ShaderProgram.h"
 #include "Display.h"
 #include "Camera.h"
+#include "ResourceManager.h"
 
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
 

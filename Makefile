@@ -1,8 +1,14 @@
 
 renderPath := /home/kevinshaughnessy89/engine/src/rendering/
+guiPath := /home/kevinshaughnessy89/engine/src/gui/
+physicsPath := /home/kevinshaughnessy89/engine/src/physics/
+collisionPath := /home/kevinshaughnessy89/engine/src/collision/
 
 	#OBJS specifies which files to compile as part of the project
-OBJS = main.cpp $(renderPath)ResourceManager.cpp $(renderPath)Camera.cpp $(renderPath)Display.cpp $(renderPath)IOpenGL.h $(renderPath)ShaderProgram.cpp $(renderPath)Util.cpp $(renderPath)Model.cpp $(renderPath)Mesh.cpp $(renderPath)stb_image.h $(renderPath)stbi_define.cpp
+OBJS = main.cpp $(renderPath)ResourceManager.cpp $(renderPath)Camera.cpp $(renderPath)Display.cpp \
+		$(renderPath)IOpenGL.h $(renderPath)ShaderProgram.cpp $(renderPath)Util.cpp \
+		$(renderPath)Model.cpp $(renderPath)Mesh.cpp $(renderPath)stb_image.h \
+		$(renderPath)stbi_define.cpp $(physicsPath)Object.cpp $(collisionPath)BoundingBox.cpp
 
 #CC specifies which compiler we're using
 CC = g++

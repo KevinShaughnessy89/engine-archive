@@ -2,7 +2,7 @@
 
 Camera::Camera() {
 
-    cameraSpeed = 0.05f;
+    cameraSpeed = 0.3f;
 
     cameraPOS = glm::vec3(0.0f, 0.0f, 3.0f);
     cameraTarget = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -20,7 +20,15 @@ Camera::Camera() {
 
     glm::mat4 projection = glm::mat4(1.0f);
     projectionMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
+    updateCameraAABB();
+}
 
+void Camera::updateCameraAABB() {
+    cameraAABB.center = glm::vec3(cameraPOS);
+    float rad[3] = { 1.0f, 1.0f, 1.0f };
+    for (int i = 0; i < 3; ++i) {
+        cameraAABB.r[i] = rad[i];
+    } 
 }
 
 Camera::~Camera() {
@@ -77,24 +85,28 @@ void Camera::sendMatricesToShader() {
 
 
 void Camera::moveDown() {
+    cameraSpeed = 0.3f;
     cameraPOS -= cameraSpeed * cameraFront;
     //std::cout << glm::to_string(cameraPOS) << " moveDown()" << std::endl;
     recalculateViewMatrix();
 }
 
 void Camera::moveRight() {
+    cameraSpeed = 0.3f;
     cameraPOS += glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
     //std::cout << glm::to_string(cameraPOS) << " moveRight()" << std::endl;
     recalculateViewMatrix();
 }
 
 void Camera::moveUp() { 
+    cameraSpeed = 0.3f;    
     cameraPOS += cameraSpeed * cameraFront;
     //std::cout << glm::to_string(cameraPOS) << " moveUp()" << std::endl;
     recalculateViewMatrix();
 }
 
 void Camera::moveLeft() {
+    cameraSpeed = 0.3f;
     cameraPOS -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
     //std::cout << glm::to_string(cameraPOS) << " moveLeft()" << std::endl;
     recalculateViewMatrix();

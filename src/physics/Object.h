@@ -1,15 +1,17 @@
 #ifndef _OBJECT
 #define _OBJECT
 
-#include "IOpenGL.h"
-#include "Model.h"
-#include "ShaderProgram.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 #include <numeric>
 
 class Object {
 
 
     protected:
+        std::string UID;
         float mass;
         float inverseMass;
         glm::vec4 position;
@@ -17,23 +19,24 @@ class Object {
         glm::vec3 acceleration;
         glm::quat orientation;
         glm::vec3 angularVelocity;
-        glm::mat4x4 transformMatrix;
+        glm::mat4 modelMatrix;
         glm::mat3x3 inverseInertiaTensor;
         glm::mat3x3 inverseInertiaTensorWorld;
         float linearDamping;
         float angularDamping;
         glm::vec3 forceAcc;
         glm::vec3 torqueAcc;
-
+        
         Model* objectModel;
+        AABB aabb;
+        void setAABB();
 
     public:
-        Object(std::string path);
+        Object(std::string UID, std::string modelFilePath);
         float calculateMass();
         void setMass(float mass) {this->mass = mass; this->inverseMass = 1 / mass;}
         void setInverseMass(float inverseMass) {this->inverseMass = inverseMass;}
         glm::vec4 getPosition() { return position; }
-        glm::vec4 getPointInWorldSpace(glm::vec4 point);
         void integrate(float duration);
         void updatePositionInShader();
         void draw(ShaderProgram &shader);
@@ -42,9 +45,12 @@ class Object {
         void calculateDerivedData();
         void setInverseInertiaTensor(glm::mat3x3 inertiaTensor);
         void addForceAtPoint(const glm::vec3 &force, const glm::vec4 &point);
-        void addForceAtBodyPoint(const glm::vec3 &force, const glm::vec4 &point);
-        inline void _calculateTransformMatrix(glm::mat4x4 &transformMatrix, const glm::vec4 &position, const glm::quat &orientation);
-        inline void _transformInertiaTensor(glm::mat3x3 &iitWorld, const glm::quat &q, const glm::mat3x3 &iitBody, const glm::mat4x4 &rotmat);
+        //void addForceAtBodyPoint(const glm::vec3 &force, const glm::vec4 &point);
+        void linearMove(glm::vec3 target);
+        void rotate(float degrees, glm::vec3 axis);
+        int getModelLoc();
+        void setPosition(glm::vec4 position) { this->position = position;}
+        AABB getObjectAABB() { return aabb; }
 };
 
 #endif

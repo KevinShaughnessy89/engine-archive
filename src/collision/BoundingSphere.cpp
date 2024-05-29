@@ -55,10 +55,10 @@ void SphereFromDistantPoints(BoundingSphere &s, glm::vec3 pt[], int numPts) {
 void SphereOfSphereAndPt(BoundingSphere &s, glm::vec3 &p) {
     // Compute squared distance between point and sphere center
     glm::vec3 d = p - s.c;
-    float dist2 = Dot(d, d);
+    float dist2 = glm::dot(d, d);
     // Only update s if point p is outside it
     if (dist2 > s.r * s.r) {
-        float dist = Sqrt(dist2);
+        float dist = std::sqrt(dist2);
         float newRadius = (s.r + dist) * 0.5f;
         float k = (newRadius - s.r) / dist;
         s.r = newRadius;

@@ -17,6 +17,8 @@
 #include <iostream>
 #include <map>
 #include <vector>
+#include <limits>
+
 using namespace std;
 
 unsigned int TextureFromFile(const char *path, const string &directory, bool gamma = false);
@@ -29,6 +31,10 @@ public:
     vector<Mesh>    meshes;
     string directory;
     bool gammaCorrection;
+    // min 0:x,1:y,2:z 
+    float min[3] = { std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity()};
+    // max same format
+    float max[3] = { -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()};
 
     // constructor, expects a filepath to a 3D model.
     Model(string const &path, bool gamma = false) : gammaCorrection(gamma)
@@ -42,6 +48,24 @@ public:
         for(unsigned int i = 0; i < meshes.size(); i++)
             meshes[i].Draw(shader);
     }
+
+    float* getMaxCoordinates() { 
+        float* temp = new float[3];
+        temp[0] = max[0];
+        temp[1] = max[1];
+        temp[2] = max[2];
+
+        return temp;
+    }
+
+    float* getMinCoordinates() {
+        float* temp = new float[3];
+        temp[0] = min[0];
+        temp[1] = min[1];
+        temp[2] = min[2];
+
+        return temp;
+     }
     
 private:
     // loads a model with supported ASSIMP extensions from file and stores the resulting meshes in the meshes vector.
@@ -100,6 +124,22 @@ private:
             vector.x = mesh->mVertices[i].x;
             vector.y = mesh->mVertices[i].y;
             vector.z = mesh->mVertices[i].z;
+
+            // Get AABB values (min/max on each axis)
+            if (min[0] == std::numeric_limits<float>::infinity()) {
+            min[0] = max[0] = vector.x;
+            min[1] = max[1] = vector.y;
+            min[2] = max[2] = vector.z;
+            } else {
+            // Update min/max for subsequent vertices
+            min[0] = std::min(min[0], vector.x);
+            max[0] = std::max(max[0], vector.x);
+            min[1] = std::min(min[1], vector.y);
+            max[1] = std::max(max[1], vector.y);
+            min[2] = std::min(min[2], vector.z);
+            max[2] = std::max(max[2], vector.z);
+            }
+            
             vertex.position = glm::vec4(vector, 1.0);
             // normals
             if (mesh->HasNormals())

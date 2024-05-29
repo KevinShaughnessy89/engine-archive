@@ -9,6 +9,9 @@
 #include <fstream>
 #include <sstream>
 #include "Model.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+
 
 struct Asset {
     std::string UID;
@@ -46,13 +49,14 @@ class ResourceManager {
         ResourceManager(std::string assetsFilePath);
         void buildAssetRegistry(std::string assetsFilePath);
         Asset addAsset(std::string assetFileLine);
-        void buildModelLibrary();
+        void buildObjectLibrary();
         void getAssetRegistryInfo();
-        void drawModelLibrary(ShaderProgram* shader);
+        void drawObjectLibrary(ShaderProgram* shader);
+        void checkCollision(Camera camera);
 
     private:
         std::unordered_set<Asset> assetRegistry;
-        std::vector<Model*> modelLibrary;
+        std::vector<Object*> objectLibrary;
 };
 
 #endif

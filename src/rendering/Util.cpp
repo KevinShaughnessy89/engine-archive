@@ -80,7 +80,7 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   _DisplayManager->getShader()->use();
     
   _ResourceManager = new ResourceManager(assetsPath);
-  _ResourceManager->buildModelLibrary();
+  _ResourceManager->buildObjectLibrary();
   _ResourceManager->getAssetRegistryInfo(); std::cout << std::endl;
   
   return true;
@@ -89,7 +89,8 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
 void render(GLFWwindow* window) {  
 
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
-  _ResourceManager->drawModelLibrary(_DisplayManager->getShader());
+  _ResourceManager->drawObjectLibrary(_DisplayManager->getShader());
+  _ResourceManager->checkCollision(CameraManager); // check collision with camera
   CameraManager.sendMatricesToShader();
   glfwSwapBuffers(window);
 }

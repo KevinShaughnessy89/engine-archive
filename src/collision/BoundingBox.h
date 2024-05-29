@@ -1,11 +1,27 @@
+#ifndef _BOUNDINGBOX
+#define _BOUNDINGBOX
 
+#include <glm/glm.hpp>
+#include <iostream>
 
 // region R = { (x, y, z) | |c.x-x|<=rx, |c.y-y|<=ry, |c.z-z|<=rz } CENTER RADIUS REPRESENTATION
 // Center-radius representation can be tested as a bounding sphere as well.
-struct BoundingBox {
-    glm::vec3 c, // center point
+struct OBB {
+    glm::vec3 c; // center point
     glm::vec3 u[3]; // local x, y, z axes
-    glm::vec3 e // positive half-width extents of OBB along each axis
+    glm::vec3 e; // positive half-width extents of OBB along each axis
 };
 
+struct AABB {
+    glm::vec3 center;
+    float r[3]; // halfwidth extents rx ry rz
+};
+
+int TestAABBAABB(AABB a, AABB b);
+
+/*
+void ClosestPtPointOBB(glm::vec3 p, OBB b, glm::vec3 &q);
 int TestOBBOBB(OBB &a, OBB &b)
+*/
+
+#endif

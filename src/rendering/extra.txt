@@ -33,3 +33,103 @@ void render(GLFWwindow* window) {
   //ourModel->Draw(*DisplayManager.getShader());
  
 }
+
+
+/ gotta go through this one
+/*float Object::calculateMass() {
+
+    float sumVolume = 0;
+    float sumMass = 0;
+
+    for (int i = 0; i < objectModel->meshes.size(); i++) { 
+        for (int j = 0; j < objectModel->meshes.vertices.size()) {
+            // calculates the volume based on signed tetrahedrons
+            auto v321 = objectModel->meshes[i].vertices[3*j+2].position.x * objectModel->meshes[i].vertices[3*j+1].position.y * objectModel->meshes[i].vertices[3*j].position.z;
+            auto v231 = objectModel->meshes[i].vertices[3*j+1].position.x * objectModel->meshes[i].vertices[3*j+2].position.y * objectModel->meshes[i].vertices[3*j].position.z;
+            auto v312 = objectModel->meshes[i].vertices[3*j+2].position.x * objectModel->meshes[i]-vertices[3*j].position.y * objectModel->meshes[i].vertices[3*j+1].position.z;
+            auto v132 = objectModel->meshes[i].vertices[3*j].position.x * objectModel->meshes[i]-vertices[3*j+2].position.y * objectModel->meshes[i].vertices[3*j+2].position.z;
+            auto v213 = objectModel->meshes[i].vertices[3*j+1].position.x * objectModel->meshes[i]-vertices[3*j].position.y * objectModel->meshes[i].vertices[3*j+2].position.z;
+            auto v123 = objectModel->meshes[i].vertices[3*j].position.x * objectModel->meshes[i]-vertices[3*j+1].position.y * objectModel->meshes[i].vertices[3*j+2].position.z;
+            sumVolume += (1.0f/6.0f)*(-v321 + v231 + v312 - v132 - v213 + v123);
+            sumMass += sumVolume * getDensity( objectModel->meshes[i]->texture.type );
+        }
+    }
+
+    return sumMass;
+
+}*/
+
+/*inline void Object::transformInertiaTensor(glm::mat3x3 &iitWorld, const glm::quat &q, const glm::mat3x3 &iitBody, const glm::mat4x4 &rotmat) {
+
+    float t4 = rotmat[0][0]*iitBody[0][0]+
+    rotmat[0][1]*iitBody[1][0]+
+    rotmat[0][2]*iitBody[2][0];
+
+    float t9 = rotmat[0][0]*iitBody[0][1]+
+    rotmat[0][1]*iitBody[1][1]+
+    rotmat[0][2]*iitBody[2][1];
+
+    float t14 = rotmat[0][0]*iitBody[0][2]+
+    rotmat[0][1]*iitBody[1][2]+
+    rotmat[0][2]*iitBody[2][2];
+
+    float t28 = rotmat[1][0]*iitBody[0][0]+
+    rotmat[1][1]*iitBody[1][0]+
+    rotmat[1][2]*iitBody[2][0];
+
+    float t33 = rotmat[1][0]*iitBody[0][1]+
+    rotmat[1][1]*iitBody[1][1]+
+    rotmat[1][2]*iitBody[2][1];
+
+    float t38 = rotmat[1][0]*iitBody[0][2]+
+    rotmat[1][1]*iitBody[1][2]+
+    rotmat[1][2]*iitBody[2][2];
+
+    float t52 = rotmat[2][0]*iitBody[0][0]+
+    rotmat[2][1]*iitBody[1][0]+
+    rotmat[2][2]*iitBody[2][0];
+
+    float t57 = rotmat[2][0]*iitBody[0][1]+
+    rotmat[2][1]*iitBody[1][1]+
+    rotmat[2][2]*iitBody[2][1];
+
+    float t62 = rotmat[2][0]*iitBody[0][2]+
+    rotmat[2][1]*iitBody[1][2]+
+    rotmat[2][2]*iitBody[2][2];
+
+    iitWorld[0][0] = t4*rotmat[0][0]+
+    t9*rotmat[0][1]+
+    t14*rotmat[0][2];
+
+    iitWorld[0][1] = t4*rotmat[1][0]+
+    t9*rotmat[1][1]+
+    t14*rotmat[1][2];
+
+    iitWorld[0][2] = t4*rotmat[2][0]+
+    t9*rotmat[2][1]+
+    t14*rotmat[2][2];
+
+    iitWorld[1][0] = t28*rotmat[0][0]+
+    t33*rotmat[0][1]+
+    t38*rotmat[0][2];
+
+    iitWorld[1][1] = t28*rotmat[1][0]+
+    t33*rotmat[1][1]+
+    t38*rotmat[1][2];
+
+    iitWorld[1][2] = t28*rotmat[2][0]+
+    t33*rotmat[2][1]+
+    t38*rotmat[2][2];
+
+    iitWorld[2][0] = t52*rotmat[0][0]+
+    t57*rotmat[0][1]+
+    t62*rotmat[0][2];
+
+    iitWorld[2][1] = t52*rotmat[1][0]+
+    t57*rotmat[1][1]+
+    t62*rotmat[1][2];
+
+    iitWorld[2][2] = t52*rotmat[2][0]+
+    t57*rotmat[2][1]+
+    t62*rotmat[2][2];
+}*/

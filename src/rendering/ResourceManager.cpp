@@ -44,17 +44,25 @@ void ResourceManager::getAssetRegistryInfo() {
     }
 }
 
-void ResourceManager::buildModelLibrary() {
+void ResourceManager::buildObjectLibrary() {
     for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
         if (i->assetType == "model") {
-            Model *newModel = new Model(i->filePath);
-            modelLibrary.push_back(newModel);
+            Object *newObject = new Object(i->UID, i->filePath);
+            objectLibrary.push_back(newObject);
         }
     }
 }
 
-void ResourceManager::drawModelLibrary(ShaderProgram* shader) {
-    for (auto i = modelLibrary.begin(); i != modelLibrary.end(); i++) {
-        (*i)->Draw(*shader);
+void ResourceManager::drawObjectLibrary(ShaderProgram* shader) {
+    for (auto i = objectLibrary.begin(); i != objectLibrary.end(); i++) {
+        (*i)->draw(*shader);
+    }
+}
+
+void ResourceManager::checkCollision(Camera camera) {
+    for (auto i = objectLibrary.begin(); i < objectLibrary.end(); i++) {
+        if (TestAABBAABB(camera.getCameraAABB(), (*i)->getObjectAABB()) == 0) {
+            camera.setCameraSpeed(0);
+        }
     }
 }

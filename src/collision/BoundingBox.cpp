@@ -1,5 +1,14 @@
 #include "BoundingBox.h"
 
+int TestAABBAABB(AABB a, AABB b) {
+    std::cout << "Collision detected!" << std::endl;
+    if (std::abs(a.center.x - b.center.x) > (a.r[0] + b.r[0])) return 0;
+    if (std::abs(a.center.y - b.center.y) > (a.r[1] + b.r[1])) return 0;
+    if (std::abs(a.center.z - b.center.z) > (a.r[2] + b.r[2])) return 0;
+    return 1;
+}
+
+/*
 // Given point p, return point q on (or in) OBB b, closest to p
 void ClosestPtPointOBB(glm::vec3 p, OBB b, glm::vec3 &q) {
     glm::vec3 d = p - b.c;
@@ -10,7 +19,7 @@ void ClosestPtPointOBB(glm::vec3 p, OBB b, glm::vec3 &q) {
     for (int i = 0; i < 3; i++) {
     // ...project d onto that axis to get the distance
     // along the axis of d from the box center
-    float dist = Dot(d, b.u[i]);
+    float dist = glm::dot(d, b.u[i]);
     // If distance farther than the box extents, clamp to the box
     if (dist > b.e[i]) dist = b.e[i];
     if (dist < -b.e[i]) dist = -b.e[i];
@@ -27,7 +36,7 @@ int TestSphereOBB(Sphere s, OBB b, glm::vec3 &p) {
     // Sphere and OBB intersect if the (squared) distance from sphere
     // center to point p is less than the (squared) sphere radius
     Vector v = p - s.c;
-    return Dot(v, v) <= s.r * s.r;
+    return glm::dot(v, v) <= s.r * s.r;
 }
 
 int TestOBBOBB(OBB &a, OBB &b) {
@@ -98,3 +107,4 @@ int TestOBBOBB(OBB &a, OBB &b) {
     // Since no separating axis is found, the OBBs must be intersecting
     return 1;
 }
+*/

@@ -3,6 +3,7 @@
 
 #include "IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include <unordered_set>
 
 class Camera {
 
@@ -18,10 +19,18 @@ class Camera {
         glm::vec3 cameraUp;
         glm::mat4 projectionMatrix;
         glm::mat4 viewMatrix;
+
+        glm::vec3 cameraVelocity;
+        glm::vec3 cameraAcceleration;
+
+        float lastFrameTime = 0;
+        void setLastFrameTime(float duration) { lastFrameTime = duration; }
+        
         float cameraSpeed;
         float yaw;
         float pitch;
         float mouseSensitivity;
+        float linearDamping;
 
         AABB cameraAABB;
         void updateCameraAABB();
@@ -39,11 +48,15 @@ class Camera {
         float getPitch() { return pitch; }
         void setYaw(float value);
         void setPitch(float value);
+        void setAcceleration(glm::vec3 value) { cameraAcceleration = value; }
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();
 
         void recalculateViewMatrix();
-        void updateCameraVectors();
+        void updateMovementVectors();
+        void updateOrientationVectors();
+
+        void DEBUGVARIABLES();
 
         float getMouseSensitivity() {
             return mouseSensitivity;

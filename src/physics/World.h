@@ -9,9 +9,7 @@ class World{
 
     public:
         World();
-        typedef std::vector<Object> Objects;
-        Objects* objectRegistry;
-        ObjectForceRegistry* objectForceRegister;
+        std::vector<Object*> _ObjectRegistry;
         void applyForceOnObject( Object* obj, ObjectForceGenerator* fg_);
         void startFrame();
         void addObject(string path);
@@ -21,5 +19,7 @@ class World{
     protected:
 
 };
+
+static World _WorldManager;
 
 #endif

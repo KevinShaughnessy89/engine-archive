@@ -17,6 +17,7 @@ class Object {
         glm::vec4 position;
         glm::vec3 velocity;
         glm::vec3 acceleration;
+        glm::vec3 angularAcceleration;
         glm::quat orientation;
         glm::vec3 angularVelocity;
         glm::mat4 modelMatrix;
@@ -35,12 +36,13 @@ class Object {
         Object(std::string UID, std::string modelFilePath);
         float calculateMass();
         void setMass(float mass) {this->mass = mass; this->inverseMass = 1 / mass;}
+        float getMass() { return mass; }
         void setInverseMass(float inverseMass) {this->inverseMass = inverseMass;}
         glm::vec4 getPosition() { return position; }
         void integrate(float duration);
-        void updatePositionInShader();
-        void draw(ShaderProgram &shader);
+        void Draw(ShaderProgram &shader);
         void clearForceAccumulators();
+        void updatePositionInShader();
         void addForce(glm::vec3 force) {forceAcc += force;}
         void calculateDerivedData();
         void setInverseInertiaTensor(glm::mat3x3 inertiaTensor);

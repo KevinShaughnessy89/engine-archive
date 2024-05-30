@@ -44,25 +44,28 @@ void ResourceManager::getAssetRegistryInfo() {
     }
 }
 
-void ResourceManager::buildObjectLibrary() {
+void ResourceManager::buildWorldObjects() {
     for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
         if (i->assetType == "model") {
             Object *newObject = new Object(i->UID, i->filePath);
             objectLibrary.push_back(newObject);
+            //_WorldManager->addObject(newObject);
         }
     }
 }
 
-void ResourceManager::drawObjectLibrary(ShaderProgram* shader) {
+void ResourceManager::drawWorldObjects(ShaderProgram* shader) {
     for (auto i = objectLibrary.begin(); i != objectLibrary.end(); i++) {
-        (*i)->draw(*shader);
+        (*i)->Draw(*shader);
     }
 }
 
-void ResourceManager::checkCollision(Camera camera) {
-    for (auto i = objectLibrary.begin(); i < objectLibrary.end(); i++) {
-        if (TestAABBAABB(camera.getCameraAABB(), (*i)->getObjectAABB()) == 0) {
-            camera.setCameraSpeed(0);
+// Make bounding shapes child classes from BoundingVolume. Then have a polymorphic checkCollision()
+void ResourceManager::checkCollision(Camera& camera) {
+    for (auto i = objectLibrary.begin(); i != objectLibrary.end(); i++) {
+        if (TestAABBAABB(camera.getCameraAABB(), (*i)->getObjectAABB()) == 1) {
+            camera.setCameraSpeed(0.0f);
+            std::cout << "Collision Detected!" << std::endl;
         }
     }
 }

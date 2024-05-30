@@ -19,8 +19,7 @@ int main( int argc, char** argv ) {
   // EVENT LOOP
   while (!glfwWindowShouldClose(window)) {
     
-    processInput(window);
-    
+    update();
     render(window);
 
     glfwPollEvents();

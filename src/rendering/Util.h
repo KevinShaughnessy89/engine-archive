@@ -10,24 +10,22 @@
 #include "Display.h"
 #include "Camera.h"
 #include "ResourceManager.h"
+#include "/home/kevinshaughnessy89/engine/Gamelooop.h"
+//#include "/home/kevinshaughnessy89/engine/src/physics/ObjectForceRegistry.h"
 
-#define glCheckError() glCheckError_(__FILE__, __LINE__)
 
 bool initGL( int argc, char** argv, GLFWwindow* &window );
 
-bool loadMedia();
-
-void init_arrays_buffers();
+void update();
 
 void render(GLFWwindow* window);
 
-GLenum glCheckError_(const char *file, int line);
+void keyboard_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
-void processInput(GLFWwindow *window);
-
-void mouseMovement(GLFWwindow*, double xposIn, double yposIn);
+void mouse_callback(GLFWwindow*, double xposIn, double yposIn);
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
+GLenum glCheckError_(const char *file, int line);
 
 #endif

@@ -3,6 +3,7 @@
 Object::Object(std::string UID, std::string modelFilePath) {
     this->UID = UID;
     objectModel = new Model(modelFilePath);
+    setAABB();
     orientation = glm::quat(1.0, 0.0, 0.0, 0.0);
     modelMatrix = glm::mat4(1.0f);
     inverseInertiaTensor = glm::mat3x3(1.0f);
@@ -10,12 +11,14 @@ Object::Object(std::string UID, std::string modelFilePath) {
     position = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
     linearMove(glm::vec3(0.0f, 0.0f, -2.50f));
     rotate(45.0f, glm::vec3(1.0f, 0.0f, 0.0f));
+    linearDamping = 0.5f;
 }
 
 void Object::setAABB() {
+    // this function creates memory leaks
     float* max = objectModel->getMaxCoordinates();
     float* min = objectModel->getMinCoordinates();
-
+    for (int i = 0; i < 3; i++) std::cout << max[i];
     // Calculate the range for each axis
     float rangeX = (max[0] - min[0]);
     float rangeY = (max[1] - min[1]);
@@ -86,7 +89,8 @@ void Object::integrate(float duration) {
     lastFrameAcceleration += forceAcc * inverseMass;
 
     // Calculate angular acceleration from torque inputs.
-    glm::vec3 angularAcceleration = torqueAcc * inverseInertiaTensor;
+    glm::vec3 lastFrameAngularAcceleration = angularAcceleration;
+    angularAcceleration += torqueAcc * inverseInertiaTensor;
     
     // Adjust velocities.
     // Update linear velocity from both acceleration and impulse.
@@ -116,7 +120,7 @@ void Object::integrate(float duration) {
     clearForceAccumulators();
 }
 
-void Object::draw(ShaderProgram &shader) {
+void Object::Draw(ShaderProgram &shader) {
     updatePositionInShader();
     objectModel->Draw(shader);
 }

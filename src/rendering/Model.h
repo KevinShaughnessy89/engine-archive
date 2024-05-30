@@ -41,7 +41,7 @@ public:
     {
         loadModel(path);
     }
-    
+
     // draws the model, and thus all its meshes
     void Draw(ShaderProgram &shader)
     {

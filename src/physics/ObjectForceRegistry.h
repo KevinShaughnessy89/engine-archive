@@ -16,14 +16,13 @@ class ObjectForceRegistry {
         };
 
     public:
-        
-        typedef std::vector<ObjectForceRegistration> Registry;
-        inline static Registry registrations;
-
-        void add(Object* object, ObjectForceGenerator* fg);
+        std::vector<ObjectForceRegistration> ForceRegistrations;
+        void applyForceOnObject(Object* object, ObjectForceGenerator* fg);
+        void updateForces();
         void remove(Object* object, ObjectForceGenerator* fg);
         void clear();
-        static void updateForces(float duration);
 };
+
+static ObjectForceRegistry _ObjectForceRegistry;
 
 #endif

@@ -1,7 +1,6 @@
 #include "BoundingBox.h"
 
 int TestAABBAABB(AABB a, AABB b) {
-    std::cout << "Collision detected!" << std::endl;
     if (std::abs(a.center.x - b.center.x) > (a.r[0] + b.r[0])) return 0;
     if (std::abs(a.center.y - b.center.y) > (a.r[1] + b.r[1])) return 0;
     if (std::abs(a.center.z - b.center.z) > (a.r[2] + b.r[2])) return 0;

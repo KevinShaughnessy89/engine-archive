@@ -133,3 +133,9 @@ void render(GLFWwindow* window) {
     t57*rotmat[2][1]+
     t62*rotmat[2][2];
 }*/
+
+void Camera::moveLeft() {
+    updateCameraAABB();
+    cameraPOS -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
+    //std::cout << glm::to_string(cameraPOS) << " moveLeft()" << std::endl;
+    recalculateViewMatrix();

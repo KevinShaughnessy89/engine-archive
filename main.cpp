@@ -2,6 +2,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/Util.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Display.h"
+#include "/home/kevinshaughnessy89/engine/src/Keyhandling.h"
 
 int main( int argc, char** argv ) {
   
@@ -15,6 +16,11 @@ int main( int argc, char** argv ) {
   else {
     std::cout << "initGL() success\n";
   }
+  
+  glfwSetKeyCallback(window, Keyhandling::keyboard_callback);
+  glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+  glfwSetCursorPosCallback(window, mouse_callback);
+  glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
   
   // EVENT LOOP
   while (!glfwWindowShouldClose(window)) {

@@ -44,11 +44,6 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   } 
 
   stbi_set_flip_vertically_on_load(true);
-  
-  glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
-  glfwSetCursorPosCallback(window, mouse_callback);
-  glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-  glfwSetKeyCallback(window, keyboard_callback);
 
   // Set the viewport
   glViewport(0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -83,7 +78,7 @@ void update() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);   
   _ResourceManager->drawWorldObjects(_DisplayManager->getShader());
   _ResourceManager->checkCollision(CameraManager); 
-  
+  CameraManager.pollKeyboardEvents();
   CameraManager.sendMatricesToShader();
 
   // get tick length
@@ -98,46 +93,7 @@ void render(GLFWwindow* window) {
   glfwSwapBuffers(window);
 }
 
-void keyboard_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
-    CameraManager.setLastFrameTime(lastFrameTime);
-    switch (key) {
-      case GLFW_KEY_W:
-          CameraManager.moveUp();
-          break;
-          if (action == GLFW_RELEASE) {
-            CameraManager.setAcceleration(glm::vec3(0.0f,0.0f,0.0f));
-            break;
-        }
-         // break;
-      case GLFW_KEY_A:
-          CameraManager.moveLeft();
-          break;
-          if (action == GLFW_RELEASE) {
-          CameraManager.setAcceleration(glm::vec3(0.0f,0.0f,0.0f));
-          break;
-        }
-          //break; // so it doesn't go straight to windowclose when held down
-      case GLFW_KEY_S:
-          CameraManager.moveDown();
-          break;
-          if (key == GLFW_KEY_S && action == GLFW_RELEASE) {
-            CameraManager.setAcceleration(glm::vec3(0.0f,0.0f,0.0f));
-            break;
-        }
-          //break;
-      case GLFW_KEY_D:
-          CameraManager.moveRight();
-          break;
-          if (action == GLFW_RELEASE) {
-            CameraManager.setAcceleration(glm::vec3(0.0f,0.0f,0.0f));
-            break;
-        }      
-          //break;
-      case GLFW_KEY_ESCAPE:
-          glfwSetWindowShouldClose(window, true);
-          break;
-    }
-}
+rendering/
 
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {

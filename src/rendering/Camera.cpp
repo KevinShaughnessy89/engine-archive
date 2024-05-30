@@ -2,6 +2,13 @@
 
 #define ENABLE_CAMERA_DEBUG_VARIABLES
 
+enum Direction = {
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT
+};
+
 Camera::Camera() {
     cameraPOS = glm::vec3(0.0f, 0.0f, 3.0f);
     cameraTarget = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -68,10 +75,9 @@ void Camera::setPitch(float value) {
 
 void Camera::updateMovementVectors() {
         cameraVelocity += cameraAcceleration * lastFrameTime;
-        //cameraVelocity *= pow(linearDamping, duration);
+        viewMatrix = glm::translate(viewMatrix, velocity * lastFrameTime);
         cameraPOS += cameraVelocity * lastFrameTime;
         updateCameraAABB();
-        recalculateViewMatrix();
 }
 
 void Camera::updateOrientationVectors() {
@@ -92,40 +98,41 @@ void Camera::sendMatricesToShader() {
     glUniformMatrix4fv( getProjectionLoc(), 1, GL_FALSE, glm::value_ptr(this->projectionMatrix));
 }
 
-void Camera::moveDown() {
-    if (cameraAcceleration.z >= -2.0f) {
+void Camera::pollKeyboardEvents() {
+    if (keyState[GLFW_KEY_W].isPressed == true && keyState[GLFW_KEY_W].isReleased == false) linearAcceleration(UP);
+    if (keyState[GLFW_KEY_W].isPressed == false && keyState[GLFW_KEY_W].isReleased == true) clearAcceleration(UP);
+    if (keyState[GLFW_KEY_A].isPressed == true && keyState[GLFW_KEY_A].isReleased == false) linearAcceleration(LEFT);
+    if (keyState[GLFW_KEY_A].isPressed == false && keyState[GLFW_KEY_A].isReleased == true) clearAcceleration(LEFT);
+    if (keyState[GLFW_KEY_S].isPressed == true && keyState[GLFW_KEY_S].isReleased == false) linearAcceleration(DOWN);
+    if (keyState[GLFW_KEY_S].isPressed == false && keyState[GLFW_KEY_S].isReleased == true) clearAcceleration(DOWN);
+    if (keyState[GLFW_KEY_D].isPressed == true && keyState[GLFW_KEY_D].isReleased == false) linearAcceleration(RIGHT);
+    if (keyState[GLFW_KEY_D].isPressed == false && keyState[GLFW_KEY_D].isReleased == true) clearAcceleration(RIGHT);
+}
+
+void Camera::linearAcceleration(Direction direction) {
+    if (cameraAcceleration.z >= -2.0f && direction == DOWN) {
         cameraAcceleration += glm::vec3(0.0f, 0.0f, 0.00002f);
         updateMovementVectors();
     }
-}
-
-/*Using Look-At Modifiers: Some libraries like GLM offer functions like glm::translate that can be used in 
-conjunction with glm::lookAt to achieve specific camera movements.
- These functions might provide more control over the linear translation aspect of camera motion.
-
-TODO:   use glm::translate to create linear motion
-        use enumerated boolean values
-*/
-
-void Camera::moveRight() {
-    if (cameraAcceleration.x <= 0.2f) {
+    if (cameraAcceleration.x <= 0.2f && direction == RIGHT) {
         cameraAcceleration += glm::vec3(0.00002f, 0.0f, 0.0f);
         updateMovementVectors();
     }
-}
-
-void Camera::moveUp() { 
-    if (cameraAcceleration.z <= 2.0f) {
+    if (cameraAcceleration.z <= 2.0f && direction == UP) {
         cameraAcceleration += glm::vec3(0.0f, 0.0f, -0.00002f);
         updateMovementVectors();
     }
-}
-
-void Camera::moveLeft() {
-    if (cameraAcceleration.x >= -0.02f) {
+    if (cameraAcceleration.x >= -0.02f && direction == LEFT) {
         cameraAcceleration += glm::vec3(-0.00002f, 0.0f, 0.0f);
         updateMovementVectors();
     }
+}
+
+void Camera::clearAcceleration(Direction direction) {
+    if (direction == UP) cameraAcceleration.z = 0.0f;
+    if (direction == DOWN) cameraAcceleration.z = 0.0f;
+    if (direction == RIGHT) cameraAcceleration.x = 0.0f;
+    if (direction == LEFT) cameraAcceleration.x = 0.0f;
 }
 
 std::unordered_set<std::string> outputHistory_;

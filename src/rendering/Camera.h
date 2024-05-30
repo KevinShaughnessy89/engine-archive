@@ -3,6 +3,7 @@
 
 #include "IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 #include <unordered_set>
 
 class Camera {
@@ -51,7 +52,9 @@ class Camera {
         void setAcceleration(glm::vec3 value) { cameraAcceleration = value; }
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();
-
+        void clearAcceleration();
+        void linearAcceleration();
+        void pollKeyboardEvents();
         void recalculateViewMatrix();
         void updateMovementVectors();
         void updateOrientationVectors();

@@ -139,3 +139,15 @@ void Camera::moveLeft() {
     cameraPOS -= glm::normalize(glm::cross(cameraFront, cameraUp)) * cameraSpeed;
     //std::cout << glm::to_string(cameraPOS) << " moveLeft()" << std::endl;
     recalculateViewMatrix();
+    
+void Camera::insertCallbackFunction(int key, void(Camera::*function)()) {
+    cameraKeyBindings.insert(key, [this, function]() {(this->*function)(); });
+}
+
+void Camera::setcameraKeyBindings() {
+  insertCallbackFunction(GLFW_KEY_W, &Camera::linearAccelerationUp);
+  insertCallbackFunction(GLFW_KEY_A, &Camera::linearAccelerationLeft);
+  insertCallbackFunction(GLFW_KEY_S, &Camera::linearAccelerationDown);
+  insertCallbackFunction(GLFW_KEY_D, &Camera::linearAccelerationRight);
+}
+

@@ -10,7 +10,7 @@ OBJS = main.cpp $(renderPath)ResourceManager.cpp $(renderPath)Camera.cpp $(rende
 		$(renderPath)IOpenGL.h $(renderPath)ShaderProgram.cpp $(renderPath)Util.cpp \
 		$(renderPath)Model.cpp $(renderPath)Mesh.cpp $(renderPath)stb_image.h \
 		$(renderPath)stbi_define.cpp $(physicsPath)Object.cpp $(collisionPath)BoundingBox.cpp \
-		$(srcPath)KeyHandling.h
+		$(srcPath)KeyHandling.cpp
 		#$(physicsPath)World.cpp $(physicsPath)ObjectForceRegistry.cpp
 
 #CC specifies which compiler we're using
@@ -18,7 +18,7 @@ CC = g++
 
 #COMPILER_FLAGS specifies the additional compilation options we're using
 # -w suppresses all warnings
-COMPILER_FLAGS = -w -std=c++11 -ggdb3 -Og -fsanitize=address
+COMPILER_FLAGS = -w -std=c++17 -ggdb3 -Og -fsanitize=null
 
 #LINKER_FLAGS specifies the libraries we're linking against
 LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp -g

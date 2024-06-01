@@ -5,12 +5,31 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 #include <unordered_set>
+#include <functional>
+#include <unordered_map>
+
+#define ENABLE_CAMERA_DEBUG_VARIABLES
+
+//using CallbackFunction = void(Camera::*)();
+
+enum Direction {
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT
+};
+
+const float ACCELERATION_SPEED = 0.00002f;
+const float ACCELERATION_MAX = 0.001f;
 
 class Camera {
-
+std::unordered_map<int, std::function<void()>> cameraKeyBindings;
     public:
         Camera();
         ~Camera();
+        void insertCallbackFunction(int key, void(Camera::*function)());
+        void setcameraKeyBindings();
+        void Tick();
         glm::vec3 cameraPOS;
         glm::vec3 cameraTarget;
         glm::vec3 cameraDirection;
@@ -36,11 +55,10 @@ class Camera {
         AABB cameraAABB;
         void updateCameraAABB();
         AABB getCameraAABB() { return cameraAABB; }
-
-        void moveUp();
-        void moveDown();
-        void moveRight();
-        void moveLeft();
+        void linearAccelerationUp();
+        void linearAccelerationDown();
+        void linearAccelerationRight();
+        void linearAccelerationLeft();
 
         void setDirection(float x, float y, float z);
         void setCameraFront(float x, float y, float z);
@@ -52,14 +70,16 @@ class Camera {
         void setAcceleration(glm::vec3 value) { cameraAcceleration = value; }
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();
-        void clearAcceleration();
-        void linearAcceleration();
+        void zeroAcceleration(Direction diretion);
+        //void linearAcceleration(Direction direction);
         void pollKeyboardEvents();
         void recalculateViewMatrix();
         void updateMovementVectors();
         void updateOrientationVectors();
 
-        void DEBUGVARIABLES();
+
+
+        void DEBUGVARIABLES_CAMERA();
 
         float getMouseSensitivity() {
             return mouseSensitivity;

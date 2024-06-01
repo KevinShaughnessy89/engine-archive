@@ -2,7 +2,9 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/Util.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Display.h"
-#include "/home/kevinshaughnessy89/engine/src/Keyhandling.h"
+#include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
+
+const long MS_PER_TICK = 1000 / 60;
 
 int main( int argc, char** argv ) {
   
@@ -17,21 +19,18 @@ int main( int argc, char** argv ) {
     std::cout << "initGL() success\n";
   }
   
-  glfwSetKeyCallback(window, Keyhandling::keyboard_callback);
+  glfwSetKeyCallback(window, keyboard_callback);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
   glfwSetCursorPosCallback(window, mouse_callback);
   glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-  
+
   // EVENT LOOP
   while (!glfwWindowShouldClose(window)) {
-    
-    update();
-    render(window);
-
-    glfwPollEvents();
+      update();
+      render(window);
+      glfwPollEvents();
   }
 
-  // Boot down
   glfwTerminate();
 
   return 0;

@@ -10,7 +10,6 @@ Object::Object(std::string UID, std::string modelFilePath) {
     inverseInertiaTensorWorld = glm::mat3x3(1.0f);
     position = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
     linearMove(glm::vec3(0.0f, 0.0f, -2.50f));
-    rotate(45.0f, glm::vec3(1.0f, 0.0f, 0.0f));
     linearDamping = 0.5f;
 }
 

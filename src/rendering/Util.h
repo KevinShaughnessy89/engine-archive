@@ -15,6 +15,8 @@
 
 bool initGL( int argc, char** argv, GLFWwindow* &window );
 
+long getCurrentTimeMillis();
+
 void update();
 
 void render(GLFWwindow* window);

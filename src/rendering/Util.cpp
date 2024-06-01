@@ -68,33 +68,31 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   return true;
 }
 
+long getCurrentTimeMillis() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
 void update() {
 
   auto startFrameTime = Clock::now();
 
-  // first update forces on objects then integrate
-  //_WorldManager->runPhysics(lastFrameTime)
-  // then display
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);   
   _ResourceManager->drawWorldObjects(_DisplayManager->getShader());
   _ResourceManager->checkCollision(CameraManager); 
   CameraManager.pollKeyboardEvents();
   CameraManager.sendMatricesToShader();
 
-  // get tick length
   auto endFrameTime = Clock::now();
   auto frameDuration = std::chrono::duration_cast<std::chrono::milliseconds>(endFrameTime - startFrameTime);
   lastFrameTime = (float)frameDuration.count();
-  //std::cout << "LastFrameTime: " << lastFrameTime << std::endl;
+  CameraManager.setLastFrameTime(lastFrameTime);
 }
 
 
 void render(GLFWwindow* window) {  
   glfwSwapBuffers(window);
 }
-
-rendering/
-
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     // make sure the viewport matches the new window dimensions; note that width and 

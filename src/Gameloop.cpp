@@ -26,8 +26,6 @@ int main( int argc, char** argv ) {
 
   // EVENT LOOP
     while (!glfwWindowShouldClose(window)) {
-        _WorldManager.printObjectLibrary();
-        _WorldManager.applyGravity();
         update();
         render(window);
         glfwPollEvents();

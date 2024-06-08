@@ -1,35 +1,41 @@
 #ifndef _WORLD
 #define _WORLD
 
+#include <utility>
 #include  <vector>
 #include "Object.h"
 #include "ObjectForceRegistry.h"
 #include "GravityForceGenerator.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
         
+
+
 
 class World{ 
 
     public:
         // FORCE
-        glm::vec3 gravity = glm::vec3(0.0f,-1.0f,0.0f);
-        GravityForceGenerator* Gravity = new GravityForceGenerator(gravity);
-
+        GravityForceGenerator Gravity;
+        
         World() {}
-        std::vector<Object*> ObjectRegistry;
+    
+        std::vector<Object> ObjectRegistry;
         ObjectForceRegistry ObjectForceRegistry;
+        void checkCollision(Camera& camera);
         void printObjectLibrary();
         void applyGravity();
-        void applyForceOnObject( Object* obj, ObjectForceGenerator* fg_);
+        void drawWorldObjects(ShaderProgram* shader);
+        void applyForceOnObject( Object &obj, ObjectForceGenerator &fg);
         void startFrame();
-        void addObject(Object* obj);
+        void addObject(Object obj);
         void runPhysics(float duration);
         void integrateGlobal(float duration);
 
     protected:
 
 };
-
-static World _WorldManager;
 
 #endif
 

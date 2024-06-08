@@ -8,6 +8,9 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <utility>
+#include <vector>
+#include <memory>
 #include "Model.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
@@ -17,6 +20,10 @@ struct Asset {
     std::string UID;
     std::string assetType;
     std::string filePath;
+    int staticFlag;
+    float xInitial;
+    float yInitial;
+    float zInitial;
 
     Asset() {
         UID, assetType, filePath = "";
@@ -49,14 +56,11 @@ class ResourceManager {
         ResourceManager(std::string assetsFilePath);
         void buildAssetRegistry(std::string assetsFilePath);
         Asset addAsset(std::string assetFileLine);
-        void buildWorldObjects();
+        void buildWorldObjects(World* _WorldManager);
         void getAssetRegistryInfo();
-        void drawWorldObjects(ShaderProgram* shader);
-        void checkCollision(Camera& camera);
 
     private:
         std::unordered_set<Asset> assetRegistry;
-        std::vector<Object*> objectLibrary;
 };
 
 #endif

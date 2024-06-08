@@ -9,7 +9,7 @@ Asset ResourceManager::addAsset(std::string assetFileLine) {
     std::string token;
     std::stringstream assetStream(assetFileLine);
     int paramNum = 0; // currently there are three parameters that need to be read from assets.txt
-    while (std::getline(assetStream, token, ' ') && paramNum < 3) {
+    while (std::getline(assetStream, token, ' ') && paramNum < 7) {
             // std::cout << token << std::endl << paramNum << std::endl;
             if (paramNum == 0)
                 asset.UID = token;
@@ -17,6 +17,19 @@ Asset ResourceManager::addAsset(std::string assetFileLine) {
                 asset.filePath = token;
             if (paramNum == 2)
                 asset.assetType = token;
+            if (paramNum == 3) {
+                if (token.compare("static") == 0) {
+                    asset.staticFlag = 1;
+                } else if (token.compare("dynamic") == 0) {
+                    asset.staticFlag = 0;
+                } else std::cout << "Error, bad static flag" << std::endl;
+            }
+            if (paramNum == 4)
+                asset.xInitial = std::stof(token);
+            if (paramNum == 5)
+                asset.yInitial = std::stof(token);
+            if (paramNum == 6)
+                asset.zInitial = std::stof(token);
             
             paramNum++;
         }
@@ -36,37 +49,20 @@ void ResourceManager::buildAssetRegistry(std::string assetsFilePath) {
     }
 }
 
+
+void ResourceManager::buildWorldObjects(World* _WorldManager) {
+    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
+        if (i->assetType == "model") {
+            Object object(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
+            _WorldManager->addObject(object);
+        }
+    }
+}
+
 void ResourceManager::getAssetRegistryInfo() {
     int count = 0;
     for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
         std::cout << "Asset number " << count << ": " << i->UID << " " << i->assetType << std::endl << " " << i->filePath;
         count++;
-    }
-}
-
-void ResourceManager::buildWorldObjects() {
-    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
-        if (i->assetType == "model") {
-            Object *newObject = new Object(i->UID, i->filePath);
-            objectLibrary.push_back(newObject);
-            _WorldManager.addObject(newObject);
-        }
-    }
-}
-
-void ResourceManager::drawWorldObjects(ShaderProgram* shader) {
-    for (auto i = objectLibrary.begin(); i != objectLibrary.end(); i++) {
-        std::cout << "drawing object... " << (*i)->UID << std::endl;
-        (*i)->Draw(*shader);
-    }
-}
-
-// Make bounding shapes child classes from BoundingVolume. Then have a polymorphic checkCollision()
-void ResourceManager::checkCollision(Camera& camera) {
-    for (auto i = objectLibrary.begin(); i != objectLibrary.end(); i++) {
-        if (TestAABBAABB(camera.getCameraAABB(), (*i)->getObjectAABB()) == 1) {
-            // implement change to acceleration that cancels out forward movement
-            //std::cout << "Collision Detected!" << std::endl;
-        }
     }
 }

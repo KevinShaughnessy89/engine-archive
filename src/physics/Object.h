@@ -32,9 +32,11 @@ class Object {
         AABB aabb;
         void setAABB();
 
+        int staticFlag;
+
     public:
         void speak() { std::cout << "in object " << UID << std::endl; }
-        Object(std::string UID, std::string modelFilePath);
+        Object(std::string UID, std::string modelFilePath, int staticFlag, float xInitial, float yInitial, float zInitial);
         float calculateMass();
         void setMass(float mass) {this->mass = mass; this->inverseMass = 1 / mass;}
         float getMass() { return mass; }
@@ -54,6 +56,9 @@ class Object {
         int getModelLoc();
         void setPosition(glm::vec4 position) { this->position = position;}
         AABB getObjectAABB() { return aabb; }
+
+        glm::vec3 getVelocity() { return velocity; }
+        float getInverseMass() { return inverseMass; }
 };
 
 #endif

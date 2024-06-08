@@ -3,46 +3,58 @@
 
 void World::startFrame() {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
-        (*i)->clearForceAccumulators();
-        (*i)->calculateDerivedData();
+        i->clearForceAccumulators();
+        i->calculateDerivedData();
     }
 }
 
 void World::applyGravity() {
-    std::cout << "in applyGravity before for loop\n";
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
-        std::cout << "got into applyGravity with object: \n";
-        Object* myObject = *i;
-        myObject->speak();
-        ObjectForceRegistry.applyForceOnObject(myObject, Gravity);
+        if (i->staticFlag == 0) {
+            ObjectForceRegistry.applyForceOnObject(*i, Gravity);
+        }
     }
 }
+
 
 void World::printObjectLibrary() {
-    std::cout << "in printObjectLibrary()\n";
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
-        std::cout << "World object library, object: " << (*i)->UID << std::endl;
+        std::cout << "World object library, object: " << i->UID << std::endl;
     }
 }
 
-void World::addObject( Object* obj ) {
-    ObjectRegistry.push_back(obj);
+// adds pointer without transfering ownership
+void World::addObject(Object object) {
+    ObjectRegistry.push_back(object);
 }
 
 void World::integrateGlobal(float duration) {
-    std::cout << "got into integrateGlobal() duration: " << duration << std::endl;
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
-        (*i)->speak();
-        (*i)->integrate(duration);
+        i->speak();
+        i->integrate(duration);
     }   
 }
 
-void World::applyForceOnObject( Object* obj, ObjectForceGenerator* fg ) {
+void World::drawWorldObjects(ShaderProgram* shader) {
+    for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
+        i->Draw(*shader);
+    }
+}
+
+// Make bounding shapes child classes from BoundingVolume. Then have a polymorphic checkCollision()
+void World::checkCollision(Camera& camera) {
+    for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
+        if (TestAABBAABB(camera.getCameraAABB(), i->getObjectAABB()) == 1) {
+            //
+        }
+    }
+}
+
+void World::applyForceOnObject( Object &obj, ObjectForceGenerator &fg ) {
     ObjectForceRegistry.applyForceOnObject(obj,fg);
 }
 
 void World::runPhysics(float duration) {
-    std::cout << "got in runPhysics() duration: " << duration << std::endl;
     ObjectForceRegistry.updateForces(duration);
     integrateGlobal(duration);
 }

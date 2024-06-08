@@ -1,0 +1,23 @@
+#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+class ObjectContact {
+
+    public:
+
+        ObjectContact(Object* obj1, Object* obj2) {
+            ContactObject[0] = obj1;
+            ContactObject[1] = obj2;
+        }
+        
+        Object* ContactObject[2];
+
+        float restitution;
+        glm::vec3 contactNormal;
+        void resolve(float duration);
+        float calculateSeperatingVelocity() const;
+    
+    private:
+        void resolveVelocity(float duration);
+        //void resolveInterpenetration(float duration);
+        
+
+};

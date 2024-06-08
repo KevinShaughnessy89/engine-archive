@@ -16,9 +16,9 @@ class ObjectForceRegistry {
 
     public:
         std::vector<ObjectForceRegistration> ForceRegistrations;
-        void applyForceOnObject(Object* object, ObjectForceGenerator* fg);
+        void applyForceOnObject(Object &object, ObjectForceGenerator &fg);
         void updateForces(float duration);
-        void remove(Object* object, ObjectForceGenerator* fg);
+        void remove(Object &object, ObjectForceGenerator* fg);
         void clear();
 };
 

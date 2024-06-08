@@ -1,21 +1,22 @@
 #include "Object.h"
 
-Object::Object(std::string UID, std::string modelFilePath) {
+Object::Object(std::string UID, std::string modelFilePath, int staticFlag, float xInitial, float yInitial, float zInitial) {
     this->UID = UID;
     objectModel = new Model(modelFilePath);
+    this->staticFlag = staticFlag;
+    position = glm::vec3(xInitial, yInitial, zInitial);
     mass = 1.0f;
     inverseMass = 1.0f;
-    setAABB();
     orientation = glm::quat(1.0, 0.0, 0.0, 0.0);
-    modelMatrix = glm::mat4(1.0f);
     inverseInertiaTensor = glm::mat3x3(1.0f);
     inverseInertiaTensorWorld = glm::mat3x3(1.0f);
-    position = glm::vec3(0.0f, 0.0f, 0.0f);
-    linearMove(glm::vec3(0.0f, 0.0f, 2.50f));
     linearDamping = 0.5f;
     forceAcc = glm::vec3(0.0f, 0.0f, 0.0f);
     acceleration = glm::vec3(0.0f, 0.0f, 0.0f);
     velocity = glm::vec3(0.0f, 0.0f, 0.0f);
+    modelMatrix = glm::mat4(1.0f);
+    modelMatrix = glm::translate(modelMatrix, position); // set to initial position
+    setAABB();
 }
 
 void Object::setAABB() {

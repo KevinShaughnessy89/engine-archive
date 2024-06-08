@@ -7,6 +7,7 @@ std::string fragmentPath =  "/home/kevinshaughnessy89/engine/src/rendering/color
 std::string assetsPath = "/home/kevinshaughnessy89/engine/assets/assets.txt";
 Display* _DisplayManager;
 ResourceManager* _ResourceManager;
+World* _WorldManager;
 
 GLuint VBO, VAO;
 
@@ -56,11 +57,13 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   _DisplayManager->loadShader(vertexPath, fragmentPath);
   _DisplayManager->getShader()->use();
 
+  _WorldManager = new World();
+
   _ResourceManager = new ResourceManager(assetsPath);
-  _ResourceManager->buildWorldObjects();
+  _ResourceManager->buildWorldObjects(_WorldManager);
   _ResourceManager->getAssetRegistryInfo();
 
-  _WorldManager.startFrame();
+  _WorldManager->startFrame();
   
   return true;
 }
@@ -75,9 +78,10 @@ void update() {
   auto startFrameTime = Clock::now();
 
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  _WorldManager.runPhysics(lastFrameTime); 
-  _ResourceManager->checkCollision(CameraManager); 
-  _ResourceManager->drawWorldObjects(_DisplayManager->getShader());
+  _WorldManager->applyGravity();
+  _WorldManager->runPhysics(lastFrameTime); 
+  _WorldManager->checkCollision(CameraManager); 
+  _WorldManager->drawWorldObjects(_DisplayManager->getShader());
   CameraManager.pollKeyboardEvents();
   CameraManager.sendMatricesToShader();
 

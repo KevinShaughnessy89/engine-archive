@@ -5,12 +5,10 @@
 #include <iostream>
 #include <ostream>
 
-#define ENABLE_KEYBOARD_DEBUG_VARIABLES
+//#define ENABLE_KEYBOARD_DEBUG_VARIABLES
 
 extern bool keyboardReady;
 extern bool keyboardHeld;
-inline void keyboardReady_true() { keyboardReady = true; }
-inline void keyboardReady_false() { keyboardReady = false; }
 inline void keyboardHeld_true() { keyboardHeld = true; }
 inline void keyboardHeld_false() { keyboardHeld = false; }
 

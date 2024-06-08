@@ -11,7 +11,6 @@ void keyboard_callback(GLFWwindow* window, int key, int scancode, int action, in
         case GLFW_PRESS:
             keyState[key].isPressed = true;
             keyState[key].isReleased = false;
-            keyboardReady_true(); // have to manually set the keyboard for ready/not ready depending on where you are in the program
             keyboardHeld_true();
             break;
         case GLFW_RELEASE:

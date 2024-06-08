@@ -1,9 +1,8 @@
 #ifndef _OBJECTFORCEREGISTRY
 #define _OBJECTFORCEREGISTRY
 
-#include "IOpenGL.h"
-#include "Object.h"
-#include "ObjectForceGenerator.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h"
 #include <vector>
 
 class ObjectForceRegistry {
@@ -18,11 +17,9 @@ class ObjectForceRegistry {
     public:
         std::vector<ObjectForceRegistration> ForceRegistrations;
         void applyForceOnObject(Object* object, ObjectForceGenerator* fg);
-        void updateForces();
+        void updateForces(float duration);
         void remove(Object* object, ObjectForceGenerator* fg);
         void clear();
 };
-
-static ObjectForceRegistry _ObjectForceRegistry;
 
 #endif

@@ -1,9 +1,19 @@
+#ifndef _GRAVITYFORCEGENERATOR
+#define _GRAVITYFORCEGENERATOR
+
 #include "ObjectForceGenerator.h"
 
-class GravityForceGenerator : ObjectForceGenerator {
+class GravityForceGenerator : public ObjectForceGenerator {
 
-    virtual void updateForce(Object* obj, float duration) {
-        float mass = obj->getMass();
-        obj->addForce(mass * 3) // f = ma
-    }
-};
+    public:
+        GravityForceGenerator(glm::vec3 gravity) : gravity(gravity) {}
+
+        glm::vec3 gravity;
+
+        virtual void updateForce(Object* obj, float duration) {
+            float mass = obj->getMass();
+            obj->addForce(mass * gravity);
+        }
+    };
+
+#endif

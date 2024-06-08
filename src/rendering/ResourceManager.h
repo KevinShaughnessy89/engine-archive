@@ -11,7 +11,7 @@
 #include "Model.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
-//#include "/home/kevinshaughnessy89/engine/src/physics/World.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/World.h"
 
 struct Asset {
     std::string UID;

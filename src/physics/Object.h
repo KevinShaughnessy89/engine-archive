@@ -10,11 +10,11 @@
 class Object {
 
 
-    protected:
+    public:
         std::string UID;
         float mass;
         float inverseMass;
-        glm::vec4 position;
+        glm::vec3 position;
         glm::vec3 velocity;
         glm::vec3 acceleration;
         glm::vec3 angularAcceleration;
@@ -33,12 +33,13 @@ class Object {
         void setAABB();
 
     public:
+        void speak() { std::cout << "in object " << UID << std::endl; }
         Object(std::string UID, std::string modelFilePath);
         float calculateMass();
         void setMass(float mass) {this->mass = mass; this->inverseMass = 1 / mass;}
         float getMass() { return mass; }
         void setInverseMass(float inverseMass) {this->inverseMass = inverseMass;}
-        glm::vec4 getPosition() { return position; }
+        glm::vec3 getPosition() { return position; }
         void integrate(float duration);
         void Draw(ShaderProgram &shader);
         void clearForceAccumulators();

@@ -49,13 +49,14 @@ void ResourceManager::buildWorldObjects() {
         if (i->assetType == "model") {
             Object *newObject = new Object(i->UID, i->filePath);
             objectLibrary.push_back(newObject);
-            //_WorldManager->addObject(newObject);
+            _WorldManager.addObject(newObject);
         }
     }
 }
 
 void ResourceManager::drawWorldObjects(ShaderProgram* shader) {
     for (auto i = objectLibrary.begin(); i != objectLibrary.end(); i++) {
+        std::cout << "drawing object... " << (*i)->UID << std::endl;
         (*i)->Draw(*shader);
     }
 }
@@ -64,8 +65,8 @@ void ResourceManager::drawWorldObjects(ShaderProgram* shader) {
 void ResourceManager::checkCollision(Camera& camera) {
     for (auto i = objectLibrary.begin(); i != objectLibrary.end(); i++) {
         if (TestAABBAABB(camera.getCameraAABB(), (*i)->getObjectAABB()) == 1) {
-            camera.setCameraSpeed(0.0f);
-            std::cout << "Collision Detected!" << std::endl;
+            // implement change to acceleration that cancels out forward movement
+            //std::cout << "Collision Detected!" << std::endl;
         }
     }
 }

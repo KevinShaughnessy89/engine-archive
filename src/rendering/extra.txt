@@ -144,6 +144,34 @@ void Camera::insertCallbackFunction(int key, void(Camera::*function)()) {
     cameraKeyBindings.insert(key, [this, function]() {(this->*function)(); });
 }
 
+
+void Camera::linearAccelerationDown() {
+    if (cameraAcceleration.z < ACCELERATION_MAX) {
+        //std:: cout << "is camera acceleratio greater than max: " << (cameraAcceleration.z <= ACCELERATION_MAX) << std::endl;
+        cameraAcceleration.z += ACCELERATION_SPEED;
+        updateMovementVectors();
+    }
+}
+
+void Camera::linearAccelerationRight() {
+        cameraAcceleration.x += ACCELERATION_SPEED;
+        updateMovementVectors();
+    }
+
+void Camera::linearAccelerationUp() {
+    if (cameraAcceleration.z > -ACCELERATION_MAX) {
+        cameraAcceleration.z += -ACCELERATION_SPEED;
+        updateMovementVectors();
+    }
+}
+
+void Camera::linearAccelerationLeft() {
+    if (cameraAcceleration.x > -ACCELERATION_MAX) {
+        cameraAcceleration.x += -ACCELERATION_SPEED;
+        updateMovementVectors();
+    }
+}
+
 void Camera::setcameraKeyBindings() {
   insertCallbackFunction(GLFW_KEY_W, &Camera::linearAccelerationUp);
   insertCallbackFunction(GLFW_KEY_A, &Camera::linearAccelerationLeft);

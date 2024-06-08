@@ -3,14 +3,19 @@
 Object::Object(std::string UID, std::string modelFilePath) {
     this->UID = UID;
     objectModel = new Model(modelFilePath);
+    mass = 1.0f;
+    inverseMass = 1.0f;
     setAABB();
     orientation = glm::quat(1.0, 0.0, 0.0, 0.0);
     modelMatrix = glm::mat4(1.0f);
     inverseInertiaTensor = glm::mat3x3(1.0f);
     inverseInertiaTensorWorld = glm::mat3x3(1.0f);
-    position = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
-    linearMove(glm::vec3(0.0f, 0.0f, -2.50f));
+    position = glm::vec3(0.0f, 0.0f, 0.0f);
+    linearMove(glm::vec3(0.0f, 0.0f, 2.50f));
     linearDamping = 0.5f;
+    forceAcc = glm::vec3(0.0f, 0.0f, 0.0f);
+    acceleration = glm::vec3(0.0f, 0.0f, 0.0f);
+    velocity = glm::vec3(0.0f, 0.0f, 0.0f);
 }
 
 void Object::setAABB() {
@@ -60,7 +65,6 @@ void Object::addForceAtPoint(const glm::vec3 &force, const glm::vec4 &point) {
 
 void Object::linearMove(glm::vec3 target) {
     modelMatrix = glm::translate(modelMatrix, target);
-    position = modelMatrix * position;
 }
 
 void Object::rotate(float degrees, glm::vec3 axis) {
@@ -78,42 +82,46 @@ void Object::calculateDerivedData() {
 
 
 void Object::clearForceAccumulators() {
-    forceAcc = glm::vec3(1.0f);
-    torqueAcc = glm::vec3(1.0f);
+    forceAcc = glm::vec3(0.0f);
+    torqueAcc = glm::vec3(0.0f);
 }
 
 void Object::integrate(float duration) {
+    std::cout << "Got in integrate\n";
     // Calculate linear acceleration from force inputs.
     glm::vec3 lastFrameAcceleration = acceleration;
     lastFrameAcceleration += forceAcc * inverseMass;
 
     // Calculate angular acceleration from torque inputs.
-    glm::vec3 lastFrameAngularAcceleration = angularAcceleration;
-    angularAcceleration += torqueAcc * inverseInertiaTensor;
+    //glm::vec3 lastFrameAngularAcceleration = angularAcceleration;
+    //angularAcceleration += torqueAcc * inverseInertiaTensor;
     
     // Adjust velocities.
     // Update linear velocity from both acceleration and impulse.
     velocity += lastFrameAcceleration * duration;
     // Update angular velocity from both acceleration and impulse.
-    angularVelocity += angularAcceleration * duration;
+    //angularVelocity += angularAcceleration * duration;
     
     // Impose drag.
     velocity *= pow(linearDamping, duration);
-    angularVelocity *= pow(angularDamping, duration);
+    std::cout << "velocity: " << glm::to_string(velocity);
+    //angularVelocity *= pow(angularDamping, duration);
     
     // Adjust positions.
     // Update linear position.
-    glm::vec4 temp(velocity, 0);
-    position += temp * duration;
+    position += velocity * duration;
+    
+    modelMatrix = glm::translate(modelMatrix, position);
+
     // Update angular position.
-    orientation.x += angularVelocity.x * duration;
-    orientation.y += angularVelocity.y * duration;
-    orientation.z += angularVelocity.z * duration;
+    //orientation.x += angularVelocity.x * duration;
+    //orientation.y += angularVelocity.y * duration;
+    //orientation.z += angularVelocity.z * duration;
 
     
     // Normalize the orientation, and update the matrices with the new
     // position and orientation.
-    calculateDerivedData();
+    //calculateDerivedData();
     
     // Clear accumulators.
     clearForceAccumulators();

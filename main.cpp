@@ -3,6 +3,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Display.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/World.h"
 
 const long MS_PER_TICK = 1000 / 60;
 
@@ -26,6 +27,7 @@ int main( int argc, char** argv ) {
 
   // EVENT LOOP
   while (!glfwWindowShouldClose(window)) {
+      _WorldManager->applyForceOnObject()
       update();
       render(window);
       glfwPollEvents();

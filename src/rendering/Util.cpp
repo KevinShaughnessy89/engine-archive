@@ -7,7 +7,6 @@ std::string fragmentPath =  "/home/kevinshaughnessy89/engine/src/rendering/color
 std::string assetsPath = "/home/kevinshaughnessy89/engine/assets/assets.txt";
 Display* _DisplayManager;
 ResourceManager* _ResourceManager;
-//World* _WorldManager;
 
 GLuint VBO, VAO;
 
@@ -56,14 +55,12 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   _DisplayManager = new Display();
   _DisplayManager->loadShader(vertexPath, fragmentPath);
   _DisplayManager->getShader()->use();
-    
- // _WorldManager = new World(); // must be instantiated before _ResourceManager
 
   _ResourceManager = new ResourceManager(assetsPath);
   _ResourceManager->buildWorldObjects();
   _ResourceManager->getAssetRegistryInfo();
 
- // _WorldManager->startFrame();
+  _WorldManager.startFrame();
   
   return true;
 }
@@ -77,9 +74,10 @@ void update() {
 
   auto startFrameTime = Clock::now();
 
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);   
-  _ResourceManager->drawWorldObjects(_DisplayManager->getShader());
+  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+  _WorldManager.runPhysics(lastFrameTime); 
   _ResourceManager->checkCollision(CameraManager); 
+  _ResourceManager->drawWorldObjects(_DisplayManager->getShader());
   CameraManager.pollKeyboardEvents();
   CameraManager.sendMatricesToShader();
 
@@ -88,7 +86,6 @@ void update() {
   lastFrameTime = (float)frameDuration.count();
   CameraManager.setLastFrameTime(lastFrameTime);
 }
-
 
 void render(GLFWwindow* window) {  
   glfwSwapBuffers(window);
@@ -134,7 +131,6 @@ void mouse_callback(GLFWwindow*, double xposIn, double yposIn) {
 
     // update Front, Right and Up Vectors using the updated Euler angles
     CameraManager.updateOrientationVectors();
-    CameraManager.recalculateViewMatrix();
 }
 
 #define glCheckError() glCheckError_(__FILE__, __LINE__)

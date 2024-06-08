@@ -1,11 +1,12 @@
 #ifndef _OBJECTFORCEGENERATOR
 #define _OBJECTFORCEGENERATOR
 
-#include "IOpenGL.h"
-#include "Object.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 
 class ObjectForceGenerator {
     public:
+        ObjectForceGenerator() {}
         virtual void updateForce( Object* object, float duration) = 0;
 };
 

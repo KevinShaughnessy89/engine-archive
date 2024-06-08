@@ -7,6 +7,7 @@
 #include <unordered_set>
 #include <functional>
 #include <unordered_map>
+#include <cmath>
 
 #define ENABLE_CAMERA_DEBUG_VARIABLES
 
@@ -19,8 +20,12 @@ enum Direction {
     RIGHT
 };
 
-const float ACCELERATION_SPEED = 0.00002f;
-const float ACCELERATION_MAX = 0.001f;
+const float positionTimeStep = 0.1f;
+const float velocityTimeStep = 0.05f;
+const float ACCELERATION_SPEED = 0.05f; // 
+const float ACCELERATION_MAX = 0.6f; //  0.1 far too low 1.0 far too high 0.5 was far too slow 0.8 way too fast
+const float linearDamping = 0.01;
+const float velocityMax = 0.2f;
 
 class Camera {
 std::unordered_map<int, std::function<void()>> cameraKeyBindings;
@@ -29,7 +34,6 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         ~Camera();
         void insertCallbackFunction(int key, void(Camera::*function)());
         void setcameraKeyBindings();
-        void Tick();
         glm::vec3 cameraPOS;
         glm::vec3 cameraTarget;
         glm::vec3 cameraDirection;
@@ -50,11 +54,16 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         float yaw;
         float pitch;
         float mouseSensitivity;
-        float linearDamping;
 
         AABB cameraAABB;
         void updateCameraAABB();
         AABB getCameraAABB() { return cameraAABB; }
+        void moveBackward();
+        void moveForward();
+        void moveLeft();
+        void moveRight();
+        glm::vec3 getForwardVector();
+
         void linearAccelerationUp();
         void linearAccelerationDown();
         void linearAccelerationRight();
@@ -70,7 +79,7 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         void setAcceleration(glm::vec3 value) { cameraAcceleration = value; }
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();
-        void zeroAcceleration(Direction diretion);
+        void zeroAcceleration();
         //void linearAcceleration(Direction direction);
         void pollKeyboardEvents();
         void recalculateViewMatrix();
@@ -95,6 +104,14 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
 
         glm::vec3 getCameraPOS() {
             return cameraPOS;
+        }
+
+        glm::vec3 getAcceleration() {
+            return cameraAcceleration;
+        }
+
+        glm::vec3 getVelocity() {
+            return cameraVelocity;
         }
 
         int getViewLoc() {

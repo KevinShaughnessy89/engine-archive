@@ -20,8 +20,10 @@ Asset ResourceManager::addAsset(std::string assetFileLine) {
             if (paramNum == 3) {
                 if (token.compare("static") == 0) {
                     asset.staticFlag = 1;
+                    std::cout << "static flag set for 1 for " << asset.UID << "\n";
                 } else if (token.compare("dynamic") == 0) {
                     asset.staticFlag = 0;
+                    std::cout << "static flag set for 0 for " << asset.UID << "\n";
                 } else std::cout << "Error, bad static flag" << std::endl;
             }
             if (paramNum == 4)

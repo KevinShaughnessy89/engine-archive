@@ -6,11 +6,13 @@ class ObjectContact {
         ObjectContact(Object* obj1, Object* obj2) {
             ContactObject[0] = obj1;
             ContactObject[1] = obj2;
+
+            contactNormal = -glm::normalize(obj1->getVelocity() - obj2->getVelocity());
         }
         
         Object* ContactObject[2];
 
-        float restitution;
+        float restitution = 1;
         glm::vec3 contactNormal;
         void resolve(float duration);
         float calculateSeperatingVelocity() const;

@@ -20,10 +20,10 @@ class World{
         GravityForceGenerator Gravity;
         
         World() {}
-    
         std::vector<Object> ObjectRegistry;
         ObjectForceRegistry ObjectForceRegistry;
-        void checkCollision(Camera& camera);
+        void checkCollisionCamera(Camera& camera);
+        void checkCollisionObjects(float duration);
         void printObjectLibrary();
         void applyGravity();
         void drawWorldObjects(ShaderProgram* shader);

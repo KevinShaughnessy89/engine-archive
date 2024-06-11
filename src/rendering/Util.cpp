@@ -2,9 +2,9 @@
 
 using Clock = std::chrono::high_resolution_clock;
 
-std::string vertexPath = "/home/kevinshaughnessy89/engine/src/rendering/glPosition.vertex";
-std::string fragmentPath =  "/home/kevinshaughnessy89/engine/src/rendering/color.fragment";
-std::string assetsPath = "/home/kevinshaughnessy89/engine/assets/assets.txt";
+std::string vertexPath   = "/home/kevinshaughnessy89/engine/src/rendering/glPosition.vertex";
+std::string fragmentPath = "/home/kevinshaughnessy89/engine/src/rendering/color.fragment";
+std::string assetsPath   = "/home/kevinshaughnessy89/engine/assets/assets.txt";
 Display* _DisplayManager;
 ResourceManager* _ResourceManager;
 World* _WorldManager;
@@ -12,32 +12,32 @@ World* _WorldManager;
 GLuint VBO, VAO;
 
 // Global variables
-float lastFrameTime = 0;  
-bool firstMouse = true;
+float lastFrameTime = 0; // zero on pass through first frame, affects things
+bool  firstMouse    = true;
 
 // mouse input variables
-float lastX = SCREEN_WIDTH / 2;
-float lastY = SCREEN_HEIGHT / 2;
+float lastX         = SCREEN_WIDTH / 2;
+float lastY         = SCREEN_HEIGHT / 2;
 float movementSpeed = 2;
 
 bool initGL(int argc, char **argv, GLFWwindow* &window) {
 
   if (!glfwInit()) {
-    std::cout <<"Error initializing glfw...\n";
+    std:: cout <<"Error initializing glfw...\n";
   }
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
   window = glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "engine", NULL, NULL);
   if (window == NULL) {
-      std::cout << "Failed to create GLFW window" << std::endl;
+      std:: cout << "Failed to create GLFW window" << std:: endl;
       glfwTerminate();
       return -1;
   }
   glfwMakeContextCurrent(window);
 
-  glewExperimental = GL_TRUE; 
-  GLenum glewError = glewInit();
+  glewExperimental = GL_TRUE;
+  GLenum glewError        = glewInit();
   if (glewError != GLEW_OK) {
     printf("Error initializing GLEW! %s\n", glewGetErrorString(glewError));
     return false;
@@ -51,7 +51,7 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   glClearColor(0.f, 0.f, 0.f, 1.f);
 
   glEnable(GL_DEPTH_TEST);
-  std::cout << glGetString(GL_VERSION) << std::endl;
+  std:: cout << glGetString(GL_VERSION) << std:: endl;
 
   _DisplayManager = new Display();
   _DisplayManager->loadShader(vertexPath, fragmentPath);
@@ -62,8 +62,6 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   _ResourceManager = new ResourceManager(assetsPath);
   _ResourceManager->buildWorldObjects(_WorldManager);
   _ResourceManager->getAssetRegistryInfo();
-
-  _WorldManager->startFrame();
   
   return true;
 }
@@ -78,16 +76,15 @@ void update() {
   auto startFrameTime = Clock::now();
 
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  _WorldManager->applyGravity();
   _WorldManager->runPhysics(lastFrameTime); 
-  _WorldManager->checkCollision(CameraManager); 
+  //_WorldManager->checkCollisionCamera(CameraManager);
   _WorldManager->drawWorldObjects(_DisplayManager->getShader());
   CameraManager.pollKeyboardEvents();
   CameraManager.sendMatricesToShader();
 
-  auto endFrameTime = Clock::now();
+  auto endFrameTime  = Clock::now();
   auto frameDuration = std::chrono::duration_cast<std::chrono::milliseconds>(endFrameTime - startFrameTime);
-  lastFrameTime = (float)frameDuration.count();
+  lastFrameTime = (float)frameDuration.count() / 1e3;
   CameraManager.setLastFrameTime(lastFrameTime);
 }
 
@@ -110,8 +107,8 @@ void mouse_callback(GLFWwindow*, double xposIn, double yposIn) {
     float ypos = static_cast<float>(yposIn);
     
     if (firstMouse == true) {
-        lastX = xpos;
-        lastY = ypos;
+        lastX      = xpos;
+        lastY      = ypos;
         firstMouse = false;
     }
 
@@ -142,7 +139,7 @@ GLenum glCheckError_(const char *file, int line) {
     GLenum errorCode;
     while ((errorCode = glGetError()) != GL_NO_ERROR)
     {
-        std::string error;
+        std:: string error;
         switch (errorCode)
         {
             case GL_INVALID_ENUM:                  error = "INVALID_ENUM"; break;
@@ -153,7 +150,7 @@ GLenum glCheckError_(const char *file, int line) {
             case GL_OUT_OF_MEMORY:                 error = "OUT_OF_MEMORY"; break;
             case GL_INVALID_FRAMEBUFFER_OPERATION: error = "INVALID_FRAMEBUFFER_OPERATION"; break;
         }
-        std::cout << error << " | " << file << " (" << line << ")" << std::endl;
+        std:: cout << error << " | " << file << " (" << line << ")" << std:: endl;
     }
     return errorCode;
 }

@@ -5,30 +5,43 @@ void ObjectContact::resolve(float duration) {
     //resolveInterpenetration(duration);
 }
 
-void ObjectContact::calculateSeperatingVelocity() const {
+float ObjectContact::calculateSeperatingVelocity() const {
     glm::vec3 relativeVelocity = ContactObject[0]->getVelocity();
-    if (ContactObject[1]) relativeVelocity -= ContactObject[1]->getVelocity()
-    return relativeVelocity * contactNormal;
+    if (ContactObject[1]) relativeVelocity -= ContactObject[1]->getVelocity();
+    return glm::dot(relativeVelocity, contactNormal);
 }
 
 void ObjectContact::resolveVelocity(float duration) {
-    float seperatingVelocity = calculateSeperatingVelocity()
+    float seperatingVelocity = calculateSeperatingVelocity();
+    std::cout << "seperatingVelocity: " << seperatingVelocity << std::endl;
+    std::cout << "contactNormal: " << glm::to_string(contactNormal) << std::endl;
 
-    if (seperatingVelocity < 0) {// check if anything needs to be done (they are moving closer together)
-        float newSeperatingVelocity = seperatingVelocity * restitution;
+    if (seperatingVelocity < 0) { // check if anything needs to be done (they are moving closer together)
+        float newSeperatingVelocity = -seperatingVelocity * restitution;
         float deltaVelocity = newSeperatingVelocity - seperatingVelocity;
 
-        // apply change in velocity proprortional to objects mass
         float totalInverseMass = ContactObject[0]->getInverseMass();
         if (ContactObject[1]) totalInverseMass += ContactObject[1]->getInverseMass();
 
-        if totalInverseMass <= 0) return
+        if (totalInverseMass <= 0) return;
 
         float impulse = deltaVelocity / totalInverseMass;
         glm::vec3 impulsePerInverseMass = contactNormal * impulse;
-        ContactObject[0]->setVelocity(ContactObject[0]->getVelocity() + impulsePerInverseMass * ContactObject[0]->getInverseMass());
-        if (ContactObject[1]) {
-            ContactObject[1]->setVelocity(ContactObject[1]->getVelocity() + impulsePerInverseMass * -ContactObject[1]->getInverseMass());
-        }
+        glm::vec3 collisionForce_0 = (impulsePerInverseMass * ContactObject[0]->getInverseMass()) / duration;
+        glm::vec3 collisionForce_1 = (impulsePerInverseMass * ContactObject[1]->getInverseMass()) / duration;
+        
+        glm::vec3 accForce_0 = ContactObject[0]->getForceAcc();
+        glm::vec3 accForce_1 = ContactObject[1]->getForceAcc();
+
+        accForce_0 = (glm::dot(accForce_0, contactNormal) / glm::length(contactNormal)) * contactNormal;
+        accForce_1 = (glm::dot(accForce_1, contactNormal) / glm::length(contactNormal)) * contactNormal;
+        
+        ContactObject[0]->addForce(collisionForce_0);
+        ContactObject[0]->addForce(-accForce_0);
+        ContactObject[1]->addForce(collisionForce_1);
+        ContactObject[1]->addForce(-accForce_1);
+
+        //std::cout << "ContactObject[0] new velocity: " << glm::to_string(ContactObject[0]->getVelocity()) << std::endl;
+        //std::cout << "ContactObject[1] new velocity: " << glm::to_string(ContactObject[1]->getVelocity()) << std::endl;
     }
 }

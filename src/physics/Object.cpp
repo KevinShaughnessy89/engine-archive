@@ -1,16 +1,22 @@
 #include "Object.h"
+#include <unordered_set>
 
 Object::Object(std::string UID, std::string modelFilePath, int staticFlag, float xInitial, float yInitial, float zInitial) {
     this->UID = UID;
     objectModel = new Model(modelFilePath);
     this->staticFlag = staticFlag;
     position = glm::vec3(xInitial, yInitial, zInitial);
-    mass = 1.0f;
-    inverseMass = 1.0f;
+    
+    if (staticFlag == 1) {
+        inverseMass = 0;
+    } else {
+        (inverseMass = 1.0f);
+    }
+    
     orientation = glm::quat(1.0, 0.0, 0.0, 0.0);
     inverseInertiaTensor = glm::mat3x3(1.0f);
     inverseInertiaTensorWorld = glm::mat3x3(1.0f);
-    linearDamping = 0.5f;
+    linearDamping = 0.75f;
     forceAcc = glm::vec3(0.0f, 0.0f, 0.0f);
     acceleration = glm::vec3(0.0f, 0.0f, 0.0f);
     velocity = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -38,7 +44,7 @@ void Object::setAABB() {
 
     // Calculate half-width extents using the range
     float r[] = { rangeX / 2.0f, rangeY / 2.0f, rangeZ / 2.0f };
-
+    center += position;
     aabb.center = center;
     for (int i = 0; i < 3; ++i) {
         aabb.r[i] = r[i];
@@ -79,17 +85,12 @@ void Object::calculateDerivedData() {
     //transformInertiaTensor(inverseInertiaTensorWorld, orientation, inverseInertiaTensor, transformMatrix );
 }
 
-
-
-
-void Object::clearForceAccumulators() {
-    forceAcc = glm::vec3(0.0f);
-    torqueAcc = glm::vec3(0.0f);
-}
-
+std::unordered_set<std:: string> outputHistoryObj_;
 void Object::integrate(float duration) {
-    std::cout << "Got in integrate\n";
     // Calculate linear acceleration from force inputs.
+
+    if (inverseMass == 0) return;
+    
     glm::vec3 lastFrameAcceleration = acceleration;
     lastFrameAcceleration += forceAcc * inverseMass;
 
@@ -105,14 +106,20 @@ void Object::integrate(float duration) {
     
     // Impose drag.
     velocity *= pow(linearDamping, duration);
-    std::cout << "velocity: " << glm::to_string(velocity);
     //angularVelocity *= pow(angularDamping, duration);
     
     // Adjust positions.
     // Update linear position.
-    position += velocity * duration;
-    
-    modelMatrix = glm::translate(modelMatrix, position);
+    glm::vec3 deltaPosition = velocity * duration;
+    std::string output = "position of " + UID + ": " + glm::to_string(position) + "\nvelocity of " + 
+    UID + ": " + glm::to_string(velocity) + "\nforceAcc: " + glm::to_string(forceAcc) + "\nduration: " + std::to_string(duration) + "\n";
+    if (outputHistoryObj_.count(output) == 0 && staticFlag == 0) {
+        std:: cout << output << std:: endl;
+        outputHistoryObj_.insert(output);
+    }
+    modelMatrix = glm::translate(modelMatrix, deltaPosition);
+    position += deltaPosition;
+    aabb.center += deltaPosition;
 
     // Update angular position.
     //orientation.x += angularVelocity.x * duration;
@@ -125,7 +132,7 @@ void Object::integrate(float duration) {
     //calculateDerivedData();
     
     // Clear accumulators.
-    clearForceAccumulators();
+    forceAcc = glm::vec3(0.0f);
 }
 
 void Object::Draw(ShaderProgram &shader) {

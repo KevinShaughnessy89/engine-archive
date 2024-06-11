@@ -15,9 +15,10 @@ struct OBB {
 struct AABB {
     glm::vec3 center;
     float r[3]; // halfwidth extents rx ry rz
+    
 };
 
-int TestAABBAABB(AABB a, AABB b);
+int isColliding(AABB a, AABB b);
 
 /*
 void ClosestPtPointOBB(glm::vec3 p, OBB b, glm::vec3 &q);

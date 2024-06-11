@@ -12,7 +12,6 @@ class Object {
 
     public:
         std::string UID;
-        float mass;
         float inverseMass;
         glm::vec3 position;
         glm::vec3 velocity;
@@ -36,17 +35,18 @@ class Object {
 
     public:
         void speak() { std::cout << "in object " << UID << std::endl; }
+        void printAABB() {
+            std::cout << "c, r1, r2, r3" << glm::to_string(aabb.center) << " " << aabb.r[0] << " " << aabb.r[1] << " " << aabb.r[2] << "\n";
+        }
         Object(std::string UID, std::string modelFilePath, int staticFlag, float xInitial, float yInitial, float zInitial);
         float calculateMass();
-        void setMass(float mass) {this->mass = mass; this->inverseMass = 1 / mass;}
-        float getMass() { return mass; }
         void setInverseMass(float inverseMass) {this->inverseMass = inverseMass;}
         glm::vec3 getPosition() { return position; }
         void integrate(float duration);
         void Draw(ShaderProgram &shader);
-        void clearForceAccumulators();
         void updatePositionInShader();
         void addForce(glm::vec3 force) {forceAcc += force;}
+        glm::vec3 getForceAcc() { return forceAcc; }
         void calculateDerivedData();
         void setInverseInertiaTensor(glm::mat3x3 inertiaTensor);
         void addForceAtPoint(const glm::vec3 &force, const glm::vec4 &point);
@@ -58,6 +58,7 @@ class Object {
         AABB getObjectAABB() { return aabb; }
 
         glm::vec3 getVelocity() { return velocity; }
+        void setVelocity(glm::vec3 velocity) { this->velocity = glm::vec3(velocity); }
         float getInverseMass() { return inverseMass; }
 };
 

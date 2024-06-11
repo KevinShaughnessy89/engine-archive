@@ -8,9 +8,13 @@ void ObjectForceRegistry::applyForceOnObject( Object &obj, ObjectForceGenerator 
 }
 
 void ObjectForceRegistry::updateForces(float duration) {
-    std::cout << "got into updateForces duration: " << duration << std::endl;
-    for (auto i = ForceRegistrations.begin(); i != ForceRegistrations.end(); i++) {
-        i->obj->speak();
-        i->fg->updateForce(i->obj, duration);
-    }
+  // Use a separate iterator for removal
+  auto it = ForceRegistrations.begin();
+  while (it != ForceRegistrations.end()) {
+        it->fg->updateForce(it->obj, duration);
+        // Erase the element after processing it (it won't point to the removed element)
+        ForceRegistrations.erase(it);
+        // Increment the iterator *before* checking the end condition again
+        it = ForceRegistrations.begin();  // Start from the beginning each time
+  }
 }

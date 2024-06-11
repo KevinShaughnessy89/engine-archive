@@ -27,33 +27,33 @@ void Camera::pollKeyboardEvents() {
     }
 }
 
-Camera::~Camera() {}
-Camera::Camera() {
-    cameraPOS = glm::vec3(0.0f, 0.0f, 3.0f);
-    cameraTarget = glm::vec3(0.0f, 0.0f, 0.0f);
-    cameraDirection = glm::normalize(cameraPOS - cameraTarget);
-    cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
-    worldUp = glm::vec3(0.0f, 1.0f, 0.0f);
-    cameraRight = glm::normalize(glm::cross(worldUp, cameraDirection));
-    cameraUp = glm::cross(cameraDirection, cameraRight);
-    cameraVelocity = glm::vec3(0.0f, 0.0f, 0.0f);
+Camera:: ~Camera() {}
+Camera:: Camera() {
+    cameraPOS          = glm::vec3(0.0f, 0.0f, 3.0f);
+    cameraTarget       = glm::vec3(0.0f, 0.0f, 0.0f);
+    cameraDirection    = glm::normalize(cameraPOS - cameraTarget);
+    cameraFront        = glm::vec3(0.0f, 0.0f, -1.0f);
+    worldUp            = glm::vec3(0.0f, 1.0f, 0.0f);
+    cameraRight        = glm::normalize(glm::cross(worldUp, cameraDirection));
+    cameraUp           = glm::cross(cameraDirection, cameraRight);
+    cameraVelocity     = glm::vec3(0.0f, 0.0f, 0.0f);
     cameraAcceleration = glm::vec3(0.0f, 0.0f, 0.0f);
-    yaw = 0.0f;
-    pitch = 0.0f;
-    mouseSensitivity = 1.0f;
+    yaw                = 0.0f;
+    pitch              = 0.0f;
+    mouseSensitivity   = 1.0f;
     // Initial camera location
-    glm::mat4 view = glm::mat4(1.0f);
-    viewMatrix = glm::translate( view, glm::vec3(0.0f, 0.0f, -3.0f) );
+    glm::mat4 view  = glm::mat4(1.0f);
+         viewMatrix = glm::translate( view, glm::vec3(0.0f, 0.0f, -3.0f) );
 
-    glm::mat4 projection = glm::mat4(1.0f);
-    projectionMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
+    glm::mat4 projection  = glm::mat4(1.0f);
+         projectionMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
     updateCameraAABB();
     setcameraKeyBindings();
 }
 
 void Camera::updateCameraAABB() {
-    cameraAABB.center = glm::vec3(cameraPOS);
-    float rad[3] = { 1.0f, 1.0f, 1.0f };
+          cameraAABB.center = glm::vec3(cameraPOS);
+    float rad[3]            = { 1.0f, 1.0f, 1.0f };
     for (int i = 0; i < 3; ++i) {
         cameraAABB.r[i] = rad[i];
     } 
@@ -82,7 +82,7 @@ void Camera::updateMovementVectors() {
 }
 
 glm::vec3 Camera::getForwardVector() {
-        glm::vec3 front;
+        glm:: vec3 front;
         front.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
         front.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
         front.y = sin(glm::radians(pitch));
@@ -90,40 +90,40 @@ glm::vec3 Camera::getForwardVector() {
 }
 
 void Camera::updateOrientationVectors() {
-        glm::vec3 front = getForwardVector();
-        cameraFront = glm::normalize(front);
-        cameraRight = glm::normalize(glm::cross(cameraFront, worldUp));  // normalize the vectors, because their length gets closer to 0 the more you look up or down which results in slower movement.
-        cameraUp    = glm::normalize(glm::cross(cameraRight, cameraFront));
+        glm::vec3 front  = getForwardVector();
+             cameraFront = glm::normalize(front);
+             cameraRight = glm::normalize(glm::cross(cameraFront, worldUp));      // normalize the vectors, because their length gets closer to 0 the more you look up or down which results in slower movement.
+             cameraUp    = glm::normalize(glm::cross(cameraRight, cameraFront));
         recalculateViewMatrix();
 }
 
 void Camera::moveForward() {
-    glm::vec3 front = getForwardVector();
-    glm::vec3 unitForward = glm::normalize(front);
-    cameraAcceleration += unitForward * ACCELERATION_SPEED;
+    glm::vec3 front          = getForwardVector();
+    glm::vec3 unitForward    = glm::normalize(front);
+    cameraAcceleration      += unitForward * ACCELERATION_SPEED;
     updateMovementVectors();
 }
 
 void Camera::moveBackward() {
-    glm::vec3 front = getForwardVector();
-    glm::vec3 unitForward = glm::normalize(front);
-    cameraAcceleration += unitForward * -ACCELERATION_SPEED;
+    glm::vec3 front          = getForwardVector();
+    glm::vec3 unitForward    = glm::normalize(front);
+         cameraAcceleration += unitForward * -ACCELERATION_SPEED;
     updateMovementVectors();
 }
 
 void Camera::moveRight() {
-    glm::vec3 front = getForwardVector();
-    glm::vec3 cross = glm::cross(front, cameraUp);
-    glm::vec3 unitCross = glm::normalize(cross);
-    cameraAcceleration += unitCross * ACCELERATION_SPEED;
+    glm::vec3 front          = getForwardVector();
+    glm::vec3 cross          = glm::cross(front, cameraUp);
+    glm::vec3 unitCross      = glm::normalize(cross);
+         cameraAcceleration += unitCross * ACCELERATION_SPEED;
     updateMovementVectors();
 }
 
 void Camera::moveLeft() {
-    glm::vec3 front = getForwardVector();
-    glm::vec3 cross = glm::cross(front, cameraUp);
-    glm::vec3 unitCross = glm::normalize(cross);
-    cameraAcceleration += unitCross * -ACCELERATION_SPEED;
+    glm::vec3 front          = getForwardVector();
+    glm::vec3 cross          = glm::cross(front, cameraUp);
+    glm::vec3 unitCross      = glm::normalize(cross);
+         cameraAcceleration += unitCross * -ACCELERATION_SPEED;
     updateMovementVectors();
 }
 
@@ -144,15 +144,15 @@ void Camera::sendMatricesToShader() {
     glUniformMatrix4fv( getProjectionLoc(), 1, GL_FALSE, glm::value_ptr(this->projectionMatrix));
 }
 
-std::unordered_set<std::string> outputHistory_;
-void Camera::DEBUGVARIABLES_CAMERA() {
-    std::string output = "cameraFront: " + glm::to_string(cameraFront) + "\n" +
-    "cameraPOS: " + glm::to_string(cameraPOS) + "\n" +
-    "cameraVelocity: " + glm::to_string(cameraVelocity) + "\n" +
+std:: unordered_set<std:: string> outputHistory_;
+void Camera:: DEBUGVARIABLES_CAMERA() {
+                          std::string output = "cameraFront: " + glm:: to_string(cameraFront) + "\n" +
+    "cameraPOS: "         + glm::to_string(cameraPOS) + "\n" +
+    "cameraVelocity: "    + glm::to_string(cameraVelocity) + "\n" +
     "cameraAcceleration " + glm::to_string(cameraAcceleration);
 
     if (outputHistory_.count(output) == 0) {
-        std::cout << output << std::endl;
+        std:: cout << output << std:: endl;
         outputHistory_.insert(output);
     }
 }

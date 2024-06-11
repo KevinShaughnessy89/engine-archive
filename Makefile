@@ -11,7 +11,10 @@ OBJS = $(srcPath)Gameloop.cpp $(renderPath)ResourceManager.cpp $(renderPath)Came
 		$(renderPath)stbi_define.cpp $(physicsPath)Object.cpp $(collisionPath)BoundingBox.cpp \
 		$(srcPath)KeyHandling.cpp \
 		$(physicsPath)World.cpp $(physicsPath)ObjectForceRegistry.cpp $(physicsPath)GravityForceGenerator.h \
-		$(physicsPath)ObjectForceGenerator.h
+		$(physicsPath)ObjectForceGenerator.h $(collisionPath)ObjectContact.cpp
+
+
+MAKEFLAGS +=
 
 #CC specifies which compiler we're using
 CC = g++
@@ -27,6 +30,9 @@ LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp -g
 OBJ_NAME = engine
 
 #This is the target that compiles our executable
-
 all : $(OBJS)
 	$(CC) $(OBJS) $(COMPILER_FLAGS) $(LINKER_FLAGS) -o $(OBJ_NAME)
+
+done : all
+	play ~/Downloads/arrow_x.wav
+.PHONY: done

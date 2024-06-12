@@ -85,7 +85,6 @@ void update() {
   auto endFrameTime  = Clock::now();
   auto frameDuration = std::chrono::duration_cast<std::chrono::milliseconds>(endFrameTime - startFrameTime);
   lastFrameTime = (float)frameDuration.count() / 1e3;
-  CameraManager.setLastFrameTime(lastFrameTime);
 }
 
 void render(GLFWwindow* window) {  
@@ -118,20 +117,14 @@ void mouse_callback(GLFWwindow*, double xposIn, double yposIn) {
     lastX = xpos;
     lastY = ypos;
 
-    xoffset *= CameraManager.getMouseSensitivity();
-    yoffset *= CameraManager.getMouseSensitivity();
+    // xoffset *= CameraManager.getMouseSensitivity();
+    // yoffset *= CameraManager.getMouseSensitivity();
 
-    CameraManager.setYaw(CameraManager.getYaw() + xoffset);
-    CameraManager.setPitch(CameraManager.getPitch() + yoffset);
-
-    // make sure that when pitch is out of bounds, screen doesn't get flipped
-    if (CameraManager.getPitch() > 89.0f)
-        CameraManager.setPitch(89.0f);
-    if (CameraManager.getPitch() < -89.0f)
-        CameraManager.setPitch(-89.0f);
+    CameraManager.setHeading(CameraManager.getHeading() + glm::radians(xoffset));
+    CameraManager.setPitch(CameraManager.getPitch() + glm::radians(yoffset));
 
     // update Front, Right and Up Vectors using the updated Euler angles
-    CameraManager.updateOrientationVectors();
+    CameraManager.Update();
 }
 
 #define glCheckError() glCheckError_(__FILE__, __LINE__)

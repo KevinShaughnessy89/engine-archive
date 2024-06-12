@@ -52,7 +52,7 @@ void World::checkCollisionObjects(float duration) {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
         for (auto j = ObjectRegistry.begin(); j != ObjectRegistry.end() && i != j; j++) {
             if (isColliding(i->getObjectAABB(), j->getObjectAABB()) == 1) {
-                std::cout << "collision detected: " << i->UID << " hit " << j->UID << std::endl;
+                //std::cout << "collision detected: " << i->UID << " hit " << j->UID << std::endl;
                 ObjectContact contact(&(*i),&(*j));
                 contact.resolve(duration);
             }

@@ -12,7 +12,7 @@ class ObjectContact {
         
         Object* ContactObject[2];
 
-        float restitution = 1;
+        float restitution = 0;
         glm::vec3 contactNormal;
         void resolve(float duration);
         float calculateSeperatingVelocity() const;

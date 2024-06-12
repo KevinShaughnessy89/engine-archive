@@ -13,8 +13,8 @@ float ObjectContact::calculateSeperatingVelocity() const {
 
 void ObjectContact::resolveVelocity(float duration) {
     float seperatingVelocity = calculateSeperatingVelocity();
-    std::cout << "seperatingVelocity: " << seperatingVelocity << std::endl;
-    std::cout << "contactNormal: " << glm::to_string(contactNormal) << std::endl;
+    // std::cout << "seperatingVelocity: " << seperatingVelocity << std::endl;
+    // std::cout << "contactNormal: " << glm::to_string(contactNormal) << std::endl;
 
     if (seperatingVelocity < 0) { // check if anything needs to be done (they are moving closer together)
         float newSeperatingVelocity = -seperatingVelocity * restitution;
@@ -41,7 +41,9 @@ void ObjectContact::resolveVelocity(float duration) {
         ContactObject[1]->addForce(collisionForce_1);
         ContactObject[1]->addForce(-accForce_1);
 
-        //std::cout << "ContactObject[0] new velocity: " << glm::to_string(ContactObject[0]->getVelocity()) << std::endl;
-        //std::cout << "ContactObject[1] new velocity: " << glm::to_string(ContactObject[1]->getVelocity()) << std::endl;
+        // std::cout << " collisionForce_0: " << glm::to_string(collisionForce_0) << std::endl;
+        // std::cout << "collisionForce_1:  " << glm::to_string(collisionForce_1) << std::endl;
+        // std::cout << " collisionForce_0: " << glm::to_string(collisionForce_0) << std::endl;
+
     }
 }

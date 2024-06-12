@@ -1,3 +1,3 @@
 #!/bin/bash
-make
-play ~/Downloads/arrow_x.wav
+time make -s
+play ~/Downloads/arrow_x.wav 2>/dev/null

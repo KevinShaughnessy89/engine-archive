@@ -7,7 +7,7 @@ void Camera::insertCallbackFunction(int key, void(Camera::*function)()) { // mem
     cameraKeyBindings.emplace(key, [this, function]() {(this->*function)(); }); // lambda function references runtime object through this pointer
 }
 
-void Camera::setcameraKeyBindings() {
+void Camera::setCameraKeyBindings() {
   insertCallbackFunction(GLFW_KEY_W, &Camera::moveForward);
   insertCallbackFunction(GLFW_KEY_A, &Camera::moveLeft);
   insertCallbackFunction(GLFW_KEY_S, &Camera::moveBackward);
@@ -19,28 +19,19 @@ void Camera::pollKeyboardEvents() {
         if (keyState[keyCode].isPressed && !keyState[keyCode].isReleased) {
             auto iter = cameraKeyBindings.find(keyCode);
             iter->second();
-        } else if (!keyboardHeld) {
-            zeroAcceleration();
         }
-            updateMovementVectors();
-
     }
 }
 
 Camera:: ~Camera() {}
 Camera:: Camera() {
-    cameraPOS          = glm::vec3(0.0f, 0.0f, 3.0f);
-    cameraTarget       = glm::vec3(0.0f, 0.0f, 0.0f);
-    cameraDirection    = glm::normalize(cameraPOS - cameraTarget);
-    cameraFront        = glm::vec3(0.0f, 0.0f, -1.0f);
+    cameraPOS          = glm::vec3(0.0f, 0.0f, -1.0f);
+	deltaCameraPOS     = glm::vec3(0.0f, 0.0f, 0.0f);
+    cameraDirection    = glm::vec3(0.0f, 0.0f, -1.0f);
+    cameraLookAt       = glm::vec3(0.0f, 0.0f, 0.0f);
     worldUp            = glm::vec3(0.0f, 1.0f, 0.0f);
-    cameraRight        = glm::normalize(glm::cross(worldUp, cameraDirection));
-    cameraUp           = glm::cross(cameraDirection, cameraRight);
-    cameraVelocity     = glm::vec3(0.0f, 0.0f, 0.0f);
-    cameraAcceleration = glm::vec3(0.0f, 0.0f, 0.0f);
-    yaw                = 0.0f;
+    heading            = 0.0f;
     pitch              = 0.0f;
-    mouseSensitivity   = 1.0f;
     // Initial camera location
     glm::mat4 view  = glm::mat4(1.0f);
          viewMatrix = glm::translate( view, glm::vec3(0.0f, 0.0f, -3.0f) );
@@ -48,8 +39,25 @@ Camera:: Camera() {
     glm::mat4 projection  = glm::mat4(1.0f);
          projectionMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
     updateCameraAABB();
-    setcameraKeyBindings();
+    setCameraKeyBindings();
 }
+
+void Camera::Update() {
+	cameraDirection = glm::normalize(cameraLookAt - cameraPOS);
+	glm::vec3 axis = glm::cross(cameraDirection, worldUp);
+	glm::quat pitchQuat = glm::angleAxis(pitch, axis);
+	glm::quat headingQuat = glm::angleAxis(heading, worldUp);
+	glm::quat orientation = pitchQuat * headingQuat;
+	orientation = glm::normalize(orientation);
+	cameraDirection = glm::rotate(orientation, cameraDirection);
+	cameraPOS += deltaCameraPOS;
+	cameraLookAt = cameraPOS + cameraDirection * 1.0f;
+	//damping for smooth camera
+	heading *= 0.9f;
+	pitch *= 0.9f;
+	deltaCameraPOS = deltaCameraPOS * .8f;
+	viewMatrix = glm::lookAt(cameraPOS, cameraLookAt, worldUp);
+	}
 
 void Camera::updateCameraAABB() {
           cameraAABB.center = glm::vec3(cameraPOS);
@@ -59,78 +67,60 @@ void Camera::updateCameraAABB() {
     } 
 }
 
-void Camera::recalculateViewMatrix() {
-    viewMatrix = glm::lookAt(cameraPOS, cameraPOS + cameraFront, cameraUp);
-}
-
-void Camera::updateMovementVectors() {
-        cameraVelocity.x *= std::pow(std::abs(cameraVelocity.x), linearDamping);
-        cameraVelocity.y *= std::pow(std::abs(cameraVelocity.y), linearDamping);
-        cameraVelocity.z *= std::pow(std::abs(cameraVelocity.z), linearDamping);
-        
-        if (std::abs(cameraVelocity.x) < velocityMax)
-            cameraVelocity.x += cameraAcceleration.x * velocityTimeStep;
-        if (std::abs(cameraVelocity.y) < velocityMax)
-            cameraVelocity.y += cameraAcceleration.y * velocityTimeStep;
-        if (std::abs(cameraVelocity.z) < velocityMax)
-            cameraVelocity.z += cameraAcceleration.z * velocityTimeStep;
-        
-        cameraPOS += cameraVelocity * positionTimeStep;
-        
-        recalculateViewMatrix();
-        updateCameraAABB();
-}
-
-glm::vec3 Camera::getForwardVector() {
-        glm:: vec3 front;
-        front.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-        front.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
-        front.y = sin(glm::radians(pitch));
-        return front;    
-}
-
-void Camera::updateOrientationVectors() {
-        glm::vec3 front  = getForwardVector();
-             cameraFront = glm::normalize(front);
-             cameraRight = glm::normalize(glm::cross(cameraFront, worldUp));      // normalize the vectors, because their length gets closer to 0 the more you look up or down which results in slower movement.
-             cameraUp    = glm::normalize(glm::cross(cameraRight, cameraFront));
-        recalculateViewMatrix();
-}
-
 void Camera::moveForward() {
-    glm::vec3 front          = getForwardVector();
-    glm::vec3 unitForward    = glm::normalize(front);
-    cameraAcceleration      += unitForward * ACCELERATION_SPEED;
-    updateMovementVectors();
+	deltaCameraPOS += cameraDirection * cameraSpeed;
 }
 
 void Camera::moveBackward() {
-    glm::vec3 front          = getForwardVector();
-    glm::vec3 unitForward    = glm::normalize(front);
-         cameraAcceleration += unitForward * -ACCELERATION_SPEED;
-    updateMovementVectors();
+	deltaCameraPOS -= cameraDirection * cameraSpeed;
 }
 
 void Camera::moveRight() {
-    glm::vec3 front          = getForwardVector();
-    glm::vec3 cross          = glm::cross(front, cameraUp);
-    glm::vec3 unitCross      = glm::normalize(cross);
-         cameraAcceleration += unitCross * ACCELERATION_SPEED;
-    updateMovementVectors();
+	deltaCameraPOS += glm::cross(cameraDirection, worldUp) * cameraSpeed;
 }
 
 void Camera::moveLeft() {
-    glm::vec3 front          = getForwardVector();
-    glm::vec3 cross          = glm::cross(front, cameraUp);
-    glm::vec3 unitCross      = glm::normalize(cross);
-         cameraAcceleration += unitCross * -ACCELERATION_SPEED;
-    updateMovementVectors();
+	deltaCameraPOS -= glm::cross(cameraDirection, worldUp) * cameraSpeed;
 }
 
-void Camera::zeroAcceleration() {
-    cameraAcceleration.z = 0.0f;
-    cameraAcceleration.x = 0.0f;
-    cameraAcceleration.y = 0.0f;
+void Camera::setPitch(float radians) {
+		//Check bounds with the max pitch rate so that we aren't moving too fast
+	if (radians < -glm::radians(maxPitchRate)) {
+		radians = -glm::radians(maxPitchRate);
+	} else if (radians > glm::radians(maxPitchRate)) {
+		radians = glm::radians(maxPitchRate);
+	}
+	
+	pitch += radians;
+
+	//Check bounds for the camera pitch
+	if (pitch > glm::radians(360.0f)) {
+		pitch -= glm::radians(360.0f);
+	} else if (pitch < glm::radians(-360.0f)) {
+		pitch += glm::radians(360.0f);
+	}
+}
+
+void Camera::setHeading(float radians) {
+	//Check bounds with the max heading rate so that we aren't moving too fast
+	if (radians < -maxHeadingRate) {
+		radians = -maxHeadingRate;
+	} else if (radians > maxHeadingRate) {
+		radians = maxHeadingRate;
+	}
+	//This controls how the heading is changed if the camera is pointed straight up or down
+	//The heading delta direction changes
+	if (pitch > glm::radians(90.0f) && pitch < glm::radians(70.0f) || (pitch < glm::radians(-90.0f) && pitch > glm::radians(-270.0f))) {
+		heading -= radians;
+	} else {
+		heading += glm::radians(radians);
+	}
+	//Check bounds for the camera heading
+	if (heading > glm::radians(360.0f)) {
+		heading -= glm::radians(360.0f);
+	} else if (heading < glm::radians((-360.0f))) {
+		heading += glm::radians(360.0f);
+	}
 }
 
 void Camera::sendMatricesToShader() {
@@ -146,38 +136,10 @@ void Camera::sendMatricesToShader() {
 
 std:: unordered_set<std:: string> outputHistory_;
 void Camera:: DEBUGVARIABLES_CAMERA() {
-                          std::string output = "cameraFront: " + glm:: to_string(cameraFront) + "\n" +
-    "cameraPOS: "         + glm::to_string(cameraPOS) + "\n" +
-    "cameraVelocity: "    + glm::to_string(cameraVelocity) + "\n" +
-    "cameraAcceleration " + glm::to_string(cameraAcceleration);
-
+    std::string output = "cameraDirection: " + glm:: to_string(cameraDirection) + "\n" +
+    "cameraPOS: "         + glm::to_string(cameraPOS) + "\n";
     if (outputHistory_.count(output) == 0) {
         std:: cout << output << std:: endl;
         outputHistory_.insert(output);
     }
-}
-
-void Camera::setDirection(float x, float y, float z) {
-    cameraDirection = glm::vec3(x,y,z);
-    updateOrientationVectors();
-}
-
-void Camera::setCameraUp() {
-    cameraUp = glm::normalize(glm::cross(cameraDirection, cameraRight));
-    updateOrientationVectors();
-}
-
-void Camera::setCameraFront(float x, float y, float z) {
-    cameraFront = glm::vec3(x,y,z);
-    updateOrientationVectors();;
-}
-
-void Camera::setYaw(float value) {
-    yaw = value;
-    updateOrientationVectors();
-}
-
-void Camera::setPitch(float value) {
-    pitch = value;
-    updateOrientationVectors();
 }

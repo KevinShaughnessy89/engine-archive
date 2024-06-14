@@ -3,7 +3,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 
 ProjectileManager::ProjectileManager() {
-    setProjectileKeyBindings();
+    setProjectileKeyBindings("bullet1");
 }
 void ProjectileManager::addProjectile(Projectile projectile) {
     Projectiles.push_back(projectile);

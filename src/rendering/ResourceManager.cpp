@@ -1,4 +1,9 @@
 #include "ResourceManager.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+
 
 ResourceManager::ResourceManager(std::string assetsFilePath) {
     buildAssetRegistry(assetsFilePath);
@@ -52,11 +57,20 @@ void ResourceManager::buildAssetRegistry(std::string assetsFilePath) {
 }
 
 
-void ResourceManager::buildWorldObjects(World* _WorldManager) {
+void ResourceManager::buildPhysicsManagerObjects(PhysicsManager* _PhysicsManager) {
     for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
-        if (i->assetType == "model") {
+        if (i->assetType == "object") {
             Object object(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
-            _WorldManager->addObject(object);
+            _PhysicsManager->addObject(object);
+        }
+    }
+}
+
+void ResourceManager::buildProjectiles(ProjectileManager* _ProjectileManager) {
+    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
+        if (i->assetType == "projectile") {
+            Projectile projectile(i->UID, i->filePath, 1.0f, 100.0f);
+            _ProjectileManager->addProjectile(projectile);
         }
     }
 }

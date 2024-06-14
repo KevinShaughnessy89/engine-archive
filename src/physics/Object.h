@@ -16,41 +16,28 @@ class Object {
         glm::vec3 position;
         glm::vec3 velocity;
         glm::vec3 acceleration;
-        glm::vec3 angularAcceleration;
         glm::quat orientation;
-        glm::vec3 angularVelocity;
         glm::mat4 modelMatrix;
-        glm::mat3x3 inverseInertiaTensor;
-        glm::mat3x3 inverseInertiaTensorWorld;
         float linearDamping;
-        float angularDamping;
         glm::vec3 forceAcc;
-        glm::vec3 torqueAcc;
-        
+        int staticFlag;
         Model* objectModel;
         AABB aabb;
+
         void setAABB();
-
-        int staticFlag;
-
-    public:
         void speak() { std::cout << "in object " << UID << std::endl; }
         void printAABB() {
             std::cout << "c, r1, r2, r3" << glm::to_string(aabb.center) << " " << aabb.r[0] << " " << aabb.r[1] << " " << aabb.r[2] << "\n";
         }
         Object(std::string UID, std::string modelFilePath, int staticFlag, float xInitial, float yInitial, float zInitial);
-        float calculateMass();
+        Object(std::string UID, std::string modelFilePath);
         void setInverseMass(float inverseMass) {this->inverseMass = inverseMass;}
         glm::vec3 getPosition() { return position; }
-        void integrate(float duration);
+        virtual void integrate(float duration);
         void Draw(ShaderProgram &shader);
         void updatePositionInShader();
         void addForce(glm::vec3 force) {forceAcc += force;}
         glm::vec3 getForceAcc() { return forceAcc; }
-        void calculateDerivedData();
-        void setInverseInertiaTensor(glm::mat3x3 inertiaTensor);
-        void addForceAtPoint(const glm::vec3 &force, const glm::vec4 &point);
-        //void addForceAtBodyPoint(const glm::vec3 &force, const glm::vec4 &point);
         void linearMove(glm::vec3 target);
         void rotate(float degrees, glm::vec3 axis);
         int getModelLoc();

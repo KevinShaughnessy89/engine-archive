@@ -1,20 +1,13 @@
 #ifndef _RESOURCEMANAGER
 #define _RESOURCEMANAGER
 
-#include <unordered_set>
-#include <functional>
-#include <cstring>
-#include <string>
-#include <iostream>
-#include <fstream>
-#include <sstream>
-#include <utility>
-#include <vector>
-#include <memory>
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 #include "Model.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/World.h"
+
+class Object;
+class Camera;
+class PhysicsManager;
+class ProjectileManager;
 
 struct Asset {
     std::string UID;
@@ -56,7 +49,8 @@ class ResourceManager {
         ResourceManager(std::string assetsFilePath);
         void buildAssetRegistry(std::string assetsFilePath);
         Asset addAsset(std::string assetFileLine);
-        void buildWorldObjects(World* _WorldManager);
+        void buildPhysicsManagerObjects(PhysicsManager* _PhysicsManager);
+        void buildProjectiles(ProjectileManager* _ProjectileManager);
         void getAssetRegistryInfo();
 
     private:

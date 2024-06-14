@@ -1,4 +1,8 @@
+#ifndef _OBJECTCONTACT
+#define _OBJECTCONTACT
+
 #include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+
 class ObjectContact {
 
     public:
@@ -23,3 +27,5 @@ class ObjectContact {
         
 
 };
+
+#endif

@@ -10,8 +10,9 @@ OBJS = $(srcPath)Gameloop.cpp $(renderPath)ResourceManager.cpp $(renderPath)Came
 		$(renderPath)Model.cpp $(renderPath)Mesh.cpp $(renderPath)stb_image.h \
 		$(renderPath)stbi_define.cpp $(physicsPath)Object.cpp $(collisionPath)BoundingBox.cpp \
 		$(srcPath)KeyHandling.cpp \
-		$(physicsPath)World.cpp $(physicsPath)ObjectForceRegistry.cpp $(physicsPath)GravityForceGenerator.h \
-		$(physicsPath)ObjectForceGenerator.h $(collisionPath)ObjectContact.cpp
+		$(physicsPath)PhysicsManager.cpp $(physicsPath)ObjectForceRegistry.cpp $(physicsPath)GravityForceGenerator.h \
+		$(physicsPath)ObjectForceGenerator.h $(collisionPath)ObjectContact.cpp $(collisionPath)Ray.cpp $(physicsPath)ProjectileManager.cpp \
+		$(physicsPath)Projectile.cpp $(collisionPath)CollisionManager.cpp
 
 
 MAKEFLAGS +=

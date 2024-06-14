@@ -1,4 +1,5 @@
 #include "Camera.h"
+#include <iostream>
 
 int keyCodesToCheck[] = { GLFW_KEY_A, GLFW_KEY_S, GLFW_KEY_D, GLFW_KEY_W };
 
@@ -19,6 +20,8 @@ void Camera::pollKeyboardEvents() {
         if (keyState[keyCode].isPressed && !keyState[keyCode].isReleased) {
             auto iter = cameraKeyBindings.find(keyCode);
             iter->second();
+			Update();
+			std::cout << "just ran update from pollKeyboardEvents()...\n";
         }
     }
 }
@@ -30,7 +33,7 @@ Camera:: Camera() {
     cameraDirection    = glm::vec3(0.0f, 0.0f, -1.0f);
     cameraLookAt       = glm::vec3(0.0f, 0.0f, 0.0f);
     worldUp            = glm::vec3(0.0f, 1.0f, 0.0f);
-    heading            = 0.0f;
+    yaw                 = 0.0f;
     pitch              = 0.0f;
     // Initial camera location
     glm::mat4 view  = glm::mat4(1.0f);
@@ -46,16 +49,18 @@ void Camera::Update() {
 	cameraDirection = glm::normalize(cameraLookAt - cameraPOS);
 	glm::vec3 axis = glm::cross(cameraDirection, worldUp);
 	glm::quat pitchQuat = glm::angleAxis(pitch, axis);
-	glm::quat headingQuat = glm::angleAxis(heading, worldUp);
-	glm::quat orientation = pitchQuat * headingQuat;
+	glm::quat yawQuat = glm::angleAxis(yaw, worldUp);
+	glm::quat orientation = pitchQuat * yawQuat;
 	orientation = glm::normalize(orientation);
 	cameraDirection = glm::rotate(orientation, cameraDirection);
 	cameraPOS += deltaCameraPOS;
 	cameraLookAt = cameraPOS + cameraDirection * 1.0f;
-	//damping for smooth camera
-	heading *= 0.9f;
-	pitch *= 0.9f;
-	deltaCameraPOS = deltaCameraPOS * .8f;
+	//damping for smooth camera, if off or too low causes gimbal lock/erratic movement issues
+	maxyawRate = glm::radians(15.0f); // input in degrees
+	maxPitchRate = glm::radians(15.0f);
+	yaw *= 0.75f;
+	pitch *= 0.75f;
+	deltaCameraPOS = deltaCameraPOS * 0.75f;
 	viewMatrix = glm::lookAt(cameraPOS, cameraLookAt, worldUp);
 	}
 
@@ -101,25 +106,25 @@ void Camera::setPitch(float radians) {
 	}
 }
 
-void Camera::setHeading(float radians) {
-	//Check bounds with the max heading rate so that we aren't moving too fast
-	if (radians < -maxHeadingRate) {
-		radians = -maxHeadingRate;
-	} else if (radians > maxHeadingRate) {
-		radians = maxHeadingRate;
+void Camera::setYaw(float radians) {
+	//Check bounds with the max yaw rate so that we aren't moving too fast
+	if (radians < -maxyawRate) {
+		radians = -maxyawRate;
+	} else if (radians > maxyawRate) {
+		radians = maxyawRate;
 	}
-	//This controls how the heading is changed if the camera is pointed straight up or down
-	//The heading delta direction changes
+	//This controls how the yaw is changed if the camera is pointed straight up or down
+	//The yaw delta direction changes
 	if (pitch > glm::radians(90.0f) && pitch < glm::radians(70.0f) || (pitch < glm::radians(-90.0f) && pitch > glm::radians(-270.0f))) {
-		heading -= radians;
+		yaw -= radians;
 	} else {
-		heading += glm::radians(radians);
+		yaw += glm::radians(radians);
 	}
-	//Check bounds for the camera heading
-	if (heading > glm::radians(360.0f)) {
-		heading -= glm::radians(360.0f);
-	} else if (heading < glm::radians((-360.0f))) {
-		heading += glm::radians(360.0f);
+	//Check bounds for the camera yaw
+	if (yaw > glm::radians(360.0f)) {
+		yaw -= glm::radians(360.0f);
+	} else if (yaw < glm::radians((-360.0f))) {
+		yaw += glm::radians(360.0f);
 	}
 }
 

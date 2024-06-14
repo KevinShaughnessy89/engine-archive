@@ -2,23 +2,26 @@
 
 using Clock = std::chrono::high_resolution_clock;
 
-std::string vertexPath   = "/home/kevinshaughnessy89/engine/src/rendering/glPosition.vertex";
-std::string fragmentPath = "/home/kevinshaughnessy89/engine/src/rendering/color.fragment";
+std::string vertexPath   = "/home/kevinshaughnessy89/engine/src/rendering/shaders/glPosition.vertex";
+std::string fragmentPath = "/home/kevinshaughnessy89/engine/src/rendering/shaders/color.fragment";
 std::string assetsPath   = "/home/kevinshaughnessy89/engine/assets/assets.txt";
+
 Display* _DisplayManager;
 ResourceManager* _ResourceManager;
-World* _WorldManager;
+PhysicsManager* _PhysicsManager;
+ProjectileManager* _ProjectileManager;
+CollisionManager* _CollisionManager;
 
 GLuint VBO, VAO;
 
 // Global variables
 float lastFrameTime = 0; // zero on pass through first frame, affects things
+float movementSpeed = 2;
 bool  firstMouse    = true;
 
 // mouse input variables
 float lastX         = SCREEN_WIDTH / 2;
 float lastY         = SCREEN_HEIGHT / 2;
-float movementSpeed = 2;
 
 bool initGL(int argc, char **argv, GLFWwindow* &window) {
 
@@ -57,11 +60,15 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   _DisplayManager->loadShader(vertexPath, fragmentPath);
   _DisplayManager->getShader()->use();
 
-  _WorldManager = new World();
+  _PhysicsManager = new PhysicsManager();
+  _ProjectileManager = new ProjectileManager;
 
   _ResourceManager = new ResourceManager(assetsPath);
-  _ResourceManager->buildWorldObjects(_WorldManager);
-  _ResourceManager->getAssetRegistryInfo();
+  // have ResourceManager take constructor arguments for other managers like CollisionManager. It's cleaner.
+  _ResourceManager->buildPhysicsManagerObjects(_PhysicsManager);
+  _ResourceManager->buildProjectiles(_ProjectileManager);
+
+  _CollisionManager = new CollisionManager(_PhysicsManager, _ProjectileManager);
   
   return true;
 }
@@ -76,25 +83,27 @@ void update() {
   auto startFrameTime = Clock::now();
 
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  _WorldManager->runPhysics(lastFrameTime); 
-  //_WorldManager->checkCollisionCamera(CameraManager);
-  _WorldManager->drawWorldObjects(_DisplayManager->getShader());
+  // this could all be delegated to a integrator object etc
+  _PhysicsManager->runPhysics(lastFrameTime); 
+  _ProjectileManager->integrateGlobal(lastFrameTime);
+  _CollisionManager->ProcessCollisions(CameraManager, lastFrameTime);  
+  _PhysicsManager->drawObjects(_DisplayManager->getShader());
+  _ProjectileManager->drawProjectiles(_DisplayManager->getShader());
+
   CameraManager.pollKeyboardEvents();
+  _ProjectileManager->pollMouseEvents();
+
   CameraManager.sendMatricesToShader();
 
   auto endFrameTime  = Clock::now();
   auto frameDuration = std::chrono::duration_cast<std::chrono::milliseconds>(endFrameTime - startFrameTime);
   lastFrameTime = (float)frameDuration.count() / 1e3;
+
+  _ProjectileManager->setLastFrameTime(lastFrameTime);
 }
 
 void render(GLFWwindow* window) {  
   glfwSwapBuffers(window);
-}
-
-void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
-    // make sure the viewport matches the new window dimensions; note that width and 
-    // height will be significantly larger than specified on retina displays.
-    glViewport(0, 0, width, height);
 }
 
 // processes input received from a mouse input system. Expects the offset value in both the x and y direction.
@@ -111,7 +120,7 @@ void mouse_callback(GLFWwindow*, double xposIn, double yposIn) {
         firstMouse = false;
     }
 
-    float xoffset = xpos - lastX;
+    float xoffset = lastX - xpos;
     float yoffset = lastY - ypos;
 
     lastX = xpos;
@@ -120,7 +129,7 @@ void mouse_callback(GLFWwindow*, double xposIn, double yposIn) {
     // xoffset *= CameraManager.getMouseSensitivity();
     // yoffset *= CameraManager.getMouseSensitivity();
 
-    CameraManager.setHeading(CameraManager.getHeading() + glm::radians(xoffset));
+    CameraManager.setYaw(CameraManager.getYaw() + glm::radians(xoffset));
     CameraManager.setPitch(CameraManager.getPitch() + glm::radians(yoffset));
 
     // update Front, Right and Up Vectors using the updated Euler angles

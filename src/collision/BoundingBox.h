@@ -1,8 +1,7 @@
 #ifndef _BOUNDINGBOX
 #define _BOUNDINGBOX
 
-#include <glm/glm.hpp>
-#include <iostream>
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 
 // region R = { (x, y, z) | |c.x-x|<=rx, |c.y-y|<=ry, |c.z-z|<=rz } CENTER RADIUS REPRESENTATION
 // Center-radius representation can be tested as a bounding sphere as well.
@@ -15,10 +14,12 @@ struct OBB {
 struct AABB {
     glm::vec3 center;
     float r[3]; // halfwidth extents rx ry rz
+    float min[3];
+    float max[3];
     
 };
 
-int isColliding(AABB a, AABB b);
+bool isColliding(AABB a, AABB b);
 
 /*
 void ClosestPtPointOBB(glm::vec3 p, OBB b, glm::vec3 &q);

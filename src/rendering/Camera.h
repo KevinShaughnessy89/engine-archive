@@ -1,16 +1,9 @@
 #ifndef _CAMERA
 #define _CAMERA
 
-#include "IOpenGL.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
-#include <unordered_set>
-#include <functional>
-#include <unordered_map>
-#include <cmath>
-#include <glm/gtx/transform.hpp>
-#include <glm/gtc/quaternion.hpp>
-#include <glm/gtx/quaternion.hpp>
 
 
 #define ENABLE_CAMERA_DEBUG_VARIABLES
@@ -40,10 +33,10 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         glm::mat4 viewMatrix;
 
         float cameraSpeed = 0.05f;
-        float heading;
+        float yaw;
         float pitch;
-        float maxHeadingRate = glm::radians(1.0f);
-		float maxPitchRate = glm::radians(1.0f);
+        float maxyawRate;
+		float maxPitchRate;
 		float mouseSensitivity = 1.0f;
         AABB cameraAABB;
         void updateCameraAABB();
@@ -55,11 +48,13 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         void moveRight();
 
         void setDirection(float x, float y, float z);
+        glm::vec3 getDirection() { return cameraDirection; }
+        glm::vec3 getPosition() { return cameraPOS; }
         void setCameraFront(float x, float y, float z);
-		float getMouseSensitivity() { return mouseSensitivity; }
-        float getHeading() { return heading; }
+		float getMouseSenawsitivity() { return mouseSensitivity; }
+        float getYaw() { return yaw; }
         float getPitch() { return pitch; }
-        void setHeading(float radians);
+        void setYaw(float radians);
         void setPitch(float radians);
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();

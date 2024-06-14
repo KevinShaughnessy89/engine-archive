@@ -3,7 +3,7 @@
 
 struct BoundingSphere{
     glm::vec3 c, // center
-    float r
+    float r;
 };
 
 int TestSphereSphere(BoundingSphere a, BoundingSphere b);

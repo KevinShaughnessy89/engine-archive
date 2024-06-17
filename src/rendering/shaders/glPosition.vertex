@@ -2,17 +2,30 @@
 
 // pass through shader
 
+//Inversing matrices is a costly operation for shaders, so wherever possible
+//try to avoid doing inverse operations since they have to be done on each vertex of your scene.
+//For learning purposes this is fine, but for an efficient application you'll likely want to calculate 
+//the normal matrix on the CPU and send it to the shaders via a uniform before drawing (just like the model matrix).
+
 layout (location = 0) in vec3 position;
 layout (location = 1) in vec3 normal;
 layout (location = 2) in vec2 inTexCoords;
 
 out vec2 texCoords;
+out vec3 lightingNormal;
+out vec3 fragmentPosition;
+
 
 uniform mat4 model = mat4(1.0);
 uniform mat4 view;
 uniform mat4 projection;
 
 void main() {
+	// TEXTURE
 	texCoords = inTexCoords;
+	// LIGHTING
+	lightingNormal = mat3(transpose(inverse(model))) * normal;
+	fragmentPosition = vec3( model * vec4( position, 1.0 ));
+	// POSITION
 	gl_Position = projection * view * model * vec4(position, 1.0f);
 }

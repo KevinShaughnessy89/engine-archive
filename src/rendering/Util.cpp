@@ -2,8 +2,9 @@
 
 using Clock = std::chrono::high_resolution_clock;
 
-std::string vertexPath   = "/home/kevinshaughnessy89/engine/src/rendering/shaders/glPosition.vertex";
-std::string fragmentPath = "/home/kevinshaughnessy89/engine/src/rendering/shaders/color.fragment";
+std::string vertexPath_main   = "/home/kevinshaughnessy89/engine/src/rendering/shaders/glPosition.vertex";
+std::string fragmentPath_main = "/home/kevinshaughnessy89/engine/src/rendering/shaders/color.fragment";
+std::string fragmentPath_light = "/home/kevinshaughnessy89/engine/src/rendering/shaders/lightsource.fragment";
 std::string assetsPath   = "/home/kevinshaughnessy89/engine/assets/assets.txt";
 
 Display* _DisplayManager;
@@ -11,6 +12,7 @@ ResourceManager* _ResourceManager;
 PhysicsManager* _PhysicsManager;
 ProjectileManager* _ProjectileManager;
 CollisionManager* _CollisionManager;
+LightManager* _LightManager;
 
 GLuint VBO, VAO;
 
@@ -57,16 +59,19 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   std:: cout << glGetString(GL_VERSION) << std:: endl;
 
   _DisplayManager = new Display();
-  _DisplayManager->loadShader(vertexPath, fragmentPath);
-  _DisplayManager->getShader()->use();
+  _DisplayManager->loadMainShader(vertexPath_main, fragmentPath_main);
+  _DisplayManager->loadLightShader(vertexPath_light, fragmentPath_main);
 
   _PhysicsManager = new PhysicsManager();
   _ProjectileManager = new ProjectileManager;
+
+  LightManager = new LightManager();
 
   _ResourceManager = new ResourceManager(assetsPath);
   // have ResourceManager take constructor arguments for other managers like CollisionManager. It's cleaner.
   _ResourceManager->buildPhysicsManagerObjects(_PhysicsManager);
   _ResourceManager->buildProjectiles(_ProjectileManager);
+  ResourceManager->buildLightSources(_LightManager);
 
   _CollisionManager = new CollisionManager(_PhysicsManager, _ProjectileManager);
   
@@ -87,13 +92,16 @@ void update() {
   _PhysicsManager->runPhysics(lastFrameTime); 
   _ProjectileManager->integrateGlobal(lastFrameTime);
   _CollisionManager->ProcessCollisions(CameraManager, lastFrameTime);  
-  _PhysicsManager->drawObjects(_DisplayManager->getShader());
-  _ProjectileManager->drawProjectiles(_DisplayManager->getShader());
+
+  _DisplayManager->getMainShader()->use();
+  _PhysicsManager->drawObjects(_DisplayManager->getMainShader());
+  _ProjectileManager->drawProjectiles(_DisplayManager->getMainShader());
+  _DisplayManager->getLightShader()->use();
+  _LightManager->drawLights(_DisplayManager->getLightShader());
 
   CameraManager.pollKeyboardEvents();
+   CameraManager.sendMatricesToShader();
   _ProjectileManager->pollMouseEvents();
-
-  CameraManager.sendMatricesToShader();
 
   auto endFrameTime  = Clock::now();
   auto frameDuration = std::chrono::duration_cast<std::chrono::milliseconds>(endFrameTime - startFrameTime);

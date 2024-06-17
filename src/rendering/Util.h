@@ -6,6 +6,7 @@
 #include "Display.h"
 #include "Camera.h"
 #include "ResourceManager.h"
+#include "LightManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp"

@@ -25,11 +25,9 @@ Asset ResourceManager::addAsset(std::string assetFileLine) {
             if (paramNum == 3) {
                 if (token.compare("static") == 0) {
                     asset.staticFlag = 1;
-                    std::cout << "static flag set for 1 for " << asset.UID << "\n";
                 } else if (token.compare("dynamic") == 0) {
                     asset.staticFlag = 0;
-                    std::cout << "static flag set for 0 for " << asset.UID << "\n";
-                } else std::cout << "Error, bad static flag" << std::endl;
+                } else std::cerr << "Error, bad static flag" << std::endl;
             }
             if (paramNum == 4)
                 asset.xInitial = std::stof(token);
@@ -70,7 +68,24 @@ void ResourceManager::buildProjectiles(ProjectileManager* _ProjectileManager) {
     for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
         if (i->assetType == "projectile") {
             Projectile projectile(i->UID, i->filePath, 1.0f, 100.0f);
-            _ProjectileManager->addProjectile(projectile);
+            _ProjectileManager->popProjectiles(projectile);
+        }
+    }
+}
+
+void ResourceManager::buildLightSources(LightManager* _LightManager) {
+    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
+        if (i->assetType.compare("directionalLight") == 0) {
+            LightSource light(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
+            _LightManager->addDirectionalLight(light);
+        }
+        if (i->assetType.compare("pointLight") == 0) {
+            LightSource light(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
+            _LightManager->addPointLight(light);
+        }
+        if (i->assetType.compare("spotLight") == 0) {
+            LightSource light(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
+            _LightManager->addSpotLight(light);
         }
     }
 }

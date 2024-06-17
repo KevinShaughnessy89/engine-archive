@@ -16,7 +16,8 @@ class Display {
         void loadShader(std::string vertexPath, std::string fragmentPath);
         void render();
         ShaderProgram* getShader();
-        ShaderProgram* ShaderManager;
+        ShaderProgram* ShaderManager_main;
+        ShaderProgram* ShaderProgram_light;
 
     private:
 };

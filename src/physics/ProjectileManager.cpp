@@ -5,15 +5,16 @@
 ProjectileManager::ProjectileManager() {
     setProjectileKeyBindings("bullet1");
 }
-void ProjectileManager::addProjectile(Projectile projectile) {
+void ProjectileManager::popProjectiles(Projectile projectile) {
     Projectiles.push_back(projectile);
 }
 
 void ProjectileManager::fireProjectile(std::string bulletType) {
     for (auto i = Projectiles.begin(); i != Projectiles.end(); i++) {
-        if (i->UID.compare(bulletType)) {
+        if (i->UID.compare(bulletType) == 0) {
             Projectile projectile(*i);
             projectile.setMotion(CameraManager.getPosition(), CameraManager.getDirection());
+            std::cout << "projectile position: " << glm::to_string(CameraManager.getPosition()) << " direction: " << glm::to_string(CameraManager.getDirection()) << std::endl;
             ProjectileRegistry.push_back(projectile);
         }
     }
@@ -27,8 +28,12 @@ void ProjectileManager::integrateGlobal(float duration) {
 
 void ProjectileManager::drawProjectiles(ShaderProgram* shader) {
     for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
-        i->Draw(*shader);
+        if (i->objectModel != NULL) i->Draw(*shader);
     }
+}
+
+void ProjectileManager::clearResource(std::vector<Projectile>::iterator p) {
+        ProjectileRegistry.erase(p);
 }
 
 int mouseButtonCodesToCheck[] = { GLFW_MOUSE_BUTTON_LEFT };

@@ -20,10 +20,11 @@ class ObjectContact {
         glm::vec3 contactNormal;
         void resolve(float duration);
         float calculateSeperatingVelocity() const;
+        bool calculatePenetrationDepth(float& depth, int& axis);
     
     private:
         void resolveVelocity(float duration);
-        //void resolveInterpenetration(float duration);
+        void resolveInterpenetration(float duration);
         
 
 };

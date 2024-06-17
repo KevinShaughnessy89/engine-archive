@@ -51,6 +51,7 @@ class ResourceManager {
         Asset addAsset(std::string assetFileLine);
         void buildPhysicsManagerObjects(PhysicsManager* _PhysicsManager);
         void buildProjectiles(ProjectileManager* _ProjectileManager);
+        void buildLightSources(LightManager* _LightManager);
         void getAssetRegistryInfo();
 
     private:

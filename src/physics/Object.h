@@ -31,6 +31,8 @@ class Object {
         }
         Object(std::string UID, std::string modelFilePath, int staticFlag, float xInitial, float yInitial, float zInitial);
         Object(std::string UID, std::string modelFilePath);
+        Object(const Object& other);
+        Object();
         void setInverseMass(float inverseMass) {this->inverseMass = inverseMass;}
         glm::vec3 getPosition() { return position; }
         virtual void integrate(float duration);
@@ -41,8 +43,11 @@ class Object {
         void linearMove(glm::vec3 target);
         void rotate(float degrees, glm::vec3 axis);
         int getModelLoc();
-        void setPosition(glm::vec4 position) { this->position = position;}
+        void setPosition(glm::vec3 position);
         AABB getObjectAABB() { return aabb; }
+        void setPositionXYZ(int axis, float value);
+        void setPositionFL(float x, float y, float z);
+        void updateAABB(glm::vec3 delta);
 
         glm::vec3 getVelocity() { return velocity; }
         void setVelocity(glm::vec3 velocity) { this->velocity = glm::vec3(velocity); }

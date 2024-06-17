@@ -18,7 +18,7 @@ OBJS = $(srcPath)Gameloop.cpp $(renderPath)ResourceManager.cpp $(renderPath)Came
 MAKEFLAGS +=
 
 #CC specifies which compiler we're using
-CC = g++
+CXX = g++
 
 #COMPILER_FLAGS specifies the additional compilation options we're using
 # -w suppresses all warnings
@@ -32,7 +32,7 @@ OBJ_NAME = engine
 
 #This is the target that compiles our executable
 all : $(OBJS)
-	$(CC) $(OBJS) $(COMPILER_FLAGS) $(LINKER_FLAGS) -o $(OBJ_NAME)
+	$(CXX) $(OBJS) $(COMPILER_FLAGS) $(LINKER_FLAGS) -o $(OBJ_NAME)
 
 done : all
 	play ~/Downloads/arrow_x.wav

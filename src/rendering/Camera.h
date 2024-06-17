@@ -6,7 +6,7 @@
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 
 
-#define ENABLE_CAMERA_DEBUG_VARIABLES
+//#define ENABLE_CAMERA_DEBUG_VARIABLES
 
 //using CallbackFunction = void(Camera::*)();
 
@@ -15,6 +15,11 @@ enum Direction {
     DOWN,
     LEFT,
     RIGHT
+};
+
+enum CameraMode {
+    FREE,
+    FIXED
 };
 
 class Camera {
@@ -31,6 +36,7 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         glm::vec3 worldUp;
         glm::mat4 projectionMatrix;
         glm::mat4 viewMatrix;
+        int cameraMode = FIXED;
 
         float cameraSpeed = 0.05f;
         float yaw;
@@ -60,6 +66,7 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         void sendMatricesToShader();
 		void setCameraKeyBindings();
         void pollKeyboardEvents();
+        void toggleFreelook();
 
 		void Update();
 
@@ -95,6 +102,6 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         
 };
 
-static Camera CameraManager;
+extern Camera CameraManager;
 
 #endif

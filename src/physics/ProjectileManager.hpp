@@ -14,10 +14,11 @@ std::unordered_map<int, std::function<void()>> projectileKeyBindings;
     public:
         ProjectileManager();
         std::vector<Projectile> ProjectileRegistry; // holds currently instantiated projectiles
-        void addProjectile(Projectile projectile);
+        void popProjectiles(Projectile projectile);
         void fireProjectile(std::string bulletType);
         void integrateGlobal(float duration);
         void drawProjectiles(ShaderProgram* shader);
+        void clearResource(std::vector<Projectile>::iterator p);
         void insertCallbackFunction(int key, void(ProjectileManager::*function)());
         void insertCallbackFunctionStr(int key, std::string str, void(ProjectileManager::*function)(std::string));
         void setProjectileKeyBindings(std::string bulletType);

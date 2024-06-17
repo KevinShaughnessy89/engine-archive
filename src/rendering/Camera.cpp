@@ -1,7 +1,20 @@
 #include "Camera.h"
 #include <iostream>
 
-int keyCodesToCheck[] = { GLFW_KEY_A, GLFW_KEY_S, GLFW_KEY_D, GLFW_KEY_W };
+Camera CameraManager;
+
+int keyCodesToCheck[] = { GLFW_KEY_A, GLFW_KEY_S, GLFW_KEY_D, GLFW_KEY_W , GLFW_KEY_F };
+
+void Camera::toggleFreelook() {
+	std::cout << "TOGGLE TOGGLE" << std::endl;
+	if (cameraMode == FIXED) {
+		cameraMode = FREE;
+	}
+	else {
+		cameraMode = FIXED;
+	}
+	std::cout << "cameraMode " << cameraMode << std::endl;
+}
 
 // have to assign pointer values at runtime, thus the lambda
 void Camera::insertCallbackFunction(int key, void(Camera::*function)()) { // member function pointer
@@ -13,6 +26,7 @@ void Camera::setCameraKeyBindings() {
   insertCallbackFunction(GLFW_KEY_A, &Camera::moveLeft);
   insertCallbackFunction(GLFW_KEY_S, &Camera::moveBackward);
   insertCallbackFunction(GLFW_KEY_D, &Camera::moveRight);
+  insertCallbackFunction(GLFW_KEY_F, &Camera::toggleFreelook);
 }
 
 void Camera::pollKeyboardEvents() {
@@ -21,7 +35,6 @@ void Camera::pollKeyboardEvents() {
             auto iter = cameraKeyBindings.find(keyCode);
             iter->second();
 			Update();
-			std::cout << "just ran update from pollKeyboardEvents()...\n";
         }
     }
 }
@@ -44,6 +57,8 @@ Camera:: Camera() {
     updateCameraAABB();
     setCameraKeyBindings();
 }
+
+const float HEAD_HEIGHT = 1.0f;
 
 void Camera::Update() {
 	cameraDirection = glm::normalize(cameraLookAt - cameraPOS);
@@ -73,11 +88,23 @@ void Camera::updateCameraAABB() {
 }
 
 void Camera::moveForward() {
-	deltaCameraPOS += cameraDirection * cameraSpeed;
+	if (cameraMode == FREE) {
+		deltaCameraPOS += cameraDirection * cameraSpeed;
+	}
+	if (cameraMode == FIXED) {
+		deltaCameraPOS.x += cameraDirection.x * cameraSpeed;
+		deltaCameraPOS.z += cameraDirection.z * cameraSpeed;
+	}
 }
 
 void Camera::moveBackward() {
-	deltaCameraPOS -= cameraDirection * cameraSpeed;
+	if (cameraMode == FREE) {
+		deltaCameraPOS -= cameraDirection * cameraSpeed;
+	}
+	if (cameraMode == FIXED) {
+		deltaCameraPOS.x -= cameraDirection.x * cameraSpeed;
+		deltaCameraPOS.z -= cameraDirection.z * cameraSpeed;
+	}
 }
 
 void Camera::moveRight() {

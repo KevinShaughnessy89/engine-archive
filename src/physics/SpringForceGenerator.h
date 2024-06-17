@@ -9,7 +9,8 @@ class SpringForceGenerator : ObjectForceGenerator {
         float springConstant;
 
     public:
-        SpringForceGenerator( Object* other, float restLength, float springConstant) {this->other = other; this->restLength = restLength; this->springConstant = springConstant; }
+        SpringForceGenerator( Object* other, float restLength, float springConstant) : other(other),
+                             restLength(restLength), springConstant(springConstant) {}
         
         virtual void updateForce( Object* object, float duration) {
             glm::vec3 force  = object->getPosition();

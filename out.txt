@@ -1,0 +1,4556 @@
+4.2 (Core Profile) Mesa 24.0.5-1ubuntu1
+initGL() success
+position of backpack: vec3(0.000000, 25.000000, 0.000000)
+velocity of backpack: vec3(0.000000, 0.000000, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.000000
+
+position of backpack: vec3(0.000000, 25.000000, 0.000000)
+velocity of backpack: vec3(0.000000, -0.047670, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.024000
+
+position of backpack: vec3(0.000000, 24.998856, 0.000000)
+velocity of backpack: vec3(0.000000, -0.049655, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 24.998806, 0.000000)
+velocity of backpack: vec3(0.000000, -0.077343, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.997723, 0.000000)
+velocity of backpack: vec3(0.000000, -0.087218, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.005000
+
+position of backpack: vec3(0.000000, 24.997286, 0.000000)
+velocity of backpack: vec3(0.000000, -0.093137, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.003000
+
+position of backpack: vec3(0.000000, 24.997007, 0.000000)
+velocity of backpack: vec3(0.000000, -0.095110, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 24.996912, 0.000000)
+velocity of backpack: vec3(0.000000, -0.144070, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.025000
+
+position of backpack: vec3(0.000000, 24.993311, 0.000000)
+velocity of backpack: vec3(0.000000, -0.147985, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.002000
+
+position of backpack: vec3(0.000000, 24.993015, 0.000000)
+velocity of backpack: vec3(0.000000, -0.161659, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.007000
+
+position of backpack: vec3(0.000000, 24.991884, 0.000000)
+velocity of backpack: vec3(0.000000, -0.190834, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.989021, 0.000000)
+velocity of backpack: vec3(0.000000, -0.214093, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 24.986452, 0.000000)
+velocity of backpack: vec3(0.000000, -0.241120, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.983076, 0.000000)
+velocity of backpack: vec3(0.000000, -0.269953, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.979027, 0.000000)
+velocity of backpack: vec3(0.000000, -0.292940, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 24.975512, 0.000000)
+velocity of backpack: vec3(0.000000, -0.321549, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.970688, 0.000000)
+velocity of backpack: vec3(0.000000, -0.348144, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.965815, 0.000000)
+velocity of backpack: vec3(0.000000, -0.365197, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 24.962528, 0.000000)
+velocity of backpack: vec3(0.000000, -0.391617, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.957047, 0.000000)
+velocity of backpack: vec3(0.000000, -0.417930, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.951195, 0.000000)
+velocity of backpack: vec3(0.000000, -0.438540, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 24.946371, 0.000000)
+velocity of backpack: vec3(0.000000, -0.464665, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.939865, 0.000000)
+velocity of backpack: vec3(0.000000, -0.494384, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 24.931955, 0.000000)
+velocity of backpack: vec3(0.000000, -0.511059, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 24.927357, 0.000000)
+velocity of backpack: vec3(0.000000, -0.529534, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 24.922062, 0.000000)
+velocity of backpack: vec3(0.000000, -0.564440, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.019000
+
+position of backpack: vec3(0.000000, 24.911337, 0.000000)
+velocity of backpack: vec3(0.000000, -0.577276, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.007000
+
+position of backpack: vec3(0.000000, 24.907295, 0.000000)
+velocity of backpack: vec3(0.000000, -0.579110, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 24.906715, 0.000000)
+velocity of backpack: vec3(0.000000, -0.602851, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 24.898878, 0.000000)
+velocity of backpack: vec3(0.000000, -0.624691, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 24.891382, 0.000000)
+velocity of backpack: vec3(0.000000, -0.644647, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 24.884291, 0.000000)
+velocity of backpack: vec3(0.000000, -0.669944, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.874912, 0.000000)
+velocity of backpack: vec3(0.000000, -0.695138, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.865181, 0.000000)
+velocity of backpack: vec3(0.000000, -0.716660, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 24.856581, 0.000000)
+velocity of backpack: vec3(0.000000, -0.743445, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.845428, 0.000000)
+velocity of backpack: vec3(0.000000, -0.768344, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.834671, 0.000000)
+velocity of backpack: vec3(0.000000, -0.793143, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.823566, 0.000000)
+velocity of backpack: vec3(0.000000, -0.819599, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.811272, 0.000000)
+velocity of backpack: vec3(0.000000, -0.842443, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 24.800320, 0.000000)
+velocity of backpack: vec3(0.000000, -0.868686, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.787289, 0.000000)
+velocity of backpack: vec3(0.000000, -0.894816, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.773867, 0.000000)
+velocity of backpack: vec3(0.000000, -0.919107, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.761000, 0.000000)
+velocity of backpack: vec3(0.000000, -0.945020, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.746824, 0.000000)
+velocity of backpack: vec3(0.000000, -0.969109, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.733257, 0.000000)
+velocity of backpack: vec3(0.000000, -0.991394, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 24.720369, 0.000000)
+velocity of backpack: vec3(0.000000, -1.016996, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.705114, 0.000000)
+velocity of backpack: vec3(0.000000, -1.044179, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 24.688408, 0.000000)
+velocity of backpack: vec3(0.000000, -1.066184, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 24.674547, 0.000000)
+velocity of backpack: vec3(0.000000, -1.074637, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.005000
+
+position of backpack: vec3(0.000000, 24.669174, 0.000000)
+velocity of backpack: vec3(0.000000, -1.101555, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 24.651548, 0.000000)
+velocity of backpack: vec3(0.000000, -1.123346, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 24.636946, 0.000000)
+velocity of backpack: vec3(0.000000, -1.148380, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.619720, 0.000000)
+velocity of backpack: vec3(0.000000, -1.174959, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 24.600922, 0.000000)
+velocity of backpack: vec3(0.000000, -1.198124, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.584148, 0.000000)
+velocity of backpack: vec3(0.000000, -1.221195, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.567051, 0.000000)
+velocity of backpack: vec3(0.000000, -1.247440, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 24.547092, 0.000000)
+velocity of backpack: vec3(0.000000, -1.268687, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 24.530600, 0.000000)
+velocity of backpack: vec3(0.000000, -1.293095, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.511204, 0.000000)
+velocity of backpack: vec3(0.000000, -1.319009, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 24.490099, 0.000000)
+velocity of backpack: vec3(0.000000, -1.338381, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 24.474039, 0.000000)
+velocity of backpack: vec3(0.000000, -1.362489, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.453602, 0.000000)
+velocity of backpack: vec3(0.000000, -1.388085, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 24.431393, 0.000000)
+velocity of backpack: vec3(0.000000, -1.408806, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 24.413078, 0.000000)
+velocity of backpack: vec3(0.000000, -1.432611, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.391588, 0.000000)
+velocity of backpack: vec3(0.000000, -1.456313, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.369743, 0.000000)
+velocity of backpack: vec3(0.000000, -1.478347, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.349047, 0.000000)
+velocity of backpack: vec3(0.000000, -1.501852, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.326519, 0.000000)
+velocity of backpack: vec3(0.000000, -1.525256, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.303640, 0.000000)
+velocity of backpack: vec3(0.000000, -1.548559, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.280413, 0.000000)
+velocity of backpack: vec3(0.000000, -1.571761, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.256836, 0.000000)
+velocity of backpack: vec3(0.000000, -1.594864, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.232912, 0.000000)
+velocity of backpack: vec3(0.000000, -1.616341, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.210283, 0.000000)
+velocity of backpack: vec3(0.000000, -1.639252, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.185694, 0.000000)
+velocity of backpack: vec3(0.000000, -1.662065, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.160763, 0.000000)
+velocity of backpack: vec3(0.000000, -1.683271, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.137197, 0.000000)
+velocity of backpack: vec3(0.000000, -1.705894, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.111609, 0.000000)
+velocity of backpack: vec3(0.000000, -1.728419, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 24.085682, 0.000000)
+velocity of backpack: vec3(0.000000, -1.747870, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 24.062960, 0.000000)
+velocity of backpack: vec3(0.000000, -1.768732, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.038197, 0.000000)
+velocity of backpack: vec3(0.000000, -1.789511, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 24.013144, 0.000000)
+velocity of backpack: vec3(0.000000, -1.811676, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.985968, 0.000000)
+velocity of backpack: vec3(0.000000, -1.830816, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 23.962168, 0.000000)
+velocity of backpack: vec3(0.000000, -1.851345, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.936249, 0.000000)
+velocity of backpack: vec3(0.000000, -1.873244, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.908150, 0.000000)
+velocity of backpack: vec3(0.000000, -1.895048, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.879725, 0.000000)
+velocity of backpack: vec3(0.000000, -1.915319, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.852909, 0.000000)
+velocity of backpack: vec3(0.000000, -1.936942, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.823854, 0.000000)
+velocity of backpack: vec3(0.000000, -1.957044, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.796455, 0.000000)
+velocity of backpack: vec3(0.000000, -1.977065, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.768776, 0.000000)
+velocity of backpack: vec3(0.000000, -1.995588, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 23.742834, 0.000000)
+velocity of backpack: vec3(0.000000, -2.015455, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.714617, 0.000000)
+velocity of backpack: vec3(0.000000, -2.033834, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 23.688177, 0.000000)
+velocity of backpack: vec3(0.000000, -2.054947, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.657352, 0.000000)
+velocity of backpack: vec3(0.000000, -2.074575, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.628309, 0.000000)
+velocity of backpack: vec3(0.000000, -2.095513, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.596876, 0.000000)
+velocity of backpack: vec3(0.000000, -2.116360, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.565130, 0.000000)
+velocity of backpack: vec3(0.000000, -2.135741, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.535231, 0.000000)
+velocity of backpack: vec3(0.000000, -2.156416, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.502884, 0.000000)
+velocity of backpack: vec3(0.000000, -2.177001, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.470228, 0.000000)
+velocity of backpack: vec3(0.000000, -2.196138, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.439482, 0.000000)
+velocity of backpack: vec3(0.000000, -2.216552, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.406233, 0.000000)
+velocity of backpack: vec3(0.000000, -2.236879, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.372679, 0.000000)
+velocity of backpack: vec3(0.000000, -2.255775, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.341099, 0.000000)
+velocity of backpack: vec3(0.000000, -2.275933, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.306959, 0.000000)
+velocity of backpack: vec3(0.000000, -2.296004, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.272518, 0.000000)
+velocity of backpack: vec3(0.000000, -2.314663, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.240112, 0.000000)
+velocity of backpack: vec3(0.000000, -2.334567, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.205093, 0.000000)
+velocity of backpack: vec3(0.000000, -2.354385, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.169777, 0.000000)
+velocity of backpack: vec3(0.000000, -2.372809, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 23.136559, 0.000000)
+velocity of backpack: vec3(0.000000, -2.392463, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.100672, 0.000000)
+velocity of backpack: vec3(0.000000, -2.412032, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.064491, 0.000000)
+velocity of backpack: vec3(0.000000, -2.431516, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 23.028019, 0.000000)
+velocity of backpack: vec3(0.000000, -2.450917, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.991255, 0.000000)
+velocity of backpack: vec3(0.000000, -2.470234, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.954201, 0.000000)
+velocity of backpack: vec3(0.000000, -2.488193, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.919367, 0.000000)
+velocity of backpack: vec3(0.000000, -2.507350, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.881756, 0.000000)
+velocity of backpack: vec3(0.000000, -2.526424, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.843859, 0.000000)
+velocity of backpack: vec3(0.000000, -2.544157, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.808241, 0.000000)
+velocity of backpack: vec3(0.000000, -2.563072, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.769794, 0.000000)
+velocity of backpack: vec3(0.000000, -2.581907, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.731066, 0.000000)
+velocity of backpack: vec3(0.000000, -2.599416, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.694674, 0.000000)
+velocity of backpack: vec3(0.000000, -2.618094, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.655401, 0.000000)
+velocity of backpack: vec3(0.000000, -2.636692, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.615850, 0.000000)
+velocity of backpack: vec3(0.000000, -2.653981, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.578695, 0.000000)
+velocity of backpack: vec3(0.000000, -2.672424, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.538609, 0.000000)
+velocity of backpack: vec3(0.000000, -2.690788, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.498247, 0.000000)
+velocity of backpack: vec3(0.000000, -2.709072, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.457611, 0.000000)
+velocity of backpack: vec3(0.000000, -2.727278, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.416702, 0.000000)
+velocity of backpack: vec3(0.000000, -2.744203, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.378283, 0.000000)
+velocity of backpack: vec3(0.000000, -2.761060, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.339628, 0.000000)
+velocity of backpack: vec3(0.000000, -2.777850, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.300737, 0.000000)
+velocity of backpack: vec3(0.000000, -2.799317, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.018000
+
+position of backpack: vec3(0.000000, 22.250349, 0.000000)
+velocity of backpack: vec3(0.000000, -2.814770, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 22.213757, 0.000000)
+velocity of backpack: vec3(0.000000, -2.830166, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 22.176964, 0.000000)
+velocity of backpack: vec3(0.000000, -2.847850, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 22.134247, 0.000000)
+velocity of backpack: vec3(0.000000, -2.864291, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.094147, 0.000000)
+velocity of backpack: vec3(0.000000, -2.880666, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 22.053818, 0.000000)
+velocity of backpack: vec3(0.000000, -2.945961, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.057000
+
+position of backpack: vec3(0.000000, 21.885899, 0.000000)
+velocity of backpack: vec3(0.000000, -2.947113, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 21.882952, 0.000000)
+velocity of backpack: vec3(0.000000, -2.950565, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.003000
+
+position of backpack: vec3(0.000000, 21.874100, 0.000000)
+velocity of backpack: vec3(0.000000, -2.951716, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 21.871147, 0.000000)
+velocity of backpack: vec3(0.000000, -2.963179, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 21.841515, 0.000000)
+velocity of backpack: vec3(0.000000, -2.978021, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 21.802801, 0.000000)
+velocity of backpack: vec3(0.000000, -2.995069, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 21.757875, 0.000000)
+velocity of backpack: vec3(0.000000, -3.010918, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 21.715723, 0.000000)
+velocity of backpack: vec3(0.000000, -3.027824, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 21.670305, 0.000000)
+velocity of backpack: vec3(0.000000, -3.044657, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 21.624636, 0.000000)
+velocity of backpack: vec3(0.000000, -3.059194, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 21.584866, 0.000000)
+velocity of backpack: vec3(0.000000, -3.076998, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 21.535633, 0.000000)
+velocity of backpack: vec3(0.000000, -3.094721, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 21.486118, 0.000000)
+velocity of backpack: vec3(0.000000, -3.105773, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 21.455061, 0.000000)
+velocity of backpack: vec3(0.000000, -3.118987, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 21.417633, 0.000000)
+velocity of backpack: vec3(0.000000, -3.133248, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 21.376902, 0.000000)
+velocity of backpack: vec3(0.000000, -3.148541, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 21.332823, 0.000000)
+velocity of backpack: vec3(0.000000, -3.162691, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 21.291708, 0.000000)
+velocity of backpack: vec3(0.000000, -3.178943, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 21.244024, 0.000000)
+velocity of backpack: vec3(0.000000, -3.192980, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 21.202515, 0.000000)
+velocity of backpack: vec3(0.000000, -3.208033, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 21.157602, 0.000000)
+velocity of backpack: vec3(0.000000, -3.224090, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 21.109241, 0.000000)
+velocity of backpack: vec3(0.000000, -3.237958, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 21.067148, 0.000000)
+velocity of backpack: vec3(0.000000, -3.252831, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 21.021608, 0.000000)
+velocity of backpack: vec3(0.000000, -3.268695, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.972578, 0.000000)
+velocity of backpack: vec3(0.000000, -3.283444, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 20.926609, 0.000000)
+velocity of backpack: vec3(0.000000, -3.298134, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 20.880436, 0.000000)
+velocity of backpack: vec3(0.000000, -3.313803, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.830729, 0.000000)
+velocity of backpack: vec3(0.000000, -3.327337, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 20.787474, 0.000000)
+velocity of backpack: vec3(0.000000, -3.342880, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.737331, 0.000000)
+velocity of backpack: vec3(0.000000, -3.358356, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.686956, 0.000000)
+velocity of backpack: vec3(0.000000, -3.373766, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.636351, 0.000000)
+velocity of backpack: vec3(0.000000, -3.388093, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 20.588917, 0.000000)
+velocity of backpack: vec3(0.000000, -3.403375, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.537867, 0.000000)
+velocity of backpack: vec3(0.000000, -3.416574, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 20.493452, 0.000000)
+velocity of backpack: vec3(0.000000, -3.431733, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.441977, 0.000000)
+velocity of backpack: vec3(0.000000, -3.446827, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.390274, 0.000000)
+velocity of backpack: vec3(0.000000, -3.459863, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 20.345295, 0.000000)
+velocity of backpack: vec3(0.000000, -3.474836, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.293173, 0.000000)
+velocity of backpack: vec3(0.000000, -3.489744, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.240828, 0.000000)
+velocity of backpack: vec3(0.000000, -3.502620, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 20.195293, 0.000000)
+velocity of backpack: vec3(0.000000, -3.517409, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.142532, 0.000000)
+velocity of backpack: vec3(0.000000, -3.532134, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 20.089550, 0.000000)
+velocity of backpack: vec3(0.000000, -3.544852, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 20.043467, 0.000000)
+velocity of backpack: vec3(0.000000, -3.560426, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 19.986500, 0.000000)
+velocity of backpack: vec3(0.000000, -3.574966, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 19.932875, 0.000000)
+velocity of backpack: vec3(0.000000, -3.587524, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 19.886236, 0.000000)
+velocity of backpack: vec3(0.000000, -3.601947, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 19.832207, 0.000000)
+velocity of backpack: vec3(0.000000, -3.618208, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 19.770697, 0.000000)
+velocity of backpack: vec3(0.000000, -3.629657, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 19.727140, 0.000000)
+velocity of backpack: vec3(0.000000, -3.642010, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 19.679794, 0.000000)
+velocity of backpack: vec3(0.000000, -3.657138, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 19.621281, 0.000000)
+velocity of backpack: vec3(0.000000, -3.668452, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 19.577259, 0.000000)
+velocity of backpack: vec3(0.000000, -3.682527, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 19.522020, 0.000000)
+velocity of backpack: vec3(0.000000, -3.697468, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 19.462860, 0.000000)
+velocity of backpack: vec3(0.000000, -3.709569, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 19.414637, 0.000000)
+velocity of backpack: vec3(0.000000, -3.723467, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 19.358784, 0.000000)
+velocity of backpack: vec3(0.000000, -3.738220, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 19.298973, 0.000000)
+velocity of backpack: vec3(0.000000, -3.749255, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 19.253983, 0.000000)
+velocity of backpack: vec3(0.000000, -3.762073, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 19.201313, 0.000000)
+velocity of backpack: vec3(0.000000, -3.775744, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 19.144676, 0.000000)
+velocity of backpack: vec3(0.000000, -3.789356, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 19.087835, 0.000000)
+velocity of backpack: vec3(0.000000, -3.802013, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 19.034607, 0.000000)
+velocity of backpack: vec3(0.000000, -3.816406, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 18.973545, 0.000000)
+velocity of backpack: vec3(0.000000, -3.828063, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 18.923780, 0.000000)
+velocity of backpack: vec3(0.000000, -3.840564, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 18.870012, 0.000000)
+velocity of backpack: vec3(0.000000, -3.853897, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 18.812204, 0.000000)
+velocity of backpack: vec3(0.000000, -3.865414, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 18.761953, 0.000000)
+velocity of backpack: vec3(0.000000, -3.877765, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 18.707664, 0.000000)
+velocity of backpack: vec3(0.000000, -3.890938, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 18.649300, 0.000000)
+velocity of backpack: vec3(0.000000, -3.902317, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 18.598570, 0.000000)
+velocity of backpack: vec3(0.000000, -3.915384, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 18.539839, 0.000000)
+velocity of backpack: vec3(0.000000, -3.928395, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 18.480913, 0.000000)
+velocity of backpack: vec3(0.000000, -3.938774, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 18.433647, 0.000000)
+velocity of backpack: vec3(0.000000, -3.952539, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 18.370407, 0.000000)
+velocity of backpack: vec3(0.000000, -3.964540, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 18.314903, 0.000000)
+velocity of backpack: vec3(0.000000, -3.974794, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 18.267206, 0.000000)
+velocity of backpack: vec3(0.000000, -3.981620, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.008000
+
+position of backpack: vec3(0.000000, 18.235353, 0.000000)
+velocity of backpack: vec3(0.000000, -3.994347, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 18.175438, 0.000000)
+velocity of backpack: vec3(0.000000, -4.003657, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 18.131397, 0.000000)
+velocity of backpack: vec3(0.000000, -4.013777, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 18.083233, 0.000000)
+velocity of backpack: vec3(0.000000, -4.027197, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 18.018797, 0.000000)
+velocity of backpack: vec3(0.000000, -4.035571, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 17.978441, 0.000000)
+velocity of backpack: vec3(0.000000, -4.046410, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 17.925838, 0.000000)
+velocity of backpack: vec3(0.000000, -4.059680, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 17.860884, 0.000000)
+velocity of backpack: vec3(0.000000, -4.067136, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 17.824280, 0.000000)
+velocity of backpack: vec3(0.000000, -4.077037, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 17.775354, 0.000000)
+velocity of backpack: vec3(0.000000, -4.087721, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 17.722214, 0.000000)
+velocity of backpack: vec3(0.000000, -4.095105, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 17.685358, 0.000000)
+velocity of backpack: vec3(0.000000, -4.103284, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 17.644325, 0.000000)
+velocity of backpack: vec3(0.000000, -4.107372, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.005000
+
+position of backpack: vec3(0.000000, 17.623789, 0.000000)
+velocity of backpack: vec3(0.000000, -4.113081, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.007000
+
+position of backpack: vec3(0.000000, 17.594997, 0.000000)
+velocity of backpack: vec3(0.000000, -4.122015, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 17.549656, 0.000000)
+velocity of backpack: vec3(0.000000, -4.134137, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 17.487644, 0.000000)
+velocity of backpack: vec3(0.000000, -4.147005, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 17.421291, 0.000000)
+velocity of backpack: vec3(0.000000, -4.155832, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 17.375578, 0.000000)
+velocity of backpack: vec3(0.000000, -4.167016, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 17.317240, 0.000000)
+velocity of backpack: vec3(0.000000, -4.179732, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 17.250364, 0.000000)
+velocity of backpack: vec3(0.000000, -4.189246, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 17.200094, 0.000000)
+velocity of backpack: vec3(0.000000, -4.198726, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 17.149710, 0.000000)
+velocity of backpack: vec3(0.000000, -4.212076, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 17.078104, 0.000000)
+velocity of backpack: vec3(0.000000, -4.223810, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 17.014748, 0.000000)
+velocity of backpack: vec3(0.000000, -4.233171, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 16.963949, 0.000000)
+velocity of backpack: vec3(0.000000, -4.244044, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 16.904533, 0.000000)
+velocity of backpack: vec3(0.000000, -4.252565, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 16.857756, 0.000000)
+velocity of backpack: vec3(0.000000, -4.263360, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 16.798069, 0.000000)
+velocity of backpack: vec3(0.000000, -4.274111, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 16.738232, 0.000000)
+velocity of backpack: vec3(0.000000, -4.285578, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 16.673948, 0.000000)
+velocity of backpack: vec3(0.000000, -4.296239, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 16.613800, 0.000000)
+velocity of backpack: vec3(0.000000, -4.307611, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 16.549187, 0.000000)
+velocity of backpack: vec3(0.000000, -4.317434, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 16.493059, 0.000000)
+velocity of backpack: vec3(0.000000, -4.327968, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 16.432468, 0.000000)
+velocity of backpack: vec3(0.000000, -4.339946, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 16.363029, 0.000000)
+velocity of backpack: vec3(0.000000, -4.349648, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 16.306484, 0.000000)
+velocity of backpack: vec3(0.000000, -4.360053, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 16.245443, 0.000000)
+velocity of backpack: vec3(0.000000, -4.371150, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 16.179876, 0.000000)
+velocity of backpack: vec3(0.000000, -4.380003, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 16.127316, 0.000000)
+velocity of backpack: vec3(0.000000, -4.391014, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 16.061451, 0.000000)
+velocity of backpack: vec3(0.000000, -4.402702, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 15.991008, 0.000000)
+velocity of backpack: vec3(0.000000, -4.412170, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 15.933650, 0.000000)
+velocity of backpack: vec3(0.000000, -4.423043, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 15.867305, 0.000000)
+velocity of backpack: vec3(0.000000, -4.433868, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 15.800797, 0.000000)
+velocity of backpack: vec3(0.000000, -4.442506, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 15.747486, 0.000000)
+velocity of backpack: vec3(0.000000, -4.453248, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 15.680687, 0.000000)
+velocity of backpack: vec3(0.000000, -4.463943, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 15.613728, 0.000000)
+velocity of backpack: vec3(0.000000, -4.474593, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 15.546609, 0.000000)
+velocity of backpack: vec3(0.000000, -4.484495, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 15.483826, 0.000000)
+velocity of backpack: vec3(0.000000, -4.495056, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 15.416400, 0.000000)
+velocity of backpack: vec3(0.000000, -4.504179, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 15.357845, 0.000000)
+velocity of backpack: vec3(0.000000, -4.514655, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 15.290126, 0.000000)
+velocity of backpack: vec3(0.000000, -4.523705, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 15.231318, 0.000000)
+velocity of backpack: vec3(0.000000, -4.532722, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 15.172392, 0.000000)
+velocity of backpack: vec3(0.000000, -4.541705, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 15.113350, 0.000000)
+velocity of backpack: vec3(0.000000, -4.552701, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 15.040506, 0.000000)
+velocity of backpack: vec3(0.000000, -4.560929, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 14.985775, 0.000000)
+velocity of backpack: vec3(0.000000, -4.569807, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 14.926368, 0.000000)
+velocity of backpack: vec3(0.000000, -4.580000, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 14.857668, 0.000000)
+velocity of backpack: vec3(0.000000, -4.588134, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 14.802610, 0.000000)
+velocity of backpack: vec3(0.000000, -4.598249, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 14.733637, 0.000000)
+velocity of backpack: vec3(0.000000, -4.608320, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 14.664512, 0.000000)
+velocity of backpack: vec3(0.000000, -4.617021, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 14.604490, 0.000000)
+velocity of backpack: vec3(0.000000, -4.626350, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 14.539721, 0.000000)
+velocity of backpack: vec3(0.000000, -4.636958, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 14.465530, 0.000000)
+velocity of backpack: vec3(0.000000, -4.645552, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 14.405138, 0.000000)
+velocity of backpack: vec3(0.000000, -4.654113, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 14.344635, 0.000000)
+velocity of backpack: vec3(0.000000, -4.663944, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 14.274676, 0.000000)
+velocity of backpack: vec3(0.000000, -4.675669, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.018000
+
+position of backpack: vec3(0.000000, 14.190515, 0.000000)
+velocity of backpack: vec3(0.000000, -4.682179, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 14.143693, 0.000000)
+velocity of backpack: vec3(0.000000, -4.691247, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 14.078015, 0.000000)
+velocity of backpack: vec3(0.000000, -4.700918, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 14.007502, 0.000000)
+velocity of backpack: vec3(0.000000, -4.709910, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 13.941563, 0.000000)
+velocity of backpack: vec3(0.000000, -4.719500, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 13.870770, 0.000000)
+velocity of backpack: vec3(0.000000, -4.729049, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 13.799834, 0.000000)
+velocity of backpack: vec3(0.000000, -4.737299, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 13.738250, 0.000000)
+velocity of backpack: vec3(0.000000, -4.746146, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 13.671803, 0.000000)
+velocity of backpack: vec3(0.000000, -4.756825, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 13.590938, 0.000000)
+velocity of backpack: vec3(0.000000, -4.763726, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 13.538537, 0.000000)
+velocity of backpack: vec3(0.000000, -4.773085, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 13.466941, 0.000000)
+velocity of backpack: vec3(0.000000, -4.782403, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 13.395205, 0.000000)
+velocity of backpack: vec3(0.000000, -4.791681, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 13.323329, 0.000000)
+velocity of backpack: vec3(0.000000, -4.800920, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 13.251315, 0.000000)
+velocity of backpack: vec3(0.000000, -4.810725, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 13.174343, 0.000000)
+velocity of backpack: vec3(0.000000, -4.819276, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 13.106874, 0.000000)
+velocity of backpack: vec3(0.000000, -4.828396, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 13.034448, 0.000000)
+velocity of backpack: vec3(0.000000, -4.838075, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 12.957039, 0.000000)
+velocity of backpack: vec3(0.000000, -4.845918, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 12.894042, 0.000000)
+velocity of backpack: vec3(0.000000, -4.854923, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 12.821218, 0.000000)
+velocity of backpack: vec3(0.000000, -4.863296, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 12.753132, 0.000000)
+velocity of backpack: vec3(0.000000, -4.871045, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 12.689808, 0.000000)
+velocity of backpack: vec3(0.000000, -4.879941, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 12.616609, 0.000000)
+velocity of backpack: vec3(0.000000, -4.888800, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 12.543277, 0.000000)
+velocity of backpack: vec3(0.000000, -4.897037, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 12.474718, 0.000000)
+velocity of backpack: vec3(0.000000, -4.905821, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 12.401131, 0.000000)
+velocity of backpack: vec3(0.000000, -4.915145, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 12.322489, 0.000000)
+velocity of backpack: vec3(0.000000, -4.922700, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 12.258493, 0.000000)
+velocity of backpack: vec3(0.000000, -4.931375, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 12.184523, 0.000000)
+velocity of backpack: vec3(0.000000, -4.940012, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 12.110422, 0.000000)
+velocity of backpack: vec3(0.000000, -4.948611, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 12.036193, 0.000000)
+velocity of backpack: vec3(0.000000, -4.957174, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.961835, 0.000000)
+velocity of backpack: vec3(0.000000, -4.965700, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.887349, 0.000000)
+velocity of backpack: vec3(0.000000, -4.973066, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 11.822700, 0.000000)
+velocity of backpack: vec3(0.000000, -4.981524, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.747976, 0.000000)
+velocity of backpack: vec3(0.000000, -4.989944, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.673127, 0.000000)
+velocity of backpack: vec3(0.000000, -4.998329, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.598152, 0.000000)
+velocity of backpack: vec3(0.000000, -5.006678, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.523052, 0.000000)
+velocity of backpack: vec3(0.000000, -5.014990, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.447827, 0.000000)
+velocity of backpack: vec3(0.000000, -5.023267, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.372478, 0.000000)
+velocity of backpack: vec3(0.000000, -5.031508, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.297006, 0.000000)
+velocity of backpack: vec3(0.000000, -5.039172, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 11.226458, 0.000000)
+velocity of backpack: vec3(0.000000, -5.047344, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 11.150747, 0.000000)
+velocity of backpack: vec3(0.000000, -5.054944, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 11.079978, 0.000000)
+velocity of backpack: vec3(0.000000, -5.062513, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 11.009103, 0.000000)
+velocity of backpack: vec3(0.000000, -5.070585, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 10.933044, 0.000000)
+velocity of backpack: vec3(0.000000, -5.078092, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 10.861951, 0.000000)
+velocity of backpack: vec3(0.000000, -5.086097, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 10.785660, 0.000000)
+velocity of backpack: vec3(0.000000, -5.091958, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 10.729649, 0.000000)
+velocity of backpack: vec3(0.000000, -5.099903, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 10.653150, 0.000000)
+velocity of backpack: vec3(0.000000, -5.107814, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 10.576532, 0.000000)
+velocity of backpack: vec3(0.000000, -5.115691, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 10.499797, 0.000000)
+velocity of backpack: vec3(0.000000, -5.124051, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 10.417812, 0.000000)
+velocity of backpack: vec3(0.000000, -5.131342, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 10.345974, 0.000000)
+velocity of backpack: vec3(0.000000, -5.139118, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 10.268888, 0.000000)
+velocity of backpack: vec3(0.000000, -5.146860, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 10.191685, 0.000000)
+velocity of backpack: vec3(0.000000, -5.154569, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 10.114367, 0.000000)
+velocity of backpack: vec3(0.000000, -5.161738, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 10.042102, 0.000000)
+velocity of backpack: vec3(0.000000, -5.169383, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.964561, 0.000000)
+velocity of backpack: vec3(0.000000, -5.176994, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.886907, 0.000000)
+velocity of backpack: vec3(0.000000, -5.184073, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 9.814329, 0.000000)
+velocity of backpack: vec3(0.000000, -5.191622, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.736455, 0.000000)
+velocity of backpack: vec3(0.000000, -5.199138, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.658468, 0.000000)
+velocity of backpack: vec3(0.000000, -5.206622, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.580369, 0.000000)
+velocity of backpack: vec3(0.000000, -5.214073, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.502158, 0.000000)
+velocity of backpack: vec3(0.000000, -5.221493, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.423836, 0.000000)
+velocity of backpack: vec3(0.000000, -5.228393, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 9.350638, 0.000000)
+velocity of backpack: vec3(0.000000, -5.235750, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.272102, 0.000000)
+velocity of backpack: vec3(0.000000, -5.243076, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.193457, 0.000000)
+velocity of backpack: vec3(0.000000, -5.250371, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 9.114701, 0.000000)
+velocity of backpack: vec3(0.000000, -5.257155, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 9.041101, 0.000000)
+velocity of backpack: vec3(0.000000, -5.264389, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 8.962135, 0.000000)
+velocity of backpack: vec3(0.000000, -5.271592, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 8.883061, 0.000000)
+velocity of backpack: vec3(0.000000, -5.278290, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 8.809165, 0.000000)
+velocity of backpack: vec3(0.000000, -5.285433, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 8.729883, 0.000000)
+velocity of backpack: vec3(0.000000, -5.292545, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 8.650495, 0.000000)
+velocity of backpack: vec3(0.000000, -5.299627, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 8.571000, 0.000000)
+velocity of backpack: vec3(0.000000, -5.306678, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 8.491400, 0.000000)
+velocity of backpack: vec3(0.000000, -5.313698, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 8.411695, 0.000000)
+velocity of backpack: vec3(0.000000, -5.319766, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 8.342538, 0.000000)
+velocity of backpack: vec3(0.000000, -5.326271, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 8.267970, 0.000000)
+velocity of backpack: vec3(0.000000, -5.333208, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 8.187972, 0.000000)
+velocity of backpack: vec3(0.000000, -5.340569, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 8.102523, 0.000000)
+velocity of backpack: vec3(0.000000, -5.346990, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 8.027665, 0.000000)
+velocity of backpack: vec3(0.000000, -5.353837, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 7.947358, 0.000000)
+velocity of backpack: vec3(0.000000, -5.360654, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 7.866948, 0.000000)
+velocity of backpack: vec3(0.000000, -5.367443, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 7.786436, 0.000000)
+velocity of backpack: vec3(0.000000, -5.374202, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 7.705823, 0.000000)
+velocity of backpack: vec3(0.000000, -5.380932, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 7.625109, 0.000000)
+velocity of backpack: vec3(0.000000, -5.387633, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 7.544295, 0.000000)
+velocity of backpack: vec3(0.000000, -5.393865, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 7.468781, 0.000000)
+velocity of backpack: vec3(0.000000, -5.400510, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 7.387773, 0.000000)
+velocity of backpack: vec3(0.000000, -5.407127, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 7.306666, 0.000000)
+velocity of backpack: vec3(0.000000, -5.413280, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 7.230880, 0.000000)
+velocity of backpack: vec3(0.000000, -5.419409, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 7.155008, 0.000000)
+velocity of backpack: vec3(0.000000, -5.426374, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 7.068186, 0.000000)
+velocity of backpack: vec3(0.000000, -5.430297, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 7.019314, 0.000000)
+velocity of backpack: vec3(0.000000, -5.436785, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 6.937762, 0.000000)
+velocity of backpack: vec3(0.000000, -5.443246, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 6.856113, 0.000000)
+velocity of backpack: vec3(0.000000, -5.449255, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 6.779824, 0.000000)
+velocity of backpack: vec3(0.000000, -5.455661, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 6.697989, 0.000000)
+velocity of backpack: vec3(0.000000, -5.462040, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 6.616058, 0.000000)
+velocity of backpack: vec3(0.000000, -5.467973, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 6.539507, 0.000000)
+velocity of backpack: vec3(0.000000, -5.473882, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 6.462873, 0.000000)
+velocity of backpack: vec3(0.000000, -5.480597, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 6.375183, 0.000000)
+velocity of backpack: vec3(0.000000, -5.486456, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 6.298373, 0.000000)
+velocity of backpack: vec3(0.000000, -5.492702, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 6.215982, 0.000000)
+velocity of backpack: vec3(0.000000, -5.498922, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 6.133499, 0.000000)
+velocity of backpack: vec3(0.000000, -5.504707, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 6.056433, 0.000000)
+velocity of backpack: vec3(0.000000, -5.510468, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 5.979286, 0.000000)
+velocity of backpack: vec3(0.000000, -5.517015, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 5.891014, 0.000000)
+velocity of backpack: vec3(0.000000, -5.522324, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 5.819224, 0.000000)
+velocity of backpack: vec3(0.000000, -5.528015, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 5.741832, 0.000000)
+velocity of backpack: vec3(0.000000, -5.534082, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 5.658821, 0.000000)
+velocity of backpack: vec3(0.000000, -5.539726, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 5.581264, 0.000000)
+velocity of backpack: vec3(0.000000, -5.545743, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 5.498078, 0.000000)
+velocity of backpack: vec3(0.000000, -5.552128, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 5.409245, 0.000000)
+velocity of backpack: vec3(0.000000, -5.556911, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 5.342562, 0.000000)
+velocity of backpack: vec3(0.000000, -5.562855, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 5.259119, 0.000000)
+velocity of backpack: vec3(0.000000, -5.568772, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 5.175588, 0.000000)
+velocity of backpack: vec3(0.000000, -5.573888, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 5.103127, 0.000000)
+velocity of backpack: vec3(0.000000, -5.579758, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 5.019431, 0.000000)
+velocity of backpack: vec3(0.000000, -5.585602, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 4.935647, 0.000000)
+velocity of backpack: vec3(0.000000, -5.590655, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 4.862968, 0.000000)
+velocity of backpack: vec3(0.000000, -5.596453, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 4.779021, 0.000000)
+velocity of backpack: vec3(0.000000, -5.602605, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 4.689380, 0.000000)
+velocity of backpack: vec3(0.000000, -5.607973, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 4.610868, 0.000000)
+velocity of backpack: vec3(0.000000, -5.613697, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 4.526662, 0.000000)
+velocity of backpack: vec3(0.000000, -5.619395, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 4.442371, 0.000000)
+velocity of backpack: vec3(0.000000, -5.624322, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 4.369255, 0.000000)
+velocity of backpack: vec3(0.000000, -5.629975, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 4.284805, 0.000000)
+velocity of backpack: vec3(0.000000, -5.635973, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 4.194630, 0.000000)
+velocity of backpack: vec3(0.000000, -5.640468, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 4.126944, 0.000000)
+velocity of backpack: vec3(0.000000, -5.646051, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 4.042253, 0.000000)
+velocity of backpack: vec3(0.000000, -5.651610, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 3.957479, 0.000000)
+velocity of backpack: vec3(0.000000, -5.656781, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 3.878284, 0.000000)
+velocity of backpack: vec3(0.000000, -5.662294, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 3.793350, 0.000000)
+velocity of backpack: vec3(0.000000, -5.667784, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 3.708333, 0.000000)
+velocity of backpack: vec3(0.000000, -5.672530, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 3.634590, 0.000000)
+velocity of backpack: vec3(0.000000, -5.677975, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 3.549421, 0.000000)
+velocity of backpack: vec3(0.000000, -5.683397, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 3.464170, 0.000000)
+velocity of backpack: vec3(0.000000, -5.688085, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 3.390225, 0.000000)
+velocity of backpack: vec3(0.000000, -5.693110, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 3.310521, 0.000000)
+velocity of backpack: vec3(0.000000, -5.699519, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.018000
+
+position of backpack: vec3(0.000000, 3.207930, 0.000000)
+velocity of backpack: vec3(0.000000, -5.702379, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.008000
+
+position of backpack: vec3(0.000000, 3.162311, 0.000000)
+velocity of backpack: vec3(0.000000, -5.706996, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 3.088120, 0.000000)
+velocity of backpack: vec3(0.000000, -5.712293, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 3.002436, 0.000000)
+velocity of backpack: vec3(0.000000, -5.716872, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.928116, 0.000000)
+velocity of backpack: vec3(0.000000, -5.722126, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.842284, 0.000000)
+velocity of backpack: vec3(0.000000, -5.727358, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.756374, 0.000000)
+velocity of backpack: vec3(0.000000, -5.731538, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.687596, 0.000000)
+velocity of backpack: vec3(0.000000, -5.736729, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.601545, 0.000000)
+velocity of backpack: vec3(0.000000, -5.741898, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.515416, 0.000000)
+velocity of backpack: vec3(0.000000, -5.746706, 0.000000)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.434962, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027888, 0.000000)
+forceAcc: vec3(0.000000, 408.478973, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.434572, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008014, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.434153, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030002, 0.000000)
+forceAcc: vec3(0.000000, -0.140839, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.433673, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031507, 0.000000)
+forceAcc: vec3(0.000000, -0.124849, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.433264, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025044, 0.000000)
+forceAcc: vec3(0.000000, 0.423646, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.432888, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028909, 0.000000)
+forceAcc: vec3(0.000000, -0.330373, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.432541, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023089, 0.000000)
+forceAcc: vec3(0.000000, 0.409076, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.432218, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028229, 0.000000)
+forceAcc: vec3(0.000000, -0.350809, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.431794, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029653, 0.000000)
+forceAcc: vec3(0.000000, -0.118085, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.431409, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025616, 0.000000)
+forceAcc: vec3(0.000000, 0.280979, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.431050, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028210, 0.000000)
+forceAcc: vec3(0.000000, -0.170311, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.430599, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031173, 0.000000)
+forceAcc: vec3(0.000000, -0.236846, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.430194, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025499, 0.000000)
+forceAcc: vec3(0.000000, 0.397897, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.429837, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028057, 0.000000)
+forceAcc: vec3(0.000000, -0.178629, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.429416, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029630, 0.000000)
+forceAcc: vec3(0.000000, -0.129514, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.429031, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025332, 0.000000)
+forceAcc: vec3(0.000000, 0.279227, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.428651, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.311200, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.428203, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 2.427904, 0.000000)
+velocity of backpack: vec3(0.000000, -0.015987, 0.000000)
+forceAcc: vec3(0.000000, 0.987088, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427680, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030425, 0.000000)
+forceAcc: vec3(0.000000, -0.858063, 0.000000)
+duration: 0.017000
+
+penetration depth: 0.00116396 axis: 1
+just calc'd - --- movement_0: 0.00116396 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.036220, 0.000000)
+forceAcc: vec3(0.000000, -0.210292, 0.000000)
+duration: 0.029000
+
+penetration depth: 0.00105047 axis: 1
+just calc'd - --- movement_0: 0.00105047 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.036960, 0.000000)
+forceAcc: vec3(0.000000, -0.751032, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 2.428290, 0.000000)
+velocity of backpack: vec3(0.000000, 0.311746, 0.000000)
+forceAcc: vec3(0.000000, 34.960464, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 2.431407, 0.000000)
+velocity of backpack: vec3(0.000000, 0.013141, 0.000000)
+forceAcc: vec3(0.000000, -33.174606, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.431526, 0.000000)
+velocity of backpack: vec3(0.000000, -0.024841, 0.000000)
+forceAcc: vec3(0.000000, -3.460062, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.431252, 0.000000)
+velocity of backpack: vec3(0.000000, -0.020088, 0.000000)
+forceAcc: vec3(0.000000, 0.258308, 0.000000)
+duration: 0.018000
+
+position of backpack: vec3(0.000000, 2.430891, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027971, 0.000000)
+forceAcc: vec3(0.000000, -0.884025, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.430639, 0.000000)
+velocity of backpack: vec3(0.000000, -0.017953, 0.000000)
+forceAcc: vec3(0.000000, 1.107918, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.430477, 0.000000)
+velocity of backpack: vec3(0.000000, -0.017953, 0.000000)
+forceAcc: vec3(0.000000, -0.005172, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.430190, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029257, 0.000000)
+forceAcc: vec3(0.000000, -0.877914, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.429810, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027190, 0.000000)
+forceAcc: vec3(0.000000, 0.250511, 0.000000)
+duration: 0.008000
+
+position of backpack: vec3(0.000000, 2.429592, 0.000000)
+velocity of backpack: vec3(0.000000, -0.007577, 0.000000)
+forceAcc: vec3(0.000000, 1.398737, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.429486, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023549, 0.000000)
+forceAcc: vec3(0.000000, -1.458786, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.429227, 0.000000)
+velocity of backpack: vec3(0.000000, -0.021930, 0.000000)
+forceAcc: vec3(0.000000, 0.140819, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.428986, 0.000000)
+velocity of backpack: vec3(0.000000, -0.021930, 0.000000)
+forceAcc: vec3(0.000000, -0.006319, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.428657, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027232, 0.000000)
+forceAcc: vec3(0.000000, -0.537971, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 2.428385, 0.000000)
+velocity of backpack: vec3(0.000000, -0.019943, 0.000000)
+forceAcc: vec3(0.000000, 0.723169, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 2.428185, 0.000000)
+velocity of backpack: vec3(0.000000, -0.019943, 0.000000)
+forceAcc: vec3(0.000000, -0.005745, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.427966, 0.000000)
+velocity of backpack: vec3(0.000000, -0.021570, 0.000000)
+forceAcc: vec3(0.000000, -0.187042, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.427772, 0.000000)
+velocity of backpack: vec3(0.000000, -0.016752, 0.000000)
+forceAcc: vec3(0.000000, 0.396666, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427571, 0.000000)
+velocity of backpack: vec3(0.000000, -0.026295, 0.000000)
+forceAcc: vec3(0.000000, -0.603994, 0.000000)
+duration: 0.016000
+
+penetration depth: 0.0011766 axis: 1
+just calc'd - --- movement_0: 0.0011766 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031161, 0.000000)
+forceAcc: vec3(0.000000, -0.356583, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427891, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028120, 0.000000)
+forceAcc: vec3(0.000000, 0.225791, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427525, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025224, 0.000000)
+forceAcc: vec3(0.000000, 0.163110, 0.000000)
+duration: 0.017000
+
+penetration depth: 0.00123072 axis: 1
+just calc'd - --- movement_0: 0.00123072 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030805, 0.000000)
+forceAcc: vec3(0.000000, -0.516241, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.427988, 0.000000)
+velocity of backpack: vec3(0.000000, -0.019520, 0.000000)
+forceAcc: vec3(0.000000, 0.800447, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427715, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028483, 0.000000)
+forceAcc: vec3(0.000000, -0.605722, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00103927 axis: 1
+just calc'd - --- movement_0: 0.00103927 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029779, 0.000000)
+forceAcc: vec3(0.000000, -0.101164, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427910, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028561, 0.000000)
+forceAcc: vec3(0.000000, 0.127047, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.427653, 0.000000)
+velocity of backpack: vec3(0.000000, -0.014430, 0.000000)
+forceAcc: vec3(0.000000, 1.173466, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427480, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023917, 0.000000)
+forceAcc: vec3(0.000000, -0.797525, 0.000000)
+duration: 0.012000
+
+penetration depth: 0.00113416 axis: 1
+just calc'd - --- movement_0: 0.00113416 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023917, 0.000000)
+forceAcc: vec3(0.000000, -0.006893, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.428064, 0.000000)
+velocity of backpack: vec3(0.000000, -0.021750, 0.000000)
+forceAcc: vec3(0.000000, 0.174300, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427803, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023917, 0.000000)
+forceAcc: vec3(0.000000, -0.187460, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427516, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023917, 0.000000)
+forceAcc: vec3(0.000000, -0.006893, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.001122 axis: 1
+just calc'd - --- movement_0: 0.001122 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.026207, 0.000000)
+forceAcc: vec3(0.000000, -0.160209, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427934, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.252861, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427486, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00125933 axis: 1
+just calc'd - --- movement_0: 0.00125933 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, 0.133631, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427936, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 2.427462, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030693, 0.000000)
+forceAcc: vec3(0.000000, -0.359565, 0.000000)
+duration: 0.008000
+
+penetration depth: 0.00111008 axis: 1
+just calc'd - --- movement_0: 0.00111008 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.003130, 0.000000)
+forceAcc: vec3(0.000000, 1.836649, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.428280, 0.000000)
+velocity of backpack: vec3(0.000000, -0.019202, 0.000000)
+forceAcc: vec3(0.000000, -1.791338, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.428107, 0.000000)
+velocity of backpack: vec3(0.000000, -0.017262, 0.000000)
+forceAcc: vec3(0.000000, 0.133577, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427865, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028643, 0.000000)
+forceAcc: vec3(0.000000, -0.766968, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427436, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029626, 0.000000)
+forceAcc: vec3(0.000000, -0.090460, 0.000000)
+duration: 0.012000
+
+penetration depth: 0.00124669 axis: 1
+just calc'd - --- movement_0: 0.00124669 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023917, 0.000000)
+forceAcc: vec3(0.000000, 0.468847, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.428040, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023917, 0.000000)
+forceAcc: vec3(0.000000, -0.006893, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427705, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028170, 0.000000)
+forceAcc: vec3(0.000000, -0.291624, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00104427 axis: 1
+just calc'd - --- movement_0: 0.00104427 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029532, 0.000000)
+forceAcc: vec3(0.000000, -0.122013, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427973, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023917, 0.000000)
+forceAcc: vec3(0.000000, 0.460986, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427685, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023917, 0.000000)
+forceAcc: vec3(0.000000, -0.006893, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00100017 axis: 1
+just calc'd - --- movement_0: 0.00100017 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.026305, 0.000000)
+forceAcc: vec3(0.000000, -0.405517, 0.000000)
+duration: 0.006000
+
+position of backpack: vec3(0.000000, 2.428169, 0.000000)
+velocity of backpack: vec3(0.000000, -0.000079, 0.000000)
+forceAcc: vec3(0.000000, 2.384151, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.428168, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023910, 0.000000)
+forceAcc: vec3(0.000000, -1.992818, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427881, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023918, 0.000000)
+forceAcc: vec3(0.000000, -0.007489, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427570, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025294, 0.000000)
+forceAcc: vec3(0.000000, -0.160164, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.427343, 0.000000)
+velocity of backpack: vec3(0.000000, -0.016327, 0.000000)
+forceAcc: vec3(0.000000, 0.810419, 0.000000)
+duration: 0.011000
+
+penetration depth: 0.00116372 axis: 1
+just calc'd - --- movement_0: 0.00116372 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.022945, 0.000000)
+forceAcc: vec3(0.000000, -0.515690, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.428029, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025903, 0.000000)
+forceAcc: vec3(0.000000, -0.234969, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427692, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025903, 0.000000)
+forceAcc: vec3(0.000000, -0.007466, 0.000000)
+duration: 0.007000
+
+position of backpack: vec3(0.000000, 2.427510, 0.000000)
+velocity of backpack: vec3(0.000000, -0.003783, 0.000000)
+forceAcc: vec3(0.000000, 1.700427, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427461, 0.000000)
+velocity of backpack: vec3(0.000000, -0.019115, 0.000000)
+forceAcc: vec3(0.000000, -1.708980, 0.000000)
+duration: 0.009000
+
+penetration depth: 0.0010376 axis: 1
+just calc'd - --- movement_0: 0.0010376 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.018082, 0.000000)
+forceAcc: vec3(0.000000, 0.123837, 0.000000)
+duration: 0.008000
+
+position of backpack: vec3(0.000000, 2.428182, 0.000000)
+velocity of backpack: vec3(0.000000, -0.015171, 0.000000)
+forceAcc: vec3(0.000000, 0.260271, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.428015, 0.000000)
+velocity of backpack: vec3(0.000000, -0.019478, 0.000000)
+forceAcc: vec3(0.000000, -0.620809, 0.000000)
+duration: 0.007000
+
+position of backpack: vec3(0.000000, 2.427879, 0.000000)
+velocity of backpack: vec3(0.000000, -0.006145, 0.000000)
+forceAcc: vec3(0.000000, 0.782500, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 2.427774, 0.000000)
+velocity of backpack: vec3(0.000000, -0.009417, 0.000000)
+forceAcc: vec3(0.000000, -1.638536, 0.000000)
+duration: 0.002000
+
+position of backpack: vec3(0.000000, 2.427756, 0.000000)
+velocity of backpack: vec3(0.000000, 0.020310, 0.000000)
+forceAcc: vec3(0.000000, 2.708268, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.427979, 0.000000)
+velocity of backpack: vec3(0.000000, -0.041042, 0.000000)
+forceAcc: vec3(0.000000, -3.846367, 0.000000)
+duration: 0.016000
+
+penetration depth: 0.00100446 axis: 1
+just calc'd - --- movement_0: 0.00100446 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.034143, 0.000000)
+forceAcc: vec3(0.000000, 0.565155, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427917, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025617, 0.000000)
+forceAcc: vec3(0.000000, 0.845213, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 2.427661, 0.000000)
+velocity of backpack: vec3(0.000000, -0.017118, 0.000000)
+forceAcc: vec3(0.000000, 0.561663, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427404, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029024, 0.000000)
+forceAcc: vec3(0.000000, -0.858823, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00132871 axis: 1
+just calc'd - --- movement_0: 0.00132871 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, 0.073146, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427936, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427546, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00119948 axis: 1
+just calc'd - --- movement_0: 0.00119948 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029739, 0.000000)
+forceAcc: vec3(0.000000, -0.140837, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427911, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027756, 0.000000)
+forceAcc: vec3(0.000000, 0.124224, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427494, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.149617, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00128055 axis: 1
+just calc'd - --- movement_0: 0.00128055 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427909, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027746, 0.000000)
+forceAcc: vec3(0.000000, 0.133631, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427492, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.150242, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00128245 axis: 1
+just calc'd - --- movement_0: 0.00128245 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427909, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, 0.133631, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427518, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00122714 axis: 1
+just calc'd - --- movement_0: 0.00122714 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.140837, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427879, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427431, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427879, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427461, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027746, 0.000000)
+forceAcc: vec3(0.000000, 0.133631, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00128245 axis: 1
+just calc'd - --- movement_0: 0.00128245 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.150242, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427461, 0.000000)
+velocity of backpack: vec3(0.000000, -0.021067, 0.000000)
+forceAcc: vec3(0.000000, 0.133631, 0.000000)
+duration: 0.063000
+
+penetration depth: 0.00219345 axis: 1
+just calc'd - --- movement_0: 0.00219345 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.022726, 0.000000)
+forceAcc: vec3(0.000000, -1.665607, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 2.428304, 0.000000)
+velocity of backpack: vec3(0.000000, -0.001999, 0.000000)
+forceAcc: vec3(0.000000, 20.725843, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 2.428302, 0.000000)
+velocity of backpack: vec3(0.000000, -0.001999, 0.000000)
+forceAcc: vec3(0.000000, -0.000575, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(0.000000, 2.428300, 0.000000)
+velocity of backpack: vec3(0.000000, -0.001999, 0.000000)
+forceAcc: vec3(0.000000, -0.000575, 0.000000)
+duration: 0.007000
+
+position of backpack: vec3(0.000000, 2.428286, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027596, 0.000000)
+forceAcc: vec3(0.000000, -1.714368, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427872, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.160293, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427424, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.0012908 axis: 1
+just calc'd - --- movement_0: 0.0012908 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025599, 0.000000)
+forceAcc: vec3(0.000000, 0.297758, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427969, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028050, 0.000000)
+forceAcc: vec3(0.000000, -0.171505, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427548, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029750, 0.000000)
+forceAcc: vec3(0.000000, -0.129987, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00119567 axis: 1
+just calc'd - --- movement_0: 0.00119567 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027755, 0.000000)
+forceAcc: vec3(0.000000, 0.124996, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427911, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.149668, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427463, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00131226 axis: 1
+just calc'd - --- movement_0: 0.00131226 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427849, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031606, 0.000000)
+forceAcc: vec3(0.000000, -0.133075, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427406, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027623, 0.000000)
+forceAcc: vec3(0.000000, 0.257593, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00133491 axis: 1
+just calc'd - --- movement_0: 0.00133491 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.158470, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427431, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00131416 axis: 1
+just calc'd - --- movement_0: 0.00131416 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027746, 0.000000)
+forceAcc: vec3(0.000000, 0.133631, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427911, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.150242, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427463, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00128245 axis: 1
+just calc'd - --- movement_0: 0.00128245 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427911, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029589, 0.000000)
+forceAcc: vec3(0.000000, -0.150242, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427526, 0.000000)
+velocity of backpack: vec3(0.000000, -0.026186, 0.000000)
+forceAcc: vec3(0.000000, 0.276050, 0.000000)
+duration: 0.012000
+
+penetration depth: 0.00111508 axis: 1
+just calc'd - --- movement_0: 0.00111508 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.024294, 0.000000)
+forceAcc: vec3(0.000000, 0.182125, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 2.428084, 0.000000)
+velocity of backpack: vec3(0.000000, -0.017776, 0.000000)
+forceAcc: vec3(0.000000, 0.429426, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427817, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.814934, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427369, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00140548 axis: 1
+just calc'd - --- movement_0: 0.00140548 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427938, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025295, 0.000000)
+forceAcc: vec3(0.000000, 0.297758, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427559, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029567, 0.000000)
+forceAcc: vec3(0.000000, -0.313660, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.0011816 axis: 1
+just calc'd - --- movement_0: 0.0011816 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027768, 0.000000)
+forceAcc: vec3(0.000000, 0.111930, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427910, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029731, 0.000000)
+forceAcc: vec3(0.000000, -0.148801, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427494, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, 0.123658, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00122333 axis: 1
+just calc'd - --- movement_0: 0.00122333 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427908, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029739, 0.000000)
+forceAcc: vec3(0.000000, -0.140837, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427492, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028019, 0.000000)
+forceAcc: vec3(0.000000, 0.124224, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.00119901 axis: 1
+just calc'd - --- movement_0: 0.00119901 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025579, 0.000000)
+forceAcc: vec3(0.000000, 0.155326, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427943, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029586, 0.000000)
+forceAcc: vec3(0.000000, -0.294751, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427529, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, 0.113275, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00118828 axis: 1
+just calc'd - --- movement_0: 0.00118828 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427546, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00117159 axis: 1
+just calc'd - --- movement_0: 0.00117159 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427908, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.140837, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427460, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.0012846 axis: 1
+just calc'd - --- movement_0: 0.0012846 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427936, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427518, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.140837, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00125694 axis: 1
+just calc'd - --- movement_0: 0.00125694 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427879, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427490, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025295, 0.000000)
+forceAcc: vec3(0.000000, 0.297758, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.0012157 axis: 1
+just calc'd - --- movement_0: 0.0012157 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.313660, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427461, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, 0.133631, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.0012567 axis: 1
+just calc'd - --- movement_0: 0.0012567 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427460, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.010000
+
+penetration depth: 0.00116515 axis: 1
+just calc'd - --- movement_0: 0.00116515 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.015000, 0.000000)
+forceAcc: vec3(0.000000, 0.987088, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.428102, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025918, 0.000000)
+forceAcc: vec3(0.000000, -1.000021, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.427817, 0.000000)
+velocity of backpack: vec3(0.000000, -0.020126, 0.000000)
+forceAcc: vec3(0.000000, 0.356161, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427495, 0.000000)
+velocity of backpack: vec3(0.000000, -0.032582, 0.000000)
+forceAcc: vec3(0.000000, -0.742104, 0.000000)
+duration: 0.017000
+
+penetration depth: 0.00138617 axis: 1
+just calc'd - --- movement_0: 0.00138617 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.032804, 0.000000)
+forceAcc: vec3(0.000000, -0.083390, 0.000000)
+duration: 0.003000
+
+position of backpack: vec3(0.000000, 2.428228, 0.000000)
+velocity of backpack: vec3(0.000000, 0.002931, 0.000000)
+forceAcc: vec3(0.000000, 8.934739, 0.000000)
+duration: 0.004000
+
+position of backpack: vec3(0.000000, 2.428240, 0.000000)
+velocity of backpack: vec3(0.000000, -0.043315, 0.000000)
+forceAcc: vec3(0.000000, -2.732842, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 2.427504, 0.000000)
+velocity of backpack: vec3(0.000000, -0.037727, 0.000000)
+forceAcc: vec3(0.000000, 0.547917, 0.000000)
+duration: 0.010000
+
+penetration depth: 0.0012002 axis: 1
+just calc'd - --- movement_0: 0.0012002 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.011089, 0.000000)
+forceAcc: vec3(0.000000, 1.772673, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.428160, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -1.260755, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427712, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00106239 axis: 1
+just calc'd - --- movement_0: 0.00106239 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427879, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427401, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031606, 0.000000)
+forceAcc: vec3(0.000000, -0.133075, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00136852 axis: 1
+just calc'd - --- movement_0: 0.00136852 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027623, 0.000000)
+forceAcc: vec3(0.000000, 0.257593, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427912, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030169, 0.000000)
+forceAcc: vec3(0.000000, -0.158470, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 2.427400, 0.000000)
+velocity of backpack: vec3(0.000000, -0.033190, 0.000000)
+forceAcc: vec3(0.000000, -0.225351, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00139189 axis: 1
+just calc'd - --- movement_0: 0.00139189 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027510, 0.000000)
+forceAcc: vec3(0.000000, 0.370715, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427914, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030027, 0.000000)
+forceAcc: vec3(0.000000, -0.165979, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427434, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031512, 0.000000)
+forceAcc: vec3(0.000000, -0.123284, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.00130272 axis: 1
+just calc'd - --- movement_0: 0.00130272 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025044, 0.000000)
+forceAcc: vec3(0.000000, 0.424006, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427951, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030831, 0.000000)
+forceAcc: vec3(0.000000, -0.330421, 0.000000)
+duration: 0.018000
+
+position of backpack: vec3(0.000000, 2.427396, 0.000000)
+velocity of backpack: vec3(0.000000, -0.034435, 0.000000)
+forceAcc: vec3(0.000000, -0.287156, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.00137854 axis: 1
+just calc'd - --- movement_0: 0.00137854 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.024596, 0.000000)
+forceAcc: vec3(0.000000, 0.648861, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427958, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030221, 0.000000)
+forceAcc: vec3(0.000000, -0.360273, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427474, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031548, 0.000000)
+forceAcc: vec3(0.000000, -0.111197, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.00126243 axis: 1
+just calc'd - --- movement_0: 0.00126243 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025038, 0.000000)
+forceAcc: vec3(0.000000, 0.426785, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427951, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030191, 0.000000)
+forceAcc: vec3(0.000000, -0.330790, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427468, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031646, 0.000000)
+forceAcc: vec3(0.000000, -0.113031, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00130153 axis: 1
+just calc'd - --- movement_0: 0.00130153 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027620, 0.000000)
+forceAcc: vec3(0.000000, 0.260445, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427912, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.158659, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427464, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00131035 axis: 1
+just calc'd - --- movement_0: 0.00131035 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 2.427819, 0.000000)
+velocity of backpack: vec3(0.000000, -0.032905, 0.000000)
+forceAcc: vec3(0.000000, -0.242895, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427391, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023224, 0.000000)
+forceAcc: vec3(0.000000, 0.531164, 0.000000)
+duration: 0.018000
+
+penetration depth: 0.0013535 axis: 1
+just calc'd - --- movement_0: 0.0013535 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.033028, 0.000000)
+forceAcc: vec3(0.000000, -0.709799, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427865, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028985, 0.000000)
+forceAcc: vec3(0.000000, 0.359108, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.427546, 0.000000)
+velocity of backpack: vec3(0.000000, -0.018101, 0.000000)
+forceAcc: vec3(0.000000, 0.635041, 0.000000)
+duration: 0.017000
+
+penetration depth: 0.00108886 axis: 1
+just calc'd - --- movement_0: 0.00108886 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028299, 0.000000)
+forceAcc: vec3(0.000000, -0.935235, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.428015, 0.000000)
+velocity of backpack: vec3(0.000000, -0.019625, 0.000000)
+forceAcc: vec3(0.000000, 0.572627, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427721, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.691692, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00105381 axis: 1
+just calc'd - --- movement_0: 0.00105381 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427969, 0.000000)
+velocity of backpack: vec3(0.000000, -0.021449, 0.000000)
+forceAcc: vec3(0.000000, 0.489239, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 2.427604, 0.000000)
+velocity of backpack: vec3(0.000000, -0.038176, 0.000000)
+forceAcc: vec3(0.000000, -0.738315, 0.000000)
+duration: 0.023000
+
+penetration depth: 0.00160098 axis: 1
+just calc'd - --- movement_0: 0.00160098 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.040804, 0.000000)
+forceAcc: vec3(0.000000, -0.340155, 0.000000)
+duration: 0.008000
+
+position of backpack: vec3(0.000000, 2.428000, 0.000000)
+velocity of backpack: vec3(0.000000, -0.000496, 0.000000)
+forceAcc: vec3(0.000000, 3.100458, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427994, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029795, 0.000000)
+forceAcc: vec3(0.000000, -1.961858, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427547, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029861, 0.000000)
+forceAcc: vec3(0.000000, -0.013676, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.00116801 axis: 1
+just calc'd - --- movement_0: 0.00116801 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.024388, 0.000000)
+forceAcc: vec3(0.000000, 0.296982, 0.000000)
+duration: 0.018000
+
+position of backpack: vec3(0.000000, 2.427888, 0.000000)
+velocity of backpack: vec3(0.000000, -0.033918, 0.000000)
+forceAcc: vec3(0.000000, -0.645085, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427379, 0.000000)
+velocity of backpack: vec3(0.000000, -0.032295, 0.000000)
+forceAcc: vec3(0.000000, 0.261204, 0.000000)
+duration: 0.006000
+
+penetration depth: 0.00114155 axis: 1
+just calc'd - --- movement_0: 0.00114155 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, 0.021725, 0.000000)
+forceAcc: vec3(0.000000, 3.382507, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.428674, 0.000000)
+velocity of backpack: vec3(0.000000, -0.018505, 0.000000)
+forceAcc: vec3(0.000000, -3.357803, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.428452, 0.000000)
+velocity of backpack: vec3(0.000000, -0.022568, 0.000000)
+forceAcc: vec3(0.000000, -0.457934, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.428249, 0.000000)
+velocity of backpack: vec3(0.000000, -0.016931, 0.000000)
+forceAcc: vec3(0.000000, 0.507522, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.428063, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023288, 0.000000)
+forceAcc: vec3(0.000000, -0.460792, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427737, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028215, 0.000000)
+forceAcc: vec3(0.000000, -0.336543, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00101304 axis: 1
+just calc'd - --- movement_0: 0.00101304 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030310, 0.000000)
+forceAcc: vec3(0.000000, -0.119031, 0.000000)
+duration: 0.019000
+
+position of backpack: vec3(0.000000, 2.427751, 0.000000)
+velocity of backpack: vec3(0.000000, -0.035439, 0.000000)
+forceAcc: vec3(0.000000, -0.404737, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.00103641 axis: 1
+just calc'd - --- movement_0: 0.00103641 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025172, 0.000000)
+forceAcc: vec3(0.000000, 0.726061, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427974, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027308, 0.000000)
+forceAcc: vec3(0.000000, -0.201975, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.427674, 0.000000)
+velocity of backpack: vec3(0.000000, -0.019984, 0.000000)
+forceAcc: vec3(0.000000, 0.482502, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427374, 0.000000)
+velocity of backpack: vec3(0.000000, -0.028557, 0.000000)
+forceAcc: vec3(0.000000, -0.667762, 0.000000)
+duration: 0.013000
+
+penetration depth: 0.0013237 axis: 1
+just calc'd - --- movement_0: 0.0013237 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025903, 0.000000)
+forceAcc: vec3(0.000000, 0.196729, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427990, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025903, 0.000000)
+forceAcc: vec3(0.000000, -0.007466, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427576, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030000, 0.000000)
+forceAcc: vec3(0.000000, -0.381069, 0.000000)
+duration: 0.011000
+
+penetration depth: 0.00108099 axis: 1
+just calc'd - --- movement_0: 0.00108099 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.013912, 0.000000)
+forceAcc: vec3(0.000000, 0.727234, 0.000000)
+duration: 0.022000
+
+position of backpack: vec3(0.000000, 2.428021, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027509, 0.000000)
+forceAcc: vec3(0.000000, -1.367632, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 2.427746, 0.000000)
+velocity of backpack: vec3(0.000000, -0.018434, 0.000000)
+forceAcc: vec3(0.000000, 0.750916, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427524, 0.000000)
+velocity of backpack: vec3(0.000000, -0.025282, 0.000000)
+forceAcc: vec3(0.000000, -0.463799, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00118184 axis: 1
+just calc'd - --- movement_0: 0.00118184 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030784, 0.000000)
+forceAcc: vec3(0.000000, -0.314529, 0.000000)
+duration: 0.018000
+
+position of backpack: vec3(0.000000, 2.427773, 0.000000)
+velocity of backpack: vec3(0.000000, -0.034143, 0.000000)
+forceAcc: vec3(0.000000, -0.289791, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427363, 0.000000)
+velocity of backpack: vec3(0.000000, -0.021372, 0.000000)
+forceAcc: vec3(0.000000, 0.845265, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00128436 axis: 1
+just calc'd - --- movement_0: 0.00128436 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031562, 0.000000)
+forceAcc: vec3(0.000000, -0.575215, 0.000000)
+duration: 0.018000
+
+position of backpack: vec3(0.000000, 2.427759, 0.000000)
+velocity of backpack: vec3(0.000000, -0.034873, 0.000000)
+forceAcc: vec3(0.000000, -0.246568, 0.000000)
+duration: 0.014000
+
+penetration depth: 0.00105643 axis: 1
+just calc'd - --- movement_0: 0.00105643 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.026398, 0.000000)
+forceAcc: vec3(0.000000, 0.490928, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(0.000000, 2.427878, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029469, 0.000000)
+forceAcc: vec3(0.000000, -0.447188, 0.000000)
+duration: 0.007000
+
+position of backpack: vec3(0.000000, 2.427672, 0.000000)
+velocity of backpack: vec3(0.000000, 0.003663, 0.000000)
+forceAcc: vec3(0.000000, 2.209816, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427727, 0.000000)
+velocity of backpack: vec3(0.000000, -0.023187, 0.000000)
+forceAcc: vec3(0.000000, -2.244179, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427449, 0.000000)
+velocity of backpack: vec3(0.000000, -0.024099, 0.000000)
+forceAcc: vec3(0.000000, -0.067727, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00123978 axis: 1
+just calc'd - --- movement_0: 0.00123978 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.393402, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427401, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031730, 0.000000)
+forceAcc: vec3(0.000000, -0.133075, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.0014019 axis: 1
+just calc'd - --- movement_0: 0.0014019 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, 0.115314, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.022000
+
+position of backpack: vec3(0.000000, 2.427670, 0.000000)
+velocity of backpack: vec3(0.000000, -0.035559, 0.000000)
+forceAcc: vec3(0.000000, -0.642244, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(0.000000, 2.427350, 0.000000)
+velocity of backpack: vec3(0.000000, -0.006267, 0.000000)
+forceAcc: vec3(0.000000, 1.950961, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00107098 axis: 1
+just calc'd - --- movement_0: 0.00107098 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -1.582191, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00133491 axis: 1
+just calc'd - --- movement_0: 0.00133491 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030020, 0.000000)
+forceAcc: vec3(0.000000, -0.158470, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427846, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031739, 0.000000)
+forceAcc: vec3(0.000000, -0.123752, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427370, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, 0.115933, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00140452 axis: 1
+just calc'd - --- movement_0: 0.00140452 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00136852 axis: 1
+just calc'd - --- movement_0: 0.00136852 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427912, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.158470, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00131035 axis: 1
+just calc'd - --- movement_0: 0.00131035 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427431, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.016000
+
+penetration depth: 0.00137401 axis: 1
+just calc'd - --- movement_0: 0.00137401 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031606, 0.000000)
+forceAcc: vec3(0.000000, -0.133075, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427884, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, 0.257593, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427494, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027887, 0.000000)
+forceAcc: vec3(0.000000, -0.008039, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00125146 axis: 1
+just calc'd - --- movement_0: 0.00125146 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00137401 axis: 1
+just calc'd - --- movement_0: 0.00137401 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031730, 0.000000)
+forceAcc: vec3(0.000000, -0.133075, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427851, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, 0.115314, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427403, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.008612, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00137186 axis: 1
+just calc'd - --- movement_0: 0.00137186 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427401, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031853, 0.000000)
+forceAcc: vec3(0.000000, -0.133075, 0.000000)
+duration: 0.016000
+
+penetration depth: 0.00143576 axis: 1
+just calc'd - --- movement_0: 0.00143576 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031853, 0.000000)
+forceAcc: vec3(0.000000, -0.009185, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(0.000000, 2.427913, 0.000000)
+velocity of backpack: vec3(0.000000, -0.026815, 0.000000)
+forceAcc: vec3(0.000000, 0.450238, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(0.000000, 2.427618, 0.000000)
+velocity of backpack: vec3(0.000000, -0.022373, 0.000000)
+forceAcc: vec3(0.000000, 0.437771, 0.000000)
+duration: 0.010000
+
+position of backpack: vec3(0.000000, 2.427394, 0.000000)
+velocity of backpack: vec3(0.000000, -0.018732, 0.000000)
+forceAcc: vec3(0.000000, 0.237331, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00121379 axis: 1
+just calc'd - --- movement_0: 0.00121379 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030610, 0.000000)
+forceAcc: vec3(0.000000, -0.751178, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(0.000000, 2.427837, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031698, 0.000000)
+forceAcc: vec3(0.000000, -0.086877, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(0.000000, 2.427393, 0.000000)
+velocity of backpack: vec3(0.000000, -0.027346, 0.000000)
+forceAcc: vec3(0.000000, 0.264166, 0.000000)
+duration: 0.016000
+
+penetration depth: 0.00137091 axis: 1
+just calc'd - --- movement_0: 0.00137091 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.428327, 0.000000)
+velocity of backpack: vec3(0.000000, -0.030730, 0.000000)
+forceAcc: vec3(0.000000, -0.290906, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(0.000000, 2.427958, 0.000000)
+velocity of backpack: vec3(0.000000, -0.022221, 0.000000)
+forceAcc: vec3(0.000000, 0.560843, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427625, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.518575, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.00115013 axis: 1
+just calc'd - --- movement_0: 0.00115013 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427849, 0.000000)
+velocity of backpack: vec3(0.000000, -0.031730, 0.000000)
+forceAcc: vec3(0.000000, -0.133075, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(0.000000, 2.427373, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, 0.115314, 0.000000)
+duration: 0.015000
+
+penetration depth: 0.0014019 axis: 1
+just calc'd - --- movement_0: 0.0014019 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+penetration depth: 0.00134397 axis: 1
+just calc'd - --- movement_0: 0.00134397 movement_1 -0
+movement_0: 2.42833 movement_1 -0.2
+position of backpack: vec3(0.000000, 2.427401, 0.000000)
+velocity of backpack: vec3(0.000000, -0.029871, 0.000000)
+forceAcc: vec3(0.000000, -0.133075, 0.000000)
+duration: 0.000000
+
+position of backpack: vec3(0.000000, 2.427401, 0.000000)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(-nan, inf, -nan)
+duration: 0.013000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.009000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.008000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.017000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.030000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.001000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+position of backpack: vec3(-nan, inf, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.000000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.012000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.016000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.013000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.018000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.019000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.009000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.014000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.011000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.020000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.015000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.007000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.010000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.002000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.025000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.003000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.001000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.005000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.022000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.008000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.006000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.017000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+position of backpack: vec3(-nan, -nan, -nan)
+velocity of backpack: vec3(-nan, inf, -nan)
+forceAcc: vec3(0.000000, -2.000000, 0.000000)
+duration: 0.004000
+
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0
+penetration depth: 1000 axis: 0
+just calc'd - --- movement_0: 1000 movement_1 -0
+movement_0: -nan movement_1 0

@@ -2,14 +2,15 @@
 #define _UTIL
 
 #include "IOpenGL.h"
-#include "ShaderProgram.h"
-#include "Display.h"
-#include "Camera.h"
-#include "ResourceManager.h"
-#include "LightManager.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp"
+
+class ShaderProgram;
+class Display;
+class Camera;
+class ResourceManager;
+class LightManager;
+class ProjectileManager;
+class PhysicsManager;
+class CollisionManager;
 
 bool initGL( int argc, char** argv, GLFWwindow* &window );
 

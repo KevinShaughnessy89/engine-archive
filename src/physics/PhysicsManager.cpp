@@ -1,5 +1,4 @@
 #include "PhysicsManager.h"
-#include <experimental/filesystem>
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
@@ -32,10 +31,34 @@ void PhysicsManager::integrateGlobal(float duration) {
 
 void PhysicsManager::drawObjects(ShaderProgram* shader) {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
+        std::cout << "in PhysicsManager drawing: " << i->UID << std::endl;
         i->Draw(*shader);
+        //verifyMaterialUniform(shader);
     }
 }
 
+
+void PhysicsManager::verifyMaterialUniform(ShaderProgram* shader) {
+  GLuint materialDiffuseLoc = glGetUniformLocation(shader->ID, "material.diffuse");
+  GLuint materialSpecularLoc = glGetUniformLocation(shader->ID, "material.specular");
+  GLuint materialShininessLoc = glGetUniformLocation(shader->ID, "material.shininess");
+
+  if (materialDiffuseLoc == -1) {
+    std::cout << "Error: Uniform 'material.diffuse' not found in shader program." << std::endl;
+  }
+
+  else if (materialSpecularLoc == -1) {
+      std::cout << "Error: Uniform 'material.specular' not found in shader program." << std::endl;
+  }
+
+  else if (materialShininessLoc == -1) {
+      std::cout << "Error: Uniform 'material.shininess' not found in shader program." << std::endl;
+  } else std::cout << "material uniforms verified" << std::endl;
+
+  float shininessValue;
+  glGetUniformfv(shader->ID, materialShininessLoc, &shininessValue);
+  std::cout << "Shininess Value: " << shininessValue << std::endl;
+}
 
 void PhysicsManager::applyForceOnObject( Object &obj, ObjectForceGenerator &fg ) {
     ObjectForceRegistry.applyForceOnObject(obj,fg);

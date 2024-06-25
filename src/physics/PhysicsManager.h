@@ -1,15 +1,14 @@
 #ifndef _WORLD
 #define _WORLD
 
-#include <utility>
-#include  <vector>
-#include "ObjectForceRegistry.h"
-#include "GravityForceGenerator.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
         
 class Object;
 class ShaderProgram;
 class Camera;
 class ObjectContact;
+#include "ObjectForceRegistry.h"
+#include "GravityForceGenerator.h"
 
 
 class PhysicsManager{ 
@@ -25,6 +24,7 @@ class PhysicsManager{
         void printObjectLibrary();
         void applyGravity();
         void drawObjects(ShaderProgram* shader);
+        void verifyMaterialUniform(ShaderProgram* shader);
         void applyForceOnObject( Object &obj, ObjectForceGenerator &fg);
         void addObject(Object obj);
         void runPhysics(float duration);

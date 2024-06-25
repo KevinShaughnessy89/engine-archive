@@ -2,11 +2,10 @@
 #define _CAMERA
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 
-
-//#define ENABLE_CAMERA_DEBUG_VARIABLES
+#define ENABLE_CAMERA_DEBUG_VARIABLES
 
 //using CallbackFunction = void(Camera::*)();
 
@@ -56,6 +55,7 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         void setDirection(float x, float y, float z);
         glm::vec3 getDirection() { return cameraDirection; }
         glm::vec3 getPosition() { return cameraPOS; }
+        glm::vec3 getCameraLookAt() { return cameraLookAt; }
         void setCameraFront(float x, float y, float z);
 		float getMouseSenawsitivity() { return mouseSensitivity; }
         float getYaw() { return yaw; }

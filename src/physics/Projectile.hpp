@@ -2,7 +2,6 @@
 #define _PROJECTILE
 
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 
 class Projectile : public Object {
@@ -12,7 +11,8 @@ class Projectile : public Object {
         int bulletID;
         Ray m_ray;
         float initialAcceleration;
-        Projectile(std::string UID, std::string modelFilePath, float inverseMass, float initialAcceleration);
+        Projectile(std::string UID, std::string modelFilePath, glm::vec3 position, int staticFlag,
+                   float inverseMass, float initialAcceleration);
         Projectile(const Projectile& other);
         void setMotion(glm::vec3 origin, glm::vec3 direction);
         void integrate(float duration);

@@ -2,98 +2,173 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "Model.h"
 
-
-ResourceManager::ResourceManager(std::string assetsFilePath) {
-    buildAssetRegistry(assetsFilePath);
+ResourceManager::ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath) {
+  rapidjson::Document object;
+  rapidjson::Document projectile;
+  rapidjson::Document light;
+  loadJSONFromFile(objectPath, object);
+  loadJSONFromFile(projectilePath, projectile);
+  loadJSONFromFile(lightPath, light);
+  this->ObjectRegistry = parseObjectsFromJSON(object);
+  this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
+  this->LightSourceRegistry = parseLightSourcesFromJSON(light);
 }
 
-Asset ResourceManager::addAsset(std::string assetFileLine) {
-    Asset asset;
-    std::string token;
-    std::stringstream assetStream(assetFileLine);
-    int paramNum = 0; // currently there are three parameters that need to be read from assets.txt
-    while (std::getline(assetStream, token, ' ') && paramNum < 7) {
-            // std::cout << token << std::endl << paramNum << std::endl;
-            if (paramNum == 0)
-                asset.UID = token;
-            if (paramNum == 1)
-                asset.filePath = token;
-            if (paramNum == 2)
-                asset.assetType = token;
-            if (paramNum == 3) {
-                if (token.compare("static") == 0) {
-                    asset.staticFlag = 1;
-                } else if (token.compare("dynamic") == 0) {
-                    asset.staticFlag = 0;
-                } else std::cerr << "Error, bad static flag" << std::endl;
-            }
-            if (paramNum == 4)
-                asset.xInitial = std::stof(token);
-            if (paramNum == 5)
-                asset.yInitial = std::stof(token);
-            if (paramNum == 6)
-                asset.zInitial = std::stof(token);
-            
-            paramNum++;
-        }
-    
-    return asset;
+bool ResourceManager::loadJSONFromFile(const std::string& filename, rapidjson::Document& doc) {
+  std::ifstream file(filename);
+  if (!file.is_open()) {
+    std::cerr << "Error: Could not open file " << filename << std::endl;
+    return false;
+  }
+
+  std::string content;
+  std::string line;
+  while (std::getline(file, line)) {
+    content.append(line + "\n");
+  }
+  file.close();
+
+  doc.Parse(content.c_str(), content.length());
+  return doc.IsObject() || doc.IsArray();
 }
 
-void ResourceManager::buildAssetRegistry(std::string assetsFilePath) {
-    std::string line;
-    std::ifstream assetFile;
-    
-    assetFile.exceptions(std::ifstream::badbit); 
-    assetFile.open(assetsFilePath);
-    
-    while(std::getline(assetFile, line, '\n')) {
-        assetRegistry.insert( addAsset(line) );
+std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(const rapidjson::Document& doc) {
+  std::unordered_set<ObjectAsset> objects;
+  const rapidjson::Value& objectsArray = doc;
+
+  for (rapidjson::SizeType i = 0; i < objectsArray.Size(); i++) {
+    const rapidjson::Value& object = objectsArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
     }
+
+    ObjectAsset gameAsset;
+    gameAsset.UID = object["UID"].GetString();
+    gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.inverseMass = object["inverseMass"].GetFloat();
+    gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
+    gameAsset.staticFlag = object["staticFlag"].GetInt();
+    const rapidjson::Value& position = object["position"];
+    gameAsset.position.x = position[0].GetFloat();
+    gameAsset.position.y = position[1].GetFloat();
+    gameAsset.position.z = position[2].GetFloat();
+
+    objects.insert(gameAsset);
+  }
+  return objects;
 }
 
+std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(const rapidjson::Document& doc) {
+  std::unordered_set<ProjectileAsset> projectiles;
+  const rapidjson::Value& projectileArray = doc;
 
-void ResourceManager::buildPhysicsManagerObjects(PhysicsManager* _PhysicsManager) {
-    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
-        if (i->assetType == "object") {
-            Object object(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
-            _PhysicsManager->addObject(object);
-        }
+  for (rapidjson::SizeType i = 0; i < projectileArray.Size(); i++) {
+    const rapidjson::Value& object = projectileArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+    }
+
+    ProjectileAsset gameAsset;
+    gameAsset.UID = object["UID"].GetString();
+    gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.inverseMass = object["inverseMass"].GetFloat();
+    gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
+    gameAsset.staticFlag = object["staticFlag"].GetInt();
+    const rapidjson::Value& position = object["position"];
+    gameAsset.position.x = position[0].GetFloat();
+    gameAsset.position.y = position[1].GetFloat();
+    gameAsset.position.z = position[2].GetFloat();
+    projectiles.insert(gameAsset);
+  }
+  return projectiles;
+}
+
+std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const rapidjson::Document& doc) {
+  std::unordered_set<LightAsset> lights;
+  const rapidjson::Value& lightArray = doc;
+
+  for (rapidjson::SizeType i = 0; i < lightArray.Size(); i++) {
+    const rapidjson::Value& object = lightArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+    }    std::string type;
+
+    LightAsset gameAsset;
+    gameAsset.UID = object["UID"].GetString();
+    gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.inverseMass = object["inverseMass"].GetFloat();
+    gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
+    gameAsset.staticFlag = object["staticFlag"].GetInt();
+    const rapidjson::Value& position = object["position"];
+    gameAsset.position.x = position[0].GetFloat();
+    gameAsset.position.y = position[1].GetFloat();
+    gameAsset.position.z = position[2].GetFloat();
+    gameAsset.type = object["type"].GetInt();
+    const rapidjson::Value& direction = object["direction"];
+    gameAsset.direction.x = direction[0].GetFloat();
+    gameAsset.direction.y = direction[1].GetFloat();
+    gameAsset.direction.z = direction[2].GetFloat();
+    const rapidjson::Value& ambient = object["ambient"];
+    gameAsset.ambient.x = ambient[0].GetFloat();
+    gameAsset.ambient.y = ambient[1].GetFloat();
+    gameAsset.ambient.z = ambient[2].GetFloat();
+    const rapidjson::Value& diffuse = object["diffuse"];
+    gameAsset.diffuse.x = diffuse[0].GetFloat();
+    gameAsset.diffuse.y = diffuse[1].GetFloat();
+    gameAsset.diffuse.z = diffuse[2].GetFloat();
+    const rapidjson::Value& specular = object["specular"];
+    gameAsset.specular.x = specular[0].GetFloat();
+    gameAsset.specular.y = specular[1].GetFloat();
+    gameAsset.specular.z = specular[2].GetFloat();
+    gameAsset.constant = object["constant"].GetFloat();
+    gameAsset.linear = object["linear"].GetFloat();
+    gameAsset.quadratic = object["quadratic"].GetFloat();
+    gameAsset.constant = object["constant"].GetFloat();
+    gameAsset.cutOff = object["cutoff"].GetFloat();
+    gameAsset.outerCutOff = object["outerCutOff"].GetFloat();
+    gameAsset.filePath = object["filePath"].GetString();
+    
+    lights.insert(gameAsset);
+  }
+  return lights;
+}
+
+void ResourceManager::buildObjects(PhysicsManager* _PhysicsManager) {
+    for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
+          Object object(i->UID, i->filePath, i->staticFlag, i->position, i->initialAcceleration);
+          _PhysicsManager->addObject(object);
     }
 }
 
 void ResourceManager::buildProjectiles(ProjectileManager* _ProjectileManager) {
-    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
-        if (i->assetType == "projectile") {
-            Projectile projectile(i->UID, i->filePath, 1.0f, 100.0f);
-            _ProjectileManager->popProjectiles(projectile);
-        }
+    for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
+            Projectile projectile(i->UID, i->filePath, i->position, i->staticFlag, i->inverseMass, i->initialAcceleration);
+            _ProjectileManager->addProjectile(projectile);
     }
-}
+} 
 
 void ResourceManager::buildLightSources(LightManager* _LightManager) {
-    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
-        if (i->assetType.compare("directionalLight") == 0) {
-            LightSource light(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
-            _LightManager->addDirectionalLight(light);
-        }
-        if (i->assetType.compare("pointLight") == 0) {
-            LightSource light(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
-            _LightManager->addPointLight(light);
-        }
-        if (i->assetType.compare("spotLight") == 0) {
-            LightSource light(i->UID, i->filePath, i->staticFlag, i->xInitial, i->yInitial, i->zInitial);
-            _LightManager->addSpotLight(light);
-        }
-    }
+  for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
+    LightSource light(i->UID, i->filePath, i->type, i->position, i->direction, i->ambient, i->diffuse, i->specular, i->constant, i->linear,
+                      i->quadratic, i->cutOff, i->outerCutOff);
+    _LightManager->addLightSource(light);
+  }
 }
 
 void ResourceManager::getAssetRegistryInfo() {
-    int count = 0;
-    for (auto i = assetRegistry.begin(); i != assetRegistry.end(); i++) {
-        std::cout << "Asset number " << count << ": " << i->UID << " " << i->assetType << std::endl << " " << i->filePath;
-        count++;
-    }
+  std::cout << "Asset registry info: " << std::endl;
+  for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
+      std::cout << i->UID << " " << i->filePath << std::endl;
+  }
+  for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
+      std::cout << i->UID << " " << i->filePath << std::endl;
+  }
+  for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
+      std::cout << i->UID << " " << i->filePath << std::endl;
+  }
 }

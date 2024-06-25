@@ -1,16 +1,24 @@
 #ifndef _IOPENGL
 #define _IOPENGL
-
 #define GLM_ENABLE_EXPERIMENTAL
-
-#include <GL/glew.h>
-#include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/string_cast.hpp>
+#include <glm/vec3.hpp>
 #include <glm/gtx/transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/quaternion.hpp>
+#include <GL/glew.h>
+#include <GLFW/glfw3.h>
+#include "stb_image.h"
+#include "assimp/Importer.hpp"
+#include "assimp/scene.h"
+#include "assimp/postprocess.h"
+#include "assimp/mesh.h"
+#include <rapidjson/document.h>
+#include <algorithm>
+#include <numeric>
+#include <cstddef>
 #include <unordered_set>
 #include <functional>
 #include <unordered_map>
@@ -25,10 +33,15 @@
 #include <sstream>
 #include <utility>
 #include <memory>
+#include <map>
+#include <limits>
+#include <Eigen/Dense>
 
 //Screen Constants
 const int SCREEN_WIDTH = 640;
 const int SCREEN_HEIGHT = 480;
 const int SCREEN_FPS = 60;
+
+const float EPSILON = 1 / 1e4;
 
 #endif

@@ -1,0 +1,189 @@
+
+
+ObjectAsset ResourceManager::addObjectAsset(std::string assetFileLine) {
+    ObjectAsset asset;
+    std::string token;
+    std::stringstream assetStream(assetFileLine);
+    int paramNum = 0; // currently there are three parameters that need to be read from assets.txt
+    while (std::getline(assetStream, token, ' ') && paramNum < 8) {
+            // std::cout << token << std::endl << paramNum << std::endl;
+            asset.type = "object";
+            if (paramNum == 0)
+                asset.UID = token;
+            if (paramNum == 1)
+                asset.filePath = token;
+            if (paramNum == 2) {
+                if (token.compare("static") == 0) {
+                    asset.staticFlag = 1;
+                } else if (token.compare("dynamic") == 0) {
+                    asset.staticFlag = 0;
+                } else std::cerr << "Error, bad static flag" << std::endl;
+            }
+            if (paramNum == 3)
+                asset.xInitial = std::stof(token);
+            if (paramNum == 4)
+                asset.yInitial = std::stof(token);
+            if (paramNum == 5)
+                asset.zInitial = std::stof(token);
+            if (paramNum == 6)
+                asset.inverseMass = std:stof(token);
+            if (paramNum == 7)
+                asset.initialAcceleration = std::stof(token);
+            paramNum++;
+        }
+    
+    return asset;
+}
+
+Asset ResourceManager::addProjectileAsset(std::string assetFileLine) {
+    ProjectileAsset asset;
+    std::string token;
+    std::stringstream assetStream(assetFileLine);
+    int paramNum = 0; // currently there are three parameters that need to be read from assets.txt
+    while (std::getline(assetStream, token, ' ') && paramNum < 7) {
+            // std::cout << token << std::endl << paramNum << std::endl;
+            asset.assetType = "projectile";
+            asset.staticFlag = 0;
+            if (paramNum == 0)
+                asset.UID = token;
+            if (paramNum == 1)
+                asset.filePath = token;
+            if (paramNum == 2)
+                asset.xInitial = std::stof(token);
+            if (paramNum == 3)
+                asset.yInitial = std::stof(token);
+            if (paramNum == 4)
+                asset.zInitial = std::stof(token);
+            if (paramNum == 5)
+                asset.inverseMass = std:stof(token);
+            if (paramNum == 6)
+                asset.initialAcceleration = std::stof(token);
+            paramNum++;
+        }
+    
+    return asset;
+}
+
+Asset ResourceManager::addLightSourceAsset(std::string assetFileLine) {
+    LightAsset asset;
+    std::string token;
+    std::stringstream assetStream(assetFileLine);
+    int paramNum = 0; // currently there are three parameters that need to be read from assets.txt
+    while (std::getline(assetStream, token, ' ') && paramNum < 7) {
+            // std::cout << token << std::endl << paramNum << std::endl;
+            asset.assetType = "lightsource";
+            if (paramNum == 0)
+                asset.UID = token;
+            if (paramNum == 1)
+                asset.filePath = token;
+            if (paramNum == 2) {
+                if (token.compare("static") == 0) {
+                    asset.staticFlag = 1;
+                } else if (token.compare("dynamic") == 0) {
+                    asset.staticFlag = 0;
+                } else std::cerr << "Error, bad static flag" << std::endl;
+            }            
+            if (paramNum == 3)
+                asset.xInitial = std::stof(token);
+            if (paramNum == 4)
+                asset.yInitial = std::stof(token);
+            if (paramNum == 5)
+                asset.zInitial = std::stof(token);
+            if (paramNum == 6)
+                asset.inverseMass = std:stof(token);
+            if (paramNum == 7)
+                asset.initialAcceleration = std::stof(token);
+            if (paramNum == 8)
+                asset.type = token;
+            if (paramNum == 9)
+                asset.dirInitX = token;
+            if (paramNum == 10)
+                asset.dirInitY = token;
+            if (paramNum = 11)
+                asset.dirInitZ = token;
+            if (paramNum == 12)
+                asset.ambientX = token;
+            if (paramNum == 13)
+                asset.ambientY = token;
+            if (paramNum == 14)
+                asset.ambientZ = token;
+            if (paramNum == 15)
+                asset.diffuseX = token;
+            if (paramNum == 16)
+                asset.diffuseY = token;
+            if (paramNum == 17)
+                asset.diffuseZ = token;
+            if (paramNum == 18)
+                asset.specularX = token;
+            if (paramNum == 19)
+                asset.specularY = token;
+            if (paramNum == 20)
+                asset.specularZ = token;
+            if (paramNum == 21)
+                asset.constant = token;
+            if (paramNum == 22)
+                asset.linear = token;
+            if (paramNum == 23)
+                asset.quadratic = token;
+            if (paramNum == 24)
+                asset.shininess = token;
+            if (paramNum == 25)
+                asset.cutOff = token;
+            if (paramNum == 26)
+                asset.outerCutOff = token;
+
+
+
+
+            paramNum++;
+        }
+    
+    return asset;
+}
+void ResourceManager::buildAssetRegistry(std::string assetsFilePath) {
+    std::string line;
+    std::ifstream assetFile;
+
+    assetFile.exceptions(std::ifstream::badbit); 
+    assetFile.open(assetsFilePath);
+    
+    bool objectsDone = false;
+    bool proctilesDone = false;
+    bool lightSourcesDone = false;
+
+    while (std::getline(assetFile, line)) {     
+        if (line.compare("#OBJECTS") == 0) {
+            objectsDone = false;
+            while (objectsDone == false) {
+                std::getline(assetFile, line);
+                if (line.compare("****") != 0) {     
+                    ObjectAssetRegistry.insert( addObjectAsset(line) )
+                }
+                else objectsDone = true;
+            }
+        }
+        if (line.compare("#PROJECTILES") == 0) {
+            projectilesDone = false;
+            while (projectilesDone == false) {
+                std::getline(assetFile, line);
+                if (line.compare("****") != 0) {     
+                    ProjectileAssetRegistry.insert( addProjectileAsset(line) );
+                }
+                else projectilesDone = true;
+            }
+        }
+        if (line.compare("#LIGHTSOURCES") == 0) {
+            lightSourcesDone = false;
+            while (lightSourcesDone == false) {
+                std::getline(assetFile, line);
+                if (line.compare("****") != 0) {     
+                    LightSourceRegistry.insert( addLightSourcAsset(line) )
+                }
+                else lightSourcesDone = true;
+            }
+        }
+        if (lightSourcesDone && objectsDone && projectilesDone) {
+            break;
+        }
+    }
+}

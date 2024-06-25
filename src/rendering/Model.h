@@ -1,23 +1,10 @@
 #ifndef _MODEL
 #define _MODEL
 
-#include "stb_image.h"
-#include "assimp/Importer.hpp"
-#include "assimp/scene.h"
-#include "assimp/postprocess.h"
-#include "assimp/mesh.h"
-
 #include "IOpenGL.h"
 #include "Mesh.h"
 #include "ShaderProgram.h"
 
-#include <string>
-#include <fstream>
-#include <sstream>
-#include <iostream>
-#include <map>
-#include <vector>
-#include <limits>
 
 using namespace std;
 
@@ -31,15 +18,22 @@ public:
     vector<Mesh>    meshes;
     string directory;
     bool gammaCorrection;
+    glm::mat3 principleAxes;
+    glm::vec3 centroid;
     // min 0:x,1:y,2:z 
     float min[3] = { std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity()};
     // max same format
     float max[3] = { -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()};
-
-    // constructor, expects a filepath to a 3D model.
+    glm::vec3 getCentroid {return centroid;}
+    glm::mat3 getPrincipleAxes {return principalAxes};
+    
+    / / constructor, expects a filepath to a 3D model.
     Model(string const &path, bool gamma = false) : gammaCorrection(gamma)
     {
         loadModel(path);
+        this->principleAxes = calculatePrincipalAxes(meshes);
+        this->centroid = calculateCentroid(meshes);
+        std::cout << glm::to_string(principleAxes);
     }
 
     // draws the model, and thus all its meshes
@@ -278,6 +272,84 @@ private:
 
         return textureID;
     }
+
+glm::vec3 calculateCentroid(const std::vector<Mesh>& meshes) {
+    if (meshes.empty()) {
+        return glm::mat3(1.0f);
+    }
+
+    // get rows for MatrixXd
+    int rowCount = 0;
+    for (size_t i = 0; i < meshes.size(); i++) {
+            rowCount += meshes[i].vertices.size();
+    }
+
+    // Convert vertices to Eigen format
+    Eigen::MatrixXd points(rowCount, 3);
+    int matrixCount = 0;
+    for (size_t i = 0; i < meshes.size(); i++) {
+        for (size_t j = 0; j < meshes[i].vertices.size(); ++j) {
+            points.row(matrixCount++) << meshes[i].vertices[j].position.x, meshes[i].vertices[j].position.y, meshes[i].vertices[j].position.z;
+        }
+    }
+
+    // Calculate centroid
+    Eigen::Vector3d centroid = points.colwise().mean();
+
+    return glm::vec3(
+            static_cast<float>(centroid.x()),
+            static_cast<float>(centroid.y()),
+            static_cast<float>(centroid.z()));
+            
+}
+
+glm::mat3 calculatePrincipalAxes(const std::vector<Mesh>& meshes) {
+    if (meshes.empty()) {
+        return glm::mat3(1.0f);
+    }
+
+    // get rows for MatrixXd
+    int rowCount = 0;
+    for (size_t i = 0; i < meshes.size(); i++) {
+            rowCount += meshes[i].vertices.size();
+    }
+
+    // Convert vertices to Eigen format
+    Eigen::MatrixXd points(rowCount, 3);
+    int matrixCount = 0;
+    for (size_t i = 0; i < meshes.size(); i++) {
+        for (size_t j = 0; j < meshes[i].vertices.size(); ++j) {
+            points.row(matrixCount++) << meshes[i].vertices[j].position.x, meshes[i].vertices[j].position.y, meshes[i].vertices[j].position.z;
+        }
+    }
+
+    // Calculate centroid
+    Eigen::Vector3d centroid = points.colwise().mean();
+
+    // Center the points
+    points.rowwise() -= centroid.transpose();
+
+    // Compute covariance matrix
+    Eigen::Matrix3d covariance = (points.transpose() * points) / double(points.rows() - 1);
+
+    // Perform eigendecomposition
+    Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eigensolver(covariance);
+
+    // Return eigenvectors (columns are the principal axes)
+    Eigen::Matrix3d principleAxes = eigensolver.eigenvectors().rowwise().reverse();
+
+    glm::mat3 output;
+    
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            // Note: Eigen is column-major by default, same as GLM
+            output[j][i] = static_cast<float>(principleAxes(i, j));
+        }
+    }
+
+    return output;
+}
+
 };
 
 #endif

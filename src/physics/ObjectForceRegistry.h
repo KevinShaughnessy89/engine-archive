@@ -1,9 +1,10 @@
 #ifndef _OBJECTFORCEREGISTRY
 #define _OBJECTFORCEREGISTRY
 
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h"
-#include <vector>
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
+
+class Object;
+class ObjectForceGenerator;
 
 class ObjectForceRegistry {
 

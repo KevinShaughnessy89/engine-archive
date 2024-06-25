@@ -1,7 +1,6 @@
-#include <iostream>
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Util.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
-
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     // make sure the viewport matches the new window dimensions; note that width and 

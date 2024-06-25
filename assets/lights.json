@@ -1,0 +1,38 @@
+[
+	{
+	    "UID": "sun",
+	    "filePath": "null",
+	    "staticFlag": 1,
+	    "position": [0.0, 3.0, 0.0],
+	    "inverseMass": 0,
+	    "initialAcceleration": 0,
+	    "type": 0,
+	    "direction": [0.0, -1.0, 0.0],
+	    "ambient": [0.2, 0.2, 0.2],
+	    "diffuse": [0.5, 0.5, 0.5],
+	    "specular": [1.0, 1.0, 1.0],
+	    "constant": 1,
+	    "linear": 0.5,
+	    "quadratic": 0.8,
+	    "cutoff": 20.0,
+	    "outerCutOff": 30.0
+	},
+	{
+	    "UID": "light0",
+	    "filePath": "/home/kevinshaughnessy89/engine/assets/models/cube.obj",
+	    "staticFlag": 1,
+	    "position": [0.0, 20.0, 0.0],
+	    "inverseMass": 0,
+	    "initialAcceleration": 0,
+	    "type": 1,
+	    "direction": [0.0, -1.0, 0.0],
+	    "ambient": [0.5, 0.5, 0.5],
+	    "diffuse": [0.5, 0.5, 0.5],
+	    "specular": [0.5, 0.5, 0.5],
+	    "constant": 1,
+	    "linear": 0.5,
+	    "quadratic": 0.8,
+	    "cutoff": 20.0,
+	    "outerCutOff": 30.0
+	}
+]

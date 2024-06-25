@@ -2,8 +2,9 @@
 #define _MESH
 
 #include "IOpenGL.h"
-#include "ShaderProgram.h"
-#include <vector>
+
+class ShaderProgram;
+
 
 #define MAX_BONE_INFLUENCE 4
 
@@ -21,7 +22,7 @@ struct Vertex {
 };
 
 struct Texture {
-    unsigned int id;
+    GLint id;
     std::string type;
     std::string path;
 };

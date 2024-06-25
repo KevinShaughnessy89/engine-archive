@@ -2,10 +2,9 @@
 #define _OBJECT
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
-#include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
+class Model;
+class ShaderProgram;
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
-#include <numeric>
 
 class Object {
 
@@ -13,23 +12,48 @@ class Object {
     public:
         std::string UID;
         float inverseMass;
+        glm::mat3 principalAxes;
+        glm::mat3 inertiaTensorWorld;
+        glm::mat3 inverseInertiaTensorLocal;
+        glm::mat3 inverseInertiaTensorWorld
         glm::vec3 position;
+        glm::vec3 angularPosition;
         glm::vec3 velocity;
+        glm::vec3 angularVelocity;
         glm::vec3 acceleration;
-        glm::quat orientation;
+        glm::vec3 angularAccleration;
         glm::mat4 modelMatrix;
+        glm::mat4 translationMatrix;
+        glm::mat3 rotationMatrix;
         float linearDamping;
+        float angularDamping;
         glm::vec3 forceAcc;
+        glm::vec3 torqueAcc;
         int staticFlag;
         Model* objectModel;
         AABB aabb;
+        glm::vec3 centroid;
+        void setInitialPosition(glm::vec3 position);
+        void calculateModelMatrix();
+        glm::mat4 createTranslationMatrix(const glm::vec3& centroid);
+        glm::mat4 createRotationMatrix(const glm::mat3& principalAxes);
+        void updateIitw();
+        glm::vec3 localToWorld(glm::vec point);
+        void addForceAtBodyPoint(glm::vec3 point, glm::vec3 force);
+        void addForceAtPoint(glm::vec3 point, glm::vec3 force);
+        void translate(glm::vec3 translation);
+        void rotate(glm::vec3 rotation);
+        void updateModelMatrix();
+        glm::mat3 getInertiaTensorLocal();
+        glm::mat3 getInverseInertiaTensorLocal(glm::mat3 inertiaTensor);
+        glm::mat3 getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
 
         void setAABB();
         void speak() { std::cout << "in object " << UID << std::endl; }
         void printAABB() {
             std::cout << "c, r1, r2, r3" << glm::to_string(aabb.center) << " " << aabb.r[0] << " " << aabb.r[1] << " " << aabb.r[2] << "\n";
         }
-        Object(std::string UID, std::string modelFilePath, int staticFlag, float xInitial, float yInitial, float zInitial);
+        Object(std::string UID, std::string modelFilePath, int staticFlag, glm::vec3 position, float initialAcceleration);
         Object(std::string UID, std::string modelFilePath);
         Object(const Object& other);
         Object();
@@ -40,8 +64,6 @@ class Object {
         void updatePositionInShader();
         void addForce(glm::vec3 force) {forceAcc += force;}
         glm::vec3 getForceAcc() { return forceAcc; }
-        void linearMove(glm::vec3 target);
-        void rotate(float degrees, glm::vec3 axis);
         int getModelLoc();
         void setPosition(glm::vec3 position);
         AABB getObjectAABB() { return aabb; }

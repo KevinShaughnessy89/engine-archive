@@ -2,42 +2,119 @@
 #define _RESOURCEMANAGER
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "Model.h"
 
+class Model;
 class Object;
 class Camera;
 class PhysicsManager;
-class ProjectileManager;
+#include "LightManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
+class LightManager;
+#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/physics/Projectile.hpp"
 
-struct Asset {
+struct ObjectAsset {
     std::string UID;
-    std::string assetType;
     std::string filePath;
+    float inverseMass;
+    float initialAcceleration;
     int staticFlag;
-    float xInitial;
-    float yInitial;
-    float zInitial;
+    glm::vec4 position;
 
-    Asset() {
-        UID, assetType, filePath = "";
+    ObjectAsset() {
+        UID, filePath = "";
     }
 
-    bool operator==(const Asset& T) const {
+    bool operator==(const ObjectAsset& T) const {
         return (
             this->UID == T.UID &&
-            this->assetType == T.assetType &&
             this->filePath == T.filePath
         ); 
     }
 
-    size_t operator()(const Asset& T) const {
+    size_t operator()(const ObjectAsset& T) const {
+        return std::hash<std::string>()(T.UID);
+    }
+};
+
+struct ProjectileAsset {
+    std::string UID;
+    std::string filePath;
+    float inverseMass;
+    float initialAcceleration;
+    int staticFlag;
+    glm::vec4 position;
+
+    ProjectileAsset() {
+        UID, filePath = "";
+    }
+
+    bool operator==(const ProjectileAsset& T) const {
+        return (
+            this->UID == T.UID &&
+            this->filePath == T.filePath
+        ); 
+    }
+
+    size_t operator()(const ProjectileAsset& T) const {
+        return std::hash<std::string>()(T.UID);
+    }
+};  
+
+struct LightAsset {
+    std::string UID;
+    std::string filePath;
+    float inverseMass;
+    float initialAcceleration;
+    int staticFlag;
+    glm::vec4 position;
+    int type;
+    glm::vec4 direction;
+    glm::vec4 ambient;
+    glm::vec4 diffuse;
+    glm::vec4 specular;
+    float constant;
+    float linear;
+    float quadratic;
+    float shininness;
+    float cutOff;
+    float outerCutOff;  
+    
+    LightAsset() {
+        UID, filePath = "";
+    }
+
+    bool operator==(const LightAsset& T) const {
+        return (
+            this->UID == T.UID &&
+            this->filePath == T.filePath
+        ); 
+    }
+
+    size_t operator()(const LightAsset& T) const {
         return std::hash<std::string>()(T.UID);
     }
 };
 
 namespace std {
-    template<> struct hash<Asset> {
-        std::size_t operator()(const Asset& asset) const noexcept {
+    template<> struct hash<ObjectAsset> {
+        std::size_t operator()(const ObjectAsset& asset) const noexcept {
+            return asset(asset);
+        }
+    };
+}
+
+namespace std {
+    template<> struct hash<ProjectileAsset> {
+        std::size_t operator()(const ProjectileAsset& asset) const noexcept {
+            return asset(asset);
+        }
+    };
+}
+
+namespace std {
+    template<> struct hash<LightAsset> {
+        std::size_t operator()(const LightAsset& asset) const noexcept {
             return asset(asset);
         }
     };
@@ -46,16 +123,23 @@ namespace std {
 class ResourceManager {
 
     public:
-        ResourceManager(std::string assetsFilePath);
+        ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath);
         void buildAssetRegistry(std::string assetsFilePath);
-        Asset addAsset(std::string assetFileLine);
-        void buildPhysicsManagerObjects(PhysicsManager* _PhysicsManager);
+        void buildObjects(PhysicsManager* _PhysicsManager);
         void buildProjectiles(ProjectileManager* _ProjectileManager);
         void buildLightSources(LightManager* _LightManager);
         void getAssetRegistryInfo();
 
+        bool loadJSONFromFile(const std::string& filename, rapidjson::Document& doc);
+        std::unordered_set<ObjectAsset> parseObjectsFromJSON(const rapidjson::Document& doc);
+        std::unordered_set<ProjectileAsset> parseProjectilesFromJSON(const rapidjson::Document& doc);
+        std::unordered_set<LightAsset> parseLightSourcesFromJSON(const rapidjson::Document& doc);
+
     private:
-        std::unordered_set<Asset> assetRegistry;
+        std::unordered_set<ObjectAsset> ObjectRegistry;
+        std::unordered_set<ProjectileAsset> ProjectileRegistry;
+        std::unordered_set<LightAsset> LightSourceRegistry;
+
 };
 
 #endif

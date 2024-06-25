@@ -1,5 +1,6 @@
 #include "ObjectForceRegistry.h"
-
+#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h"
 
 // it's important that the object library in World isn't modified to cause these to be in error
 void ObjectForceRegistry::applyForceOnObject( Object &obj, ObjectForceGenerator &fg ) {

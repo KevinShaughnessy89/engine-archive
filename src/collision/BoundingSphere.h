@@ -1,5 +1,4 @@
-#include <cmath>
-#include <glm/glm.hpp>
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 
 struct BoundingSphere{
     glm::vec3 c, // center

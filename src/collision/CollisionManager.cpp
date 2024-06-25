@@ -1,9 +1,7 @@
 #include "CollisionManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 
 CollisionManager::CollisionManager(PhysicsManager* phys, ProjectileManager* proj) {
     _PhysicsManager = phys;

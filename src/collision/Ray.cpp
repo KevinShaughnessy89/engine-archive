@@ -1,8 +1,7 @@
 #include "Ray.h"
-#include <algorithm>
+#include "BoundingBox.h"
 
 const float TRAVEL_MAX = 1000.0f;
-const float EPSILON = 1 / 1e6;
 
 // Plane computePlane(glm::vec3 a, glm::vec3 b, glm::vec3 c) { 
 //     Plane p;

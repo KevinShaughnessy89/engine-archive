@@ -1,54 +1,168 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
+#include "LightSource.hpp"
 
-LightManager::LightManager(ShaderProgram* shader) {
-    this->shader = shader;
+
+
+int LightManager::numDirLights = 0;
+int LightManager::numPointLights = 0;
+int LightManager::numSpotLights = 0;
+
+LightManager::LightManager() {}
+
+void LightManager::addLightSource(LightSource light) {
+    if (light.type == 0) DirectionalStructRegistry.push_back(light.DirectionalLightStruct);
+    else if (light.type == 1) PointStructRegistry.push_back(light.PointLightStruct);
+    else if (light.type == 2) SpotStructRegistry.push_back(light.SpotLightStruct);
+    LightSourceRegistry.push_back(light);
+    //else std::cout << "Failed to add light source object." << std::endl;
+    //std::cout << "end of addLightSource() for " << light.UID << " position: " << glm::to_string(light.position) << std::endl;
 }
 
-GLuint directionalLightSSBO;
-GLuint pointLightsSSBO;
-GLuint spotLightsSSBO;
-
-void LightManager::initSSBOs() {
-
-    glGenBuffers(1, &directionalLightsSSBO);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, pointLightsSSBO);
-    glBufferData(GL_SHADER_STORAGE_BUFFER, PointRegistry.size() * sizeof(PointRegistry), PointRegistry.data(), GL_DYNAMIC_DRAW);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, pointLightsSSBO);
-
-    glGenBuffers(1, &spotLightsSSBO);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, spotLightsSSBO);
-    glBufferData(GL_SHADER_STORAGE_BUFFER, SpotRegistry.size() * sizeof(SpotRegistry), SpotRegistry.data(), GL_DYNAMIC_DRAW);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, spotLightsSSBO);
-
-    glGenBuffers(1, &directionalLightSSBO);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, directionalLightSSBO);
-    glBufferData(GL_SHADER_STORAGE_BUFFER, DirectionRegistry.size() * sizeof(DirectionRegistry), DirectionRegistry.data(), GL_DYNAMIC_DRAW);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, directionalLightSSBO);
+void LightManager::PrintRegistries() {
+    std::cout << "In PrintRegistries()" << std::endl;
+    for (auto i = DirectionalStructRegistry.begin(); i != DirectionalStructRegistry.end(); i++) {
+        std::cout << "dir: " << glm::to_string(i->direction) << " amb: " 
+                << glm::to_string(i->ambient) << " diff: "
+                << glm::to_string(i->diffuse) << " spec: "
+                << glm::to_string(i->specular) << std::endl;
+    }
+    // for (auto i = PointStructRegistry.begin(); i != PointStructRegistry.end(); i++) {
+    // }
+    // for (auto i = SpotStructRegistry.begin(); i != SpotStructRegistry.end(); i++) {
+    // }
 }
 
-void LightManager::updateSSBOs() {
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, pointLightsSSBO);
-    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, PointRegistry.size() * sizeof(PointRegistry), PointRegistry.data());
+const int MAX_POINT_LIGHTS = 10;
+const int MAX_DIR_LIGHTS = 10;
+const int MAX_SPOT_LIGHTS = 10;
 
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, spotLightsSSBO);
-    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, SpotRegistry.size() * sizeof(SpotRegistry), SpotRegistry.data());
+void LightManager::initUBOs() {
+
     
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, directionalLightSSBO);
-    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, DirectionRegistry.size() * sizeof(DirectionRegistry), DirectionRegistry.data());
+    numDirLights = DirectionalStructRegistry.size();
+    numPointLights = PointStructRegistry.size();
+    numSpotLights = SpotStructRegistry.size();
+
+    // Point Lights UBO
+    glGenBuffers(1, &pointLightUBO);
+    glBindBuffer(GL_UNIFORM_BUFFER, pointLightUBO);
+    size_t pointBufferSize = sizeof(int) + MAX_POINT_LIGHTS * sizeof(PointLight);
+    glBufferData(GL_UNIFORM_BUFFER, pointBufferSize, NULL, GL_DYNAMIC_DRAW);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(int), &numPointLights);
+    glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), std::min(MAX_POINT_LIGHTS, (int)PointStructRegistry.size()) * sizeof(PointLight), PointStructRegistry.data());
+    glBindBufferBase(GL_UNIFORM_BUFFER, 0, pointLightUBO);
+
+    // Spot Lights UBO
+    glGenBuffers(1, &spotLightUBO);
+    glBindBuffer(GL_UNIFORM_BUFFER, spotLightUBO);
+    size_t spotBufferSize = sizeof(int) + MAX_SPOT_LIGHTS * sizeof(SpotLight);
+    glBufferData(GL_UNIFORM_BUFFER, spotBufferSize, NULL, GL_DYNAMIC_DRAW);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(int), &numSpotLights);
+    glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), std::min(MAX_SPOT_LIGHTS, (int)SpotStructRegistry.size()) * sizeof(SpotLight), SpotStructRegistry.data());
+    glBindBufferBase(GL_UNIFORM_BUFFER, 1, spotLightUBO);
+
+    // Directional Lights UBO
+    glGenBuffers(1, &directionalLightUBO);
+    glBindBuffer(GL_UNIFORM_BUFFER, directionalLightUBO);
+    size_t directionalBufferSize = sizeof(int) + MAX_DIR_LIGHTS * sizeof(DirectionalLight);
+    glBufferData(GL_UNIFORM_BUFFER, directionalBufferSize, NULL, GL_DYNAMIC_DRAW);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(int), &numDirLights);
+    glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), std::min(MAX_DIR_LIGHTS, (int)DirectionalStructRegistry.size()) * sizeof(DirectionalLight), DirectionalStructRegistry.data());
+    glBindBufferBase(GL_UNIFORM_BUFFER, 2, directionalLightUBO);
+
+    PrintRegistries();
+    printUBOShaderData();
 }
 
-void drawLights(ShaderProgram* shader) {
+void LightManager::updateUBOs() {
+    // Update Point Lights
+    glBindBuffer(GL_UNIFORM_BUFFER, pointLightUBO);
+    numPointLights = std::min(MAX_POINT_LIGHTS, (int)PointStructRegistry.size());
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(int), &numPointLights);
+    glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), numPointLights * sizeof(PointLight), PointStructRegistry.data());
+
+    // Update Spot Lights
+    glBindBuffer(GL_UNIFORM_BUFFER, spotLightUBO);
+    numSpotLights = std::min(MAX_SPOT_LIGHTS, (int)SpotStructRegistry.size());
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(int), &numSpotLights);
+    glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), numSpotLights * sizeof(SpotLight), SpotStructRegistry.data());
+
+    // Update Directional Lights
+    glBindBuffer(GL_UNIFORM_BUFFER, directionalLightUBO);
+    numDirLights = std::min(MAX_DIR_LIGHTS, (int)DirectionalStructRegistry.size());
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(int), &numDirLights);
+    glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), numDirLights * sizeof(DirectionalLight), DirectionalStructRegistry.data());
+}
+
+void LightManager::Draw(ShaderProgram* shader) {
+    for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
+        std::cout << "in LightManager drawing: " << i->UID << std::endl;
+        i->Draw(*shader);
+    }
+}
+
+void LightManager::printUBOShaderData() {
+    glBindBuffer(GL_UNIFORM_BUFFER, pointLightUBO);
+    PointLight* pointLightData = (PointLight*)glMapBuffer(GL_UNIFORM_BUFFER, GL_READ_ONLY);
+    if (pointLightData) {
+        for (int i = 0; i < numPointLights; ++i) {
+            std::cout << "Point Light " << i << std::endl;
+            std::cout << "Position: " << pointLightData[i].position.x << ", "
+                    << pointLightData[i].position.y << ", " << pointLightData[i].position.z << std::endl;
+            std::cout << "Constant: " << pointLightData[i].constant << std::endl;
+            std::cout << "Linear: " << pointLightData[i].linear << std::endl;
+            std::cout << "Quadratic: " << pointLightData[i].quadratic << std::endl;
+            std::cout << "Ambient: " << pointLightData[i].ambient.x << ", "
+                    << pointLightData[i].ambient.y << ", " << pointLightData[i].ambient.z << std::endl;
+            std::cout << "Diffuse: " << pointLightData[i].diffuse.x << ", "
+                    << pointLightData[i].diffuse.y << ", " << pointLightData[i].diffuse.z << std::endl;
+            std::cout << "Specular: " << pointLightData[i].specular.x << ", "
+                    << pointLightData[i].specular.y << ", " << pointLightData[i].specular.z << std::endl;
+        }
+        glUnmapBuffer(GL_UNIFORM_BUFFER);
+    }
+
+    glBindBuffer(GL_UNIFORM_BUFFER, spotLightUBO);
+    SpotLight* spotLightData = (SpotLight*)glMapBuffer(GL_UNIFORM_BUFFER, GL_READ_ONLY);
+    if (spotLightData) {
+        for (int i = 0; i < numSpotLights; ++i) {
+            std::cout << "Spot Light " << i << std::endl;
+            std::cout << "Position: " << spotLightData[i].position.x << ", "
+                    << spotLightData[i].position.y << ", " << spotLightData[i].position.z << std::endl;
+            std::cout << "Direction: " << spotLightData[i].direction.x << ", "
+                    << spotLightData[i].direction.y << ", " << spotLightData[i].direction.z << std::endl;
+            std::cout << "CutOff: " << spotLightData[i].cutOff << std::endl;
+            std::cout << "OuterCutOff: " << spotLightData[i].outerCutOff << std::endl;
+            std::cout << "Constant: " << spotLightData[i].constant << std::endl;
+            std::cout << "Linear: " << spotLightData[i].linear << std::endl;
+            std::cout << "Quadratic: " << spotLightData[i].quadratic << std::endl;
+            std::cout << "Ambient: " << spotLightData[i].ambient.x << ", "
+                    << spotLightData[i].ambient.y << ", " << spotLightData[i].ambient.z << std::endl;
+            std::cout << "Diffuse: " << spotLightData[i].diffuse.x << ", "
+                    << spotLightData[i].diffuse.y << ", " << spotLightData[i].diffuse.z << std::endl;
+            std::cout << "Specular: " << spotLightData[i].specular.x << ", "
+                    << spotLightData[i].specular.y << ", " << spotLightData[i].specular.z << std::endl;
+        }
+
+    glUnmapBuffer(GL_UNIFORM_BUFFER);
+    }
     
-}
-
-void addDirectionalLight(LightSource light) {
-    DirectionRegistry.push_back(light);
-}
-
-void addPointLight(LightSource light) {
-    PointRegistry.push_back(light);
-}
-
-void addSpotLight(LightSource light) {
-    SpotRegistry.push_back(light);
+    glBindBuffer(GL_UNIFORM_BUFFER, directionalLightUBO);
+    DirectionalLight* directionalLightData = (DirectionalLight*)glMapBuffer(GL_UNIFORM_BUFFER, GL_READ_ONLY);
+    if (directionalLightData) {
+        for (int i = 0; i < numDirLights; ++i) {
+            std::cout << "Directional Light " << i << std::endl;
+            std::cout << "Direction: " << directionalLightData[i].direction.x << ", "
+                    << directionalLightData[i].direction.y << ", " << directionalLightData[i].direction.z << std::endl;
+            std::cout << "Ambient: " << directionalLightData[i].ambient.x << ", "
+                    << directionalLightData[i].ambient.y << ", " << directionalLightData[i].ambient.z << std::endl;
+            std::cout << "Diffuse: " << directionalLightData[i].diffuse.x << ", "
+                    << directionalLightData[i].diffuse.y << ", " << directionalLightData[i].diffuse.z << std::endl;
+            std::cout << "Specular: " << directionalLightData[i].specular.x << ", "
+                    << directionalLightData[i].specular.y << ", " << directionalLightData[i].specular.z << std::endl;
+        }
+    glUnmapBuffer(GL_UNIFORM_BUFFER);
+    }
 }

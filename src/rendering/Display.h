@@ -2,24 +2,27 @@
 #define _DISPLAY
 
 #include "IOpenGL.h"
-#include "ShaderProgram.h"
-#include "Model.h"
+class Camera;
+class ShaderProgram;
+class Model;
 
 class Display {
 
     public:
         Display() {}
         ~Display() {
-            delete ShaderManager;
+            delete mainShader;
+            delete lightShader;
         }
-
-        void loadShader(std::string vertexPath, std::string fragmentPath);
+        ShaderProgram* getMainShader();
+        ShaderProgram* getLightShader();
+        void loadMainShader(std::string vertexPath, std::string fragmentPath);
+        void loadLightShader(std::string vertexPath, std::string fragmentPath);
         void render();
-        ShaderProgram* getShader();
-        ShaderProgram* ShaderManager_main;
-        ShaderProgram* ShaderProgram_light;
+        void setViewPosition();
+        ShaderProgram* mainShader;
+        ShaderProgram* lightShader;
 
-    private:
 };
 
 #endif

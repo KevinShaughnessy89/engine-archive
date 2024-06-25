@@ -1,5 +1,4 @@
 #include "ShaderProgram.h"
-#include <cstring>
 
 ShaderProgram::ShaderProgram(std::string vertexPath,std::string fragmentPath, std::string geometryPath)
 {

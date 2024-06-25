@@ -1,5 +1,5 @@
 #include "Mesh.h"
-#include <string>
+#include "ShaderProgram.h"
 
 Mesh::Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures) {
     this->vertices = vertices;
@@ -38,8 +38,9 @@ void Mesh::setupMesh() {
     glBindVertexArray(0);
 }
 
-void Mesh::Draw(ShaderProgram &shader) 
-{
+// render the mesh
+void Mesh::Draw(ShaderProgram &shader)  {
+    shader.use();
     // bind appropriate textures
     unsigned int diffuseNr  = 1;
     unsigned int specularNr = 1;
@@ -54,14 +55,15 @@ void Mesh::Draw(ShaderProgram &shader)
         if(name == "texture_diffuse")
             number = std::to_string(diffuseNr++);
         else if(name == "texture_specular")
-            number = std::to_string(specularNr++); // transfer unsigned int to std:string
+            number = std::to_string(specularNr++); // transfer unsigned int to string
         else if(name == "texture_normal")
-            number = std::to_string(normalNr++); // transfer unsigned int to std:string
+            number = std::to_string(normalNr++); // transfer unsigned int to string
             else if(name == "texture_height")
-            number = std::to_string(heightNr++); // transfer unsigned int to std:string
-
+            number = std::to_string(heightNr++); // transfer unsigned int to string
+        name = "material." + name + number;
         // now set the sampler to the correct texture unit
-        glUniform1i(glGetUniformLocation(shader.ID, "Material." + name.c_str()), i);
+        glUniform1i(glGetUniformLocation(shader.ID, name.c_str()), i);
+        glUniform1f(glGetUniformLocation(shader.ID, "material.shininess"), 20.0);
         // and finally bind the texture
         glBindTexture(GL_TEXTURE_2D, textures[i].id);
     }

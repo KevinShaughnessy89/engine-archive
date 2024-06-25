@@ -1,6 +1,8 @@
 #ifndef _OBJECTCONTACT
 #define _OBJECTCONTACT
 
+
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 
 class ObjectContact {

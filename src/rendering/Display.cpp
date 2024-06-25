@@ -1,21 +1,28 @@
 #include "Display.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "ShaderProgram.h"
+#include "Model.h"
 
 void Display::loadMainShader(std::string vertexPath, std::string fragmentPath) {
-  ShaderManager_main = new ShaderProgram(vertexPath, fragmentPath);
+  mainShader = new ShaderProgram(vertexPath, fragmentPath);
 }
 
 void Display::loadLightShader(std::string vertexPath, std::string fragmentPath) {
-  ShaderManager_light = new ShaderProgram(vertexPath, fragmentPath);
+  lightShader = new ShaderProgram(vertexPath, fragmentPath);
 }
 
 ShaderProgram* Display::getMainShader() {
-  return ShaderManager_main;
+  return mainShader;
 }
 
 ShaderProgram* Display::getLightShader() {
-  return ShaderManager_light;
+  return lightShader;
 }
 
 void Display::render() {  
  
+}
+
+void Display::setViewPosition() {
+  glUniform3fv(glGetUniformLocation(mainShader->ID, "viewPos"), 1, glm::value_ptr(CameraManager.getCameraLookAt()));
 }

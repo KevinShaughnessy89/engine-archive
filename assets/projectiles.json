@@ -1,0 +1,10 @@
+[
+	{
+	    "UID": "bullet1",
+	    "filePath": "null",
+	    "staticFlag": 0,
+	    "position": [0.0, 0.0, 0.0],
+	    "inverseMass": 1.0,
+	    "initialAcceleration": 100.0
+	}
+]

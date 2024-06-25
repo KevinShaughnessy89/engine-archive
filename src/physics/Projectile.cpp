@@ -1,14 +1,16 @@
 #include "Projectile.hpp"
+#include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 
 int Projectile::bulletCount = 0;
 
 // these constructor can be rethought more deliberately
-Projectile::Projectile(std::string UID, std::string modelFilePath, float inverseMass, float initialAcceleration) 
+Projectile::Projectile(std::string UID, std::string modelFilePath, glm::vec3 position, int staticFlag, float inverseMass, 
+                        float initialAcceleration) 
                         : Object(UID, modelFilePath) {
-    this->initialAcceleration = initialAcceleration;
-    this->staticFlag = 0;
+    this->staticFlag = staticFlag;
     this->inverseMass = inverseMass;
     this->initialAcceleration = initialAcceleration;
+    this->position = position;
 }
 
 Projectile::Projectile(const Projectile& other) : Object(other) {

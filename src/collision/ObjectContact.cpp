@@ -1,4 +1,5 @@
 #include "ObjectContact.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 
 void ObjectContact::resolve(float duration) {
     resolveVelocity(duration);
@@ -70,8 +71,6 @@ void ObjectContact::resolveVelocity(float duration) {
         ContactObject[1]->addForce(-accForce_1);
     }
 }
-
-const float EPSILON = 1 / 1e3;
 
 void ObjectContact::resolveInterpenetration(float duration) {
 

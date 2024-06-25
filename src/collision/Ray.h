@@ -1,7 +1,8 @@
 #ifndef _RAY
 #define _RAY
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 
-#include "BoundingBox.h"
+struct AABB;
 
 struct Ray {
     glm::vec3 origin;

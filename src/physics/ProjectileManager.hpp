@@ -2,10 +2,10 @@
 #define _PROJECTILEMANAGER
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "Projectile.hpp"
-#include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 
+#include "Projectile.hpp"
+class Ray;
 class ShaderProgram;
 class Camera;
 
@@ -14,7 +14,7 @@ std::unordered_map<int, std::function<void()>> projectileKeyBindings;
     public:
         ProjectileManager();
         std::vector<Projectile> ProjectileRegistry; // holds currently instantiated projectiles
-        void popProjectiles(Projectile projectile);
+        void addProjectile(Projectile projectile);
         void fireProjectile(std::string bulletType);
         void integrateGlobal(float duration);
         void drawProjectiles(ShaderProgram* shader);

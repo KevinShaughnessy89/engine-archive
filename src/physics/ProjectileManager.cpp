@@ -1,11 +1,14 @@
 #include "ProjectileManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
+#include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
+
 
 ProjectileManager::ProjectileManager() {
     setProjectileKeyBindings("bullet1");
 }
-void ProjectileManager::popProjectiles(Projectile projectile) {
+void ProjectileManager::addProjectile(Projectile projectile) {
     Projectiles.push_back(projectile);
 }
 

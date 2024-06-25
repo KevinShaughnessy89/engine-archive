@@ -1,9 +1,9 @@
 #ifndef _COLLISIONMANAGER
 #define _COLLISIONMANAGER
 
-class PhysicsManager;
-class ProjectileManager;
-class Camera;
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 
 class CollisionManager {
 

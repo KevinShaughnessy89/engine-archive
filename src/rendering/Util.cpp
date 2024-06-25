@@ -1,11 +1,21 @@
 #include "Util.h"
+#include "ShaderProgram.h"
+#include "Display.h"
+#include "Camera.h"
+#include "ResourceManager.h"
+#include "LightManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
 std::string vertexPath_main   = "/home/kevinshaughnessy89/engine/src/rendering/shaders/glPosition.vertex";
-std::string fragmentPath_main = "/home/kevinshaughnessy89/engine/src/rendering/shaders/color.fragment";
+std::string fragmentPath_main = "/home/kevinshaughnessy89/engine/src/rendering/shaders/fragColor.fragment";
 std::string fragmentPath_light = "/home/kevinshaughnessy89/engine/src/rendering/shaders/lightsource.fragment";
-std::string assetsPath   = "/home/kevinshaughnessy89/engine/assets/assets.txt";
+std::string objectPath   = "/home/kevinshaughnessy89/engine/assets/objects.json";
+std::string projectilePath   = "/home/kevinshaughnessy89/engine/assets/projectiles.json";
+std::string lightPath   = "/home/kevinshaughnessy89/engine/assets/lights.json";
 
 Display* _DisplayManager;
 ResourceManager* _ResourceManager;
@@ -30,8 +40,8 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   if (!glfwInit()) {
     std:: cout <<"Error initializing glfw...\n";
   }
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
   window = glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "engine", NULL, NULL);
   if (window == NULL) {
@@ -54,24 +64,30 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   glViewport(0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT);
   // Initialize clear color
   glClearColor(0.f, 0.f, 0.f, 1.f);
-
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glEnable(GL_DEPTH_TEST);
   std:: cout << glGetString(GL_VERSION) << std:: endl;
 
   _DisplayManager = new Display();
   _DisplayManager->loadMainShader(vertexPath_main, fragmentPath_main);
-  _DisplayManager->loadLightShader(vertexPath_light, fragmentPath_main);
+  _DisplayManager->loadLightShader(vertexPath_main, fragmentPath_light);
 
   _PhysicsManager = new PhysicsManager();
   _ProjectileManager = new ProjectileManager;
 
-  LightManager = new LightManager();
+  _LightManager = new LightManager();
 
-  _ResourceManager = new ResourceManager(assetsPath);
+  _ResourceManager = new ResourceManager(objectPath, projectilePath, lightPath);
   // have ResourceManager take constructor arguments for other managers like CollisionManager. It's cleaner.
-  _ResourceManager->buildPhysicsManagerObjects(_PhysicsManager);
+  _ResourceManager->buildObjects(_PhysicsManager);
   _ResourceManager->buildProjectiles(_ProjectileManager);
-  ResourceManager->buildLightSources(_LightManager);
+  _ResourceManager->buildLightSources(_LightManager);
+  _LightManager->initUBOs();
+
+
+  _ResourceManager->getAssetRegistryInfo();
+  _PhysicsManager->printObjectLibrary();
 
   _CollisionManager = new CollisionManager(_PhysicsManager, _ProjectileManager);
   
@@ -92,16 +108,14 @@ void update() {
   _PhysicsManager->runPhysics(lastFrameTime); 
   _ProjectileManager->integrateGlobal(lastFrameTime);
   _CollisionManager->ProcessCollisions(CameraManager, lastFrameTime);  
-
-  _DisplayManager->getMainShader()->use();
+  _DisplayManager->setViewPosition();
+  _LightManager->Draw(_DisplayManager->getMainShader());
   _PhysicsManager->drawObjects(_DisplayManager->getMainShader());
   _ProjectileManager->drawProjectiles(_DisplayManager->getMainShader());
-  _DisplayManager->getLightShader()->use();
-  _LightManager->drawLights(_DisplayManager->getLightShader());
 
   CameraManager.pollKeyboardEvents();
-   CameraManager.sendMatricesToShader();
   _ProjectileManager->pollMouseEvents();
+   CameraManager.sendMatricesToShader();
 
   auto endFrameTime  = Clock::now();
   auto frameDuration = std::chrono::duration_cast<std::chrono::milliseconds>(endFrameTime - startFrameTime);
@@ -164,6 +178,3 @@ GLenum glCheckError_(const char *file, int line) {
     }
     return errorCode;
 }
-
-
-

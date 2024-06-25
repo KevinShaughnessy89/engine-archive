@@ -5,14 +5,15 @@ collisionPath := /home/kevinshaughnessy89/engine/src/collision/
 srcPath := /home/kevinshaughnessy89/engine/src/
 
 	#OBJS specifies which files to compile as part of the project
-OBJS = $(srcPath)Gameloop.cpp $(renderPath)ResourceManager.cpp $(renderPath)Camera.cpp $(renderPath)Display.cpp \
+OBJS = $(srcPath)main.cpp $(renderPath)ResourceManager.cpp $(renderPath)Camera.cpp $(renderPath)Display.cpp \
 		$(renderPath)IOpenGL.h $(renderPath)ShaderProgram.cpp $(renderPath)Util.cpp \
 		$(renderPath)Model.cpp $(renderPath)Mesh.cpp $(renderPath)stb_image.h \
 		$(renderPath)stbi_define.cpp $(physicsPath)Object.cpp $(collisionPath)BoundingBox.cpp \
 		$(srcPath)KeyHandling.cpp \
 		$(physicsPath)PhysicsManager.cpp $(physicsPath)ObjectForceRegistry.cpp $(physicsPath)GravityForceGenerator.h \
 		$(physicsPath)ObjectForceGenerator.h $(collisionPath)ObjectContact.cpp $(collisionPath)Ray.cpp $(physicsPath)ProjectileManager.cpp \
-		$(physicsPath)Projectile.cpp $(collisionPath)CollisionManager.cpp
+		$(physicsPath)Projectile.cpp $(collisionPath)CollisionManager.cpp $(renderPath)LightManager.cpp \
+		$(renderPath)LightSource.cpp
 
 
 MAKEFLAGS +=

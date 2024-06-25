@@ -2,10 +2,6 @@
 #define _SHADERPROGRAM
 
 #include "IOpenGL.h"
-#include <string>
-#include <fstream>
-#include <sstream>
-#include <iostream>
 
 class ShaderProgram {
 

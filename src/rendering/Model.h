@@ -24,10 +24,10 @@ public:
     float min[3] = { std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity()};
     // max same format
     float max[3] = { -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()};
-    glm::vec3 getCentroid {return centroid;}
-    glm::mat3 getPrincipleAxes {return principalAxes};
+    glm::vec3 getCentroid() {return centroid;}
+    glm::mat3 getPrincipleAxes() {return principleAxes;}
     
-    / / constructor, expects a filepath to a 3D model.
+    // constructor, expects a filepath to a 3D model.
     Model(string const &path, bool gamma = false) : gammaCorrection(gamma)
     {
         loadModel(path);
@@ -275,7 +275,7 @@ private:
 
 glm::vec3 calculateCentroid(const std::vector<Mesh>& meshes) {
     if (meshes.empty()) {
-        return glm::mat3(1.0f);
+        return glm::vec3(1.0f);
     }
 
     // get rows for MatrixXd

@@ -12,6 +12,11 @@ void PhysicsManager::applyGravity() {
     }
 }
 
+void PhysicsManager::applyProjectileForce(glm::vec3 position, Object* object) {
+    ProjectileForceGenerator hit(position);
+    ObjectForceRegistry.applyForceOnObject(*object, hit);
+}
+
 void PhysicsManager::printObjectLibrary() {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
         std::cout << "PhysicsManager object library, object: " << i->UID << std::endl;

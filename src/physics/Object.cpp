@@ -5,9 +5,9 @@
 Object::Object() {
     this->UID = "null";
     this->inverseMass = 1.0f;
-    this->inverseInertiaTensor = glm::mat3(0.0f);
-    this->inverseInertiaTensorLocal = glm::mat3(0.0f);
-    this->inverseInertiaTensorWorld = glm::mat3(0.0f);
+    this->inertiaTensorLocal = glm::mat3(1.0f);
+    this->inverseInertiaTensorLocal = glm::mat3(1.0f);
+    this->inverseInertiaTensorWorld = glm::mat3(1.0f);
     this->position = glm::vec3(0.0f, 0.0f, 0.0f);
     this->angularPosition = glm::vec3(0.0f);
     this->velocity = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -15,15 +15,15 @@ Object::Object() {
     this->acceleration = glm::vec3(0.0f, 0.0f, 0.0f);
     this->angularAccleration = glm::vec3(0.0f);
     this->forceAcc = glm::vec3(0.0f, 0.0f, 0.0f);
-    this->torqueAcc = glm::vec(0.0f);
+    this->torqueAcc = glm::vec3(0.0f);
     this->staticFlag = 1;
     this->centroid = glm::vec3(0.0f, 0.0f, 0.0f);
-    this->principalAxes = glm::mat3(1.0f);
+    this->principleAxes = glm::mat3(1.0f);
     this->objectModel = NULL;
     this->linearDamping = 0.75f;
     this->angularDamping = 0.5f;
-    this->translationMatrix = glm::mat4(0.0f);
-    this->rotationMatrix = glm::mat4(0.0f);
+    this->translationMatrix = glm::mat4(1.0f);
+    this->rotationMatrix = glm::mat4(1.0f);
     this->modelMatrix = glm::mat4(1.0f);
 }
 
@@ -39,12 +39,15 @@ Object::Object(std::string UID, std::string modelFilePath, int staticFlag, glm::
         objectModel = NULL;
     } else {
         objectModel = new Model(modelFilePath);
-        this->centroid = objectModel.getCentroid();
-        this->principalAxes = objectModel.getPrincipleAxes();
-        this->inverseInertiaTensorLocal = getInverseInertiaTensorLocal(getInertiaTensorLocal());
-        this->inverseInertiaTensorWorld = getInverseInertiaTensorWorld(getInertiaTensorLocal());
-        createTranslationMatrix(centroid);
-        createRotationMatrix(principalAxes);
+        this->centroid = objectModel->getCentroid();
+        this->principleAxes = objectModel->getPrincipleAxes();
+        if (this->staticFlag == 0) {
+            this->inertiaTensorLocal = getInertiaTensorLocal();
+            this->inverseInertiaTensorLocal = getInverseInertiaTensorLocal(this->inertiaTensorLocal);
+            this->inverseInertiaTensorWorld = getInverseInertiaTensorWorld(this->inertiaTensorLocal);
+        }
+        //createTranslationMatrix(centroid);
+        //createRotationMatrix(principleAxes);
         updateModelMatrix();
         setAABB();
     }
@@ -57,17 +60,19 @@ Object::Object(std::string UID, std::string modelFilePath) : Object() { // helpf
         objectModel = NULL;
     } else {
         objectModel = new Model(modelFilePath);
-        this->centroid = objectModel.getCentroid();
-        this->principalAxes = objectModel.getPrincipleAxes();
-        this->inverseInertiaTensorLocal = getInverseInertiaTensorLocal(getInertiaTensorLocal());
-        this->inverseInertiaTensorWorld = getInverseInertiaTensorWorld(getInertiaTensorLocal());
-        createTranslationMatrix(centroid);
-        createRotationMatrix(principalAxes);
+        this->centroid = objectModel->getCentroid();
+        this->principleAxes = objectModel->getPrincipleAxes();
+        if (this->staticFlag == 0) {
+            this->inertiaTensorLocal = getInertiaTensorLocal();
+            this->inverseInertiaTensorLocal = getInverseInertiaTensorLocal(this->inertiaTensorLocal);
+            this->inverseInertiaTensorWorld = getInverseInertiaTensorWorld(this->inertiaTensorLocal);
+        }
+        //createTranslationMatrix(centroid);
+        //createRotationMatrix(principleAxes);
         updateModelMatrix();
         setAABB();
     }
 }
-
 
 Object::Object(const Object& other)
     : UID(other.UID),
@@ -75,13 +80,16 @@ Object::Object(const Object& other)
       position(other.position),
       velocity(other.velocity),
       centroid(other.centroid),
-      primaryAxes(other.primaryAxes),
+      principleAxes(other.principleAxes),
+      inertiaTensorLocal(other.inertiaTensorLocal),
       inverseInertiaTensorLocal(other.inverseInertiaTensorLocal),
       inverseInertiaTensorWorld(other.inverseInertiaTensorWorld),
       angularDamping(other.angularDamping),
-      angularAccleration(other.angularAccleration).
+      angularAccleration(other.angularAccleration),
       angularVelocity(other.angularVelocity),
       angularPosition(other.angularPosition),
+      translationMatrix(other.translationMatrix),
+      rotationMatrix(other.rotationMatrix),
       acceleration(other.acceleration),
       forceAcc(other.forceAcc),
       torqueAcc(other.torqueAcc),
@@ -132,8 +140,10 @@ void Object::updateIitw() {
     this->inverseInertiaTensorWorld = this->inverseInertiaTensorWorld * rotationMatrix;
 }
 
-glm::vec3 Object::localToWorld(glm::vec point) {
-    return modelMatrix * point;
+glm::vec3 Object::localToWorld(glm::vec3 point) {
+    glm::vec4 pt = glm::vec4(point, 1.0f);
+    glm::vec3 result = modelMatrix * pt;
+    return glm::vec3(result);
 }
 
 void Object::addForceAtBodyPoint(glm::vec3 point, glm::vec3 force) {
@@ -154,7 +164,7 @@ void Object::integrate(float duration) {
     //printAABB();
 
     if (inverseMass == 0) return;
-    
+
     glm::vec3 lastFrameAcceleration = acceleration;
     lastFrameAcceleration += forceAcc * inverseMass;
 
@@ -163,7 +173,7 @@ void Object::integrate(float duration) {
 
     velocity += lastFrameAcceleration * duration;
     angularVelocity += angularAccleration * duration;
-    
+
     velocity *= pow(linearDamping, duration);
     angularVelocity *= pow(angularDamping, duration);
     
@@ -186,9 +196,12 @@ void Object::integrate(float duration) {
 void Object::updateAABB(glm::vec3 delta) {
     aabb.center += delta;
 }
+
 void Object::Draw(ShaderProgram &shader) {
     if (objectModel == NULL) return;
+    printMemberVariables();
     updatePositionInShader();
+    shader.setMat3("lightingNormal", calculateInverseTranspose());
     objectModel->Draw(shader);
 }
 
@@ -202,8 +215,8 @@ void Object::updatePositionInShader() {
     glUniformMatrix4fv(getModelLoc(), 1, GL_FALSE, glm::value_ptr(this->modelMatrix));
 }
 
-void Object::setInitialPosition() {
-    translationMatrix = glm::translate(translationMatrix, this->position);
+void Object::setInitialPosition(glm::vec3 position) {
+    translationMatrix = glm::translate(translationMatrix, position);
 }
 
 
@@ -222,7 +235,7 @@ void Object::setPositionFL(float x, float y, float z) {
 }
 
 void Object::setPositionXYZ(int axis, float value) {
-    glm::vec3 deltaPosition = position;
+    glm::vec3 deltaPosition = this->position;
     if (axis == 0) this->position.x = value;
     if (axis == 1) this->position.y = value;
     if (axis == 2) this->position.z = value;
@@ -231,16 +244,26 @@ void Object::setPositionXYZ(int axis, float value) {
     updateAABB(deltaPosition);
 }
 
-glm::mat4 Object::createTranslationMatrix(const glm::vec3& centroid) {
-    return glm::translate(glm::mat4(1.0f), centroid);
+void Object::createTranslationMatrix(const glm::vec3& centroid) {
+    this->translationMatrix = glm::translate(this->translationMatrix, centroid);
 }
 
 void Object::translate(glm::vec3 translation) {
+    glm::mat4 test = glm::translate(this->translationMatrix, translation);
+    std::cout << "translation() result: " << glm::to_string(test) << std::endl;
     this->translationMatrix = glm::translate(this->translationMatrix, translation);
 }
 
-void Object::rotate(glm::vec3 rotation) {
-    this->rotationMatrix = glm::rotate(this->rotationMatrix, rotation);
+void Object::rotate(glm::vec3 rotationAngle) {
+    glm::quat x = glm::angleAxis(rotationAngle.x, glm::normalize(principleAxes[0]));
+    glm::quat y = glm::angleAxis(rotationAngle.y, glm::normalize(principleAxes[1]));
+    glm::quat z = glm::angleAxis(rotationAngle.z, glm::normalize(principleAxes[2]));
+
+    glm::quat combined = x * y * z;
+
+    glm::mat3 newRotation = glm::toMat3(combined);
+
+    this->rotationMatrix = this->rotationMatrix * newRotation;
 }
 
 void Object::updateModelMatrix() {
@@ -254,42 +277,44 @@ void Object::updateModelMatrix() {
     modelMatrix[2][1] = rotationMatrix[2][1];
     modelMatrix[2][2] = rotationMatrix[2][2];
 
-    modelMatrix[3][0] = translationMatrix[0][3];  
-    modelMatrix[3][1] = translationMatrix[1][3];
-    modelMatrix[3][2] = translationMatrix[2][3];
+    modelMatrix[3][0] = translationMatrix[3][0];  
+    modelMatrix[3][1] = translationMatrix[3][1];
+    modelMatrix[3][2] = translationMatrix[3][2];
     modelMatrix[3][3] = 1.0f;  
 
+    modelMatrix[0][3] = 0.0f;
     modelMatrix[1][3] = 0.0f; 
     modelMatrix[2][3] = 0.0f;
-    modelMatrix[3][3] = 0.0f;
 
 }
 
-glm::mat4 Object::createRotationMatrix(const glm::mat3& principalAxes) {
+void Object::createRotationMatrix(const glm::mat3& principleAxes) {
     // Convert mat3 to mat4, adding the fourth row and column for homogeneous coordinates
-    return glm::mat4(
-        principalAxes[0][0], principalAxes[0][1], principalAxes[0][2], 0.0f,
-        principalAxes[1][0], principalAxes[1][1], principalAxes[1][2], 0.0f,
-        principalAxes[2][0], principalAxes[2][1], principalAxes[2][2], 0.0f,
+    this->rotationMatrix = glm::mat4(
+        principleAxes[0][0], principleAxes[0][1], principleAxes[0][2], 0.0f,
+        principleAxes[1][0], principleAxes[1][1], principleAxes[1][2], 0.0f,
+        principleAxes[2][0], principleAxes[2][1], principleAxes[2][2], 0.0f,
         0.0f,               0.0f,               0.0f,               1.0f
     );
 }
 
 glm::mat3 Object::getInertiaTensorLocal() {
-    float height = aabb->max[0] - aabb->min[0];
-    float width = aabb->max[1] - aabb->min[1];
-    float depth = aabb->max[2] - aabb-min[2];
+    float height = aabb.max[0] - aabb.min[0];
+    float width = aabb.max[1] - aabb.min[1];
+    float depth = aabb.max[2] - aabb.min[2];
 
-    float I_h = (1/12) * (1/inverseMass) * (width*width + depth*depth);
-    float I_w = (1/12) * (1/inverseMass) * (depth*depth + height*height);
-    float I_d = (1/12) * (1/inverseMass) * (width*width + height*height);
+    float I_h = (1.0f/12.0f) * (1/inverseMass) * (width*width + depth*depth);
+    float I_w = (1.0f/12.0f) * (1/inverseMass) * (depth*depth + height*height);
+    float I_d = (1.0f/12.0f) * (1/inverseMass) * (width*width + height*height);
 
     glm::mat itl = glm::mat3(0.0f);
     itl[0][0] = I_h;
     itl[1][1] = I_w;
     itl[2][2] = I_d;
 
-    return itl
+    std::cout << "in gitl for " << this->UID << " " << glm::to_string(itl) << std::endl;
+
+    return itl;
 }
 
 glm::mat3 Object::getInverseInertiaTensorLocal(glm::mat3 inertiaTensor) {
@@ -297,20 +322,78 @@ glm::mat3 Object::getInverseInertiaTensorLocal(glm::mat3 inertiaTensor) {
 }
 
 glm::mat3 Object::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
-    // Define world coordinate axes
-    glm::vec3 world_x(1.0f, 0.0f, 0.0f); // X-axis
-    glm::vec3 world_y(0.0f, 1.0f, 0.0f); // Y-axis
-    glm::vec3 world_z(0.0f, 0.0f, 1.0f); // Z-axis
+    std::cout << "in getIITW for object " << this->UID << std::endl;
+    std::cout << "Input inertiaTensor: " << glm::to_string(inertiaTensor) << std::endl;
 
-    // Create the rotation matrix
-    glm::mat3 R;
-    R[0] = world_x;
-    R[1] = world_y;
-    R[2] = world_z;
+    // Calculate determinant
+    float det = glm::determinant(inertiaTensor);
+    std::cout << "Determinant of inertiaTensor: " << det << std::endl;
 
-    glm::mat3 I_world = R * inertiaTensor * glm::transpose(R);
+    if (std::abs(det) < 1e-6) {
+        std::cout << "Warning: inertiaTensor is close to singular!" << std::endl;
+    }
+    
+    glm::mat3 I_world = inertiaTensor;  // R is identity, so this multiplication is unnecessary
 
-    glm::mat3 iitw = glm::inverse(I_world);
+    std::cout << "I_world: " << glm::to_string(I_world) << std::endl;
+
+    glm::mat3 iitw;
+    try {
+        iitw = glm::inverse(I_world);
+    } catch (...) {
+        std::cout << "Error: Failed to compute inverse of I_world" << std::endl;
+        return glm::mat3(0.0f);  // Return zero matrix instead of NaN
+    }
+
+    std::cout << "iitw: " << glm::to_string(iitw);
 
     return iitw;
+}
+
+glm::mat3 Object::calculateInverseTranspose() {
+    glm::mat3 mat3Model = glm::mat3(modelMatrix);
+
+    float determinant = glm::determinant(mat3Model);
+
+    if (std::abs(determinant) < 1e-6) {
+        std::cerr << "Error: Determinant is zero, matrix is not invertible! (calculateInverseTranspose() on object " <<
+        this->UID << ".)" << std::endl;
+        return glm::mat3(1.0f);
+    }
+
+    glm::mat3 inverseMat = glm::inverse(mat3Model);
+
+    return glm::transpose(inverseMat);
+
+}
+
+void Object::printMemberVariables() const {
+    if (staticFlag == 0) {
+        std::cout << "UID: " << UID << std::endl;
+        std::cout << "inverseMass: " << inverseMass << std::endl;
+        std::cout << "inertiaTensorLocal: " << glm::to_string(inertiaTensorLocal) << std::endl;
+        std::cout << "inverseInertiaTensorLocal: " << glm::to_string(inverseInertiaTensorLocal) << std::endl;
+        std::cout << "inverseInertiaTensorWorld: " << glm::to_string(inverseInertiaTensorWorld) << std::endl;
+        std::cout << "position: " << glm::to_string(position) << std::endl;
+        std::cout << "angularPosition: " << glm::to_string(angularPosition) << std::endl;
+        std::cout << "velocity: " << glm::to_string(velocity) << std::endl;
+        std::cout << "angularVelocity: " << glm::to_string(angularVelocity) << std::endl;
+        std::cout << "acceleration: " << glm::to_string(acceleration) << std::endl;
+        std::cout << "angularAccleration: " << glm::to_string(angularAccleration) << std::endl;
+        std::cout << "forceAcc: " << glm::to_string(forceAcc) << std::endl;
+        std::cout << "torqueAcc: " << glm::to_string(torqueAcc) << std::endl;
+        std::cout << "staticFlag: " << staticFlag << std::endl;
+        std::cout << "centroid: " << glm::to_string(centroid) << std::endl;
+        std::cout << "principleAxes: " << glm::to_string(principleAxes) << std::endl;
+        if (objectModel != nullptr) {
+            std::cout << "objectModel: exists" << std::endl;
+        } else {
+            std::cout << "objectModel: nullptr" << std::endl;
+        }
+        std::cout << "linearDamping: " << linearDamping << std::endl;
+        std::cout << "angularDamping: " << angularDamping << std::endl;
+        std::cout << "translationMatrix: " << glm::to_string(translationMatrix) << std::endl;
+        std::cout << "rotationMatrix: " << glm::to_string(rotationMatrix) << std::endl;
+        std::cout << "modelMatrix: " << glm::to_string(modelMatrix) << std::endl;
+    }
 }

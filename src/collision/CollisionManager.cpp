@@ -32,14 +32,13 @@ void CollisionManager::checkObjectCollisions(float duration) {
 
 float tmin = 0.0f;
 glm::vec3 pointIntersection = glm::vec3(0.0f, 0.0f, 0.0f); // these aren't being used right now
-
 void CollisionManager::checkProjectileCollisions() {
     for (auto i = _ProjectileManager->ProjectileRegistry.begin(); i != _ProjectileManager->ProjectileRegistry.end();) {
     bool collisionDetected = false;
         for (auto j = _PhysicsManager->ObjectRegistry.begin(); j != _PhysicsManager->ObjectRegistry.end(); j++) {
             if (intersectRayAABB(i->m_ray, j->aabb, tmin, pointIntersection)) {
                 std::cout << "HIT" << std::endl;
-                // process projectile collision
+                _PhysicsManager->applyProjectileForce(pointIntersection, &(*j));
                 i = _ProjectileManager->ProjectileRegistry.erase(i);
                 collisionDetected = true;
                 break;

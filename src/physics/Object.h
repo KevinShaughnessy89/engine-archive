@@ -12,10 +12,10 @@ class Object {
     public:
         std::string UID;
         float inverseMass;
-        glm::mat3 principalAxes;
-        glm::mat3 inertiaTensorWorld;
+        glm::mat3 principleAxes;
+        glm::mat3 inertiaTensorLocal;
         glm::mat3 inverseInertiaTensorLocal;
-        glm::mat3 inverseInertiaTensorWorld
+        glm::mat3 inverseInertiaTensorWorld;
         glm::vec3 position;
         glm::vec3 angularPosition;
         glm::vec3 velocity;
@@ -35,10 +35,11 @@ class Object {
         glm::vec3 centroid;
         void setInitialPosition(glm::vec3 position);
         void calculateModelMatrix();
-        glm::mat4 createTranslationMatrix(const glm::vec3& centroid);
-        glm::mat4 createRotationMatrix(const glm::mat3& principalAxes);
+        void createTranslationMatrix(const glm::vec3& centroid);
+        void createRotationMatrix(const glm::mat3& principleAxes);
         void updateIitw();
-        glm::vec3 localToWorld(glm::vec point);
+        void printMemberVariables() const;
+        glm::vec3 localToWorld(glm::vec3 point);
         void addForceAtBodyPoint(glm::vec3 point, glm::vec3 force);
         void addForceAtPoint(glm::vec3 point, glm::vec3 force);
         void translate(glm::vec3 translation);
@@ -46,7 +47,8 @@ class Object {
         void updateModelMatrix();
         glm::mat3 getInertiaTensorLocal();
         glm::mat3 getInverseInertiaTensorLocal(glm::mat3 inertiaTensor);
-        glm::mat3 getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
+        glm::mat3 getInverseInertiaTensorWorld(glm::mat3 inertiaTensor);
+        glm::mat3 calculateInverseTranspose();
 
         void setAABB();
         void speak() { std::cout << "in object " << UID << std::endl; }

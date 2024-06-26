@@ -1,3 +1,70 @@
+glm::mat3 calculateInverseTranspose() {
+    glm::mat3 mat3Model = glm::mat3(modelMatrix);
+
+    float determinant = glm::determinant(mat3Model);
+
+    if (std::abs(determinant) < 1e-6) {
+        std::cerr << "Error: Determinant is zero, matrix is not invertible! (calculateInverseTranspose() on object " <<
+        this->UID << ".)" << std::endl;
+        return glm::mat3(1.0f);
+    }
+
+    glm::mat3 inverseMat = glm::inverse(mat3Model);
+
+    return glm::transpose(inverseMat);
+
+}
+
+
+std::unordered_set<std:: string> outputHistoryObj_;
+void Object::integrate(float duration) {
+    //printAABB();
+    std::cout << "Model matrix for " << UID << ":" << std::endl;
+    for(int i = 0; i < 4; ++i) {
+        for(int j = 0; j < 4; ++j) {
+            std::cout << modelMatrix[i][j] << " ";
+        }
+        std::cout << std::endl;
+    }
+
+    std::string output = "position of " + UID + ": " + glm::to_string(position) + "\nvelocity of " + 
+    UID + ": " + glm::to_string(velocity) + "\nforceAcc: " + glm::to_string(forceAcc) + "\nduration: " + std::to_string(duration) + "\n";
+    
+    if (outputHistoryObj_.count(output) == 0 && staticFlag == 0) {
+        std:: cout << output << std:: endl;
+        outputHistoryObj_.insert(output);
+    }
+
+    if (inverseMass == 0) return;
+    
+    glm::vec3 lastFrameAcceleration = acceleration;
+    lastFrameAcceleration += forceAcc * inverseMass;
+
+    updateIitw();
+    angularAccleration = inverseInertiaTensorWorld * torqueAcc;
+
+    velocity += lastFrameAcceleration * duration;
+    angularVelocity += angularAccleration * duration;
+    
+    velocity *= pow(linearDamping, duration);
+    angularVelocity *= pow(angularDamping, duration);
+    
+    glm::vec3 deltaPosition = velocity * duration;
+    glm::vec3 deltaAngularPosition = angularVelocity * duration;
+
+    translate(deltaPosition);
+    rotate(deltaAngularPosition);
+    updateModelMatrix();
+
+    position += deltaPosition;
+    angularPosition += deltaAngularPosition;
+    
+    aabb.center += deltaPosition;
+
+    forceAcc = glm::vec3(0.0f);
+    torqueAcc = glm::vec3(0.0f);
+}
+
     std::string output = "position of " + UID + ": " + glm::to_string(position) + "\nvelocity of " + 
     UID + ": " + glm::to_string(velocity) + "\nforceAcc: " + glm::to_string(forceAcc) + "\nduration: " + std::to_string(duration) + "\n";
     if (outputHistoryObj_.count(output) == 0 && staticFlag == 0) {

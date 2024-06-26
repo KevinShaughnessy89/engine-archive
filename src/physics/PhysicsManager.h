@@ -9,20 +9,20 @@ class Camera;
 class ObjectContact;
 #include "ObjectForceRegistry.h"
 #include "GravityForceGenerator.h"
-
+#include "ProjectileForceGenerator.hpp"
 
 class PhysicsManager{ 
 
     public:
         // FORCE
         GravityForceGenerator Gravity;
-        
-        PhysicsManager() {}
 
+        PhysicsManager() {}
         std::vector<Object> ObjectRegistry;
         ObjectForceRegistry ObjectForceRegistry;
         void printObjectLibrary();
         void applyGravity();
+        void applyProjectileForce(glm::vec3 position, Object* object);
         void drawObjects(ShaderProgram* shader);
         void verifyMaterialUniform(ShaderProgram* shader);
         void applyForceOnObject( Object &obj, ObjectForceGenerator &fg);

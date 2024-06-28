@@ -13,8 +13,8 @@ void PhysicsManager::applyGravity() {
 }
 
 void PhysicsManager::applyProjectileForce(glm::vec3 position, Object* object) {
-    ProjectileForceGenerator hit(position);
-    ObjectForceRegistry.applyForceOnObject(*object, hit);
+    ProjectileForceGenerator* hit = new ProjectileForceGenerator(position);
+    ObjectForceRegistry.applyForceOnObject(*object, *hit);
 }
 
 void PhysicsManager::printObjectLibrary() {

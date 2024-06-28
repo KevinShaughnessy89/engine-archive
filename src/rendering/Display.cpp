@@ -24,5 +24,5 @@ void Display::render() {
 }
 
 void Display::setViewPosition() {
-  glUniform3fv(glGetUniformLocation(mainShader->ID, "viewPos"), 1, glm::value_ptr(CameraManager.getCameraLookAt()));
+  glUniform3fv(glGetUniformLocation(mainShader->ID, "viewPos"), 1, glm::value_ptr(CameraManager.getCameraForward()));
 }

@@ -5,17 +5,6 @@
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 
-#define ENABLE_CAMERA_DEBUG_VARIABLES
-
-//using CallbackFunction = void(Camera::*)();
-
-enum Direction {
-    UP,
-    DOWN,
-    LEFT,
-    RIGHT
-};
-
 enum CameraMode {
     FREE,
     FIXED
@@ -26,40 +15,50 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
     public:
         Camera();
         ~Camera();
+        
         void insertCallbackFunction(int key, void(Camera::*function)());
         void setcameraKeyBindings();
+        
         glm::vec3 cameraPOS;
 		glm::vec3 deltaCameraPOS;
-        glm::vec3 cameraDirection;
-        glm::vec3 cameraLookAt;
-        glm::vec3 worldUp;
+        glm::vec3 cameraForward;
+        glm::vec3 cameraRight;
+        glm::vec3 cameraUp;
+        glm::vec3 cameraTarget;
         glm::mat4 projectionMatrix;
         glm::mat4 viewMatrix;
-        int cameraMode = FIXED;
-
-        float cameraSpeed = 0.05f;
+        glm::quat orientation;
         float yaw;
         float pitch;
-        float maxyawRate;
+        float maxYawRate;
 		float maxPitchRate;
+
+        int cameraMode = FIXED;
+        float cameraSpeed = 0.05f;
 		float mouseSensitivity = 1.0f;
+        
         AABB cameraAABB;
+        void initCameraAABB();
         void updateCameraAABB();
         AABB getCameraAABB() { return cameraAABB; }
-        
+
 		void moveBackward();
         void moveForward();
         void moveLeft();
         void moveRight();
-
+        glm::vec3 lastValidMovementDirection;
+        
         void setDirection(float x, float y, float z);
-        glm::vec3 getDirection() { return cameraDirection; }
+        glm::vec3 getCameraForward() { return cameraForward; }
         glm::vec3 getPosition() { return cameraPOS; }
-        glm::vec3 getCameraLookAt() { return cameraLookAt; }
+        glm::vec3 getcameraTarget() { return cameraTarget; }
         void setCameraFront(float x, float y, float z);
 		float getMouseSenawsitivity() { return mouseSensitivity; }
         float getYaw() { return yaw; }
         float getPitch() { return pitch; }
+        void setMaxYawRate(float value) { this->maxYawRate = glm::radians(value);}
+        void setMaxPitchRate(float value) { this->maxPitchRate = glm::radians(value);}
+        void setCameraPOS(float x, float y, float z) { this->cameraPOS = glm::vec3(x,y,z); }
         void setYaw(float radians);
         void setPitch(float radians);
         void setCameraSpeed(float value) { this->cameraSpeed = value; }

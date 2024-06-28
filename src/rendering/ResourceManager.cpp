@@ -4,16 +4,20 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "Model.h"
 
-ResourceManager::ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath) {
+ResourceManager::ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath,
+                                 std::string cameraPath) {
   rapidjson::Document object;
   rapidjson::Document projectile;
   rapidjson::Document light;
+  rapidjson::Document camera;
   loadJSONFromFile(objectPath, object);
   loadJSONFromFile(projectilePath, projectile);
   loadJSONFromFile(lightPath, light);
+  loadJSONFromFile(cameraPath, camera);
   this->ObjectRegistry = parseObjectsFromJSON(object);
   this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
   this->LightSourceRegistry = parseLightSourcesFromJSON(light);
+  setCameraValues(CameraManager, camera);
 }
 
 bool ResourceManager::loadJSONFromFile(const std::string& filename, rapidjson::Document& doc) {
@@ -96,7 +100,7 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
     if (!object.IsObject()) {
       std::cerr << "Error: Expected object in JSON array!" << std::endl;
       continue;
-    }    std::string type;
+    }  
 
     LightAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
@@ -159,6 +163,25 @@ void ResourceManager::buildLightSources(LightManager* _LightManager) {
     _LightManager->addLightSource(light);
   }
 }
+
+void ResourceManager::setCameraValues(Camera _CameraManager, const rapidjson::Document& doc) {
+  const rapidjson::Value& valueArray = doc;
+
+  for (rapidjson::SizeType i = 0; i < valueArray.Size(); i++) {
+    const rapidjson::Value& object = valueArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+    }
+
+    CameraManager.setMaxYawRate(object["maxYaw"].GetFloat());
+    CameraManager.setMaxPitchRate(object["maxPitch"].GetFloat());
+    const rapidjson::Value& cameraPOS = object["cameraPOS"];
+    CameraManager.setCameraPOS(cameraPOS[0].GetFloat(), cameraPOS[1].GetFloat(), cameraPOS[2].GetFloat());
+    CameraManager.setCameraSpeed(object["cameraSpeed"].GetFloat());
+  }
+}
+
 
 void ResourceManager::getAssetRegistryInfo() {
   std::cout << "Asset registry info: " << std::endl;

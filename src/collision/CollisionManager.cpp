@@ -37,7 +37,7 @@ void CollisionManager::checkProjectileCollisions() {
     bool collisionDetected = false;
         for (auto j = _PhysicsManager->ObjectRegistry.begin(); j != _PhysicsManager->ObjectRegistry.end(); j++) {
             if (intersectRayAABB(i->m_ray, j->aabb, tmin, pointIntersection)) {
-                std::cout << "HIT" << std::endl;
+                std::cout << "HIT at " << glm::to_string(pointIntersection) << std::endl;
                 _PhysicsManager->applyProjectileForce(pointIntersection, &(*j));
                 i = _ProjectileManager->ProjectileRegistry.erase(i);
                 collisionDetected = true;

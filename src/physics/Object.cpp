@@ -48,10 +48,10 @@ Object::Object(std::string UID, std::string modelFilePath, int staticFlag, glm::
         }
         //createTranslationMatrix(centroid);
         //createRotationMatrix(principleAxes);
+        setInitialPosition(position); // set to initial position
         updateModelMatrix();
         setAABB();
     }
-    setInitialPosition(position); // set to initial position
 }
 
 Object::Object(std::string UID, std::string modelFilePath) : Object() { // helpful for creating objects that are instantiated later
@@ -199,7 +199,7 @@ void Object::updateAABB(glm::vec3 delta) {
 
 void Object::Draw(ShaderProgram &shader) {
     if (objectModel == NULL) return;
-    printMemberVariables();
+    //printMemberVariables();
     updatePositionInShader();
     shader.setMat3("lightingNormal", calculateInverseTranspose());
     objectModel->Draw(shader);

@@ -1,0 +1,216 @@
+#include "Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+
+Camera CameraManager;
+const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
+const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
+const glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, 1.0f);
+int keyCodesToCheck[] = { GLFW_KEY_A, GLFW_KEY_S, GLFW_KEY_D, GLFW_KEY_W , GLFW_KEY_F };
+
+void Camera::toggleFreelook() {
+	std::cout << "TOGGLE TOGGLE" << std::endl;
+	if (cameraMode == FIXED) {
+		cameraMode = FREE;
+	}
+	else {
+		cameraMode = FIXED;
+	}
+	std::cout << "cameraMode " << cameraMode << std::endl;
+}
+
+// have to assign pointer values at runtime, thus the lambda
+void Camera::insertCallbackFunction(int key, void(Camera::*function)()) { // member function pointer
+    cameraKeyBindings.emplace(key, [this, function]() {(this->*function)(); }); // lambda function references runtime object through this pointer
+}
+
+void Camera::setCameraKeyBindings() {
+  insertCallbackFunction(GLFW_KEY_W, &Camera::moveForward);
+  insertCallbackFunction(GLFW_KEY_A, &Camera::moveLeft);
+  insertCallbackFunction(GLFW_KEY_S, &Camera::moveBackward);
+  insertCallbackFunction(GLFW_KEY_D, &Camera::moveRight);
+  insertCallbackFunction(GLFW_KEY_F, &Camera::toggleFreelook);
+}
+
+void Camera::pollKeyboardEvents() {
+    for ( int keyCode : keyCodesToCheck ) {
+        if (keyState[keyCode].isPressed && !keyState[keyCode].isReleased) {
+            auto iter = cameraKeyBindings.find(keyCode);
+            iter->second();
+			Update();
+        }
+    }
+}
+
+Camera:: ~Camera() {}
+Camera:: Camera() {
+    cameraPOS = glm::vec3(0.0f, 0.0f, -1.0f);
+	deltaCameraPOS = glm::vec3(0.0f, 0.0f, 0.0f);
+	cameraTarget = glm::vec3(0.0f, 0.0f, 0.0f);
+	cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+	cameraForward = glm::vec3(0.0f, 0.0f, -1.0f);
+//	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
+	orientation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+    yaw = 0.0f;
+    pitch = 0.0f;
+	maxYawRate = 15.0f;
+	maxPitchRate = 15.0f;
+    // Initial camera location
+	//rotationMatrix = glm::mat4(1.0f);
+	//translationMatrix = glm::translate(glm::mat4(1.0f), cameraPOS);
+	viewMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f));
+    
+	projectionMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
+    
+	updateCameraAABB();
+    setCameraKeyBindings();
+}
+
+void Camera::Update() {
+    cameraForward = glm::normalize(cameraTarget - cameraPOS);
+    glm::vec3 cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
+	// calculate yaw quat
+	glm::quat qYaw = glm::angleAxis(yaw, WORLD_UP_AXIS);
+	// calculate pitch quat
+	glm::quat qPitch = glm::angleAxis(pitch, cameraRight);
+	glm::quat qPitch = glm::angleAxis(pitch, cameraRight);
+	// calculate new orientation quat       
+	orientation = qPitch * qYaw; // yaw must be applied first (as it is here)
+	orientation = glm::normalize(orientation);	
+	// update axis/position info
+	cameraForward = glm::rotate(orientation, cameraForward);
+	// cameraRight = orientation * WORLD_RIGHT_AXIS;
+	// cameraUp =  orientation * WORLD_UP_AXIS;
+	cameraPOS += deltaCameraPOS;
+	cameraTarget = cameraPOS + cameraForward * 1.0f;
+	// calculate view matrix
+    yaw *= 0.75f;
+	pitch *= 0.75f;
+	deltaCameraPOS = deltaCameraPOS * 0.75f;
+    viewMatrix = glm::lookAt(cameraPOS, cameraTarget, WORLD_UP_AXIS);
+	viewMatrix = glm::mat4(
+		cameraRight.x, cameraRight.y, cameraRight.z, 0.0f,
+		cameraUp.x, cameraUp.y, cameraUp.z, 0.0f,
+		-cameraForward.x, -cameraForward.y, -cameraForward.z, 0.0f,
+		-glm::dot(cameraRight, cameraPOS), -glm::dot(cameraUp, cameraPOS), glm::dot(cameraForward, cameraPOS), 1.0f);
+}
+void Camera::updateCameraAABB() {
+    cameraAABB.center = glm::vec3(cameraPOS);
+    float rad[3]            = { 1.0f, 1.0f, 1.0f };
+    for (int i = 0; i < 3; ++i) {
+        cameraAABB.r[i] = rad[i];
+    } 
+}
+
+glm::vec3 worldOffset;
+void Camera::moveForward() {
+	worldOffset = orientation * -WORLD_FORWARD_AXIS;
+	deltaCameraPOS += worldOffset * cameraSpeed;
+}
+
+void Camera::moveBackward() {
+	worldOffset = orientation * WORLD_FORWARD_AXIS;
+	deltaCameraPOS += worldOffset * cameraSpeed;
+}
+
+void Camera::moveRight() {
+	worldOffset = orientation * WORLD_RIGHT_AXIS;
+	deltaCameraPOS += worldOffset * cameraSpeed;
+}
+
+void Camera::moveLeft() {
+	worldOffset = orientation * -WORLD_RIGHT_AXIS;
+	deltaCameraPOS += worldOffset * cameraSpeed;
+}
+
+glm::vec3 Camera::getCameraForward() { 
+	return cameraForward;
+}
+
+void Camera::setPitch(float radians) {
+	radians = glm::clamp(radians, -glm::radians(maxPitchRate), glm::radians(maxPitchRate));
+	
+	pitch += radians;
+
+	//Check bounds for the camera pitch
+	if (pitch >= glm::radians(89.0f)) {
+		pitch = glm::radians(89.0f);
+	} else if (pitch =< glm::radians(-89.0f)) {
+		pitch = glm::radians(89.0f);
+	}
+}
+
+void Camera::setYaw(float radians) {
+	radians = glm::clamp(radians, -maxYawRate, maxYawRate);
+
+	if (pitch > glm::radians(90.0f) && pitch < glm::radians(70.0f) || (pitch < glm::radians(-90.0f) && pitch > glm::radians(-270.0f))) {
+		yaw -= radians;
+	} else {
+		yaw += glm::radians(radians);
+	}
+	
+	// Normalize yaw to [0, 360) degrees
+    yaw = glm::mod(yaw, glm::radians(360.0f));
+    if (yaw < 0) yaw += glm::radians(360.0f);
+}
+
+void Camera::setYaw(float radians) {
+    // Limit the yaw change rate
+    radians = glm::clamp(radians, -glm::radians(maxYawRate), glm::radians(maxYawRate));
+    
+    // Update yaw
+    yaw += radians;
+    
+    // Normalize yaw to [0, 360) degrees
+    yaw = glm::mod(yaw, glm::radians(360.0f));
+    if (yaw < 0) yaw += glm::radians(360.0f);
+}
+
+void Camera::sendMatricesToShader() {
+	//printCameraVariables();
+    glUniformMatrix4fv( getViewLoc(), 1, GL_FALSE, glm::value_ptr(this->viewMatrix) );
+    glUniformMatrix4fv( getProjectionLoc(), 1, GL_FALSE, glm::value_ptr(this->projectionMatrix));
+}
+
+// void Camera::printCameraVariables() {
+//     // Print camera position
+//     std::cout << "Camera Position: (" << cameraPOS.x << ", " << cameraPOS.y << ", " << cameraPOS.z << ")" << std::endl;
+
+//     // Print delta camera position
+//     std::cout << "Delta Camera Position: (" << deltaCameraPOS.x << ", " << deltaCameraPOS.y << ", " << deltaCameraPOS.z << ")" << std::endl;
+
+//     // Print orientation quaternion components
+//     std::cout << "Orientation Quaternion: (" << orientation.w << ", " << orientation.x << ", " << orientation.y << ", " << orientation.z << ")" << std::endl;
+
+//     // Print yaw and pitch angles
+//     std::cout << "Yaw: " << yaw << std::endl;
+//     std::cout << "Pitch: " << pitch << std::endl;
+
+//     // Print max yaw and pitch rates
+//     std::cout << "Max Yaw Rate: " << maxYawRate << std::endl;
+//     std::cout << "Max Pitch Rate: " << maxPitchRate << std::endl;
+
+//     // Print view matrix
+//     std::cout << "View Matrix: " << glm::to_string(viewMatrix) << std::endl;
+
+//     // Print projection matrix
+//     std::cout << "Projection Matrix: " << glm::to_string(projectionMatrix) << std::endl;
+
+//     // Print camera mode (if applicable)
+//     std::cout << "Camera Mode: " << cameraMode << std::endl;
+
+//     // Print camera forward vector
+//     std::string cf = glm::to_string(getCameraForward());
+//     std::cout << "Camera Forward: " << cf << std::endl;
+
+//     // Print camera up vector
+//     std::string cu = glm::to_string(cameraUp);
+//     std::cout << "Camera Up: " << cu << std::endl;
+
+//     // Print camera right vector
+//     std::string cr = glm::to_string(cameraRight);
+//     std::cout << "Camera Right: " << cr << std::endl;
+
+//     // Print camera target
+//     std::string ct = glm::to_string(cameraTarget);
+//     std::cout << "Camera Target: " << ct << std::endl;
+// }

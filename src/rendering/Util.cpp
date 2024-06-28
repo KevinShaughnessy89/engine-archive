@@ -16,6 +16,7 @@ std::string fragmentPath_light = "/home/kevinshaughnessy89/engine/src/rendering/
 std::string objectPath   = "/home/kevinshaughnessy89/engine/assets/objects.json";
 std::string projectilePath   = "/home/kevinshaughnessy89/engine/assets/projectiles.json";
 std::string lightPath   = "/home/kevinshaughnessy89/engine/assets/lights.json";
+std::string cameraPath = "/home/kevinshaughnessy89/engine/assets/camera.json";
 
 Display* _DisplayManager;
 ResourceManager* _ResourceManager;
@@ -78,7 +79,7 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
 
   _LightManager = new LightManager();
 
-  _ResourceManager = new ResourceManager(objectPath, projectilePath, lightPath);
+  _ResourceManager = new ResourceManager(objectPath, projectilePath, lightPath, cameraPath);
   // have ResourceManager take constructor arguments for other managers like CollisionManager. It's cleaner.
   _ResourceManager->buildObjects(_PhysicsManager);
   _ResourceManager->buildProjectiles(_ProjectileManager);
@@ -131,8 +132,6 @@ void render(GLFWwindow* window) {
 // processes input received from a mouse input system. Expects the offset value in both the x and y direction.
 void mouse_callback(GLFWwindow*, double xposIn, double yposIn) {
     
-    // keep view center-screened  
-
     float xpos = static_cast<float>(xposIn);
     float ypos = static_cast<float>(yposIn);
     
@@ -148,9 +147,7 @@ void mouse_callback(GLFWwindow*, double xposIn, double yposIn) {
     lastX = xpos;
     lastY = ypos;
 
-    // xoffset *= CameraManager.getMouseSensitivity();
-    // yoffset *= CameraManager.getMouseSensitivity();
-
+    float pitchFactor = cos(glm::abs(xoffset));   
     CameraManager.setYaw(CameraManager.getYaw() + glm::radians(xoffset));
     CameraManager.setPitch(CameraManager.getPitch() + glm::radians(yoffset));
 

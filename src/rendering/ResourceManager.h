@@ -123,11 +123,12 @@ namespace std {
 class ResourceManager {
 
     public:
-        ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath);
+        ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath, std::string cameraPath);
         void buildAssetRegistry(std::string assetsFilePath);
         void buildObjects(PhysicsManager* _PhysicsManager);
         void buildProjectiles(ProjectileManager* _ProjectileManager);
         void buildLightSources(LightManager* _LightManager);
+        void setCameraValues(Camera _CameraManager, const rapidjson::Document& doc);
         void getAssetRegistryInfo();
 
         bool loadJSONFromFile(const std::string& filename, rapidjson::Document& doc);

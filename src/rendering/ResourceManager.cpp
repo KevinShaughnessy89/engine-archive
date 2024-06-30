@@ -6,10 +6,6 @@
 
 ResourceManager::ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath,
                                  std::string cameraPath) {
-  rapidjson::Document object;
-  rapidjson::Document projectile;
-  rapidjson::Document light;
-  rapidjson::Document camera;
   loadJSONFromFile(objectPath, object);
   loadJSONFromFile(projectilePath, projectile);
   loadJSONFromFile(lightPath, light);
@@ -17,7 +13,6 @@ ResourceManager::ResourceManager(std::string objectPath, std::string projectileP
   this->ObjectRegistry = parseObjectsFromJSON(object);
   this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
   this->LightSourceRegistry = parseLightSourcesFromJSON(light);
-  setCameraValues(CameraManager, camera);
 }
 
 bool ResourceManager::loadJSONFromFile(const std::string& filename, rapidjson::Document& doc) {
@@ -164,8 +159,8 @@ void ResourceManager::buildLightSources(LightManager* _LightManager) {
   }
 }
 
-void ResourceManager::setCameraValues(Camera _CameraManager, const rapidjson::Document& doc) {
-  const rapidjson::Value& valueArray = doc;
+void ResourceManager::setCameraValues(Camera* _CameraManager) {
+  const rapidjson::Value& valueArray = camera;
 
   for (rapidjson::SizeType i = 0; i < valueArray.Size(); i++) {
     const rapidjson::Value& object = valueArray[i];
@@ -174,11 +169,11 @@ void ResourceManager::setCameraValues(Camera _CameraManager, const rapidjson::Do
       continue;
     }
 
-    CameraManager.setMaxYawRate(object["maxYaw"].GetFloat());
-    CameraManager.setMaxPitchRate(object["maxPitch"].GetFloat());
+    _CameraManager->setMaxYawRate(object["maxYaw"].GetFloat());
+    _CameraManager->setMaxPitchRate(object["maxPitch"].GetFloat());
     const rapidjson::Value& cameraPOS = object["cameraPOS"];
-    CameraManager.setCameraPOS(cameraPOS[0].GetFloat(), cameraPOS[1].GetFloat(), cameraPOS[2].GetFloat());
-    CameraManager.setCameraSpeed(object["cameraSpeed"].GetFloat());
+    _CameraManager->setCameraPOS(cameraPOS[0].GetFloat(), cameraPOS[1].GetFloat(), cameraPOS[2].GetFloat());
+    _CameraManager->setCameraSpeed(object["cameraSpeed"].GetFloat());
   }
 }
 

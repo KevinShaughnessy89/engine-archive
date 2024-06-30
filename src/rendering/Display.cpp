@@ -3,26 +3,18 @@
 #include "ShaderProgram.h"
 #include "Model.h"
 
-void Display::loadMainShader(std::string vertexPath, std::string fragmentPath) {
-  mainShader = new ShaderProgram(vertexPath, fragmentPath);
+void Display::loadShader(std::string vertexPath, std::string fragmentPath) {
+  shader = new ShaderProgram(vertexPath, fragmentPath);
 }
 
-void Display::loadLightShader(std::string vertexPath, std::string fragmentPath) {
-  lightShader = new ShaderProgram(vertexPath, fragmentPath);
-}
-
-ShaderProgram* Display::getMainShader() {
-  return mainShader;
-}
-
-ShaderProgram* Display::getLightShader() {
-  return lightShader;
+ShaderProgram* Display::getShader() {
+  return shader;
 }
 
 void Display::render() {  
  
 }
 
-void Display::setViewPosition() {
-  glUniform3fv(glGetUniformLocation(mainShader->ID, "viewPos"), 1, glm::value_ptr(CameraManager.getCameraForward()));
+void Display::setViewPosition(Camera* _CameraManager) {
+  glUniform3fv(glGetUniformLocation(mainShader->ID, "viewPos"), 1, glm::value_ptr(_CameraManager->getCameraForward()));
 }

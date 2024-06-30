@@ -13,7 +13,8 @@ OBJS = $(srcPath)main.cpp $(renderPath)ResourceManager.cpp $(renderPath)Camera.c
 		$(physicsPath)PhysicsManager.cpp $(physicsPath)ObjectForceRegistry.cpp $(physicsPath)GravityForceGenerator.h \
 		$(physicsPath)ObjectForceGenerator.h $(collisionPath)ObjectContact.cpp $(collisionPath)Ray.cpp $(physicsPath)ProjectileManager.cpp \
 		$(physicsPath)Projectile.cpp $(collisionPath)CollisionManager.cpp $(renderPath)LightManager.cpp \
-		$(renderPath)LightSource.cpp $(physicsPath)ProjectileForceGenerator.hpp
+		$(renderPath)LightSource.cpp $(physicsPath)ProjectileForceGenerator.hpp $(srcPath)MouseHandling.cpp \
+		$(srcPath)Observer.h
 
 
 MAKEFLAGS +=

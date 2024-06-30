@@ -11,9 +11,10 @@ class LightManager;
 class ProjectileManager;
 class PhysicsManager;
 class CollisionManager;
+class KeyHandling;
+class MouseHandling;
 
-bool initGL( int argc, char** argv, GLFWwindow* &window );
-
+bool initGL(int argc, char **argv, GLFWwindow* &window, KeyHandling* _inKeyHandler, MouseHandling* _inMouseHandler);
 long getCurrentTimeMillis();
 
 void update();

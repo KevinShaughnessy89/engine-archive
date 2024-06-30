@@ -2,29 +2,17 @@
 #define _KEYHANDLING
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
+#include "/home/kevinshaughnessy89/engine/src/Observer.h"
 
-//#define ENABLE_KEYBOARD_DEBUG_VARIABLES
+class KeyHandling {
+  public:
+    void addObserver(Observer* observer);
+    void removeObserver(Observer* observer);
+    void notify(int key, int scancode, int action, int mods);
+    void keyboard_callback(int key, int scancode, int action, int mods);
 
-struct KeyState {
-  bool isPressed = false;
-  bool isReleased = false;
-  int mods; // Optional: Key code for this key
-  // ... potentially add fields for modifiers (Ctrl, Shift, etc.)
+  private:
+    std::vector<Observer*> observers;
 };
-
-struct MouseButtonState{ 
-  bool isPressed = false;
-  bool isReleased = false;
-  int mods;
-};
-
-extern KeyState keyState[GLFW_KEY_LAST];
-extern MouseButtonState mouseButtonState[GLFW_MOUSE_BUTTON_LAST];
-
-void keyboard_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
-void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods);
-void mouse_callback(GLFWwindow*, double xposIn, double yposIn);
-
-void DEBUGVARIABLES_KEYBOARD();
 
 #endif

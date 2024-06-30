@@ -7,6 +7,9 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
+#include "/home/kevinshaughnessy89/engine/src/MouseHandling.h"
+
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -24,6 +27,7 @@ PhysicsManager* _PhysicsManager;
 ProjectileManager* _ProjectileManager;
 CollisionManager* _CollisionManager;
 LightManager* _LightManager;
+Camera* _CameraManager;
 
 GLuint VBO, VAO;
 
@@ -36,8 +40,7 @@ bool  firstMouse    = true;
 float lastX         = SCREEN_WIDTH / 2;
 float lastY         = SCREEN_HEIGHT / 2;
 
-bool initGL(int argc, char **argv, GLFWwindow* &window) {
-
+bool initGL(int argc, char **argv, GLFWwindow* &window, KeyHandling* _KeyHandler, MouseHandling* _MouseHandler) {
   if (!glfwInit()) {
     std:: cout <<"Error initializing glfw...\n";
   }
@@ -75,22 +78,26 @@ bool initGL(int argc, char **argv, GLFWwindow* &window) {
   _DisplayManager->loadLightShader(vertexPath_main, fragmentPath_light);
 
   _PhysicsManager = new PhysicsManager();
-  _ProjectileManager = new ProjectileManager;
-
+  _ProjectileManager = new ProjectileManager(_CameraManager);
+  _CameraManager = new Camera();
   _LightManager = new LightManager();
 
+  _KeyHandler->addObserver(_CameraManager);
+  _MouseHandler->addObserver(_ProjectileManager);
+  
   _ResourceManager = new ResourceManager(objectPath, projectilePath, lightPath, cameraPath);
   // have ResourceManager take constructor arguments for other managers like CollisionManager. It's cleaner.
   _ResourceManager->buildObjects(_PhysicsManager);
   _ResourceManager->buildProjectiles(_ProjectileManager);
   _ResourceManager->buildLightSources(_LightManager);
+  _ResourceManager->setCameraValues(_CameraManager);
   _LightManager->initUBOs();
 
 
   _ResourceManager->getAssetRegistryInfo();
   _PhysicsManager->printObjectLibrary();
 
-  _CollisionManager = new CollisionManager(_PhysicsManager, _ProjectileManager);
+  _CollisionManager = new CollisionManager(_PhysicsManager, _ProjectileManager, _CameraManager);
   
   return true;
 }
@@ -101,22 +108,20 @@ long getCurrentTimeMillis() {
 }
 
 void update() {
-
   auto startFrameTime = Clock::now();
 
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   // this could all be delegated to a integrator object etc
   _PhysicsManager->runPhysics(lastFrameTime); 
   _ProjectileManager->integrateGlobal(lastFrameTime);
-  _CollisionManager->ProcessCollisions(CameraManager, lastFrameTime);  
-  _DisplayManager->setViewPosition();
+  
+  _CollisionManager->ProcessCollisions(lastFrameTime);  
+  
+  _DisplayManager->setViewPosition(_CameraManager);
   _LightManager->Draw(_DisplayManager->getMainShader());
   _PhysicsManager->drawObjects(_DisplayManager->getMainShader());
   _ProjectileManager->drawProjectiles(_DisplayManager->getMainShader());
-
-  CameraManager.pollKeyboardEvents();
-  _ProjectileManager->pollMouseEvents();
-   CameraManager.sendMatricesToShader();
+   _CameraManager->sendMatricesToShader();
 
   auto endFrameTime  = Clock::now();
   auto frameDuration = std::chrono::duration_cast<std::chrono::milliseconds>(endFrameTime - startFrameTime);
@@ -148,11 +153,11 @@ void mouse_callback(GLFWwindow*, double xposIn, double yposIn) {
     lastY = ypos;
 
     float pitchFactor = cos(glm::abs(xoffset));   
-    CameraManager.setYaw(CameraManager.getYaw() + glm::radians(xoffset));
-    CameraManager.setPitch(CameraManager.getPitch() + glm::radians(yoffset));
+    _CameraManager->setYaw(_CameraManager->getYaw() + glm::radians(xoffset));
+    _CameraManager->setPitch(_CameraManager->getPitch() + glm::radians(yoffset));
 
     // update Front, Right and Up Vectors using the updated Euler angles
-    CameraManager.Update();
+    _CameraManager->Update();
 }
 
 #define glCheckError() glCheckError_(__FILE__, __LINE__)

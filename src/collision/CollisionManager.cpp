@@ -3,15 +3,16 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 
-CollisionManager::CollisionManager(PhysicsManager* phys, ProjectileManager* proj) {
+CollisionManager::CollisionManager(PhysicsManager* phys, ProjectileManager* proj, Camera* camera) {
     _PhysicsManager = phys;
     _ProjectileManager = proj;
+    _CameraManager = camera;
 }
 
 // Make bounding shapes child classes from BoundingVolume. Then have a polymorphic checkCollision()
-void CollisionManager::checkCameraCollisions(Camera& camera) {
+void CollisionManager::checkCameraCollisions() {
     for (auto i = _PhysicsManager->ObjectRegistry.begin(); i != _PhysicsManager->ObjectRegistry.end(); i++) {
-        if (isColliding(camera.getCameraAABB(), i->getObjectAABB())) {
+        if (isColliding(_CameraManager->getCameraAABB(), i->getObjectAABB())) {
             
             // need to stop motion along collision normal.
         }
@@ -50,8 +51,8 @@ void CollisionManager::checkProjectileCollisions() {
     }
 }
 
-void CollisionManager::ProcessCollisions(Camera& _CameraManager, float duration)  {
+void CollisionManager::ProcessCollisions(float duration)  {
     checkProjectileCollisions();
     checkObjectCollisions(duration);
-    checkCameraCollisions(_CameraManager);
+    checkCameraCollisions();
 }

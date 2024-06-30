@@ -11,17 +11,13 @@ class Display {
     public:
         Display() {}
         ~Display() {
-            delete mainShader;
-            delete lightShader;
+            delete shader;
         }
-        ShaderProgram* getMainShader();
-        ShaderProgram* getLightShader();
-        void loadMainShader(std::string vertexPath, std::string fragmentPath);
-        void loadLightShader(std::string vertexPath, std::string fragmentPath);
+        ShaderProgram* getShader();
+        void loadShader(std::string vertexPath, std::string fragmentPath);
         void render();
-        void setViewPosition();
-        ShaderProgram* mainShader;
-        ShaderProgram* lightShader;
+        void setViewPosition(Camera* _CameraManager);
+        ShaderProgram* shader;
 
 };
 

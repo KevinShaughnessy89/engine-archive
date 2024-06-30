@@ -1,11 +1,9 @@
 #include "Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 
-Camera CameraManager;
 const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
 const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
 const glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, 1.0f);
-int keyCodesToCheck[] = { GLFW_KEY_A, GLFW_KEY_S, GLFW_KEY_D, GLFW_KEY_W , GLFW_KEY_F };
 
 void Camera::toggleFreelook() {
 	std::cout << "TOGGLE TOGGLE" << std::endl;
@@ -31,14 +29,9 @@ void Camera::setCameraKeyBindings() {
   insertCallbackFunction(GLFW_KEY_F, &Camera::toggleFreelook);
 }
 
-void Camera::pollKeyboardEvents() {
-    for ( int keyCode : keyCodesToCheck ) {
-        if (keyState[keyCode].isPressed && !keyState[keyCode].isReleased) {
-            auto iter = cameraKeyBindings.find(keyCode);
-            iter->second();
+void Camera::keyboardEvent(int key, int scancode, int action, int mods) {
+            cameraKeyBindings[key]();
 			Update();
-        }
-    }
 }
 
 Camera:: ~Camera() {}
@@ -62,7 +55,7 @@ Camera:: Camera() {
 void Camera::Update() {
 	glm::quat pitchQuat = glm::angleAxis(pitch, cameraRight);
 	glm::quat yawQuat = glm::angleAxis(yaw, WORLD_UP_AXIS);
-
+  
 	orientation = pitchQuat * yawQuat;
 	orientation = glm::normalize(orientation) ;
 

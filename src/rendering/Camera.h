@@ -2,15 +2,15 @@
 #define _CAMERA
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/Observer.h"
 
 enum CameraMode {
     FREE,
     FIXED
 };
 
-class Camera {
+class Camera : public Observer {
 std::unordered_map<int, std::function<void()>> cameraKeyBindings;
     public:
         Camera();
@@ -64,7 +64,7 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();
 		void setCameraKeyBindings();
-        void pollKeyboardEvents();
+        void keyboardEvent(int key, int scancode, int action, int mods) override;
         void toggleFreelook();
 
 		void Update();
@@ -100,7 +100,5 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
 
         
 };
-
-extern Camera CameraManager;
 
 #endif

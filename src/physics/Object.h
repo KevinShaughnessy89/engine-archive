@@ -8,7 +8,6 @@ class ShaderProgram;
 
 class Object {
 
-
     public:
         std::string UID;
         float inverseMass;

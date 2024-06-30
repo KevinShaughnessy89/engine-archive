@@ -128,7 +128,7 @@ class ResourceManager {
         void buildObjects(PhysicsManager* _PhysicsManager);
         void buildProjectiles(ProjectileManager* _ProjectileManager);
         void buildLightSources(LightManager* _LightManager);
-        void setCameraValues(Camera _CameraManager, const rapidjson::Document& doc);
+        void setCameraValues(Camera* _CameraManager);
         void getAssetRegistryInfo();
 
         bool loadJSONFromFile(const std::string& filename, rapidjson::Document& doc);
@@ -137,6 +137,10 @@ class ResourceManager {
         std::unordered_set<LightAsset> parseLightSourcesFromJSON(const rapidjson::Document& doc);
 
     private:
+        rapidjson::Document object;
+        rapidjson::Document projectile;
+        rapidjson::Document light;
+        rapidjson::Document camera;
         std::unordered_set<ObjectAsset> ObjectRegistry;
         std::unordered_set<ProjectileAsset> ProjectileRegistry;
         std::unordered_set<LightAsset> LightSourceRegistry;

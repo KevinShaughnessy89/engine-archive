@@ -8,11 +8,11 @@
 class CollisionManager {
 
     public:
-        CollisionManager(PhysicsManager* phys, ProjectileManager* proj);
-        void ProcessCollisions(Camera& _CameraManager, float duration);
+        CollisionManager(PhysicsManager* phys, ProjectileManager* proj, Camera* camera);
+        void ProcessCollisions(float duration);
         void checkProjectileCollisions();
         void checkObjectCollisions(float duration);
-        void checkCameraCollisions(Camera& _CameraManager);
+        void checkCameraCollisions();
     private:
         Camera* _CameraManager;
         PhysicsManager* _PhysicsManager;

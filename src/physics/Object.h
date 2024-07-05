@@ -30,7 +30,9 @@ class Object {
         glm::vec3 torqueAcc;
         int staticFlag;
         Model* objectModel;
-        AABB aabb;
+        AABB initialAABB;
+        AABB workingAABB;
+        void setWorkingAABB();
         glm::vec3 centroid;
         void setInitialPosition(glm::vec3 position);
         void calculateModelMatrix();
@@ -49,11 +51,8 @@ class Object {
         glm::mat3 getInverseInertiaTensorWorld(glm::mat3 inertiaTensor);
         glm::mat3 calculateInverseTranspose();
 
-        void setAABB();
-        void speak() { std::cout << "in object " << UID << std::endl; }
-        void printAABB() {
-            std::cout << "c, r1, r2, r3" << glm::to_string(aabb.center) << " " << aabb.r[0] << " " << aabb.r[1] << " " << aabb.r[2] << "\n";
-        }
+        void initializeAABBs();
+        void speak();
         Object(std::string UID, std::string modelFilePath, int staticFlag, glm::vec3 position, float initialAcceleration);
         Object(std::string UID, std::string modelFilePath);
         Object(const Object& other);
@@ -67,10 +66,8 @@ class Object {
         glm::vec3 getForceAcc() { return forceAcc; }
         int getModelLoc();
         void setPosition(glm::vec3 position);
-        AABB getObjectAABB() { return aabb; }
         void setPositionXYZ(int axis, float value);
         void setPositionFL(float x, float y, float z);
-        void updateAABB(glm::vec3 delta);
 
         glm::vec3 getVelocity() { return velocity; }
         void setVelocity(glm::vec3 velocity) { this->velocity = glm::vec3(velocity); }

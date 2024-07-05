@@ -1,6 +1,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
 #include "LightSource.hpp"
 
 
@@ -62,7 +63,6 @@ void LightManager::initUBOs() {
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(int), &numSpotLights);
     glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), std::min(MAX_SPOT_LIGHTS, (int)SpotStructRegistry.size()) * sizeof(SpotLight), SpotStructRegistry.data());
     glBindBufferBase(GL_UNIFORM_BUFFER, 1, spotLightUBO);
-
     // Directional Lights UBO
     glGenBuffers(1, &directionalLightUBO);
     glBindBuffer(GL_UNIFORM_BUFFER, directionalLightUBO);
@@ -72,7 +72,6 @@ void LightManager::initUBOs() {
     glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), std::min(MAX_DIR_LIGHTS, (int)DirectionalStructRegistry.size()) * sizeof(DirectionalLight), DirectionalStructRegistry.data());
     glBindBufferBase(GL_UNIFORM_BUFFER, 2, directionalLightUBO);
 
-    PrintRegistries();
     printUBOShaderData();
 }
 
@@ -98,7 +97,6 @@ void LightManager::updateUBOs() {
 
 void LightManager::Draw(ShaderProgram* shader) {
     for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
-        std::cout << "in LightManager drawing: " << i->UID << std::endl;
         i->Draw(*shader);
     }
 }

@@ -13,8 +13,8 @@ void PhysicsManager::applyGravity() {
 }
 
 void PhysicsManager::applyProjectileForce(glm::vec3 position, Object* object) {
-    ProjectileForceGenerator* hit = new ProjectileForceGenerator(position);
-    ObjectForceRegistry.applyForceOnObject(*object, *hit);
+    ProjectileForceGenerator* pf = new ProjectileForceGenerator(position);
+    ObjectForceRegistry.applyForceOnObject(*object, *pf);
 }
 
 void PhysicsManager::printObjectLibrary() {
@@ -36,7 +36,6 @@ void PhysicsManager::integrateGlobal(float duration) {
 
 void PhysicsManager::drawObjects(ShaderProgram* shader) {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
-        std::cout << "in PhysicsManager drawing: " << i->UID << std::endl;
         i->Draw(*shader);
         //verifyMaterialUniform(shader);
     }

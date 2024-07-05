@@ -23,4 +23,15 @@ struct Ray {
 bool intersectRayAABB(Ray ray, AABB box, float& tmin, glm::vec3& q);
 // Plane computePlane(glm::vec3 a, glm::vec3 b, glm::vec3 c);
 
+inline std::ostream& operator<<(std::ostream& os, const Ray& ray) {
+    os << std::fixed << std::setprecision(3); // Set float precision to 3 decimal places
+    
+    os << "Ray {\n"
+       << "  origin:    (" << ray.origin.x << ", " << ray.origin.y << ", " << ray.origin.z << ")\n"
+       << "  direction: (" << ray.direction.x << ", " << ray.direction.y << ", " << ray.direction.z << ")\n"
+       << "}";
+    
+    return os;
+}
+
 #endif

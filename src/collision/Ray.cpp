@@ -1,7 +1,7 @@
 #include "Ray.h"
 #include "BoundingBox.h"
 
-const float TRAVEL_MAX = 1000.0f;
+const float TRAVEL_MAX = 200.0f;
 
 // Plane computePlane(glm::vec3 a, glm::vec3 b, glm::vec3 c) { 
 //     Plane p;
@@ -12,12 +12,12 @@ const float TRAVEL_MAX = 1000.0f;
 
 // tmin: intersection distance, q: point of intersection
 bool intersectRayAABB(Ray ray, AABB box, float& tmin, glm::vec3& q) {
-    tmin = -TRAVEL_MAX; // set to -TRAVEL_MAX to get first hit on line
+    tmin = 0.0f; // set to -TRAVEL_MAX to get first hit on line
     float tmax = TRAVEL_MAX;
 
     for (int i = 0; i < 3; i++) {
         // Ray is parallel to slab
-        if (std::abs(ray.direction[i]) < EPSILON) {  // small value used to handle precision issues in floating-point comparisons.
+        if (std::abs(ray.direction[i]) < Config::EPSILON) {  // small value used to handle precision issues in floating-point comparisons.
         // No hit if origin not within slab
             if (ray.origin[i] < box.min[i] || ray.origin[i] > box.max[i]) return false;
         }

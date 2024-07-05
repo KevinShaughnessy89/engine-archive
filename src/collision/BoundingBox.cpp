@@ -13,6 +13,23 @@ bool isColliding(AABB a, AABB b) {
     return 1;
 }
 
+//     6----7
+//    /|   /|
+//   2----3 |
+//   | 4--|-5
+//   |/   |/
+//   0----1
+  void AABB::generateCornerVectors() {
+        corner[0] = glm::vec3(-r[0], -r[1], -r[2]);
+        corner[1] = glm::vec3( r[0], -r[1], -r[2]);
+        corner[2] = glm::vec3(-r[0],  r[1], -r[2]);
+        corner[3] = glm::vec3( r[0],  r[1], -r[2]);
+        corner[4] = glm::vec3(-r[0], -r[1],  r[2]);
+        corner[5] = glm::vec3( r[0], -r[1],  r[2]);
+        corner[6] = glm::vec3(-r[0],  r[1],  r[2]);
+        corner[7] = glm::vec3( r[0],  r[1],  r[2]);
+}
+
 /*
 // Given point p, return point q on (or in) OBB b, closest to p
 void ClosestPtPointOBB(glm::vec3 p, OBB b, glm::vec3 &q) {

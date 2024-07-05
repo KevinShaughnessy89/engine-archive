@@ -1,0 +1,22 @@
+/home/kevinshaughnessy89/engine/src/rendering/LightSource.o: \
+ /home/kevinshaughnessy89/engine/src/rendering/LightSource.cpp \
+ /home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp \
+ /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
+ /home/kevinshaughnessy89/engine/src/physics/Object.h \
+ /home/kevinshaughnessy89/engine/src/collision/BoundingBox.h \
+ /home/kevinshaughnessy89/engine/src/rendering/Camera.h \
+ /home/kevinshaughnessy89/engine/src/KeyObserver.h \
+ /home/kevinshaughnessy89/engine/src/KeyHandling.h \
+ /home/kevinshaughnessy89/engine/src/MouseObserver.h \
+ /home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h \
+ /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h
+/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp:
+/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
+/home/kevinshaughnessy89/engine/src/physics/Object.h:
+/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h:
+/home/kevinshaughnessy89/engine/src/rendering/Camera.h:
+/home/kevinshaughnessy89/engine/src/KeyObserver.h:
+/home/kevinshaughnessy89/engine/src/KeyHandling.h:
+/home/kevinshaughnessy89/engine/src/MouseObserver.h:
+/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h:
+/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:

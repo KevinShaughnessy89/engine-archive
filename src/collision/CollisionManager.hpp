@@ -1,22 +1,24 @@
 #ifndef _COLLISIONMANAGER
 #define _COLLISIONMANAGER
 
-#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+class PhysicsManager;
+class ProjectileManager;
+class Camera;
+
 
 class CollisionManager {
 
     public:
-        CollisionManager(PhysicsManager* phys, ProjectileManager* proj, Camera* camera);
+        CollisionManager(PhysicsManager& extPhysicsManager, ProjectileManager& extProjectileManager, Camera& extCameraManager) :
+        m_PhysicsManager(extPhysicsManager), m_CameraManager(extCameraManager), m_ProjectileManager(extProjectileManager) {}
         void ProcessCollisions(float duration);
         void checkProjectileCollisions();
         void checkObjectCollisions(float duration);
         void checkCameraCollisions();
     private:
-        Camera* _CameraManager;
-        PhysicsManager* _PhysicsManager;
-        ProjectileManager* _ProjectileManager;
+        Camera& m_CameraManager;
+        PhysicsManager& m_PhysicsManager;
+        ProjectileManager& m_ProjectileManager;
 };
 
 #endif

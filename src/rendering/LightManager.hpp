@@ -2,7 +2,6 @@
 #define _LIGHTMANAGER
 #include "IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
-
 class ShaderProgram;
 class Object;
 

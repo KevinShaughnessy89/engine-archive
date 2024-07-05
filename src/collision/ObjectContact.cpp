@@ -1,5 +1,4 @@
 #include "ObjectContact.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 
 void ObjectContact::resolve(float duration) {
     resolveVelocity(duration);
@@ -18,10 +17,10 @@ bool ObjectContact::calculatePenetrationDepth(float& depth, int& axis) {
 
     for (int i = 0; i < 3; i++) {
         // Convert local min/max to world space
-        float min1 = ContactObject[0]->aabb.min[i] + ContactObject[0]->aabb.center[i];
-        float max1 = ContactObject[0]->aabb.max[i] + ContactObject[0]->aabb.center[i];
-        float min2 = ContactObject[1]->aabb.min[i] + ContactObject[1]->aabb.center[i];
-        float max2 = ContactObject[1]->aabb.max[i] + ContactObject[1]->aabb.center[i];
+        float min1 = ContactObject[0]->workingAABB.min[i] + ContactObject[0]->workingAABB.center[i];
+        float max1 = ContactObject[0]->workingAABB.max[i] + ContactObject[0]->workingAABB.center[i];
+        float min2 = ContactObject[1]->workingAABB.min[i] + ContactObject[1]->workingAABB.center[i];
+        float max2 = ContactObject[1]->workingAABB.max[i] + ContactObject[1]->workingAABB.center[i];
 
         // Calculate overlap along the i-th axis
         float overlap = std::min(max1, max2) - std::max(min1, min2);
@@ -77,9 +76,8 @@ void ObjectContact::resolveInterpenetration(float duration) {
     float penetrationDepth = 0.0f;
     int axis = 0;
     if (calculatePenetrationDepth(penetrationDepth, axis)) {
-        if (penetrationDepth > EPSILON) {
+        if (penetrationDepth > Config::EPSILON) {
             
-            std::cout << "penetration depth: " << penetrationDepth << " axis: " << axis << std::endl;
             float totalInverseMass = ContactObject[0]->getInverseMass();
             if (ContactObject[1]) totalInverseMass += ContactObject[1]->getInverseMass();
 
@@ -95,11 +93,8 @@ void ObjectContact::resolveInterpenetration(float duration) {
             glm::vec3 currentPosition2 = ContactObject[1]->getPosition();
             float currentPosition_axis2 = currentPosition2[axis];
 
-            std::cout << "just calc'd - --- movement_0: " << movement_0 << " movement_1 " << movement_1 << std::endl;
-
             movement_0 += currentPosition_axis1;
             movement_1 += currentPosition_axis2;
-            std::cout << "movement_0: " << movement_0 << " movement_1 " << movement_1 << std::endl;
 
             if (ContactObject[0]->staticFlag != 1) ContactObject[0]->setPositionXYZ(axis, movement_0);
             if (ContactObject[1]->staticFlag != 1) ContactObject[1]->setPositionXYZ(axis, movement_1);

@@ -2,17 +2,14 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
-
-CollisionManager::CollisionManager(PhysicsManager* phys, ProjectileManager* proj, Camera* camera) {
-    _PhysicsManager = phys;
-    _ProjectileManager = proj;
-    _CameraManager = camera;
-}
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 
 // Make bounding shapes child classes from BoundingVolume. Then have a polymorphic checkCollision()
 void CollisionManager::checkCameraCollisions() {
-    for (auto i = _PhysicsManager->ObjectRegistry.begin(); i != _PhysicsManager->ObjectRegistry.end(); i++) {
-        if (isColliding(_CameraManager->getCameraAABB(), i->getObjectAABB())) {
+    for (auto i = m_PhysicsManager.ObjectRegistry.begin(); i != m_PhysicsManager.ObjectRegistry.end(); i++) {
+        if (isColliding(m_CameraManager.getCameraAABB(), i->workingAABB)) {
             
             // need to stop motion along collision normal.
         }
@@ -20,9 +17,9 @@ void CollisionManager::checkCameraCollisions() {
 }
 
 void CollisionManager::checkObjectCollisions(float duration) {
-    for (auto i =_PhysicsManager-> ObjectRegistry.begin(); i != _PhysicsManager->ObjectRegistry.end(); i++) {
-        for (auto j = _PhysicsManager->ObjectRegistry.begin(); j != _PhysicsManager->ObjectRegistry.end() && i != j; j++) {
-            if (isColliding(i->getObjectAABB(), j->getObjectAABB()) == 1) {
+    for (auto i = m_PhysicsManager.ObjectRegistry.begin(); i != m_PhysicsManager.ObjectRegistry.end(); i++) {
+        for (auto j = m_PhysicsManager.ObjectRegistry.begin(); j != m_PhysicsManager.ObjectRegistry.end() && i != j; j++) {
+            if (isColliding(i->workingAABB, j->workingAABB) == 1) {
               //  std::cout << "collision detected: " << i->UID << " hit " << j->UID << std::endl;
                 ObjectContact contact(&(*i),&(*j));
                 contact.resolve(duration);
@@ -32,15 +29,17 @@ void CollisionManager::checkObjectCollisions(float duration) {
 }
 
 float tmin = 0.0f;
-glm::vec3 pointIntersection = glm::vec3(0.0f, 0.0f, 0.0f); // these aren't being used right now
+glm::vec3 pointIntersection = glm::vec3(0.0f, 0.0f, 0.0f);
 void CollisionManager::checkProjectileCollisions() {
-    for (auto i = _ProjectileManager->ProjectileRegistry.begin(); i != _ProjectileManager->ProjectileRegistry.end();) {
+    for (auto i = m_ProjectileManager.ProjectileRegistry.begin(); i != m_ProjectileManager.ProjectileRegistry.end();) {
     bool collisionDetected = false;
-        for (auto j = _PhysicsManager->ObjectRegistry.begin(); j != _PhysicsManager->ObjectRegistry.end(); j++) {
-            if (intersectRayAABB(i->m_ray, j->aabb, tmin, pointIntersection)) {
-                std::cout << "HIT at " << glm::to_string(pointIntersection) << std::endl;
-                _PhysicsManager->applyProjectileForce(pointIntersection, &(*j));
-                i = _ProjectileManager->ProjectileRegistry.erase(i);
+        for (auto j = m_PhysicsManager.ObjectRegistry.begin(); j != m_PhysicsManager.ObjectRegistry.end(); j++) {
+            if (intersectRayAABB(i->m_ray, j->workingAABB, tmin, pointIntersection) && j->staticFlag != 1) {
+                std::cout << "HIT at pointIntersection " << glm::to_string(pointIntersection) << "with " << j->UID 
+                << " at position " << j->position.x << ", " << j->position.y << ", " << j->position.z << ". Ray: " 
+                << i->m_ray << " AABB: " << j->workingAABB << std::endl;
+                m_PhysicsManager.applyProjectileForce(pointIntersection, &(*j));
+                i = m_ProjectileManager.ProjectileRegistry.erase(i);
                 collisionDetected = true;
                 break;
             }

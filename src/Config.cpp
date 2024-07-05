@@ -1,0 +1,12 @@
+#include "Config.h"
+
+const std::string Config::VertexPath = "/home/kevinshaughnessy89/engine/src/rendering/shaders/glPosition.vertex";
+const std::string Config::FragmentPath = "/home/kevinshaughnessy89/engine/src/rendering/shaders/fragColor.fragment";
+const std::string Config::ObjectPath = "/home/kevinshaughnessy89/engine/assets/objects.json";
+const std::string Config::ProjectilePath = "/home/kevinshaughnessy89/engine/assets/projectiles.json";
+const std::string Config::LightPath = "/home/kevinshaughnessy89/engine/assets/lights.json";
+const std::string Config::CameraPath = "/home/kevinshaughnessy89/engine/assets/camera.json";
+const int Config::SCREEN_WIDTH = 640;
+const int Config::SCREEN_HEIGHT = 480;
+const int Config::SCREEN_FPS = 60;
+const float Config::EPSILON = 1 / 1e4;

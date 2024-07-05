@@ -2,19 +2,20 @@
 #define _PROJECTILEMANAGER
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/Observer.h"
-
+#include "/home/kevinshaughnessy89/engine/src/MouseObserver.h"
 #include "Projectile.hpp"
+
+class Projectile;
 class Ray;
 class ShaderProgram;
 class Camera;
 
-class ProjectileManager : public Observer {
+class ProjectileManager : public MouseObserver {
     
 std::unordered_map<int, std::function<void()>> projectileKeyBindings;
     public:
-        ProjectileManager(Camera* _CameraManager);
-        std::vector<Projectile> ProjectileRegistry; // holds currently instantiated projectiles
+        ProjectileManager(Camera& extCameraManager) : m_CameraManager(extCameraManager) { setProjectileKeyBindings("bullet1"); }
+        std::vector<Projectile> ProjectileRegistry;
         void addProjectile(Projectile projectile);
         void fireProjectile(std::string bulletType);
         void integrateGlobal(float duration);
@@ -27,7 +28,7 @@ std::unordered_map<int, std::function<void()>> projectileKeyBindings;
         void setLastFrameTime(float duration) { lastFrameTime = duration; }
 
     private:
-        Camera* _CameraManager;
+        Camera& m_CameraManager;
         std::vector<Projectile> Projectiles; // holds distinct projectile types
         float lastFrameTime = 0;
 };

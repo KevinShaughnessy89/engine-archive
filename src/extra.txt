@@ -1,3 +1,18 @@
+    glfwSetWindowUserPointer(window, &m_KeyHandler);
+    auto keyboardCallback = [](GLFWwindow* window, int key, int scancode, int action, int mods) {
+    KeyHandling* handler = static_cast<KeyHandling*>(glfwGetWindowUserPointer(window));
+    handler->keyboard_callback(key, scancode, action, mods);
+    };
+
+    glfwSetWindowUserPointer(window, &m_MouseHandler);
+    auto mouseButtonCallback = [](GLFWwindow* window, int button, int action, int mods) {
+    MouseHandling* handler = static_cast<MouseHandling*>(glfwGetWindowUserPointer(window));
+    handler->mouseButton_callback(button, action, mods);
+    };
+    auto mouseCursorCallback = [](GLFWwindow* window, double xposIn, double yposIn) {
+    MouseHandling* handler = static_cast<MouseHandling*>(glfwGetWindowUserPointer(window));
+    handler->mouseCursor_callback(xposIn, yposIn);
+    };
 
 void Mesh::Draw(ShaderProgram &shader) {
     shader.use();

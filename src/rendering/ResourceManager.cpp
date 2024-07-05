@@ -2,6 +2,10 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/physics/Projectile.hpp"
+#include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
+#include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
 #include "Model.h"
 
 ResourceManager::ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath,
@@ -137,29 +141,29 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
   return lights;
 }
 
-void ResourceManager::buildObjects(PhysicsManager* _PhysicsManager) {
+void ResourceManager::buildObjects(PhysicsManager& PhysicsManager) {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
           Object object(i->UID, i->filePath, i->staticFlag, i->position, i->initialAcceleration);
-          _PhysicsManager->addObject(object);
+          PhysicsManager.addObject(object);
     }
 }
 
-void ResourceManager::buildProjectiles(ProjectileManager* _ProjectileManager) {
+void ResourceManager::buildProjectiles(ProjectileManager& ProjectileManager) {
     for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
             Projectile projectile(i->UID, i->filePath, i->position, i->staticFlag, i->inverseMass, i->initialAcceleration);
-            _ProjectileManager->addProjectile(projectile);
+            ProjectileManager.addProjectile(projectile);
     }
 } 
 
-void ResourceManager::buildLightSources(LightManager* _LightManager) {
+void ResourceManager::buildLightSources(LightManager& LightManager) {
   for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
     LightSource light(i->UID, i->filePath, i->type, i->position, i->direction, i->ambient, i->diffuse, i->specular, i->constant, i->linear,
                       i->quadratic, i->cutOff, i->outerCutOff);
-    _LightManager->addLightSource(light);
+    LightManager.addLightSource(light);
   }
 }
 
-void ResourceManager::setCameraValues(Camera* _CameraManager) {
+void ResourceManager::setCameraValues(Camera& CameraManager) {
   const rapidjson::Value& valueArray = camera;
 
   for (rapidjson::SizeType i = 0; i < valueArray.Size(); i++) {
@@ -169,11 +173,11 @@ void ResourceManager::setCameraValues(Camera* _CameraManager) {
       continue;
     }
 
-    _CameraManager->setMaxYawRate(object["maxYaw"].GetFloat());
-    _CameraManager->setMaxPitchRate(object["maxPitch"].GetFloat());
+    CameraManager.setMaxYawRate(object["maxYaw"].GetFloat());
+    CameraManager.setMaxPitchRate(object["maxPitch"].GetFloat());
     const rapidjson::Value& cameraPOS = object["cameraPOS"];
-    _CameraManager->setCameraPOS(cameraPOS[0].GetFloat(), cameraPOS[1].GetFloat(), cameraPOS[2].GetFloat());
-    _CameraManager->setCameraSpeed(object["cameraSpeed"].GetFloat());
+    CameraManager.setCameraPOS(cameraPOS[0].GetFloat(), cameraPOS[1].GetFloat(), cameraPOS[2].GetFloat());
+    CameraManager.setCameraSpeed(object["cameraSpeed"].GetFloat());
   }
 }
 

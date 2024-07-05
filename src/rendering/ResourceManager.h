@@ -2,16 +2,15 @@
 #define _RESOURCEMANAGER
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-
+#include "/home/kevinshaughnessy89/engine/src/Config.h"
 class Model;
 class Object;
 class Camera;
 class PhysicsManager;
-#include "LightManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
+class LightSource;
 class LightManager;
-#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/physics/Projectile.hpp"
+class Projectile;
+class ProjectileManager;
 
 struct ObjectAsset {
     std::string UID;
@@ -125,10 +124,10 @@ class ResourceManager {
     public:
         ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath, std::string cameraPath);
         void buildAssetRegistry(std::string assetsFilePath);
-        void buildObjects(PhysicsManager* _PhysicsManager);
-        void buildProjectiles(ProjectileManager* _ProjectileManager);
-        void buildLightSources(LightManager* _LightManager);
-        void setCameraValues(Camera* _CameraManager);
+        void buildObjects(PhysicsManager& PhysicsManager);
+        void buildProjectiles(ProjectileManager& ProjectileManager);
+        void buildLightSources(LightManager& LightManager);
+        void setCameraValues(Camera& CameraManager);
         void getAssetRegistryInfo();
 
         bool loadJSONFromFile(const std::string& filename, rapidjson::Document& doc);

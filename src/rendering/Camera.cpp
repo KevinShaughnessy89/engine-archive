@@ -1,5 +1,7 @@
 #include "Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "ShaderProgram.h"
+#include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 
 const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
 const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
@@ -16,9 +18,10 @@ void Camera::toggleFreelook() {
 	std::cout << "cameraMode " << cameraMode << std::endl;
 }
 
-// have to assign pointer values at runtime, thus the lambda
-void Camera::insertCallbackFunction(int key, void(Camera::*function)()) { // member function pointer
-    cameraKeyBindings.emplace(key, [this, function]() {(this->*function)(); }); // lambda function references runtime object through this pointer
+void Camera::insertCallbackFunction(int key, void(Camera::*function)(float)) { 
+    cameraKeyBindings.emplace(key, [this, function](float deltaTime) {
+            (this->*function)(deltaTime);
+        });
 }
 
 void Camera::setCameraKeyBindings() {
@@ -26,12 +29,48 @@ void Camera::setCameraKeyBindings() {
   insertCallbackFunction(GLFW_KEY_A, &Camera::moveLeft);
   insertCallbackFunction(GLFW_KEY_S, &Camera::moveBackward);
   insertCallbackFunction(GLFW_KEY_D, &Camera::moveRight);
-  insertCallbackFunction(GLFW_KEY_F, &Camera::toggleFreelook);
+  //insertCallbackFunction(GLFW_KEY_F, &Camera::toggleFreelook);
 }
 
-void Camera::keyboardEvent(int key, int scancode, int action, int mods) {
-            cameraKeyBindings[key]();
-			Update();
+ void Camera::onKeyEvent(int key, int scancode, int action, int mods) {
+    std::cout << "key event!" << std::endl;
+//             cameraKeyBindings[key]();
+// 			Update();
+}
+
+void Camera::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
+    for (const auto& [key, func] : cameraKeyBindings) {
+        if (keyHandler.isKeyPressed(key)) {
+            func(deltaTime);
+        }
+    }
+    Update();
+}
+
+double lastX = Config::SCREEN_HEIGHT / 2.0;
+double lastY = Config::SCREEN_WIDTH / 2.0;
+void Camera::mouseCursorEvent(double xposIn, double yposIn) {
+    float xpos = static_cast<float>(xposIn);
+    float ypos = static_cast<float>(yposIn);
+    
+    if (firstMouse == true) {
+        lastX      = xpos;
+        lastY      = ypos;
+        firstMouse = false;
+    }
+
+    float xoffset = lastX - xpos;
+    float yoffset = lastY - ypos;
+
+    lastX = xpos;
+    lastY = ypos;
+
+    float pitchFactor = cos(glm::abs(xoffset));   
+    setYaw(yaw + glm::radians(xoffset));
+    setPitch(pitch + glm::radians(yoffset));
+
+    // update Front, Right and Up Vectors using the updated Euler angles
+    Update();
 }
 
 Camera:: ~Camera() {}
@@ -47,7 +86,7 @@ Camera:: Camera() {
     pitch              = 0.0f;
     // Initial camera location
     viewMatrix = glm::translate( glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f) );
-    projectionMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
+    bool firstMouse = true;
     updateCameraAABB();
     setCameraKeyBindings();
 }
@@ -85,8 +124,8 @@ void Camera::updateCameraAABB() {
 	cameraAABB.center = glm::vec3(cameraPOS);
 }
 
-void Camera::moveForward() {
-
+void Camera::moveForward(float deltaTime) {
+	std::cout << "in moveForward()" << std::endl;
 	glm::vec3 movementVector;
 
 	if (cameraMode == FREE) {
@@ -99,15 +138,15 @@ void Camera::moveForward() {
 		} else movementVector = lastValidMovementDirection;
 	}
 
-	deltaCameraPOS += movementVector * cameraSpeed;
+	deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
 
 	if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
 		lastValidMovementDirection = movementVector;
 	}
 }
 
-void Camera::moveBackward() {
-	
+void Camera::moveBackward(float deltaTime) {
+	std::cout << "in moveBackward()" << std::endl;
 	glm::vec3 movementVector;
 
 	if (cameraMode == FREE) {
@@ -120,7 +159,7 @@ void Camera::moveBackward() {
 		} else movementVector = lastValidMovementDirection;
 	}
 
-	deltaCameraPOS -= movementVector * cameraSpeed;
+	deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
 
 	if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
 		lastValidMovementDirection = movementVector;
@@ -128,7 +167,8 @@ void Camera::moveBackward() {
 }
 
 // doesn't work very well near 90 degrees of pitch
-void Camera::moveRight() {
+void Camera::moveRight(float deltaTime) {
+    std::cout << "in moveRight()" << std::endl;
 
     glm::vec3 movementVector;
 
@@ -145,7 +185,7 @@ void Camera::moveRight() {
         }
     }
 
-    deltaCameraPOS += movementVector * cameraSpeed;
+    deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
 
     if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;
@@ -153,8 +193,8 @@ void Camera::moveRight() {
 }
 
 // doesn't work very well near 90 degrees of pitch
-void Camera::moveLeft() {
-
+void Camera::moveLeft(float deltaTime) {
+	std::cout << "in moveLeft()" << std::endl;
     glm::vec3 movementVector;
 
     if (cameraMode == FREE) {
@@ -170,7 +210,7 @@ void Camera::moveLeft() {
         }
     }
 
-    deltaCameraPOS -= movementVector * cameraSpeed;
+    deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
 
     if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;
@@ -195,8 +235,8 @@ void Camera::setYaw(float radians) {
 }
 
 void Camera::sendMatricesToShader() {
+    glUniform3fv( getViewPosLoc() , 1, glm::value_ptr(cameraForward));
     glUniformMatrix4fv( getViewLoc(), 1, GL_FALSE, glm::value_ptr(this->viewMatrix) );
-    glUniformMatrix4fv( getProjectionLoc(), 1, GL_FALSE, glm::value_ptr(this->projectionMatrix));
 }
 
 std:: unordered_set<std:: string> outputHistory_;

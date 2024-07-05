@@ -11,8 +11,10 @@
 #include <glm/gtx/quaternion.hpp>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
+#include "/home/kevinshaughnessy89/engine/src/Config.h"
 #include "stb_image.h"
 #include "assimp/Importer.hpp"
+#include <iomanip>
 #include "assimp/scene.h"
 #include "assimp/postprocess.h"
 #include "assimp/mesh.h"
@@ -43,6 +45,5 @@ const int SCREEN_WIDTH = 640;
 const int SCREEN_HEIGHT = 480;
 const int SCREEN_FPS = 60;
 
-const float EPSILON = 1 / 1e4;
 
 #endif

@@ -3,20 +3,23 @@
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
-#include "/home/kevinshaughnessy89/engine/src/Observer.h"
+#include "/home/kevinshaughnessy89/engine/src/KeyObserver.h"
+#include "/home/kevinshaughnessy89/engine/src/MouseObserver.h"
+
+class KeyHandling;
 
 enum CameraMode {
     FREE,
     FIXED
 };
 
-class Camera : public Observer {
-std::unordered_map<int, std::function<void()>> cameraKeyBindings;
+class Camera : public KeyObserver, public MouseObserver {
+std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
     public:
         Camera();
         ~Camera();
         
-        void insertCallbackFunction(int key, void(Camera::*function)());
+        void insertCallbackFunction(int key, void(Camera::*function)(float));
         void setcameraKeyBindings();
         
         glm::vec3 cameraPOS;
@@ -25,7 +28,6 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         glm::vec3 cameraRight;
         glm::vec3 cameraUp;
         glm::vec3 cameraTarget;
-        glm::mat4 projectionMatrix;
         glm::mat4 viewMatrix;
         glm::quat orientation;
         float yaw;
@@ -42,11 +44,15 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         void updateCameraAABB();
         AABB getCameraAABB() { return cameraAABB; }
 
-		void moveBackward();
-        void moveForward();
-        void moveLeft();
-        void moveRight();
+        void onKeyEvent(int key, int scancode, int action, int mods) override;
+        void onContinuousInput(float deltaTime, const KeyHandling& keyHandler) override;
+        void mouseCursorEvent(double xPosIn, double yposIn);
+		void moveBackward(float deltaTime);
+        void moveForward(float deltaTime);
+        void moveLeft(float deltaTime);
+        void moveRight(float deltaTime);
         glm::vec3 lastValidMovementDirection;
+        bool firstMouse;
         
         void setDirection(float x, float y, float z);
         glm::vec3 getCameraForward() { return cameraForward; }
@@ -64,7 +70,6 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();
 		void setCameraKeyBindings();
-        void keyboardEvent(int key, int scancode, int action, int mods) override;
         void toggleFreelook();
 
 		void Update();
@@ -73,10 +78,6 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
 
         glm::mat4 getViewMatrix() {
             return viewMatrix;
-        }
-
-        glm::mat4 getProjectionMatrix() {
-            return projectionMatrix;
         }
 
         glm::vec3 getCameraPOS() {
@@ -89,6 +90,12 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
             return glGetUniformLocation(prog, "view");
         }
 
+        int getViewPosLoc() {
+            GLint prog = 0;
+            glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
+            return glGetUniformLocation(prog, "viewPos");
+        }
+
         int getProjectionLoc() {
             GLint prog = 0;
             glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
@@ -96,7 +103,6 @@ std::unordered_map<int, std::function<void()>> cameraKeyBindings;
         }
 
     private:
- 
 
         
 };

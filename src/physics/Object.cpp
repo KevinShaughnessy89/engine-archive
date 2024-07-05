@@ -50,7 +50,7 @@ Object::Object(std::string UID, std::string modelFilePath, int staticFlag, glm::
         //createRotationMatrix(principleAxes);
         setInitialPosition(position); // set to initial position
         updateModelMatrix();
-        setAABB();
+        initializeAABBs();
     }
 }
 
@@ -70,7 +70,7 @@ Object::Object(std::string UID, std::string modelFilePath) : Object() { // helpf
         //createTranslationMatrix(centroid);
         //createRotationMatrix(principleAxes);
         updateModelMatrix();
-        setAABB();
+        initializeAABBs();
     }
 }
 
@@ -97,7 +97,8 @@ Object::Object(const Object& other)
       linearDamping(other.linearDamping),
       modelMatrix(other.modelMatrix),
       objectModel(other.objectModel),
-      aabb(other.aabb) {
+      initialAABB(other.initialAABB),
+      workingAABB(other.workingAABB) {
     // if (other.objectModel) {
     //     this->objectModel = new Model(*other.objectModel); // Assuming Model has a proper copy constructor
     // } else {
@@ -105,14 +106,42 @@ Object::Object(const Object& other)
     // }
 }
 
-void Object::setAABB() {
+void Object::speak() {
+        std::cout << "----------------\n";
+        std::cout << "UID: " << UID << "\n";
+        std::cout << "Inverse Mass: " << inverseMass << "\n";
+        std::cout << "Principle Axes:\n" << glm::to_string(principleAxes) << "\n";
+        std::cout << "Inertia Tensor Local:\n" << glm::to_string(inertiaTensorLocal) << "\n";
+        std::cout << "Inverse Inertia Tensor Local:\n" << glm::to_string(inverseInertiaTensorLocal) << "\n";
+        std::cout << "Inverse Inertia Tensor World:\n" << glm::to_string(inverseInertiaTensorWorld) << "\n";
+        std::cout << "Position: " << position.x << ", " << position.y << ", " << position.z << "\n";
+        std::cout << "Angular Position: " << angularPosition.x << ", " << angularPosition.y << ", " << angularPosition.z << "\n";
+        std::cout << "Velocity: " << velocity.x << ", " << velocity.y << ", " << velocity.z << "\n";
+        std::cout << "Angular Velocity: " << angularVelocity.x << ", " << angularVelocity.y << ", " << angularVelocity.z << "\n";
+        std::cout << "Acceleration: " << acceleration.x << ", " << acceleration.y << ", " << acceleration.z << "\n";
+        std::cout << "Angular Acceleration: " << angularAccleration.x << ", " << angularAccleration.y << ", " << angularAccleration.z << "\n";
+        std::cout << "Model Matrix:\n" << glm::to_string(modelMatrix) << "\n";
+        std::cout << "Translation Matrix:\n" << glm::to_string(translationMatrix) << "\n";
+        std::cout << "Rotation Matrix:\n" << glm::to_string(rotationMatrix) << "\n";
+        std::cout << "Linear Damping: " << (linearDamping) << "\n";
+        std::cout << "Angular Damping: " << (angularDamping) << "\n";
+        std::cout << "Force Accumulator: " << forceAcc.x << ", " << forceAcc.y << ", " << forceAcc.z << "\n";
+        std::cout << "Torque Accumulator: " << torqueAcc.x << ", " << torqueAcc.y << ", " << torqueAcc.z << "\n";
+        std::cout << "Static Flag: " << staticFlag << "\n";
+        std::cout << "----------------\n";
+}
+
+
+
+void Object::initializeAABBs() {
     // this function creates memory leaks
     if (objectModel != NULL) {
         float* max = objectModel->getMaxCoordinates();
         float* min = objectModel->getMinCoordinates();
+
         for (int i = 0; i < 3; i++) {
-            this->aabb.max[i] = max[i];
-            this->aabb.min[i] = min[i];
+            this->initialAABB.max[i] = max[i];
+            this->initialAABB.min[i] = min[i];
         }
         // Calculate the range for each axis
         float rangeX = (max[0] - min[0]);
@@ -126,14 +155,38 @@ void Object::setAABB() {
             (max[2] + min[2]) / 2.0f
         );
 
+
         // Calculate half-width extents using the range
         float r[] = { rangeX / 2.0f, rangeY / 2.0f, rangeZ / 2.0f };
-        center += position;
-        aabb.center = center;
+
+        initialAABB.center = center;
+
         for (int i = 0; i < 3; ++i) {
-            aabb.r[i] = r[i];
+            initialAABB.r[i] = r[i];    
         }
     }
+    initialAABB.generateCornerVectors();
+    setWorkingAABB();
+}
+
+void Object::setWorkingAABB() {
+    workingAABB = initialAABB; // reset each time, then apply model matrix. Avoids need for delta matrix
+    for (int i = 0; i < workingAABB.corner.size(); i++) {
+        workingAABB.corner[i] = glm::vec3(modelMatrix * glm::vec4(workingAABB.corner[i], 1.0f));
+    }
+    // Find new min and max
+    glm::vec3 worldMin = workingAABB.corner[0];
+    glm::vec3 worldMax = workingAABB.corner[0];
+    for (const auto& corner : workingAABB.corner) {
+        worldMin = glm::min(worldMin, corner);
+        worldMax = glm::max(worldMax, corner);
+    }
+    for (int i = 0; i < 3; i++) {
+        workingAABB.min[i] = worldMin[i];
+        workingAABB.max[i] = worldMax[i];
+        //std::cout << "new aabb min[i], max[i]: " << workingAABB.min[i] << " " << workingAABB.max[i] << std::endl;
+    }
+    workingAABB.center = glm::vec3(modelMatrix * glm::vec4(workingAABB.center, 1.0f));
 }
 
 void Object::updateIitw() {
@@ -160,48 +213,42 @@ void Object::addForceAtPoint(glm::vec3 point, glm::vec3 force) {
 }
 
 std::unordered_set<std:: string> outputHistoryObj_;
-void Object::integrate(float duration) {
-    //printAABB();
+    void Object::integrate(float duration) {
 
-    if (inverseMass == 0) return;
+        if (inverseMass == 0) return;
 
-    glm::vec3 lastFrameAcceleration = acceleration;
-    lastFrameAcceleration += forceAcc * inverseMass;
+        glm::vec3 lastFrameAcceleration = acceleration;
+        lastFrameAcceleration += forceAcc * inverseMass;
 
-    updateIitw();
-    angularAccleration = inverseInertiaTensorWorld * torqueAcc;
+        updateIitw();
+        angularAccleration = inverseInertiaTensorWorld * torqueAcc;
 
-    velocity += lastFrameAcceleration * duration;
-    angularVelocity += angularAccleration * duration;
+        velocity += lastFrameAcceleration * duration;
+        angularVelocity += angularAccleration * duration;
 
-    velocity *= pow(linearDamping, duration);
-    angularVelocity *= pow(angularDamping, duration);
-    
-    glm::vec3 deltaPosition = velocity * duration;
-    glm::vec3 deltaAngularPosition = angularVelocity * duration;
+        velocity *= pow(linearDamping, duration);
+        angularVelocity *= pow(angularDamping, duration);
+        
+        glm::vec3 deltaPosition = velocity * duration;
+        glm::vec3 deltaAngularPosition = angularVelocity * duration;
 
-    translate(deltaPosition);
-    rotate(deltaAngularPosition);
-    updateModelMatrix();
+        translate(deltaPosition);
+        rotate(deltaAngularPosition);
+        updateModelMatrix();
 
-    position += deltaPosition;
-    angularPosition += deltaAngularPosition;
-    
-    aabb.center += deltaPosition;
+        position += deltaPosition;
+        angularPosition += deltaAngularPosition;
+        
+        setWorkingAABB();
 
-    forceAcc = glm::vec3(0.0f);
-    torqueAcc = glm::vec3(0.0f);
-}
-
-void Object::updateAABB(glm::vec3 delta) {
-    aabb.center += delta;
-}
+        forceAcc = glm::vec3(0.0f);
+        torqueAcc = glm::vec3(0.0f);
+    }
 
 void Object::Draw(ShaderProgram &shader) {
     if (objectModel == NULL) return;
-    //printMemberVariables();
     updatePositionInShader();
-    shader.setMat3("lightingNormal", calculateInverseTranspose());
+    shader.setMat3("inverseTranspose", calculateInverseTranspose());
     objectModel->Draw(shader);
 }
 
@@ -219,19 +266,16 @@ void Object::setInitialPosition(glm::vec3 position) {
     translationMatrix = glm::translate(translationMatrix, position);
 }
 
-
 void Object::setPosition(glm::vec3 position) {
     glm::vec3 deltaPosition = position - this->position;
     this->position = position;
     translationMatrix = glm::translate(translationMatrix,deltaPosition);
-    updateAABB(deltaPosition);
 }
 
 void Object::setPositionFL(float x, float y, float z) {
     glm::vec3 deltaPosition = glm::vec3(x,y,x) - this->position;
     this->position = glm::vec3(x,y,z);
     translationMatrix = glm::translate(translationMatrix, deltaPosition);
-    updateAABB(deltaPosition);
 }
 
 void Object::setPositionXYZ(int axis, float value) {
@@ -241,7 +285,6 @@ void Object::setPositionXYZ(int axis, float value) {
     if (axis == 2) this->position.z = value;
     deltaPosition = position - deltaPosition;
     translationMatrix = glm::translate(translationMatrix, deltaPosition);
-    updateAABB(deltaPosition);
 }
 
 void Object::createTranslationMatrix(const glm::vec3& centroid) {
@@ -250,7 +293,6 @@ void Object::createTranslationMatrix(const glm::vec3& centroid) {
 
 void Object::translate(glm::vec3 translation) {
     glm::mat4 test = glm::translate(this->translationMatrix, translation);
-    std::cout << "translation() result: " << glm::to_string(test) << std::endl;
     this->translationMatrix = glm::translate(this->translationMatrix, translation);
 }
 
@@ -299,9 +341,9 @@ void Object::createRotationMatrix(const glm::mat3& principleAxes) {
 }
 
 glm::mat3 Object::getInertiaTensorLocal() {
-    float height = aabb.max[0] - aabb.min[0];
-    float width = aabb.max[1] - aabb.min[1];
-    float depth = aabb.max[2] - aabb.min[2];
+    float height = workingAABB.max[0] - workingAABB.min[0];
+    float width = workingAABB.max[1] - workingAABB.min[1];
+    float depth = workingAABB.max[2] - workingAABB.min[2];
 
     float I_h = (1.0f/12.0f) * (1/inverseMass) * (width*width + depth*depth);
     float I_w = (1.0f/12.0f) * (1/inverseMass) * (depth*depth + height*height);
@@ -312,7 +354,7 @@ glm::mat3 Object::getInertiaTensorLocal() {
     itl[1][1] = I_w;
     itl[2][2] = I_d;
 
-    std::cout << "in gitl for " << this->UID << " " << glm::to_string(itl) << std::endl;
+    //std::cout << "in gitl for " << this->UID << " " << glm::to_string(itl) << std::endl;
 
     return itl;
 }
@@ -322,12 +364,12 @@ glm::mat3 Object::getInverseInertiaTensorLocal(glm::mat3 inertiaTensor) {
 }
 
 glm::mat3 Object::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
-    std::cout << "in getIITW for object " << this->UID << std::endl;
-    std::cout << "Input inertiaTensor: " << glm::to_string(inertiaTensor) << std::endl;
+    //std::cout << "in getIITW for object " << this->UID << std::endl;
+    //std::cout << "Input inertiaTensor: " << glm::to_string(inertiaTensor) << std::endl;
 
     // Calculate determinant
     float det = glm::determinant(inertiaTensor);
-    std::cout << "Determinant of inertiaTensor: " << det << std::endl;
+    //std::cout << "Determinant of inertiaTensor: " << det << std::endl;
 
     if (std::abs(det) < 1e-6) {
         std::cout << "Warning: inertiaTensor is close to singular!" << std::endl;
@@ -335,7 +377,7 @@ glm::mat3 Object::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
     
     glm::mat3 I_world = inertiaTensor;  // R is identity, so this multiplication is unnecessary
 
-    std::cout << "I_world: " << glm::to_string(I_world) << std::endl;
+    //std::cout << "I_world: " << glm::to_string(I_world) << std::endl;
 
     glm::mat3 iitw;
     try {
@@ -345,7 +387,7 @@ glm::mat3 Object::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
         return glm::mat3(0.0f);  // Return zero matrix instead of NaN
     }
 
-    std::cout << "iitw: " << glm::to_string(iitw);
+    //std::cout << "iitw: " << glm::to_string(iitw);
 
     return iitw;
 }

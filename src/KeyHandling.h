@@ -2,17 +2,21 @@
 #define _KEYHANDLING
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/Observer.h"
+class KeyObserver;
 
 class KeyHandling {
   public:
-    void addObserver(Observer* observer);
-    void removeObserver(Observer* observer);
-    void notify(int key, int scancode, int action, int mods);
+    void addObserver(KeyObserver* observer);
+    void removeObserver(KeyObserver* observer);
+    void processContinousInput(float deltaTime);
+    bool isKeyPressed(int key) const;
     void keyboard_callback(int key, int scancode, int action, int mods);
 
+    void printObservers();
+
   private:
-    std::vector<Observer*> observers;
+    std::vector<KeyObserver*> observers;
+    std::unordered_map<int,bool> keyStates;
 };
 
 #endif

@@ -18,22 +18,22 @@ public:
     vector<Mesh>    meshes;
     string directory;
     bool gammaCorrection;
-    glm::mat3 principleAxes;
-    glm::vec3 centroid;
+    //glm::mat3 principleAxes;
+    //glm::vec3 centroid;
     // min 0:x,1:y,2:z 
     float min[3] = { std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity()};
     // max same format
     float max[3] = { -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()};
-    glm::vec3 getCentroid() {return centroid;}
-    glm::mat3 getPrincipleAxes() {return principleAxes;}
+    //glm::vec3 getCentroid() {return centroid;}
+    //glm::mat3 getPrincipleAxes() {return principleAxes;}
     
     // constructor, expects a filepath to a 3D model.
     Model(string const &path, bool gamma = false) : gammaCorrection(gamma)
     {
         loadModel(path);
-        this->principleAxes = calculatePrincipalAxes(meshes);
-        this->centroid = calculateCentroid(meshes);
-        std::cout << glm::to_string(principleAxes);
+        //this->principleAxes = calculatePrincipalAxes(meshes);
+        //this->centroid = calculateCentroid(meshes);
+        //std::cout << glm::to_string(principleAxes);
     }
 
     // draws the model, and thus all its meshes

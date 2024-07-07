@@ -20,14 +20,14 @@ bool isColliding(AABB a, AABB b) {
 //   |/   |/
 //   0----1
   void AABB::generateCornerVectors() {
-        corner[0] = glm::vec3(-r[0], -r[1], -r[2]);
-        corner[1] = glm::vec3( r[0], -r[1], -r[2]);
-        corner[2] = glm::vec3(-r[0],  r[1], -r[2]);
-        corner[3] = glm::vec3( r[0],  r[1], -r[2]);
-        corner[4] = glm::vec3(-r[0], -r[1],  r[2]);
-        corner[5] = glm::vec3( r[0], -r[1],  r[2]);
-        corner[6] = glm::vec3(-r[0],  r[1],  r[2]);
-        corner[7] = glm::vec3( r[0],  r[1],  r[2]);
+        corners[0] = glm::vec3(-r[0], -r[1], -r[2]);
+        corners[1] = glm::vec3( r[0], -r[1], -r[2]);
+        corners[2] = glm::vec3(-r[0],  r[1], -r[2]);
+        corners[3] = glm::vec3( r[0],  r[1], -r[2]);
+        corners[4] = glm::vec3(-r[0], -r[1],  r[2]);
+        corners[5] = glm::vec3( r[0], -r[1],  r[2]);
+        corners[6] = glm::vec3(-r[0],  r[1],  r[2]);
+        corners[7] = glm::vec3( r[0],  r[1],  r[2]);
 }
 
 /*

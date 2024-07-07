@@ -4,7 +4,7 @@
 	    "filePath": "/home/kevinshaughnessy89/engine/assets/models/backpack.obj",
 	    "staticFlag": 0,
 	    "position": [0.0, 25.0, 0.0],
-	    "inverseMass": 1,
+	    "inverseMass": 0.003,
 	    "initialAcceleration": 0
 	},
 	{

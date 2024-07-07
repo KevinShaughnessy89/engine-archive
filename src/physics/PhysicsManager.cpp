@@ -12,8 +12,8 @@ void PhysicsManager::applyGravity() {
     }
 }
 
-void PhysicsManager::applyProjectileForce(glm::vec3 position, Object* object) {
-    ProjectileForceGenerator* pf = new ProjectileForceGenerator(position);
+void PhysicsManager::applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, Object* object) {
+    ProjectileForceGenerator* pf = new ProjectileForceGenerator(position, direction, force);
     ObjectForceRegistry.applyForceOnObject(*object, *pf);
 }
 
@@ -73,7 +73,7 @@ void PhysicsManager::runPhysics(float duration) {
     // need to check if collision or not, if yes then resolve() if no then integrate().
     // resolve() should update the modelMatrix accordingly but both can't run in the 
     // same frame. Right now resolve() isn't having any affect on the model matrix.
-    applyGravity();
+    //applyGravity();
     ObjectForceRegistry.updateForces(duration);
     integrateGlobal(duration);
 }

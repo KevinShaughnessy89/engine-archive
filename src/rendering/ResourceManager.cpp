@@ -79,7 +79,7 @@ std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(co
     gameAsset.UID = object["UID"].GetString();
     gameAsset.filePath = object["filePath"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
-    gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
+    gameAsset.force = object["force"].GetFloat();
     gameAsset.staticFlag = object["staticFlag"].GetInt();
     const rapidjson::Value& position = object["position"];
     gameAsset.position.x = position[0].GetFloat();
@@ -150,7 +150,7 @@ void ResourceManager::buildObjects(PhysicsManager& PhysicsManager) {
 
 void ResourceManager::buildProjectiles(ProjectileManager& ProjectileManager) {
     for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
-            Projectile projectile(i->UID, i->filePath, i->position, i->staticFlag, i->inverseMass, i->initialAcceleration);
+            Projectile projectile(i->UID, i->filePath, i->position, i->staticFlag, i->inverseMass, i->force);
             ProjectileManager.addProjectile(projectile);
     }
 } 

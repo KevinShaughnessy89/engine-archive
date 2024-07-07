@@ -7,7 +7,7 @@ const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
 const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
 const glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, 1.0f);
 
-void Camera::toggleFreelook() {
+void Camera::toggleFreelook(float deltaTime) {
 	std::cout << "TOGGLE TOGGLE" << std::endl;
 	if (cameraMode == FIXED) {
 		cameraMode = FREE;
@@ -29,11 +29,10 @@ void Camera::setCameraKeyBindings() {
   insertCallbackFunction(GLFW_KEY_A, &Camera::moveLeft);
   insertCallbackFunction(GLFW_KEY_S, &Camera::moveBackward);
   insertCallbackFunction(GLFW_KEY_D, &Camera::moveRight);
-  //insertCallbackFunction(GLFW_KEY_F, &Camera::toggleFreelook);
+  insertCallbackFunction(GLFW_KEY_F, &Camera::toggleFreelook);
 }
 
  void Camera::onKeyEvent(int key, int scancode, int action, int mods) {
-    std::cout << "key event!" << std::endl;
 //             cameraKeyBindings[key]();
 // 			Update();
 }
@@ -125,7 +124,6 @@ void Camera::updateCameraAABB() {
 }
 
 void Camera::moveForward(float deltaTime) {
-	std::cout << "in moveForward()" << std::endl;
 	glm::vec3 movementVector;
 
 	if (cameraMode == FREE) {
@@ -146,7 +144,6 @@ void Camera::moveForward(float deltaTime) {
 }
 
 void Camera::moveBackward(float deltaTime) {
-	std::cout << "in moveBackward()" << std::endl;
 	glm::vec3 movementVector;
 
 	if (cameraMode == FREE) {
@@ -168,7 +165,6 @@ void Camera::moveBackward(float deltaTime) {
 
 // doesn't work very well near 90 degrees of pitch
 void Camera::moveRight(float deltaTime) {
-    std::cout << "in moveRight()" << std::endl;
 
     glm::vec3 movementVector;
 
@@ -176,32 +172,7 @@ void Camera::moveRight(float deltaTime) {
         movementVector = glm::cross(cameraForward, cameraUp);
     }
     if (cameraMode == FIXED) {
-        movementVector = glm::cross(cameraUp, glm::vec3(cameraForward.x, 0.0f, cameraForward.z));
-        //movementVector = glm::vec3(right.x, 0.0f, right.z);
-        if (glm::length(movementVector) > 0.001f) {
-            movementVector = glm::normalize(movementVector);
-        } else {
-            movementVector = lastValidMovementDirection;
-        }
-    }
-
-    deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
-
-    if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
-        lastValidMovementDirection = movementVector;
-    }
-}
-
-// doesn't work very well near 90 degrees of pitch
-void Camera::moveLeft(float deltaTime) {
-	std::cout << "in moveLeft()" << std::endl;
-    glm::vec3 movementVector;
-
-    if (cameraMode == FREE) {
-        movementVector = glm::cross(cameraUp, cameraForward);
-    }
-    if (cameraMode == FIXED) {
-    	movementVector = glm::cross(cameraUp, glm::vec3(cameraForward.x, 0.0f, cameraForward.z));
+        movementVector = glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z));
         //movementVector = glm::vec3(right.x, 0.0f, right.z);
         if (glm::length(movementVector) > 0.001f) {
             movementVector = glm::normalize(movementVector);
@@ -211,6 +182,29 @@ void Camera::moveLeft(float deltaTime) {
     }
 
     deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
+
+    if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
+        lastValidMovementDirection = movementVector;
+    }
+}
+
+// doesn't work very well near 90 degrees of pitch
+void Camera::moveLeft(float deltaTime) {
+    glm::vec3 movementVector;
+
+    if (cameraMode == FREE) {
+        movementVector = glm::cross(cameraForward, cameraUp);
+    }
+    if (cameraMode == FIXED) {
+    	movementVector = glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z));
+        if (glm::length(movementVector) > 0.001f) {
+            movementVector = glm::normalize(movementVector);
+        } else {
+            movementVector = lastValidMovementDirection;
+        }
+    }
+
+    deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
 
     if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;

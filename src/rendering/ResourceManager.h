@@ -40,7 +40,7 @@ struct ProjectileAsset {
     std::string UID;
     std::string filePath;
     float inverseMass;
-    float initialAcceleration;
+    float force;
     int staticFlag;
     glm::vec4 position;
 

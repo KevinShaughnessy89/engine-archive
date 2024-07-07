@@ -70,7 +70,7 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();
 		void setCameraKeyBindings();
-        void toggleFreelook();
+        void toggleFreelook(float deltaTime);
 
 		void Update();
 

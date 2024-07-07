@@ -28,8 +28,8 @@ DEPS = $(OBJS:.o=.d)
 
 MAKEFLAGS +=
 CXX = g++
-COMPILER_FLAGS = -w -std=c++17 -include $(PCH_HEADER) -MMD -MP # Added -MMD and -MP for dependency generation
-LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp -g
+COMPILER_FLAGS = -w -g -std=c++17 -include $(PCH_HEADER) -MMD -MP # Added -MMD and -MP for dependency generation
+LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp
 OBJ_NAME = engine
 
 all: $(OBJ_NAME)

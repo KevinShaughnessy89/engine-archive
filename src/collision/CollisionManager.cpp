@@ -38,7 +38,7 @@ void CollisionManager::checkProjectileCollisions() {
                 std::cout << "HIT at pointIntersection " << glm::to_string(pointIntersection) << "with " << j->UID 
                 << " at position " << j->position.x << ", " << j->position.y << ", " << j->position.z << ". Ray: " 
                 << i->m_ray << " AABB: " << j->workingAABB << std::endl;
-                m_PhysicsManager.applyProjectileForce(pointIntersection, &(*j));
+                m_PhysicsManager.applyProjectileForce(pointIntersection, i->m_ray.direction, i->force, &(*j));
                 i = m_ProjectileManager.ProjectileRegistry.erase(i);
                 collisionDetected = true;
                 break;

@@ -22,7 +22,7 @@ class PhysicsManager{
         ObjectForceRegistry ObjectForceRegistry;
         void printObjectLibrary();
         void applyGravity();
-        void applyProjectileForce(glm::vec3 position, Object* object);
+        void applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, Object* object);
         void drawObjects(ShaderProgram* shader);
         void verifyMaterialUniform(ShaderProgram* shader);
         void applyForceOnObject( Object &obj, ObjectForceGenerator &fg);

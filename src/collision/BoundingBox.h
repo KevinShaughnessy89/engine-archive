@@ -17,13 +17,13 @@ struct AABB {
 
     float min[3];
     float max[3];
-    std::vector<glm::vec3> corner;
+    std::vector<glm::vec3> corners;
     
     void generateCornerVectors();
 
     AABB() {
         for (int i = 0; i < 7; i++) {
-            corner.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
+            corners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
         }
     }
 };

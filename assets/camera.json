@@ -2,7 +2,7 @@
     {
         "maxYaw": 0.4,
         "maxPitch": 15,
-        "cameraPOS": [0.0, 0.0, -5.0],
+        "cameraPOS": [0.0, 0.0, 5.0],
         "cameraSpeed": 10.0
     }
 ]

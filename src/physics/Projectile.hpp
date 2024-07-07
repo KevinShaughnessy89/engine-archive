@@ -10,9 +10,9 @@ class Projectile : public Object {
         static int bulletCount;
         int bulletID;
         Ray m_ray;
-        float initialAcceleration;
+        float force;
         Projectile(std::string UID, std::string modelFilePath, glm::vec3 position, int staticFlag,
-                   float inverseMass, float initialAcceleration);
+                   float inverseMass, float force);
         Projectile(const Projectile& other);
         void setMotion(glm::vec3 origin, glm::vec3 direction);
         void integrate(float duration);

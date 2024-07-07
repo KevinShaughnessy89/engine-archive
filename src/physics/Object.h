@@ -11,10 +11,6 @@ class Object {
     public:
         std::string UID;
         float inverseMass;
-        glm::mat3 principleAxes;
-        glm::mat3 inertiaTensorLocal;
-        glm::mat3 inverseInertiaTensorLocal;
-        glm::mat3 inverseInertiaTensorWorld;
         glm::vec3 position;
         glm::vec3 angularPosition;
         glm::vec3 velocity;
@@ -27,22 +23,32 @@ class Object {
         float linearDamping;
         float angularDamping;
         glm::vec3 forceAcc;
-        glm::vec3 torqueAcc;
+        glm::vec3 localTorqueAcc;
+        glm::vec3 worldTorqueAcc;
         int staticFlag;
         Model* objectModel;
         AABB initialAABB;
         AABB workingAABB;
-        void setWorkingAABB();
         glm::vec3 centroid;
+        glm::mat3 principleAxes;
+        glm::mat3 inertiaTensorLocal;
+        glm::mat3 inverseInertiaTensorLocal;
+        glm::mat3 inverseInertiaTensorWorld;
+        void setWorkingAABB();
+        void calculateCentroid();
+        void drawAxes();
+        void setPositionXYZ(int axis, float value);
+        glm::vec3 calculateOBBNormal(const glm::vec3& intersectionPoint);
         void setInitialPosition(glm::vec3 position);
         void calculateModelMatrix();
-        void createTranslationMatrix(const glm::vec3& centroid);
         void createRotationMatrix(const glm::mat3& principleAxes);
         void updateIitw();
         void printMemberVariables() const;
-        glm::vec3 localToWorld(glm::vec3 point);
-        void addForceAtBodyPoint(glm::vec3 point, glm::vec3 force);
-        void addForceAtPoint(glm::vec3 point, glm::vec3 force);
+        glm::vec3 localToWorldPoint(glm::vec3 localPoint);
+        glm::vec3 localToWorldVector(glm::vec3 localVector);
+        glm::vec3 worldToLocalPoint(glm::vec3 worldPoint);
+        glm::vec3 worldToLocalVector(glm::vec3 worldVector);
+        void addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce);
         void translate(glm::vec3 translation);
         void rotate(glm::vec3 rotation);
         void updateModelMatrix();
@@ -55,7 +61,7 @@ class Object {
         void speak();
         Object(std::string UID, std::string modelFilePath, int staticFlag, glm::vec3 position, float initialAcceleration);
         Object(std::string UID, std::string modelFilePath);
-        Object(const Object& other);
+        // Object(const Object& other);
         Object();
         void setInverseMass(float inverseMass) {this->inverseMass = inverseMass;}
         glm::vec3 getPosition() { return position; }
@@ -66,9 +72,6 @@ class Object {
         glm::vec3 getForceAcc() { return forceAcc; }
         int getModelLoc();
         void setPosition(glm::vec3 position);
-        void setPositionXYZ(int axis, float value);
-        void setPositionFL(float x, float y, float z);
-
         glm::vec3 getVelocity() { return velocity; }
         void setVelocity(glm::vec3 velocity) { this->velocity = glm::vec3(velocity); }
         float getInverseMass() { return inverseMass; }

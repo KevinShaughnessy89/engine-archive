@@ -2,26 +2,26 @@
 
 void ObjectContact::resolve(float duration) {
     resolveVelocity(duration);
-    resolveInterpenetration(duration);
+    //resolveInterpenetration(duration);
 }
 
 float ObjectContact::calculateSeperatingVelocity() const {
-    glm::vec3 relativeVelocity = ContactObject[0]->getVelocity();
-    if (ContactObject[1]) relativeVelocity -= ContactObject[1]->getVelocity();
+    glm::vec3 relativeVelocity = ContactObject[0]->velocity;
+    if (ContactObject[1]) relativeVelocity -= ContactObject[1]->velocity;
     return glm::dot(relativeVelocity, contactNormal);
 }
 
 bool ObjectContact::calculatePenetrationDepth(float& depth, int& axis) {
+    if (!ContactObject[1]) return false;
     float minLength = 1000.0f; // Assuming a large enough initial value
     int carryAxis = 0;   
 
     for (int i = 0; i < 3; i++) {
         // Convert local min/max to world space
-        float min1 = ContactObject[0]->workingAABB.min[i] + ContactObject[0]->workingAABB.center[i];
+        float min1 = ContactObject[0]->min[i] + ContactObject[0]->workingAABB.center[i];
         float max1 = ContactObject[0]->workingAABB.max[i] + ContactObject[0]->workingAABB.center[i];
         float min2 = ContactObject[1]->workingAABB.min[i] + ContactObject[1]->workingAABB.center[i];
         float max2 = ContactObject[1]->workingAABB.max[i] + ContactObject[1]->workingAABB.center[i];
-
         // Calculate overlap along the i-th axis
         float overlap = std::min(max1, max2) - std::max(min1, min2);
 
@@ -56,19 +56,18 @@ void ObjectContact::resolveVelocity(float duration) {
         float impulse = deltaVelocity / totalInverseMass;
         glm::vec3 impulsePerInverseMass = contactNormal * impulse;
         glm::vec3 collisionForce_0 = (impulsePerInverseMass * ContactObject[0]->getInverseMass()) / duration;
-        glm::vec3 collisionForce_1 = (impulsePerInverseMass * ContactObject[1]->getInverseMass()) / duration;
-        
+        if (ContactObject[1]) {
+            glm::vec3 collisionForce_1 = (impulsePerInverseMass * ContactObject[1]->getInverseMass()) / duration;
+            glm::vec3 accForce_1 = ContactObject[1]->getForceAcc();
+            accForce_1 = (glm::dot(accForce_1, contactNormal) / glm::length(contactNormal)) * contactNormal;
+            ContactObject[1]->addForce(collisionForce_1);
+            ContactObject[1]->addForce(-accForce_1);
+        }
         glm::vec3 accForce_0 = ContactObject[0]->getForceAcc();
-        glm::vec3 accForce_1 = ContactObject[1]->getForceAcc();
-
         accForce_0 = (glm::dot(accForce_0, contactNormal) / glm::length(contactNormal)) * contactNormal;
-        accForce_1 = (glm::dot(accForce_1, contactNormal) / glm::length(contactNormal)) * contactNormal;
-        
         ContactObject[0]->addForce(collisionForce_0);
-        ContactObject[0]->addForce(-accForce_0);
-        ContactObject[1]->addForce(collisionForce_1);
-        ContactObject[1]->addForce(-accForce_1);
-    }
+        ContactObject[0]->addForce(accForce_0);
+        }
 }
 
 void ObjectContact::resolveInterpenetration(float duration) {

@@ -1,22 +1,27 @@
 #include "ResourceManager.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/physics/Projectile.hpp"
+#include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/StaticObject.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h"
 #include "Model.h"
 
 ResourceManager::ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath,
-                                 std::string cameraPath) {
+                                 std::string cameraPath, std::string environmentPath) {
   loadJSONFromFile(objectPath, object);
   loadJSONFromFile(projectilePath, projectile);
   loadJSONFromFile(lightPath, light);
   loadJSONFromFile(cameraPath, camera);
+  loadJSONFromFile(environmentPath, environment);
   this->ObjectRegistry = parseObjectsFromJSON(object);
   this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
   this->LightSourceRegistry = parseLightSourcesFromJSON(light);
+  this->EnvironmentRegistry = parseEnvironmentFromJSON(environment);
 }
 
 bool ResourceManager::loadJSONFromFile(const std::string& filename, rapidjson::Document& doc) {
@@ -47,18 +52,16 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(const rapi
       std::cerr << "Error: Expected object in JSON array!" << std::endl;
       continue;
     }
-
     ObjectAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
     gameAsset.filePath = object["filePath"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
-    gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
     gameAsset.staticFlag = object["staticFlag"].GetInt();
     const rapidjson::Value& position = object["position"];
     gameAsset.position.x = position[0].GetFloat();
     gameAsset.position.y = position[1].GetFloat();
     gameAsset.position.z = position[2].GetFloat();
-
+    gameAsset.boundingVolume = getShapeTypeFromJSON(object);
     objects.insert(gameAsset);
   }
   return objects;
@@ -88,6 +91,32 @@ std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(co
     projectiles.insert(gameAsset);
   }
   return projectiles;
+}
+
+std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(const rapidjson::Document& doc) {
+  std::unordered_set<EnvironmentAsset> environment;
+  const rapidjson::Value& environmentArray = doc;
+  std::cout << "parseEnvironmentFromJSON" << std::endl;
+  for (rapidjson::SizeType i = 0; i < environmentArray.Size(); i++) {
+    const rapidjson::Value& object = environmentArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+  }
+
+  EnvironmentAsset environmentAsset;
+  environmentAsset.UID = object["UID"].GetString();
+  environmentAsset.boundingVolume = object["boundingVolume"].GetString();
+  environmentAsset.texturePath = object["texturePath"].GetString();
+  environmentAsset.type = object["type"].GetString();
+  environmentAsset.size = object["size"].GetFloat();
+  environmentAsset.xOffset = object["xOffset"].GetFloat();
+  environmentAsset.yOffset = object["yOffset"].GetFloat();
+  environmentAsset.zOffset = object["zOffset"].GetFloat();
+  environment.insert(environmentAsset);
+  std::cout << "environment asset created with UID " << environmentAsset.UID << std::endl;
+  }
+  return environment;
 }
 
 std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const rapidjson::Document& doc) {
@@ -143,10 +172,16 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
 
 void ResourceManager::buildObjects(PhysicsManager& PhysicsManager) {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
-          Object object(i->UID, i->filePath, i->staticFlag, i->position, i->initialAcceleration);
+        if (i->staticFlag == 0) {
+          DynamicObject* object = new DynamicObject(i->UID, i->filePath, i->position, i->boundingVolume);
           PhysicsManager.addObject(object);
+        } else {
+          StaticObject* object = new StaticObject(i->UID, i->filePath, i->position, i->boundingVolume);
+          PhysicsManager.addObject(object);
+        }
     }
 }
+
 
 void ResourceManager::buildProjectiles(ProjectileManager& ProjectileManager) {
     for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
@@ -157,9 +192,21 @@ void ResourceManager::buildProjectiles(ProjectileManager& ProjectileManager) {
 
 void ResourceManager::buildLightSources(LightManager& LightManager) {
   for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
-    LightSource light(i->UID, i->filePath, i->type, i->position, i->direction, i->ambient, i->diffuse, i->specular, i->constant, i->linear,
+    LightSource* light = new LightSource(i->UID, i->filePath, i->type, i->position, i->direction, i->ambient, i->diffuse, i->specular, i->constant, i->linear,
                       i->quadratic, i->cutOff, i->outerCutOff);
     LightManager.addLightSource(light);
+  }
+  getAssetRegistryInfo();
+}
+
+void ResourceManager::buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager) {
+  for (auto i = EnvironmentRegistry.begin(); i != EnvironmentRegistry.end(); i++) {
+    std::cout << "asset type: " << i->type << std::endl;
+      if (i->type.compare("GroundPlane") == 0) {
+        GroundPlane groundPlane(i->texturePath.c_str(), i->size, i->xOffset, i->yOffset, i->zOffset);
+        m_EnvironmentManager.addObject(groundPlane);
+        std::cout << "In resourceManager just built " << i->zOffset << std::endl;
+    }
   }
 }
 
@@ -193,4 +240,16 @@ void ResourceManager::getAssetRegistryInfo() {
   for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
       std::cout << i->UID << " " << i->filePath << std::endl;
   }
+}
+
+Shape::Type ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
+    if (doc.HasMember("boundingVolume") && doc["boundingVolume"].IsString()) {
+        std::string typeStr = doc["boundingVolume"].GetString();
+        
+        if (typeStr == "plane") return Shape::Type::Plane;
+        if (typeStr == "AABB") return Shape::Type::AABB;
+              
+        throw std::runtime_error("Invalid shape type: " + typeStr);
+    }
+    throw std::runtime_error("Missing or invalid 'type' field in JSON");
 }

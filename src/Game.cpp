@@ -47,6 +47,7 @@ bool Game::initGL(int argc, char **argv) {
     m_ResourceManager.buildProjectiles(m_ProjectileManager);
     m_ResourceManager.buildLightSources(m_LightManager);
     m_ResourceManager.setCameraValues(m_CameraManager);
+    m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     m_LightManager.initUBOs();
     // WINDOW AND CALLBACKS
     glfwSetWindowUserPointer(window, &m_InputHandler);
@@ -54,7 +55,8 @@ bool Game::initGL(int argc, char **argv) {
     glfwSetCursorPosCallback(window, InputHandler::mouseCursor_callback_);
     glfwSetMouseButtonCallback(window, InputHandler::mouseButton_callback_);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-    
+
+    m_EnvironmentManager.initGroundPlane();
     return true;
 }
 
@@ -65,7 +67,6 @@ void Game::update(float deltaTime) {
     m_ProjectileManager.integrateGlobal(deltaTime);
     m_CollisionManager.ProcessCollisions(deltaTime);
     m_KeyHandler.processContinousInput(deltaTime);
-    m_CameraManager.sendMatricesToShader();    
     m_ProjectileManager.setLastFrameTime(deltaTime);
 }
 

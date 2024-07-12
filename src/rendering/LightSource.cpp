@@ -5,9 +5,8 @@
 LightSource::LightSource(std::string UID, std::string modelFilePath, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 
                          glm::vec3 diffuse, glm::vec3 specular, float constant, float linear, float quadratic,
                          float cutOff, float outerCutOff)
-                        : Object(UID, modelFilePath) {
+                        : PhysicsObject(UID, position, modelFilePath, Shape::Type::AABB) {
     this->position = position;
-    setInitialPosition(position); // updates model matrix
     this->direction = direction;
     this->ambient = ambient;
     this->diffuse = diffuse;
@@ -29,6 +28,7 @@ LightSource::LightSource(std::string UID, std::string modelFilePath, int type, g
         this->SpotLightStruct = SpotLight(this->position, this->constant, this->linear, this->quadratic, this->direction, this->ambient, 
                this->diffuse, this->specular, this->cutOff, this->outerCutOff);
     }
+    std::cout << "created light source" << std::endl;
 }
 
 DirectionalLight LightSource::createDirectionalStruct() {
@@ -74,4 +74,8 @@ void LightSource::setSpotshaders(ShaderProgram* shader) {
         shader->setfloat("spotLight.quadratic" , this->quadratic);
         shader->setfloat("spotLight.outerCutOff" , this->outerCutOff);
         shader->setfloat("spotLight.cutOff", this->cutOff);
+}
+
+void LightSource::integrate(float duration) {
+    return;
 }

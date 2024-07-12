@@ -1,7 +1,9 @@
 #ifndef _LIGHTSOURCE
 #define _LIGHTSOURCE
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
+
+class ShaderProgram;
 
 struct DirectionalLight {
     glm::vec3 direction;
@@ -47,7 +49,7 @@ struct SpotLight {
                cutOff(cutOff), outerCutOff(outerCutOff) {}
 };
 
-class LightSource : public Object {
+class LightSource : public PhysicsObject {
 
     public:
         int type;
@@ -70,6 +72,7 @@ class LightSource : public Object {
         DirectionalLight createDirectionalStruct();
         PointLight createPointLightStruct();
         SpotLight createSpotLightStruct();
+        void integrate(float duration) override;
         DirectionalLight DirectionalLightStruct;
         PointLight PointLightStruct;
         SpotLight SpotLightStruct;

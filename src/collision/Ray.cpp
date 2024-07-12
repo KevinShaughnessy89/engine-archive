@@ -10,29 +10,42 @@ const float TRAVEL_MAX = 200.0f;
 //     return p;
 // }
 
+CollisionResult Ray::isColliding(const Shape& other) const {
+    return other.isColliding(*this);
+}
+
+CollisionResult Ray::isColliding(const Plane& other) const {
+    return {false, {}};
+}
+
 // tmin: intersection distance, q: point of intersection
-bool intersectRayAABB(Ray ray, AABB box, float& tmin, glm::vec3& q) {
-    tmin = 0.0f; // set to -TRAVEL_MAX to get first hit on line
+CollisionResult Ray::isColliding(const AABB& box) const {
+    glm::vec3 intersectionPoint = glm::vec3(0.0f);
+    float tmin = 0.0f; // set to -TRAVEL_MAX to get first hit on line
     float tmax = TRAVEL_MAX;
 
     for (int i = 0; i < 3; i++) {
         // Ray is parallel to slab
-        if (std::abs(ray.direction[i]) < Config::EPSILON) {  // small value used to handle precision issues in floating-point comparisons.
+        if (std::abs(this->direction[i]) < Config::EPSILON) {  // small value used to handle precision issues in floating-point comparisons.
         // No hit if origin not within slab
-            if (ray.origin[i] < box.min[i] || ray.origin[i] > box.max[i]) return false;
+            if (this->origin[i] < box.min[i] || this->origin[i] > box.max[i]) return {false, {}};
         }
-        float ood = 1.0f / ray.direction[i];
-        float t1 = (box.min[i] - ray.origin[i]) * ood;
-        float t2 = (box.max[i] - ray.origin[i]) * ood;
+        float ood = 1.0f / this->direction[i];
+        float t1 = (box.min[i] - this->origin[i]) * ood;
+        float t2 = (box.max[i] - this->origin[i]) * ood;
         // Make t1 be intersection with near plane, t2 with far plane
         if (t1 > t2) std::swap(t1,t2);
 
         if (t1 > tmin) tmin = t1;
         if (t2 < tmax) tmax = t2;
         // indicates that the ray's intersection interval with the slabs is empty or invalid.
-        if (tmin > tmax) return false;
+        if (tmin > tmax) return {false, {}};
     }
 
-    q = ray.origin + ray.direction * tmin;
-    return true;
+    intersectionPoint = this->origin + this->direction * tmin;
+    return {true, intersectionPoint};
+}
+
+void Ray::update(PhysicsObject& physicsObject) {
+    return;
 }

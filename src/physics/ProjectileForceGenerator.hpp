@@ -16,7 +16,7 @@ class ProjectileForceGenerator : public ObjectForceGenerator {
         glm::vec3 direction;
         float force;
         glm::vec3 projectileForce;
-        void updateForce(Object* object, float duration) {
+        void updateForce(DynamicObject* object, float duration) {
             object->addForceAtPoint(position, projectileForce);
         }
 };

@@ -3,22 +3,28 @@
 
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
+#include "/home/kevinshaughnessy89/engine/src/environment/GroundPlane.h"
 
 class ObjectContact {
 
     public:
 
-        ObjectContact(Object* obj1, Object* obj2) {
+        ObjectContact(DynamicObject* obj1, DynamicObject* obj2) {
             ContactObject[0] = obj1;
             ContactObject[1] = obj2;
 
-            contactNormal = -glm::normalize(obj1->getVelocity() - obj2->getVelocity());
+            contactNormal = -glm::normalize(obj1->velocity - obj2->velocity);
         }
-        
-        Object* ContactObject[2];
 
-        float restitution = 0;
+        ObjectContact(DynamicObject* obj, GroundPlane* groundPlane) {
+            ContactObject[0] = obj;
+            ContactObject[1] = nullptr;
+            contactNormal = groundPlane->getPlane().normal;
+        }        
+        
+        PhysicsObject* ContactObject[2];
+        float restitution = 0.50f;
         glm::vec3 contactNormal;
         void resolve(float duration);
         float calculateSeperatingVelocity() const;

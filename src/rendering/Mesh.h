@@ -5,7 +5,6 @@
 
 class ShaderProgram;
 
-
 #define MAX_BONE_INFLUENCE 4
 
 struct Vertex {
@@ -32,10 +31,11 @@ class Mesh {
         std::vector<Vertex> vertices;
         std::vector<unsigned int> indices;
         std::vector<Texture> textures;
+        AssetType type;
 
         Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures);
 
-        void Draw(ShaderProgram &shader);
+        void Draw(ShaderProgram &shader, AssetType type);
     
     private:
         unsigned int VBO, VAO, EBO;

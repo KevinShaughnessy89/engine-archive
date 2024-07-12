@@ -228,9 +228,12 @@ void Camera::setYaw(float radians) {
 		yaw += glm::radians(360.0f);
 }
 
-void Camera::sendMatricesToShader() {
-    glUniform3fv( getViewPosLoc() , 1, glm::value_ptr(cameraForward));
-    glUniformMatrix4fv( getViewLoc(), 1, GL_FALSE, glm::value_ptr(this->viewMatrix) );
+glm::mat4 Camera::getViewMatrix() {
+    return this->viewMatrix;
+}
+
+glm::vec3 Camera::getCameraForward() {
+    return this->cameraForward;
 }
 
 std:: unordered_set<std:: string> outputHistory_;

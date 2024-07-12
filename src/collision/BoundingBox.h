@@ -2,33 +2,32 @@
 #define _BOUNDINGBOX
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 
-// region R = { (x, y, z) | |c.x-x|<=rx, |c.y-y|<=ry, |c.z-z|<=rz } CENTER RADIUS REPRESENTATION
-// Center-radius representation can be tested as a bounding sphere as well.
-struct OBB {
+class PhysicsObject;
+class Plane;
+
+class AABB : public Shape {
+    public:
+        std::vector<glm::vec3> originalCorners;
+        std::vector<glm::vec3> corners;
+        glm::vec3 center;
+        float r[3]; // halfwidth extents rx ry rz
+        float min[3];
+        float max[3];
+        AABB();
+        AABB(PhysicsObject& obj);
+        void update(PhysicsObject& obj) override;
+        CollisionResult isColliding(const Shape& other) const override;
+        CollisionResult isColliding(const Plane& plane) const override;
+        CollisionResult isColliding(const AABB& other) const override;
+};
+
+class OBB : public Shape {
     glm::vec3 c; // center point
     glm::vec3 u[3]; // local x, y, z axes
     glm::vec3 e; // positive half-width extents of OBB along each axis
 };
-
-struct AABB {
-    glm::vec3 center;
-    float r[3]; // halfwidth extents rx ry rz
-
-    float min[3];
-    float max[3];
-    std::vector<glm::vec3> corners;
-    
-    void generateCornerVectors();
-
-    AABB() {
-        for (int i = 0; i < 7; i++) {
-            corners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
-        }
-    }
-};
-
-bool isColliding(AABB a, AABB b);
 
 inline std::ostream& operator<<(std::ostream& os, const AABB& aabb) {
     os << std::fixed << std::setprecision(2); // Set float precision to 2 decimal places
@@ -42,10 +41,5 @@ inline std::ostream& operator<<(std::ostream& os, const AABB& aabb) {
     
     return os;
 }
-
-/*
-void ClosestPtPointOBB(glm::vec3 p, OBB b, glm::vec3 &q);
-int TestOBBOBB(OBB &a, OBB &b)
-*/
 
 #endif

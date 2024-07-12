@@ -29,12 +29,7 @@ class Object {
         Model* objectModel;
         AABB initialAABB;
         AABB workingAABB;
-        glm::vec3 centroid;
-        glm::mat3 principleAxes;
-        glm::mat3 inertiaTensorLocal;
-        glm::mat3 inverseInertiaTensorLocal;
-        glm::mat3 inverseInertiaTensorWorld;
-        void setWorkingAABB();
+        void updateAABB();
         void calculateCentroid();
         void drawAxes();
         void setPositionXYZ(int axis, float value);

@@ -1,7 +1,8 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 #include "LightSource.hpp"
 
 
@@ -12,10 +13,10 @@ int LightManager::numSpotLights = 0;
 
 LightManager::LightManager() {}
 
-void LightManager::addLightSource(LightSource light) {
-    if (light.type == 0) DirectionalStructRegistry.push_back(light.DirectionalLightStruct);
-    else if (light.type == 1) PointStructRegistry.push_back(light.PointLightStruct);
-    else if (light.type == 2) SpotStructRegistry.push_back(light.SpotLightStruct);
+void LightManager::addLightSource(LightSource* light) {
+    if (light->type == 0) DirectionalStructRegistry.push_back(light->DirectionalLightStruct);
+    else if (light->type == 1) PointStructRegistry.push_back(light->PointLightStruct);
+    else if (light->type == 2) SpotStructRegistry.push_back(light->SpotLightStruct);
     LightSourceRegistry.push_back(light);
     //else std::cout << "Failed to add light source object." << std::endl;
     //std::cout << "end of addLightSource() for " << light.UID << " position: " << glm::to_string(light.position) << std::endl;
@@ -97,7 +98,8 @@ void LightManager::updateUBOs() {
 
 void LightManager::Draw(ShaderProgram* shader) {
     for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
-        i->Draw(*shader);
+        shader->setMat4("model", (*i)->modelMatrix);
+        if ((*i)->objectModel != nullptr) (*i)->objectModel->Draw(*shader, AssetType::LightSource);
     }
 }
 

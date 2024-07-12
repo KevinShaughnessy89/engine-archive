@@ -8,10 +8,10 @@ class GravityForceGenerator : public ObjectForceGenerator {
     public:
         GravityForceGenerator() {}
 
-        glm::vec3 gravity = glm::vec3(0.0f, -2.0f, 0.0f);
+        glm::vec3 gravity = glm::vec3(0.0f, -9.81f, 0.0f);
 
-        virtual void updateForce(Object* obj, float duration) {
-            float inverseMass = obj->getInverseMass();
+        virtual void updateForce(DynamicObject* obj, float duration) {
+            float inverseMass = obj->inverseMass;
             obj->addForce( gravity / inverseMass);
         }
     };

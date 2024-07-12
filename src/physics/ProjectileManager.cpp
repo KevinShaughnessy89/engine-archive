@@ -3,6 +3,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 
 void ProjectileManager::addProjectile(Projectile projectile) {
     Projectiles.push_back(projectile);
@@ -27,7 +28,7 @@ void ProjectileManager::integrateGlobal(float duration) {
 
 void ProjectileManager::drawProjectiles(ShaderProgram* shader) {
     for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
-        if (i->objectModel != NULL) i->Draw(*shader);
+        if (i->objectModel != NULL) i->projectileModel->Draw(*shader, AssetType::Mesh);
     }
 }
 

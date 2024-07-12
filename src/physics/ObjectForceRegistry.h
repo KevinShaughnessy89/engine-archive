@@ -3,7 +3,7 @@
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 
-class Object;
+class DynamicObject;
 class ObjectForceGenerator;
 
 class ObjectForceRegistry {
@@ -11,15 +11,15 @@ class ObjectForceRegistry {
     protected:
 
         struct ObjectForceRegistration {
-            Object* obj;
+            DynamicObject* obj;
             ObjectForceGenerator* fg;
         };
 
     public:
         std::vector<ObjectForceRegistration> ForceRegistrations;
-        void applyForceOnObject(Object &object, ObjectForceGenerator &fg);
+        void applyForceOnObject(DynamicObject* object, ObjectForceGenerator* fg);
         void updateForces(float duration);
-        void remove(Object &object, ObjectForceGenerator* fg);
+        void remove(DynamicObject* object, ObjectForceGenerator* fg);
         void clear();
 };
 

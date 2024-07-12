@@ -1,9 +1,10 @@
 #include "ObjectForceRegistry.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
 
-void ObjectForceRegistry::applyForceOnObject( Object &obj, ObjectForceGenerator &fg ) {
-    ObjectForceRegistration temp {&obj,&fg};
+void ObjectForceRegistry::applyForceOnObject( DynamicObject* obj, ObjectForceGenerator* fg ) {
+    ObjectForceRegistration temp {obj,fg};
     ForceRegistrations.push_back(temp);
 }
 

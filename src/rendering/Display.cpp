@@ -7,10 +7,13 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
 
 
-Display::Display(LightManager& extLightManager, PhysicsManager& extPhysicsManager, ProjectileManager& extProjectileManager) :
+Display::Display(LightManager& extLightManager, PhysicsManager& extPhysicsManager, ProjectileManager& extProjectileManager, 
+                  EnvironmentManager& extEnvironmentManager, Camera& extCameraManager) :
     m_PhysicsManager(extPhysicsManager), 
     m_LightManager(extLightManager), 
-    m_ProjectileManager(extProjectileManager) {
+    m_ProjectileManager(extProjectileManager),
+    m_EnvironmentManager(extEnvironmentManager),
+    m_CameraManager(extCameraManager) {
     orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f, (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
     perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
 }
@@ -106,53 +109,12 @@ void Display::setPerspectiveProjection() {
 
 void Display::render() {    
     setPerspectiveProjection();
-
+    shader->setMat4("view", m_CameraManager.getViewMatrix());
+    shader->setVec3("viewPos", m_CameraManager.getCameraForward());
     m_LightManager.Draw(shader);
     m_PhysicsManager.drawObjects(shader);
     m_ProjectileManager.drawProjectiles(shader);
+    m_EnvironmentManager.draw(shader);
+  
     renderCrosshair();
-}
-
-void Display::printCrosshairDebugInfo(const glm::mat4& modelMatrix, const glm::mat4& perspectiveMatrix, GLuint VAO, GLuint VBO, const float* crosshairVertices) {
-    std::cout << "Crosshair Debug Info:\n";
-    
-    std::cout << "Model Matrix:\n";
-    for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            std::cout << modelMatrix[i][j] << " ";
-        }
-        std::cout << "\n";
-    }
-    
-    std::cout << "Projection Matrix:\n";
-    for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            std::cout << perspectiveMatrix[i][j] << " ";
-        }
-        std::cout << "\n";
-    }
-
-    std::cout << "VAO: " << VAO << "\n";
-    std::cout << "VBO: " << VBO << "\n";
-    std::cout << "Crosshair Vertices:\n";
-    for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 8; ++j) {
-            std::cout << crosshairVertices[i*8 + j] << " ";
-        }
-        std::cout << "\n";
-    }
-    std::cout << "Screen Width: " << Config::SCREEN_WIDTH << "\n";
-    std::cout << "Screen Height: " << Config::SCREEN_HEIGHT << "\n";
-
-    GLint currentProgram;
-    glGetIntegerv(GL_CURRENT_PROGRAM, &currentProgram);
-    std::cout << "Current Shader Program: " << currentProgram << "\n";
-
-    GLint viewport[4];
-    glGetIntegerv(GL_VIEWPORT, viewport);
-    std::cout << "Viewport: " << viewport[0] << " " << viewport[1] << " " << viewport[2] << " " << viewport[3] << "\n";
-
-    GLboolean depthTest;
-    glGetBooleanv(GL_DEPTH_TEST, &depthTest);
-    std::cout << "Depth Test Enabled: " << (depthTest ? "true" : "false") << "\n";
 }

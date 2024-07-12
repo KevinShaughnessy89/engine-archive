@@ -1,19 +1,20 @@
 #include "Projectile.hpp"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 
 int Projectile::bulletCount = 0;
 
 // these constructor can be rethought more deliberately
 Projectile::Projectile(std::string UID, std::string modelFilePath, glm::vec3 position, int staticFlag, float inverseMass, 
                         float force) 
-                        : Object(UID, modelFilePath) {
-    this->staticFlag = staticFlag;
-    this->inverseMass = inverseMass;
+                        : PhysicsObject(UID, position, modelFilePath, Shape::Type::Projectile) {
     this->force = force;
     this->position = position;
+    this->projectileModel = nullptr;
 }
 
-Projectile::Projectile(const Projectile& other) : Object(other) {
+Projectile::Projectile(const Projectile& other) : PhysicsObject(other) {
     this->m_ray = other.m_ray;
     this->bulletID = bulletCount++; // only increment bullet count for copies
     this->force = other.force;
@@ -27,7 +28,7 @@ void Projectile::setMotion(glm::vec3 origin, glm::vec3 direction) {
 }
 
 void Projectile::integrate(float duration) {
-    Object::integrate(duration);
+    return;
 }
 
 glm::vec3 Projectile::getPosition() {

@@ -6,6 +6,7 @@ const std::string Config::ObjectPath = "/home/kevinshaughnessy89/engine/assets/o
 const std::string Config::ProjectilePath = "/home/kevinshaughnessy89/engine/assets/projectiles.json";
 const std::string Config::LightPath = "/home/kevinshaughnessy89/engine/assets/lights.json";
 const std::string Config::CameraPath = "/home/kevinshaughnessy89/engine/assets/camera.json";
+const std::string Config::EnvironmentPath = "/home/kevinshaughnessy89/engine/assets/environment.json";
 const int Config::SCREEN_WIDTH = 640;
 const int Config::SCREEN_HEIGHT = 480;
 const int Config::SCREEN_FPS = 60;

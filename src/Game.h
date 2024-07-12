@@ -10,6 +10,7 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 #include "/home/kevinshaughnessy89/engine/src/MouseHandling.h"
 #include "/home/kevinshaughnessy89/engine/src/InputHandler.h"
@@ -19,6 +20,7 @@
 class Game {
 
     private:
+        EnvironmentManager m_EnvironmentManager;
         Display m_DisplayManager;
         ResourceManager m_ResourceManager;
         PhysicsManager m_PhysicsManager;
@@ -37,12 +39,14 @@ class Game {
             m_LightManager(), 
             m_CameraManager(),
             m_ProjectileManager(m_CameraManager), 
-            m_DisplayManager(m_LightManager, m_PhysicsManager, m_ProjectileManager),
-            m_CollisionManager(m_PhysicsManager, m_ProjectileManager, m_CameraManager), 
+            m_DisplayManager(m_LightManager, m_PhysicsManager, m_ProjectileManager, m_EnvironmentManager, m_CameraManager),
+            m_CollisionManager(m_PhysicsManager, m_ProjectileManager, m_CameraManager, m_EnvironmentManager), 
             m_KeyHandler(), 
             m_MouseHandler(),
-            m_ResourceManager(Config::ObjectPath, Config::ProjectilePath, Config::LightPath, Config::CameraPath),
-            m_InputHandler(m_KeyHandler, m_MouseHandler) {}
+            m_ResourceManager(Config::ObjectPath, Config::ProjectilePath, Config::LightPath, 
+                                Config::CameraPath, Config::EnvironmentPath),
+            m_InputHandler(m_KeyHandler, m_MouseHandler),
+            m_EnvironmentManager() {}
         bool initGL(int argc, char **argv);
         void run();
         void update(float duration);

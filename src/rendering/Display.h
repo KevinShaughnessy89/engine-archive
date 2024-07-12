@@ -3,6 +3,7 @@
 
 #include "IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/Config.h"
+#include "/home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h"
 class Camera;
 class ShaderProgram;
 class Model;
@@ -13,7 +14,9 @@ class ProjectileManager;
 class Display {
 
     public:
-        Display(LightManager& extLightManager, PhysicsManager& extPhysicsManager, ProjectileManager& extProjectileManager);
+        Display(LightManager& extLightManager, PhysicsManager& extPhysicsManager, 
+        ProjectileManager& extProjectileManager, EnvironmentManager& extEnvironmentManager,
+        Camera& extCameraManager);
         ~Display() {
             delete shader;
         }
@@ -29,13 +32,14 @@ class Display {
         ShaderProgram* shader;
         glm::mat4 orthographicMatrix;
         glm::mat4 perspectiveMatrix;
-        void printCrosshairDebugInfo(const glm::mat4& modelMatrix, const glm::mat4& projectionMatrix, GLuint VAO, GLuint VBO, const float* crosshairVertices);
 
 
     private:
         PhysicsManager& m_PhysicsManager;
         LightManager& m_LightManager;
         ProjectileManager& m_ProjectileManager;
+        EnvironmentManager& m_EnvironmentManager;
+        Camera& m_CameraManager;
 };
 
 #endif

@@ -1,16 +1,13 @@
 #include "BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 
-bool isColliding(AABB a, AABB b) {
-    if (std::abs(a.center.x - b.center.x) > (a.r[0] + b.r[0])) { 
-        return false;
+AABB::AABB() {
+    for (int i = 0; i < 7; i++) {
+        originalCorners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
+        corners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
     }
-    if (std::abs(a.center.y - b.center.y) > (a.r[1] + b.r[1])) {
-        return false;
-    }
-    if (std::abs(a.center.z - b.center.z) > (a.r[2] + b.r[2])) {
-        return false;
-    }
-    return 1;
 }
 
 //     6----7
@@ -19,114 +16,86 @@ bool isColliding(AABB a, AABB b) {
 //   | 4--|-5
 //   |/   |/
 //   0----1
-  void AABB::generateCornerVectors() {
-        corners[0] = glm::vec3(-r[0], -r[1], -r[2]);
-        corners[1] = glm::vec3( r[0], -r[1], -r[2]);
-        corners[2] = glm::vec3(-r[0],  r[1], -r[2]);
-        corners[3] = glm::vec3( r[0],  r[1], -r[2]);
-        corners[4] = glm::vec3(-r[0], -r[1],  r[2]);
-        corners[5] = glm::vec3( r[0], -r[1],  r[2]);
-        corners[6] = glm::vec3(-r[0],  r[1],  r[2]);
-        corners[7] = glm::vec3( r[0],  r[1],  r[2]);
-}
+AABB::AABB(PhysicsObject& obj) : AABB() {
+    // this function creates memory leaks
+    if (obj.objectModel != NULL) {
+        float* max = obj.objectModel->getMaxCoordinates();
+        float* min = obj.objectModel->getMinCoordinates();
 
-/*
-// Given point p, return point q on (or in) OBB b, closest to p
-void ClosestPtPointOBB(glm::vec3 p, OBB b, glm::vec3 &q) {
-    glm::vec3 d = p - b.c;
-    // Start result at center of box; make steps from there
-    q = b.c;
-    // For each OBB axis...
-    
-    for (int i = 0; i < 3; i++) {
-    // ...project d onto that axis to get the distance
-    // along the axis of d from the box center
-    float dist = glm::dot(d, b.u[i]);
-    // If distance farther than the box extents, clamp to the box
-    if (dist > b.e[i]) dist = b.e[i];
-    if (dist < -b.e[i]) dist = -b.e[i];
-    // Step that distance along the axis to get world coordinate
-    q += dist * b.u[i];
+        for (int i = 0; i < 3; i++) {
+            this->max[i] = max[i];
+            this->min[i] = min[i];
+        }
+        // Calculate the range for each axis
+        float rangeX = (max[0] - min[0]);
+        float rangeY = (max[1] - min[1]);
+        float rangeZ = (max[2] - min[2]);
+
+        // Calculate the center using the actual range
+        glm::vec3 center = glm::vec3(
+            (max[0] + min[0]) / 2.0f,
+            (max[1] + min[1]) / 2.0f,
+            (max[2] + min[2]) / 2.0f
+        );
+        
+        // Calculate half-width extents using the range
+        this->r[0] = rangeX / 2.0f;
+        this->r[1] = rangeY / 2.0f;
+        this->r[2] = rangeZ / 2.0f;
+        this->center = center;
+
+        originalCorners[0] = glm::vec3(-r[0], -r[1], -r[2]);
+        originalCorners[1] = glm::vec3( r[0], -r[1], -r[2]);
+        originalCorners[2] = glm::vec3(-r[0],  r[1], -r[2]);
+        originalCorners[3] = glm::vec3( r[0],  r[1], -r[2]);
+        originalCorners[4] = glm::vec3(-r[0], -r[1],  r[2]);
+        originalCorners[5] = glm::vec3( r[0], -r[1],  r[2]);
+        originalCorners[6] = glm::vec3(-r[0],  r[1],  r[2]);
+        originalCorners[7] = glm::vec3( r[0],  r[1],  r[2]); 
     }
 }
 
-// Returns true if sphere s intersects OBB b, false otherwise.
-// The point p on the OBB closest to the sphere center is also returned
-int TestSphereOBB(Sphere s, OBB b, glm::vec3 &p) {
-    // Find point p on OBB closest to sphere center
-    ClosestPtPointOBB(s.c, b, p);
-    // Sphere and OBB intersect if the (squared) distance from sphere
-    // center to point p is less than the (squared) sphere radius
-    Vector v = p - s.c;
-    return glm::dot(v, v) <= s.r * s.r;
+void AABB::update(PhysicsObject& obj) {
+    corners = originalCorners; // gotta reset so model matrix transformation don't over accumulate.
+    for (int i = 0; i < this->corners.size(); i++) {
+        this->corners[i] = glm::vec3(obj.modelMatrix * glm::vec4(this->corners[i], 1.0f));
+    }
+    glm::vec3 worldMin = this->corners[0];
+    glm::vec3 worldMax = this->corners[0];
+    for (const auto& corners : this->corners) {
+        worldMin = glm::min(worldMin, corners);
+        worldMax = glm::max(worldMax, corners);
+    }
+    for (int i = 0; i < 3; i++) {
+        this->min[i] = worldMin[i];
+        this->max[i] = worldMax[i];
+    }
+    this->center = glm::vec3(obj.modelMatrix * glm::vec4(this->center, 1.0f));
 }
 
-int TestOBBOBB(OBB &a, OBB &b) {
-    float ra, rb;
-    Matrix33 R, AbsR;
-    // Compute rotation matrix expressing b in a’s coordinate frame
-    for (int i = 0; i < 3; i++)
-    for (int j = 0; j < 3; j++)
-    R[i][j] = Dot(a.u[i], b.u[j]);
-    // Compute translation vector t
-    Vector t = b.c - a.c;
-    // Bring translation into a’s coordinate frame
-    t = Vector(Dot(t, a.u[0]), Dot(t, a.u[2]), Dot(t, a.u[2]));
-    // Compute common subexpressions. Add in an epsilon term to
-    // counteract arithmetic errors when two edges are parallel and
-    // their cross product is (near) null (see text for details)
-    for (int i = 0; i < 3; i++)
-    for (int j = 0; j < 3; j++)
-    AbsR[i][j] = Abs(R[i][j]) + EPSILON;
-    // Test axes L = A0, L = A1, L = A2
-    for (int i = 0; i < 3; i++) {
-    ra = a.e[i];
-    rb = b.e[0] * AbsR[i][0] + b.e[1] * AbsR[i][1] + b.e[2] * AbsR[i][2];
-    if (Abs(t[i]) > ra + rb) return 0;
-    }
-    // Test axes L = B0, L = B1, L = B2
-    for (int i = 0; i < 3; i++) {
-    ra = a.e[0] * AbsR[0][i] + a.e[1] * AbsR[1][i] + a.e[2] * AbsR[2][i];
-    rb = b.e[i];
-    if (Abs(t[0] * R[0][i] + t[1] * R[1][i] + t[2] * R[2][i]) > ra + rb) return 0;
-    }
-    // Test axis L = A0 x B0
-    ra = a.e[1] * AbsR[2][0] + a.e[2] * AbsR[1][0];
-    rb = b.e[1] * AbsR[0][2] + b.e[2] * AbsR[0][1];
-    if (Abs(t[2] * R[1][0] - t[1] * R[2][0]) > ra + rb) return 0;
-    // Test axis L = A0 x B1
-    ra = a.e[1] * AbsR[2][1] + a.e[2] * AbsR[1][1];
-    rb = b.e[0] * AbsR[0][2] + b.e[2] * AbsR[0][0];
-    if (Abs(t[2] * R[1][1] - t[1] * R[2][1]) > ra + rb) return 0;
-    // Test axis L = A0 x B2
-    ra = a.e[1] * AbsR[2][2] + a.e[2] * AbsR[1][2];
-    rb = b.e[0] * AbsR[0][1] + b.e[1] * AbsR[0][0];
-    if (Abs(t[2] * R[1][2] - t[1] * R[2][2]) > ra + rb) return 0;
-    // Test axis L = A1 x B0
-    ra = a.e[0] * AbsR[2][0] + a.e[2] * AbsR[0][0];
-    rb = b.e[1] * AbsR[1][2] + b.e[2] * AbsR[1][1];
-    if (Abs(t[0] * R[2][0] - t[2] * R[0][0]) > ra + rb) return 0;
-    // Test axis L = A1 x B1
-    ra = a.e[0] * AbsR[2][1] + a.e[2] * AbsR[0][1];
-    rb = b.e[0] * AbsR[1][2] + b.e[2] * AbsR[1][0];
-    if (Abs(t[0] * R[2][1] - t[2] * R[0][1]) > ra + rb) return 0;
-    // Test axis L = A1 x B2
-    ra = a.e[0] * AbsR[2][2] + a.e[2] * AbsR[0][2];
-    rb = b.e[0] * AbsR[1][1] + b.e[1] * AbsR[1][0];
-    if (Abs(t[0] * R[2][2] - t[2] * R[0][2]) > ra + rb) return 0;
-    // Test axis L = A2 x B0
-    ra = a.e[0] * AbsR[1][0] + a.e[1] * AbsR[0][0];
-    rb = b.e[1] * AbsR[2][2] + b.e[2] * AbsR[2][1];
-    if (Abs(t[1] * R[0][0] - t[0] * R[1][0]) > ra + rb) return 0;
-    // Test axis L = A2 x B1
-    ra = a.e[0] * AbsR[1][1] + a.e[1] * AbsR[0][1];
-    rb = b.e[0] * AbsR[2][2] + b.e[2] * AbsR[2][0];
-    if (Abs(t[1] * R[0][1] - t[0] * R[1][1]) > ra + rb) return 0;
-    // Test axis L = A2 x B2
-    ra = a.e[0] * AbsR[1][2] + a.e[1] * AbsR[0][2];
-    rb = b.e[0] * AbsR[2][1] + b.e[1] * AbsR[2][0];
-    if (Abs(t[1] * R[0][2] - t[0] * R[1][2]) > ra + rb) return 0;
-    // Since no separating axis is found, the OBBs must be intersecting
-    return 1;
+CollisionResult AABB::isColliding(const Shape& other) const {
+    return other.isColliding(*this);
 }
-*/
+
+CollisionResult AABB::isColliding(const AABB& other) const {
+    CollisionResult result;
+    if (std::abs(other.center.x - this->center.x) > (other.r[0] + this->r[0])) { 
+        return {false, {}};
+    }
+    if (std::abs(other.center.y - this->center.y) > (other.r[1] + this->r[1])) {
+        return {false, {}};
+    }
+    if (std::abs(other.center.z - this->center.z) > (other.r[2] + this->r[2])) {
+        return {false, {}};
+    }
+    return {true, {}};
+}
+
+CollisionResult AABB::isColliding(const Plane& plane) const {
+    float rProj = (std::abs(plane.normal.x) * this->r[0] + std::abs(plane.normal.y) * this->r[1]
+                   + std::abs(plane.normal.z) * this->r[2]);
+    float distance = glm::dot(plane.normal, this->center) - plane.offset;
+    bool result = std::abs(distance) <= rProj;
+
+    return {result, {}};
+}

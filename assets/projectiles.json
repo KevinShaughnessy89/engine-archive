@@ -5,6 +5,6 @@
 	    "staticFlag": 0,
 	    "position": [0.0, 0.0, 0.0],
 	    "inverseMass": 1.0,
-	    "force": 10.0
+	    "force": 100.0
 	}
 ]

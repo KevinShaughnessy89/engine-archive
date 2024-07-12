@@ -21,6 +21,7 @@
 #include <rapidjson/document.h>
 #include <algorithm>
 #include <numeric>
+#include <limits>
 #include <cstddef>
 #include <unordered_set>
 #include <functional>
@@ -38,12 +39,19 @@
 #include <memory>
 #include <map>
 #include <limits>
+#include <stdexcept>
 #include <Eigen/Dense>
 
-//Screen Constants
-const int SCREEN_WIDTH = 640;
-const int SCREEN_HEIGHT = 480;
-const int SCREEN_FPS = 60;
+enum class AssetType {
+    Mesh,
+    LightSource,
+    GroundPlane
+};
 
+struct PhysicsProperties {
+        glm::mat3 inertiaTensor;
+        glm::mat3 principleAxes;
+        glm::vec3 centroid;
+};
 
 #endif

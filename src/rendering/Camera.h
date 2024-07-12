@@ -55,7 +55,6 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         bool firstMouse;
         
         void setDirection(float x, float y, float z);
-        glm::vec3 getCameraForward() { return cameraForward; }
         glm::vec3 getPosition() { return cameraPOS; }
         glm::vec3 getcameraTarget() { return cameraTarget; }
         void setCameraFront(float x, float y, float z);
@@ -76,9 +75,8 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
 
         void DEBUGVARIABLES_CAMERA();
 
-        glm::mat4 getViewMatrix() {
-            return viewMatrix;
-        }
+        glm::mat4 getViewMatrix();
+        glm::vec3 getCameraForward();
 
         glm::vec3 getCameraPOS() {
             return cameraPOS;

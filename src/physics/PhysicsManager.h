@@ -3,10 +3,9 @@
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
         
-class Object;
+class PhysicsObject;
 class ShaderProgram;
 class Camera;
-class ObjectContact;
 #include "ObjectForceRegistry.h"
 #include "GravityForceGenerator.h"
 #include "ProjectileForceGenerator.hpp"
@@ -18,15 +17,15 @@ class PhysicsManager{
         GravityForceGenerator Gravity;
 
         PhysicsManager() {}
-        std::vector<Object> ObjectRegistry;
+        std::vector<PhysicsObject*> ObjectRegistry;
         ObjectForceRegistry ObjectForceRegistry;
         void printObjectLibrary();
         void applyGravity();
-        void applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, Object* object);
+        void applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, PhysicsObject* physicsObject);
         void drawObjects(ShaderProgram* shader);
-        void verifyMaterialUniform(ShaderProgram* shader);
-        void applyForceOnObject( Object &obj, ObjectForceGenerator &fg);
-        void addObject(Object obj);
+        glm::mat3 calculateInverseTranspose(glm::mat4 modelMatrix);
+        void applyForceOnObject( DynamicObject* dynamicObject, ObjectForceGenerator* fg);
+        void addObject(PhysicsObject* obj);
         void runPhysics(float duration);
         void integrateGlobal(float duration);
 

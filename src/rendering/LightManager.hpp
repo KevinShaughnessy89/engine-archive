@@ -3,7 +3,7 @@
 #include "IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
 class ShaderProgram;
-class Object;
+class PhysicsObject;
 
 class LightManager {
 
@@ -17,12 +17,12 @@ class LightManager {
         static int numSpotLights;
         void printUBOShaderData();
         void PrintRegistries();
-        std::vector<LightSource> LightSourceRegistry;
+        std::vector<LightSource*> LightSourceRegistry;
         std::vector<DirectionalLight> DirectionalStructRegistry;
         std::vector<PointLight> PointStructRegistry;
         std::vector<SpotLight> SpotStructRegistry;
         void Draw(ShaderProgram* shader);
-        void addLightSource(LightSource light);
+        void addLightSource(LightSource* light);
         void initUBOs();
         void updateUBOs();
 

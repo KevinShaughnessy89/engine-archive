@@ -1,0 +1,12 @@
+[
+    {
+        "UID": "terrain",
+        "boundingVolume": "plane",
+        "type": "GroundPlane",
+        "texturePath": "/home/kevinshaughnessy89/Downloads/gravel_road_4k.blend/textures/gravel_road_diff_4k.jpg",
+        "size": 1000,
+        "xOffset": -250.0,
+        "yOffset": -20.0,
+        "zOffset": 0.0
+    }
+]

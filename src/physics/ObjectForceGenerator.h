@@ -2,12 +2,12 @@
 #define _OBJECTFORCEGENERATOR
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/Object.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 
 class ObjectForceGenerator {
     public:
         ObjectForceGenerator() {}
-        virtual void updateForce( Object* object, float duration) = 0;
+        virtual void updateForce( DynamicObject* object, float duration) = 0;
 };
 
 #endif

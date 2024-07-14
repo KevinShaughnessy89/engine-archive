@@ -41,6 +41,7 @@
 #include <limits>
 #include <stdexcept>
 #include <Eigen/Dense>
+#include <glm/gtc/epsilon.hpp>
 
 enum class AssetType {
     Mesh,

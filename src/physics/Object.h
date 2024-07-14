@@ -4,7 +4,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 class Model;
 class ShaderProgram;
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
 
 class Object {
 

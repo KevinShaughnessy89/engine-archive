@@ -40,4 +40,14 @@ public:
     glm::vec3 calculateIntersectionNormal(DynamicObject& obj, glm::vec3 worldPoint) override;
 };
 
+template<>
+class PhysicsPropertiesCalculator<ConvexHull> : public PhysicsPropertiesCalculatorBase {
+    private:
+        ConvexHull* bv;
+    public:AABB
+        PhysicsPropertiesCalculator(ConvexHull* boundingVolume) : bv(boundingVolume) {}
+        PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
+        glm::vec3 calculateIntersectionNormal(DynamicObject& obj, glm::vec3 worldPoint) override;
+}
+
 #endif

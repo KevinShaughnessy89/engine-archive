@@ -1,105 +1,162 @@
 #include "ObjectContact.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/StaticObject.h"
 
-void ObjectContact::resolve(float duration) {
-    resolveVelocity(duration);
-    //resolveInterpenetration(duration);
+void addContactPoint(ContactManifold& manifold, const glm::vec3& position, const glm::vec3& normal, float penetrationDepth) {
+    ContactPoint* contact = new ContactPoint;
+    contact->position = position;
+    contact->normal = normal;
+    contact->penetrationDepth = penetrationDepth;
+    manifold.contacts.push_back(contact);
 }
 
-float ObjectContact::calculateSeperatingVelocity() const {
-    glm::vec3 relativeVelocity = ContactObject[0]->velocity;
-    if (ContactObject[1]) relativeVelocity -= ContactObject[1]->velocity;
-    return glm::dot(relativeVelocity, contactNormal);
-}
-
-bool ObjectContact::calculatePenetrationDepth(float& depth, int& axis) {
-    if (!ContactObject[1]) return false;
-    float minLength = 1000.0f; // Assuming a large enough initial value
-    int carryAxis = 0;   
-
-    for (int i = 0; i < 3; i++) {
-        // Convert local min/max to world space
-        float min1 = ContactObject[0]->min[i] + ContactObject[0]->workingAABB.center[i];
-        float max1 = ContactObject[0]->workingAABB.max[i] + ContactObject[0]->workingAABB.center[i];
-        float min2 = ContactObject[1]->workingAABB.min[i] + ContactObject[1]->workingAABB.center[i];
-        float max2 = ContactObject[1]->workingAABB.max[i] + ContactObject[1]->workingAABB.center[i];
-        // Calculate overlap along the i-th axis
-        float overlap = std::min(max1, max2) - std::max(min1, min2);
-
-        if (overlap < 0.0f) {
-            // No intersection along this axis, so the AABBs are not intersecting at all
-            return false;
-        }
-
-        // Find the minimum penetration depth
-        if (overlap < minLength) {
-            minLength = overlap;
-            carryAxis = i;
+void resolveCollision(DynamicObject* bodyA, DynamicObject* bodyB, ContactManifold& manifold) {
+    const float epsilon = 0.01f; // Coefficient of restitution
+    const float frictionCoeff = 0.3f; // Coefficient of friction
+    for (const auto& contact : manifold.contacts) {
+        glm::vec3 ra = contact->position - bodyA->position;
+        glm::vec3 rb = contact->position - bodyB->position;
+        // linear and angular components
+        glm::vec3 relativeVelocity = bodyB->getVelocityAtPoint(contact->position) -
+            bodyA->getVelocityAtPoint(contact->position);
+        float normalVelocity = glm::dot(relativeVelocity, contact->normal);
+        // Skip if objects are separating
+        if (normalVelocity > 0)
+            continue;
+        //(r × n) · (I^-1 * (r × n)) https://physics.stackexchange.com/questions/350658/calculate-force-between-rotating-objects
+        // lever arm
+        float raCrossN = glm::length(glm::cross(ra, contact->normal));
+        float rbCrossN = glm::length(glm::cross(rb, contact->normal));
+        /*This term is analogous to a component of the moment of inertia. Recall that for a point mass,
+        the moment of inertia is mr^2, where r is the distance from the axis of rotation.*/
+        // effective mass of the system accounting for rotational inertia (scaling factor for change in velocity)
+        float deltaVelocityPerImpulse = bodyA->inverseMass + bodyB->inverseMass + // linear component
+            raCrossN * raCrossN * bodyA->inverseInertiaTensorWorld[0][0] + // rotational component for contact point 1
+            rbCrossN * rbCrossN * bodyB->inverseInertiaTensorWorld[0][0]; // contact point 2
+        // Calculate impulse scalar J = (1 + epsilon) * effective mass * relative velocity
+        float j = -(1.0f + epsilon) * normalVelocity;
+        j /= deltaVelocityPerImpulse;
+        // Apply impulse dv = (J / mass) * normal (these are equations of motion)
+        glm::vec3 impulse = j * contact->normal;
+        bodyA->velocity -= bodyA->inverseMass * impulse;
+        bodyB->velocity += bodyB->inverseMass * impulse;
+        // dw = I^-1 * (ra cross Jn)
+        bodyA->angularVelocity -= bodyA->inverseInertiaTensorWorld * glm::cross(ra, impulse);
+        bodyB->angularVelocity += bodyB->inverseInertiaTensorWorld * glm::cross(rb, impulse);
+        // Friction impulse
+        glm::vec3 tangent = glm::cross(glm::cross(contact->normal, relativeVelocity), contact->normal);
+        if (glm::length2(tangent) > 0.0001f) {
+            tangent = glm::normalize(tangent);
+            float jt = -glm::dot(relativeVelocity, tangent);
+            jt /= deltaVelocityPerImpulse;
+            // Clamp friction impulse
+            glm::vec3 frictionImpulse;
+            if (std::abs(jt) < j * frictionCoeff)
+                frictionImpulse = jt * tangent;
+            else
+                frictionImpulse = -j * frictionCoeff * tangent;
+            bodyA->velocity -= bodyA->inverseMass * frictionImpulse;
+            bodyB->velocity += bodyB->inverseMass * frictionImpulse;
+            bodyA->angularVelocity -= bodyA->inverseInertiaTensorWorld * glm::cross(ra, frictionImpulse);
+            bodyB->angularVelocity += bodyB->inverseInertiaTensorWorld * glm::cross(rb, frictionImpulse);
         }
     }
-    depth = minLength;
-    axis = carryAxis;
-    return true;
+    // Position correction to prevent sinking
+    const float percent = 0.2f; // usually 20% to 80%
+    const float slop = 0.01f; // usually 0.01 to 0.1
+    glm::vec3 correction = std::max(manifold.contacts[0]->penetrationDepth - slop, 0.0f) /
+        (bodyA->inverseMass + bodyB->inverseMass) * percent * manifold.contacts[0]->normal;
+    bodyA->position -= bodyA->inverseMass * correction;
+    bodyB->position += bodyB->inverseMass * correction;
 }
 
-void ObjectContact::resolveVelocity(float duration) {
-    float seperatingVelocity = calculateSeperatingVelocity();
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+   
+void resolveCollision(DynamicObject* dynamicObj, const ContactManifold& manifold, const float duration) {
+    const float epsilon = 0.001f; // Coefficient of restitution
+    const float frictionCoeff = 0.3f; // Coefficient of friction
+    const float velocityThreshold = 0.1f;
+    const float impulseScale = 0.8f;
+    const float beta = 0.04f;
+    const float percent = 0.05f; // this needs to be low for the backpack but who knows how it will effect other objects
+    const float slop = 0.01f; // usually 0.01 to 0.1
 
-    if (seperatingVelocity < 0) { // check if anything needs to be done (they are moving closer together)
-        float newSeperatingVelocity = -seperatingVelocity * restitution;
-        float deltaVelocity = newSeperatingVelocity - seperatingVelocity;
-
-        float totalInverseMass = ContactObject[0]->getInverseMass();
-        if (ContactObject[1]) totalInverseMass += ContactObject[1]->getInverseMass();
-
-        if (totalInverseMass <= 0) return;
-
-        float impulse = deltaVelocity / totalInverseMass;
-        glm::vec3 impulsePerInverseMass = contactNormal * impulse;
-        glm::vec3 collisionForce_0 = (impulsePerInverseMass * ContactObject[0]->getInverseMass()) / duration;
-        if (ContactObject[1]) {
-            glm::vec3 collisionForce_1 = (impulsePerInverseMass * ContactObject[1]->getInverseMass()) / duration;
-            glm::vec3 accForce_1 = ContactObject[1]->getForceAcc();
-            accForce_1 = (glm::dot(accForce_1, contactNormal) / glm::length(contactNormal)) * contactNormal;
-            ContactObject[1]->addForce(collisionForce_1);
-            ContactObject[1]->addForce(-accForce_1);
-        }
-        glm::vec3 accForce_0 = ContactObject[0]->getForceAcc();
-        accForce_0 = (glm::dot(accForce_0, contactNormal) / glm::length(contactNormal)) * contactNormal;
-        ContactObject[0]->addForce(collisionForce_0);
-        ContactObject[0]->addForce(accForce_0);
-        }
-}
-
-void ObjectContact::resolveInterpenetration(float duration) {
-
-    float penetrationDepth = 0.0f;
-    int axis = 0;
-    if (calculatePenetrationDepth(penetrationDepth, axis)) {
-        if (penetrationDepth > Config::EPSILON) {
+    for (const auto& contact : manifold.contacts) {
+        // Calculate relative velocity at contact point
+        glm::vec3 r = contact->position - dynamicObj->position;
+        glm::vec3 velocityAtContact = dynamicObj->velocity + glm::cross(dynamicObj->angularVelocity, r);
+        float normalVelocity = glm::dot(velocityAtContact, contact->normal);
+        
+        // Only proceed if objects are moving towards each other
+        if (normalVelocity > 0)
+            continue;
+        
+        // Calculate impulse scalar
+        float rCrossN = glm::length(glm::cross(r, contact->normal));
+        float impulseDenominator = dynamicObj->inverseMass +
+            rCrossN * rCrossN * dynamicObj->inverseInertiaTensorWorld[0][0];
+        // treat as inelastic at low velocities to reduce bounce
+        float j = 0.0f;
+        if (std::abs(normalVelocity) < velocityThreshold) {
+            j =  -normalVelocity / impulseDenominator + (beta / duration) *
+                    std::max(contact->penetrationDepth - slop, 0.0f); // Baumgarte stabilization
+        } else
+            j = -(1.0f + epsilon) * normalVelocity / impulseDenominator + (beta / duration) *
+                    std::max(contact->penetrationDepth - slop, 0.0f); // Baumgarte stabilization
+        
+        // Apply impulse
+        glm::vec3 impulse = j * contact->normal * impulseScale;
+        dynamicObj->velocity += dynamicObj->inverseMass * impulse;
+        dynamicObj->angularVelocity += dynamicObj->inverseInertiaTensorWorld * glm::cross(r, impulse);
+        
+        // // Friction impulse
+        // glm::vec3 tangent = velocityAtContact - (glm::dot(velocityAtContact, contact->normal) * contact->normal);
+        // if (glm::length2(tangent) > 0.0001f && glm::length(velocityAtContact) > 0.0001f) {
+        //     tangent = glm::normalize(tangent);
+        //     float jt = -glm::dot(velocityAtContact, tangent) / impulseDenominator;
             
-            float totalInverseMass = ContactObject[0]->getInverseMass();
-            if (ContactObject[1]) totalInverseMass += ContactObject[1]->getInverseMass();
+        //     // Clamp friction impulse
+        //     glm::vec3 frictionImpulse;
+        //     if (std::abs(jt) < j * frictionCoeff)
+        //         frictionImpulse = jt * tangent;
+        //     else
+        //         frictionImpulse = -j * frictionCoeff * tangent;
+            
+        //     dynamicObj->velocity += dynamicObj->inverseMass * frictionImpulse;
+        //     dynamicObj->angularVelocity += dynamicObj->inverseInertiaTensorWorld * glm::cross(r, frictionImpulse);
+        // }
+    }
+        
+    // Position correction to prevent sinking
+    glm::vec3 linearCorrection(0.0f);
+    glm::vec3 angularCorrection(0.0f);
 
-            if (totalInverseMass <= 0) return;
+    for (const auto& contact : manifold.contacts) {
+        float depth = std::max(contact->penetrationDepth - slop, 0.0f);
+        glm::vec3 r = contact->position - dynamicObj->position;
+        
+        // Calculate linear and angular corrections
+        glm::vec3 correction = depth * contact->normal;
+        linearCorrection += correction;
+        angularCorrection += glm::cross(r, correction);
+    }
 
-            float movePerInvMass = (penetrationDepth) / totalInverseMass;
-            float movement_1;
-            float movement_0 =  movePerInvMass * ContactObject[0]->getInverseMass();
-            if (ContactObject[1]) movement_1 = movePerInvMass * -ContactObject[1]->getInverseMass();
+    if (!manifold.contacts.empty()) {
+        float numContacts = float(manifold.contacts.size());
+        linearCorrection /= numContacts;
+        angularCorrection /= numContacts;
+        
+        float maxCorrection = 0.2f; // Adjust as needed
+        linearCorrection = glm::clamp(linearCorrection, -maxCorrection, maxCorrection);
 
-            glm::vec3 currentPosition1 = ContactObject[0]->getPosition();
-            float currentPosition_axis1 = currentPosition1[axis];
-            glm::vec3 currentPosition2 = ContactObject[1]->getPosition();
-            float currentPosition_axis2 = currentPosition2[axis];
-
-            movement_0 += currentPosition_axis1;
-            movement_1 += currentPosition_axis2;
-
-            if (ContactObject[0]->staticFlag != 1) ContactObject[0]->setPositionXYZ(axis, movement_0);
-            if (ContactObject[1]->staticFlag != 1) ContactObject[1]->setPositionXYZ(axis, movement_1);
+        // Apply linear correction
+        if (dynamicObj->inverseMass > 0) {
+            dynamicObj->translate(percent * linearCorrection);
         }
-        else {
-            return;
-        }
-   }
+        
+        // Apply angular correction
+        glm::vec3 angularMove = dynamicObj->inverseInertiaTensorWorld * angularCorrection;
+        dynamicObj->rotate(angularMove);
+    }
 }

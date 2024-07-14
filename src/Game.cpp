@@ -55,17 +55,15 @@ bool Game::initGL(int argc, char **argv) {
     glfwSetCursorPosCallback(window, InputHandler::mouseCursor_callback_);
     glfwSetMouseButtonCallback(window, InputHandler::mouseButton_callback_);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
-    m_EnvironmentManager.initGroundPlane();
     return true;
 }
 
 void Game::update(float deltaTime) {
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    m_CollisionManager.ProcessCollisions(deltaTime); // maybe run before integration
     m_PhysicsManager.runPhysics(deltaTime); 
     m_ProjectileManager.integrateGlobal(deltaTime);
-    m_CollisionManager.ProcessCollisions(deltaTime);
     m_KeyHandler.processContinousInput(deltaTime);
     m_ProjectileManager.setLastFrameTime(deltaTime);
 }

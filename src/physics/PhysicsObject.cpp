@@ -1,6 +1,7 @@
 #include "PhysicsObject.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 
 PhysicsObject::PhysicsObject() {
     UID = "null";
@@ -9,6 +10,7 @@ PhysicsObject::PhysicsObject() {
     translationMatrix = glm::mat4(1.0f);
     rotationMatrix = glm::mat3(1.0f);
     modelMatrix = glm::mat4(1.0f);
+    boundingVolume = nullptr;
     Shape::Type volumeType;
     objectModel = nullptr;
     principleAxes = glm::mat3(1.0f);
@@ -17,7 +19,19 @@ PhysicsObject::PhysicsObject() {
     friction = 1.0f;
     isActive = false;
 }
-
+/*(const glm::vec3& position, const glm::vec3& normal) { // set up orientated plane
+    glm::vec3 tangent1 = glm::normalize(glm::cross(normal, glm::vec3(0.0f, 0.0f, 1.0f)));
+    if (glm::length(tangent1) < 0.001f) {
+        tangent1 = glm::normalize(glm::cross(normal, glm::vec3(0.0f, 1.0f, 0.0f)));
+    }
+    glm::vec3 tangent2 = glm::normalize(glm::cross(normal, tangent1));
+    
+    setBoundingVolume(new Plane(
+        position,
+        position + tangent1,
+        position + tangent2
+    ));
+}*/
 PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, Shape::Type bv)
 : PhysicsObject() {
     this->UID = UID;
@@ -28,21 +42,28 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string mo
         objectModel = new Model(modelFilePath);
         switch (bv) {
             case Shape::Type::AABB:
-                this->boundingVolume = new AABB(*this);
+                setBoundingVolume(new AABB(*this));
                 this->volumeType = Shape::Type::AABB;
                 break;
+            case Shape::Type::Plane:
+                setBoundingVolume(new Plane(
+                        glm::vec3(position.x, 0.0f, position.z),          // Point on the plane
+                        glm::vec3(position.x + 1.0f, 0.0f, position.z),   // Another point on the X-axis
+                        glm::vec3(position.x, 0.0f, position.z + 1.0f)    // A third point towards the Z-axis
+                    ));
+                this->volumeType = Shape::Type::Plane;
        }
-    boundingVolume->update(*this);
     setInitialPosition(position); // set to initial position
     updateModelMatrix();
+    boundingVolume->update(*this); // update after model matrix is properly initialized
     }
-
 }
 
 void PhysicsObject::translate(glm::vec3 translation) {
     this->position += translation;
+    centroid += translation;
     this->translationMatrix = glm::translate(this->translationMatrix, translation);
-    centroid = glm::vec3(this->translationMatrix * glm::vec4(centroid, 1.0f));
+    std::cout << "centroid after translation: " << glm::to_string(centroid) << std::endl;
 }
 
 void PhysicsObject::rotate(glm::vec3 rotationAngle) {

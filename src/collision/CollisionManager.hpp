@@ -18,8 +18,8 @@ class CollisionManager {
         m_EnvironmentManager(extEnvironmentManager) {}
         void ProcessCollisions(float duration);
         void checkProjectileCollisions();
-        void checkObjectCollisions(float duration);
-        void checkEnvironmentCollision(float duration);
+        void checkDynamicObjectCollisions(float duration);
+        void checkDynamicStaticObjectCollisions(float duration);
         void checkCameraCollisions();
     private:
         Camera& m_CameraManager;

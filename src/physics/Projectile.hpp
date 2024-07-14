@@ -20,11 +20,6 @@ class Projectile : public PhysicsObject {
         void setMotion(glm::vec3 origin, glm::vec3 direction);
         void integrate(float duration) override;
         glm::vec3 getPosition();
-
-        bool operator==(const Projectile& other) const {
-            return this->bulletID == other.bulletID;
-        }
-        
 };
 
 #endif

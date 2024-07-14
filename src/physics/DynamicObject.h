@@ -26,10 +26,11 @@ class DynamicObject : public PhysicsObject {
         glm::vec3 forceAcc;
         glm::vec3 localTorqueAcc;
         glm::vec3 worldTorqueAcc;
-        void setBoundingVolume();
+        void setPropertiesCalcBV();
         PhysicsProperties getBaseProperties();
         void drawAxes();
         void updateIitw();
+        glm::vec3 getVelocityAtPoint(const glm::vec3& point) const;
         void addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce);
         glm::vec3 getIntersectionNormal(glm::vec3 worldPoint);
         glm::vec3 localToWorldPoint(glm::vec3 localPoint);

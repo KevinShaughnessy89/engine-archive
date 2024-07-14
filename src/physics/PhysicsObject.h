@@ -12,6 +12,7 @@ class PhysicsObject {
         PhysicsObject();
         PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, Shape::Type boundingVolume);
         Shape::Type volumeType;
+        Model* objectModel;
         std::string UID;
         glm::vec3 position;
         glm::vec3 angularPosition;
@@ -23,9 +24,16 @@ class PhysicsObject {
         float restitution;
         float friction;
         bool isActive;
-        Model* objectModel;
         Shape* boundingVolume;
+        
+        void setBoundingVolume(Shape* shape) {
+            boundingVolume = shape;
+        }
+        Shape* getBoundingVolume() const {
+            return boundingVolume;
+        }
 
+        
         void translate(glm::vec3 translation);
         void rotate(glm::vec3 rotationAngle);
         void setInitialPosition(glm::vec3 position);
@@ -33,7 +41,7 @@ class PhysicsObject {
         void updateModelMatrix();
         void createRotationMatrix(const glm::mat3& principleAxes);
         virtual void integrate(float duration) = 0;
-
+        
         enum class Type {
             DynamicObject,
             StaticObject,

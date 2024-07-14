@@ -2,13 +2,13 @@
 #define _WORLD
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-        
-class PhysicsObject;
-class ShaderProgram;
-class Camera;
 #include "ObjectForceRegistry.h"
 #include "GravityForceGenerator.h"
 #include "ProjectileForceGenerator.hpp"
+class PhysicsObject;
+class ShaderProgram;
+class Camera;
+class StaticObject;
 
 class PhysicsManager{ 
 
@@ -17,15 +17,17 @@ class PhysicsManager{
         GravityForceGenerator Gravity;
 
         PhysicsManager() {}
-        std::vector<PhysicsObject*> ObjectRegistry;
+        std::vector<StaticObject*> StaticObjectRegistry;
+        std::vector<DynamicObject*> DynamicObjectRegistry;
         ObjectForceRegistry ObjectForceRegistry;
         void printObjectLibrary();
         void applyGravity();
-        void applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, PhysicsObject* physicsObject);
+        void applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, DynamicObject* object);
         void drawObjects(ShaderProgram* shader);
         glm::mat3 calculateInverseTranspose(glm::mat4 modelMatrix);
         void applyForceOnObject( DynamicObject* dynamicObject, ObjectForceGenerator* fg);
-        void addObject(PhysicsObject* obj);
+        void addDynamicObject(DynamicObject* obj);
+        void addStaticObject(StaticObject* obj);
         void runPhysics(float duration);
         void integrateGlobal(float duration);
 

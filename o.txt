@@ -1,3 +1,0 @@
-parseEnvironmentFromJSON
-environment asset created with UID terrain
-4.2 (Core Profile) Mesa 24.0.5-1ubuntu1

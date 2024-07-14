@@ -1,5 +1,5 @@
 #include "DynamicObject.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
 #include "PhysicsPropertiesCalculator.h"
 
 void DynamicObject::initFieldsDefault() {
@@ -27,13 +27,14 @@ DynamicObject::DynamicObject() : PhysicsObject() {
 DynamicObject::DynamicObject(std::string UID, std::string filePath, glm::vec3 position, Shape::Type boundingVolume) 
         : PhysicsObject(UID, position, filePath, boundingVolume) {
     initFieldsDefault();
-    setBoundingVolume();
+    setPropertiesCalcBV();
     PhysicsProperties properties = getBaseProperties();
     this->inertiaTensorLocal = properties.inertiaTensor;
     this->inverseInertiaTensorLocal = getInverseInertiaTensorLocal(this->inertiaTensorLocal);
     this->inverseInertiaTensorWorld = getInverseInertiaTensorWorld(this->inertiaTensorLocal);
     this->principleAxes = properties.principleAxes;
     this->centroid = properties.centroid;
+    std::cout << "initial centroid: " << glm::to_string(this->centroid) << std::endl;
 }
 
 void DynamicObject::updateIitw() {
@@ -56,6 +57,11 @@ glm::vec3 DynamicObject::worldToLocalVector(glm::vec3 worldVector) {
     return glm::transpose(rotationMatrix) * worldVector;
 }
 
+glm::vec3 DynamicObject::getVelocityAtPoint(const glm::vec3& point) const {
+        return this->velocity + glm::cross(this->angularVelocity, point - this->position);
+    }
+
+// if rotation gets wonky I just changed the COM to centroid from position
 void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) {
         glm::vec3 contactNormal = getIntersectionNormal(worldPoint);
         float normalForceMagnitude = glm::dot(glm::normalize(worldForce), contactNormal) * glm::length(worldForce);
@@ -64,10 +70,10 @@ void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) 
         tangentialForce = tangentialForce * 0.30f; // for realism
         forceAcc += normalForce + tangentialForce;
 
-        glm::vec3 point = worldPoint - position;
-        glm::vec3 worldTorque = glm::cross(point, worldForce);
-        localTorqueAcc += worldToLocalVector(worldTorque);
-    }
+        glm::vec3 point = worldPoint - position; // change here
+        glm::vec3 worldTorque = glm::cross(point, worldTorque);
+        worldTorqueAcc += worldTorque;
+}
 
 void DynamicObject::integrate(float duration) {
         if (inverseMass == 0) return;
@@ -76,7 +82,7 @@ void DynamicObject::integrate(float duration) {
         lastFrameAcceleration += forceAcc * inverseMass;
 
         glm::vec3 lastFrameAngularAcceleration = this->angularAccleration;
-        lastFrameAngularAcceleration += inverseInertiaTensorLocal * localTorqueAcc;
+        lastFrameAngularAcceleration += inverseInertiaTensorLocal * worldToLocalVector(worldTorqueAcc);
 
         velocity += lastFrameAcceleration * duration;
         angularVelocity += lastFrameAngularAcceleration * duration;
@@ -91,9 +97,8 @@ void DynamicObject::integrate(float duration) {
         rotate(deltaAngularPosition);
         updateIitw();
         updateModelMatrix();
-
+        printMemberVariables();
         this->boundingVolume->update(*this);
-
         forceAcc = glm::vec3(0.0f);
         worldTorqueAcc = glm::vec3(0.0f);
         localTorqueAcc = glm::vec3(0.0f);
@@ -113,20 +118,20 @@ glm::mat3 DynamicObject::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
     return iitw;
 }
 
+void DynamicObject::setPropertiesCalcBV() {
+    switch (this->volumeType) {
+        case Shape::Type::AABB:
+            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<AABB>(static_cast<AABB*>(boundingVolume));
+            break;
+    }
+}
+
 glm::vec3 DynamicObject::getIntersectionNormal(glm::vec3 worldPoint) {
     return physicsPropertiesCalculator->calculateIntersectionNormal(*this, worldPoint);
 }
 
 PhysicsProperties DynamicObject::getBaseProperties() {
     return physicsPropertiesCalculator->calculateBaseProperties(*this);
-}
-
-void DynamicObject::setBoundingVolume() {
-    switch (this->volumeType) {
-        case Shape::Type::AABB:
-            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<AABB>(static_cast<AABB*>(boundingVolume));
-            break;
-    }
 }
 
 void DynamicObject::printMemberVariables() const {

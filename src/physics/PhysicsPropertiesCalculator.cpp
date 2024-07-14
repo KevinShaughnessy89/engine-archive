@@ -1,6 +1,6 @@
 #include "PhysicsPropertiesCalculator.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
 
 
 template<typename BoundingVolumeType>
@@ -69,12 +69,13 @@ glm::vec3 PhysicsPropertiesCalculator<AABB>::calculateCentroid(DynamicObject& ob
     for (int i = 0; i < 3; i++) {
         centroid[i] = (aabb->max[i] + aabb->min[i]) * 0.5f;
     }
+    std::cout << "calculated centroid: " << glm::to_string(centroid) << std::endl;
     return centroid;
 }
 
 glm::vec3 PhysicsPropertiesCalculator<AABB>::calculateIntersectionNormal(DynamicObject& obj, glm::vec3 worldPoint) {
     AABB* aabb = dynamic_cast<AABB*>(obj.boundingVolume);
-    if (aabb->corners.size() != 8) {
+    if (aabb->currentCorners.size() != 8) {
         return glm::vec3(0.0f);
     }
     const float NORMAL_EPSILON = 0.0001f; // should be a little higher just in case compared to Config::EPSILON
@@ -87,9 +88,9 @@ glm::vec3 PhysicsPropertiesCalculator<AABB>::calculateIntersectionNormal(Dynamic
         {1, 2, 6, 5}  // Right
     };
     for (int i = 0; i < 6; ++i) {
-        glm::vec3 p0 = aabb->corners[faces[i][0]];
-        glm::vec3 p1 = aabb->corners[faces[i][1]];
-        glm::vec3 p2 = aabb->corners[faces[i][2]];
+        glm::vec3 p0 = aabb->currentCorners[faces[i][0]];
+        glm::vec3 p1 = aabb->currentCorners[faces[i][1]];
+        glm::vec3 p2 = aabb->currentCorners[faces[i][2]];
 
         glm::vec3 normal = glm::normalize(glm::cross(p1 - p0, p2 - p0));
         float distance = glm::dot(normal, worldPoint - p0);

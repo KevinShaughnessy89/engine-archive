@@ -41,16 +41,11 @@ void Mesh::setupMesh() {
 
 // render the mesh
 void Mesh::Draw(ShaderProgram &shader, AssetType assetType)  {
-    std::cout << "Number of indices: " << indices.size() << std::endl;
-    std::cout << "Number of textures: " << textures.size() << std::endl;
     if (assetType == AssetType::Mesh)
-        std::cout << "Drawing mesh of type: " << "Mesh" << std::endl;
         shader.setInt("assetType", 0);
     if(assetType == AssetType::GroundPlane)
-        std::cout << "Drawing mesh of type: " << "GroundPlane" << std::endl;
         shader.setInt("assetType", 1);
     if(assetType == AssetType::LightSource)
-        std::cout << "Drawing mesh of type: " << "LightSource" << std::endl;
         shader.setInt("assetType", 0);
     // bind appropriate textures
     unsigned int diffuseNr  = 1;
@@ -81,13 +76,8 @@ void Mesh::Draw(ShaderProgram &shader, AssetType assetType)  {
     
     // draw mesh
     glBindVertexArray(VAO);
-    std::cout << "VAO bound: " << VAO << std::endl;
     glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
-    
-    GLenum error = glGetError();
-    if (error != GL_NO_ERROR) {
-        std::cout << "OpenGL error in Mesh::Draw: " << error << std::endl;
-    }
+
     glBindVertexArray(0);
 
     // always good practice to set everything back to defaults once configured.

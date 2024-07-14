@@ -170,15 +170,16 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
   return lights;
 }
 
+// PhysicsManager should be responsible for lifetime management of these pointers
 void ResourceManager::buildObjects(PhysicsManager& PhysicsManager) {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
         if (i->staticFlag == 0) {
           DynamicObject* object = new DynamicObject(i->UID, i->filePath, i->position, i->boundingVolume);
-          PhysicsManager.addObject(object);
-        } else {
+          PhysicsManager.addDynamicObject(object);
+        } else if (i->staticFlag == 1) {
           StaticObject* object = new StaticObject(i->UID, i->filePath, i->position, i->boundingVolume);
-          PhysicsManager.addObject(object);
-        }
+          PhysicsManager.addStaticObject(object);
+        } else std::cout << "check static flag for object " << i->UID << std::endl;
     }
 }
 
@@ -246,7 +247,7 @@ Shape::Type ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
     if (doc.HasMember("boundingVolume") && doc["boundingVolume"].IsString()) {
         std::string typeStr = doc["boundingVolume"].GetString();
         
-        if (typeStr == "plane") return Shape::Type::Plane;
+        if (typeStr == "Plane") return Shape::Type::Plane;
         if (typeStr == "AABB") return Shape::Type::AABB;
               
         throw std::runtime_error("Invalid shape type: " + typeStr);

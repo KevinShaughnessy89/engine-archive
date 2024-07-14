@@ -114,7 +114,7 @@ void Display::render() {
     m_LightManager.Draw(shader);
     m_PhysicsManager.drawObjects(shader);
     m_ProjectileManager.drawProjectiles(shader);
-    m_EnvironmentManager.draw(shader);
+   // m_EnvironmentManager.draw(shader);
   
     renderCrosshair();
 }

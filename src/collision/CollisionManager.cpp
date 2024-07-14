@@ -1,10 +1,13 @@
 #include "CollisionManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/StaticObject.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
 
 
 // Make bounding shapes child classes from BoundingVolume. Then have a polymorphic checkCollision()
@@ -17,34 +20,47 @@ void CollisionManager::checkCameraCollisions() {
     // }
 }
 
-void CollisionManager::checkObjectCollisions(float duration) {
-    for (auto i = m_PhysicsManager.ObjectRegistry.begin(); i != m_PhysicsManager.ObjectRegistry.end(); i++) {
-        for (auto j = m_PhysicsManager.ObjectRegistry.begin(); j != m_PhysicsManager.ObjectRegistry.end() && i != j; j++) {
-            if ((*i)->boundingVolume->isColliding(*(*j)->boundingVolume)) {
-              //  std::cout << "collision detected: " << i->UID << " hit " << j->UID << std::endl;
-               // ObjectContact contact(&(*i),&(*j));
-               // contact.resolve(duration);
+void CollisionManager::checkDynamicObjectCollisions(float duration) {
+    for (auto objectA : m_PhysicsManager.DynamicObjectRegistry) {
+        for (auto& objectB : m_PhysicsManager.DynamicObjectRegistry) {
+            if (objectA == objectB) continue;
+            if (objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume())) {
+                std::cout << "found dynamic-dynamic with " << objectA->UID << " and " << objectB->UID << std::endl;
+                ContactManifold manifold;
+                manifold.bodyA = objectA;
+                manifold.bodyB = objectB;
+                objectA->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold);
+                resolveCollision(objectA, objectB, manifold);
             }
         }
     }
 }
 
-float tmin = 0.0f;
-glm::vec3 pointIntersection = glm::vec3(0.0f, 0.0f, 0.0f);
+void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
+    for (auto objectA : m_PhysicsManager.StaticObjectRegistry) {
+        for (auto objectB : m_PhysicsManager.DynamicObjectRegistry) {
+            if (objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume())) {
+                std::cout << "found dynamic-static with " << objectA->UID << " and " << objectB->UID << std::endl;
+                ContactManifold manifold;
+                manifold.bodyA = objectB;
+                manifold.bodyB = nullptr;
+                objectA->getBoundingVolume()->populateContactManifold(*objectB->getBoundingVolume(), manifold);
+                resolveCollision(objectB, manifold, duration);
+            }
+        }
+    }
+}
+
 void CollisionManager::checkProjectileCollisions() {
     for (auto i = m_ProjectileManager.ProjectileRegistry.begin(); i != m_ProjectileManager.ProjectileRegistry.end();) {
-    bool collisionDetected = false;
-        for (auto j = m_PhysicsManager.ObjectRegistry.begin(); j != m_PhysicsManager.ObjectRegistry.end(); j++) {
-            if ((*j)->UID == "backpack") {
-                CollisionResult collisionResult = ((*i).m_ray.isColliding(*(*j)->boundingVolume));
-                if (collisionResult && (*j)->assetType == PhysicsObject::Type::DynamicObject) {
-                    std::cout << "HIT" << std::endl;
-                    m_PhysicsManager.applyProjectileForce(collisionResult.intersectionPoint, (*i).m_ray.direction, (*i).force, (*j));
-                    i = m_ProjectileManager.ProjectileRegistry.erase(i);
-                    collisionDetected = true;
-                    break;
-                }
-            }
+        bool collisionDetected = false;
+        for (auto object : m_PhysicsManager.DynamicObjectRegistry) {
+            CollisionResult collisionResult = ((*i).m_ray.intersectRay(*object->getBoundingVolume()));
+            std::cout << "HIT" << std::endl;
+            m_PhysicsManager.applyProjectileForce(collisionResult.intersectionPoint, (*i).m_ray.direction, (*i).force, object);
+            i = m_ProjectileManager.ProjectileRegistry.erase(i);
+            collisionDetected = true;
+            break;
         }
         if (!collisionDetected) {
             i++;
@@ -52,20 +68,9 @@ void CollisionManager::checkProjectileCollisions() {
     }
 }
 
-void CollisionManager::checkEnvironmentCollision(float duration) {
-    // for (auto i = m_EnvironmentManager.EnvironmentRegistry.begin(); i != m_EnvironmentManager.EnvironmentRegistry.end(); i++) {
-    //     for (auto j = m_PhysicsManager.ObjectRegistry.begin(); j != m_PhysicsManager.ObjectRegistry.end(); j++) {
-    //         if ((*j)->boundingVolume->isColliding((*i)->boundingVolume)) {
-    //             //ObjectContact contact(&(*j),&(*i));
-    //            // contact.resolve(duration);
-    //         }
-    //     }
-    // }
-}
-
 void CollisionManager::ProcessCollisions(float duration)  {
     checkProjectileCollisions();
-    checkObjectCollisions(duration);
+    checkDynamicStaticObjectCollisions(duration);
+    checkDynamicObjectCollisions(duration);
     checkCameraCollisions();
-    checkEnvironmentCollision(duration);
 }

@@ -2,7 +2,7 @@
 #define _CAMERA
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyObserver.h"
 #include "/home/kevinshaughnessy89/engine/src/MouseObserver.h"
 

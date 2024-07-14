@@ -1,5 +1,5 @@
 #include "Camera.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/BoundingBox.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
 #include "ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 
@@ -112,7 +112,7 @@ void Camera::Update() {
 }
 
 void Camera::initCameraAABB() {
-    cameraAABB.center = glm::vec3(cameraPOS);
+    cameraAABB.currentCenter = glm::vec3(cameraPOS);
     float rad[3]            = { 1.0f, 1.0f, 1.0f };
     for (int i = 0; i < 3; ++i) {
         cameraAABB.r[i] = rad[i];
@@ -120,7 +120,7 @@ void Camera::initCameraAABB() {
 }
 
 void Camera::updateCameraAABB() {
-	cameraAABB.center = glm::vec3(cameraPOS);
+	cameraAABB.currentCenter = glm::vec3(cameraPOS);
 }
 
 void Camera::moveForward(float deltaTime) {

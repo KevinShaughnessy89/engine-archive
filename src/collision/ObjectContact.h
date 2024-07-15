@@ -9,13 +9,13 @@ class StaticObject;
 struct ContactPoint {
     glm::vec3 position;
     glm::vec3 normal;
-    float penetrationDepth;
     float frictionCoefficient;
 };
 
 struct ContactManifold {
     std::vector<ContactPoint*> contacts; // pointer to start of array
     int numContacts;
+    float penetrationDepth;
     PhysicsObject* bodyA;
     PhysicsObject* bodyB;
 };

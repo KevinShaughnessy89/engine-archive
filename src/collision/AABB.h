@@ -32,6 +32,8 @@ class AABB : public Shape {
         void printData();
         void projectOntoAxis(glm::vec3& axis, float& max, float& min);
         bool containsPoint(glm::vec3 point);
+        glm::vec3 calculateIntersectionNormal(DynamicObject& obj, glm::vec3 worldPoint);
+
 
 };
 

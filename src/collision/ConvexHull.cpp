@@ -213,29 +213,6 @@ bool ConvexHull::isPointInsideFace(const glm::vec3& P, const Face& face) {
     return u > 0 && v > 0 && w > 0;
 }
 
-CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
-    bool hasPositive = false;
-    bool hasNegative = false;
-z
-    for (const auto& point : points) {
-        float distance = glm::dot(plane.normal, point) - plane.distance;
-        
-        if (std::abs(distance) < Config::EPSILON) {
-            return true;
-        }
-        if (distance > 0) {
-            hasPositive = true;
-        } else if (distance < 0) {
-            hasNegative = true;
-        }
-
-        if (hasPositive && hasNegative) {
-            return true;
-        }
-    }
-
-    return false;
-}
 
 void ConvexHull::update(PhysicsObject& obj) {}
 
@@ -243,11 +220,76 @@ CollisionResult ConvexHull::collideWith(const Shape& other) const {
     return other.collidWithConvexHull(*this);
 }
 
-CollisionResult ConvexHull::collideWithAABB(const AABB& aabb) const {}
+CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
+    CollisionResult result;
+    bool hasPositive = false;
+    bool hasNegative = false;
+    float closestDistance = std::numeric_limits<float>::max();
+    const glm::vec3* closestPoint = nullptr;
+
+    for (const auto& point : points) {
+        float distance = glm::dot(plane.normal, point) - plane.distance;
+        if (std::abs(distance) < Config::EPSILON) {
+            result.collided = true;
+            result.intersectionPoint = point;
+            result.normal = plane.normal
+            return result;
+        }
+        if (distance > 0) {
+            hasPositive = true;
+        } else if (distance < 0) {
+            hasNegative = true;
+        }
+        // Keep track of the closest point to the plane
+        if (std::abs(distance) < std::abs(closestDistance)) {
+            closestDistance = distance;
+            closestPoint = &point;
+        }
+        if (hasPositive && hasNegative) {
+            // Hull intersects the plane
+            result.collided = true;
+            result.intersectionPoint = *closestPoint - plane.normal * closestDistance;
+            result.normal = plane.normal;
+            break;
+        }
+    }
+    return result;
+}
+
+CollisionResult ConvexHull::collideWithAABB(const AABB& aabb) const {
+    CollisionResult result;
+
+    for (const auto& point : points) {
+        if (aabb.containsPoint(point)) {
+            result.collided = true;
+            result.intersectionPoint = point;
+            result.normal = aabb.calculateIntersectionNormal(point);
+            return result;
+        }
+    }
+}
 
 void ConvexHull::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const {
     return ther.populateContactManifoldWithConvexHull(*this);
 }
+
+void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
+    for (const auto& face : m_faces) {
+        // might need to negate the dot product here
+        if (std::abs(glm::dot(result.normal, face.normal)) > 0.707f) { // exclude faces that are more than 45 degrees away from parallel with contact normal
+            for (int i = 0; i < 3; i++) {
+                float distance = glm::dot(plane.normal, face.vertexIndices[i]) - plane.offset;
+                if (distance < Config::EPSILON && distance > -Config::EPSILON) {
+                    manifold.addContactPoint(manifold, points[face.vertexIndices[i]], plane.normal, 0.0f);
+                }
+                if (distance < Config::EPSILON) {
+                    manifold.addContactPoint(manifold, points[face.vertexIndices[i]], plane.normal, -distance); // this should make penetrationDepth positive
+                }
+            }
+        }
+    }
+}
+
 
 void ConvexHull::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const {
     std::vector<glm::vec3> contactPoints;
@@ -284,47 +326,20 @@ void ConvexHull::populateContactManifoldWithAABB(const AABB& aabb, ContactManifo
     }
 }
 
-void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
-    std::vector<Face> possibleFaces;
-    std::vector<glm::vec3> confirmedPoints;
-    std::vector<glm::vec3> conf
-    for (const auto& face : faces) {
-        if (glm::cross(face.normal, plane.normal) /glm::dot(face.normal, plane.normal) > 0.0f && 
-            glm::cross(face.normal, plane.normal) /glm::dot(face.normal, plane.normal) < 20.0f) {
-            for (int i = 0; i < 3; i++) {
-            possibleFaces.push_back[face.vertexIndices[i]]
-            }
-        }
-    }
-    for (const auto& face : possibleFaces) {
-        for (int i = 0; i < 3; i++) {
-            if (plane.isPointOnPlane(points[face.vertexIndices[i]])) {
-                float penetrationDepth = glm::dot(plane.normal, points[face.vertexIndices[i]]) - plan.offset;
-                 addContactPoint(manifold, points[face.vertexIndices[i]], face.normal, penetrationDepth);
-            }
-        }
-    }
-}
-
 CollisionResult ConvexHull::collideWithAABB(const AABB& aabb) {
     CollisionResult result;
-    float smallestPenetration = std::numeric_limits<float>::max();
-    float penetrationDepth = 0.0f;
-
+// vertex detection
     // SAT theorem one - if there is an axis perpendicular to a face of either polyhedra where there is seperation:
     for (const auto& face : faces) {
-        penetrationDepth = getPenetrationDepth(face.normal, aabb);
-        if (penetrationDepth <= 0) {
-            return result;
+        for (int i = 0; i < 3; i++) {
+            if (isPointInsideFace(face, face.vertexIndices[i])) {
+                result.collided = true;
+                result.normal = face.normal;
+            }
         }
-        if (penetrationDepth < smallestPenetration) {
-            smallestPenetration = penetrationDepth;
-            result.intersectionPoint = face.vertexIndices[0]; // fix this
-            result.normal = face.normal;
-            result.collided = true;
-        }
-    }
-
+    } 
+ 
+        // face  detection
     std::vector<glm::vec3> aabbEdges = {
         aabb.currentCorners[1] - aabb.currentCorners[0],
         aabb.currentCorners[3] - aabb.currentCorners[0],
@@ -370,7 +385,7 @@ CollisionResult ConvexHull::collideWithAABB(const AABB& aabb) {
 }
 
 void ConvexHull::projectOntoAxis(const glm::vec3& axis, float& min, float& max) const {
-    min = max = glm::dot(points[0], axis);
+    min = max = 0.0f;
     for (size_t i = 1; i < points.size(); ++i) {
         float projection = glm::dot(points[i], axis);
         min = std::min(min, projection);

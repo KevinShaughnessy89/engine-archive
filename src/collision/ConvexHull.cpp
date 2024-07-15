@@ -10,6 +10,8 @@ ConvexHull::ConvexHull(PhysicsObject& obj) {
     }
     std::sort(points.begin(), points.end());
     points.erase(std::unique(points.begin(), points.end()), points.end());
+
+    calculateCenter(obj);
 }
 
 
@@ -21,14 +23,14 @@ int ConvexHull::findInitialPoint() const {
     int lowestIndex = 0;
     float lowestZ = points[0];
 
-    for (auto point : points) {
-        if (point.z < lowestZ) {
+    for (int i = 0; i < points.size(); i++;) {
+        if (point[i].z < lowestZ) {
             lowestZ = point[i].z;
             lowestIndex = i;
         }
-        else if (points[i].z == lowestZ) {
-            if (points[i].x < points[lowestIndex].x || points[i].x == points[lowestIndex].x
-                && points[i].y < points[lowestIndex].y || points[i].y == points[lowestIndex].y) {
+        else if (point[i].z == lowestZ) {
+            if (point[i].x < points[lowestIndex].x || point[i].x == points[lowestIndex].x
+                && point[i].y < point[lowestIndex].y || point[i].y == point[lowestIndex].y) {
                     lowestIndex = i;
             }
         }
@@ -37,6 +39,7 @@ int ConvexHull::findInitialPoint() const {
     return lowestIndex;
 }
 
+// use squared values for effeciency (highly optimized operation?)
 int ConvexHull::findSecondPoint(int firstPoint) {
     int secondPoint = (firstPoint + 1) % points.size();
     float maxDistanceSquared = 0.0f;
@@ -54,24 +57,26 @@ int ConvexHull::findSecondPoint(int firstPoint) {
     return secondPoint;
 }
 
-int ConvexHull::findThirdPoint(int firstPoint, int secondPoint) {
-    int thirdPoint = -1;
-    float maxArea = 0.0f;
+int ConvexHull::findMostDistantPoint(int a, int b) const {
+    int maxDistancePoint = -1;
+    float maxAngle = 0.0f;
+    glm::vec3 edge = points[b] - points[a];
 
     for (int i = 0; i < points.size(); i++) {
-        if (i != firstPoint && i != secondPoint) {
-            float area = glm::length(glm::cross(points[secondPoint - points[firstPoint], points[i] - points[firstPoint]]));
-            if (area > maxArea) {
-                maxArea = area;
-                thirdPoint = i;
+        if (i != a && i != b) {
+            glm::vec3 toPoint = points[i] - points[a];
+            float angle = glm::angle(edge, toPoint);
+            if (angle > maxAngle) {
+                maxDistancePoint = i;
+                maxAngle = angle;
             }
         }
     }
 
-    return thirdPoint;
+    return maxDistancePoint;
 }
 
-void ConvexHull::addEdgesToset(std::set<std::pair<int, int>>& edges, const Face& face) {
+void ConvexHull::addEdgesToset(const Face& face) {
     for (int i = 0; i < 3; i++) {
         int a = face.vertexIndices[i];
         int b = face.vertexIndices[(i + 1 ) % 3];
@@ -93,36 +98,16 @@ glm::vec3 ConvexHull::calculateNormal(int a, int b, int c) const {
     return glm::normalize(normal);
 }
 
-int ConvexHull::findMostDistantPoint(int a, int b)  {
-    int maxDistancePoint = -1;
-    float maxAngle = 0.0f;
-    glm::vec3 edge = points[b] - points[a];
-
-    for (int i = 0; i < points.size(); i++) {
-        if (i != a && i != b) {
-            glm::vec3 toPoint = points[i] - points[a];
-            float angle = glm::angle(edge, toPoint);
-            if (angle > maxAngle) {
-                maxDistancePoint = i;
-                maxAngle = angle;
-            }
-        }
-    }
-
-    return maxDistancePoint;
-}
-
 void ConvexHull::generate() {
 
     int firstPoint = findInitialPoint();
     int secondPoint = findSecondPoint(firstPoint);
-    int thirdPoint = findThirdPoint(firstPoint, secondPoint);
+    int thirdPoint = findMostDistantPoint(firstPoint, secondPoint);
 
     Face initialFace = createFace(firstPoint, secondPoint, thirdPoint);
     m_faces.push_back(initialFace);
 
-    std::set<std::pair<int,int>> edges;
-    addEdgesToset(edges, initialFace);
+    addEdgesToset(initialFace);
 
     
 
@@ -138,8 +123,8 @@ void ConvexHull::generate() {
             }
         }
 
-        if (tempThird = -1) continue;
-
+        if (tempThird == -1) continue;
+        // the intent is just to create a plane that contains both points to then find the most distant point
         Face tempFace = createFace(edge.first, edge.second, tempThird);
         glm::vec3 normal = calculateNormal(edge.first, edge.second, tempThird);
 
@@ -149,7 +134,7 @@ void ConvexHull::generate() {
         if (newPoint != -1 && newPoint != edge.first && newPoint != edge.second) {
             Face newFace = createFace(edge.first, edge.second, newPoint);
             m_faces.push_back(newFace);
-            addEdgesToset(edges, newFace);
+            addEdgesToset(newFace);
         }
 
     }
@@ -161,7 +146,12 @@ void ConvexHull::intersectRay(const Ray& ray) {
     float nearestDistance = std::numeric_limits<float>::max();
 
     for (const& auto face : m_faces) {
-        glm::vec3 = face.normal;
+        // plane equation dot(normal, X) + d = 0 -> X is point on plane
+        // d = -dot(normal, face.vertexIndices[0])
+        // X(t) = ray.origin + t * ray.direction
+        // dot(normal, (ray.origin + t * ray.direction)) + d = 0
+        // t = -(dot(normal, ray.origin) + d) / dot(normal, ray.direction)
+        glm::vec3 normal = face.normal;
         float d = -glm::dot(normal, face.vertexIndices[0]);
         // Check if ray intersect infinite plane created by vertices
         float denom = glm::dot(normal, ray.direction);
@@ -182,6 +172,7 @@ void ConvexHull::intersectRay(const Ray& ray) {
             }
         }
     }
+    return result;
 }
 
 bool ConvexHull::isPointInsideFace(const glm::vec3& P, const Face& face) {
@@ -222,7 +213,7 @@ bool ConvexHull::isPointInsideFace(const glm::vec3& P, const Face& face) {
     return u > 0 && v > 0 && w > 0;
 }
 
-bool ConvexHull::collideWithPlane(const Plane& plane) const {
+CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
     bool hasPositive = false;
     bool hasNegative = false;
 z
@@ -254,8 +245,237 @@ CollisionResult ConvexHull::collideWith(const Shape& other) const {
 
 CollisionResult ConvexHull::collideWithAABB(const AABB& aabb) const {}
 
-void ConvexHull::populateContactManifold(const Shape& other, ContactManifold& manifold) const {}
+void ConvexHull::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const {
+    return ther.populateContactManifoldWithConvexHull(*this);
+}
 
-void ConvexHull::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold) const {}
+void ConvexHull::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const {
+    std::vector<glm::vec3> contactPoints;
 
-void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold) const {}
+    // 1. Check vertex-face contacts
+    for (const auto& vertex : points) {
+        if (aabb.containsPoint(vertex)) {
+            contactPoints.push_back(vertex);
+        }
+    }
+
+    // 2. Check edge-edge contacts
+    for (const auto& edge : edges) {
+        for (const auto& aabbEdge : aabb.getEdges()) {
+            glm::vec3 point;
+            if (edgeEdgeIntersection(edge, aabbEdge, point)) {
+                contactPoints.push_back(point);
+            }
+        }
+    }
+
+    // 3. Check face-face contacts
+    for (const auto& face : m_faces) {
+        glm::vec3 point;
+        if (faceAABBIntersection(face, aabb, point)) {
+            contactPoints.push_back(point);
+        }
+    }
+
+    // Remove duplicate points and add to manifold
+    removeDuplicates(contactPoints);
+    for (const auto& point : contactPoints) {
+        manifold.addContactPoint(point, result.normal, penetrationDepth(point, aabb));
+    }
+}
+
+void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
+    std::vector<Face> possibleFaces;
+    std::vector<glm::vec3> confirmedPoints;
+    std::vector<glm::vec3> conf
+    for (const auto& face : faces) {
+        if (glm::cross(face.normal, plane.normal) /glm::dot(face.normal, plane.normal) > 0.0f && 
+            glm::cross(face.normal, plane.normal) /glm::dot(face.normal, plane.normal) < 20.0f) {
+            for (int i = 0; i < 3; i++) {
+            possibleFaces.push_back[face.vertexIndices[i]]
+            }
+        }
+    }
+    for (const auto& face : possibleFaces) {
+        for (int i = 0; i < 3; i++) {
+            if (plane.isPointOnPlane(points[face.vertexIndices[i]])) {
+                float penetrationDepth = glm::dot(plane.normal, points[face.vertexIndices[i]]) - plan.offset;
+                 addContactPoint(manifold, points[face.vertexIndices[i]], face.normal, penetrationDepth);
+            }
+        }
+    }
+}
+
+CollisionResult ConvexHull::collideWithAABB(const AABB& aabb) {
+    CollisionResult result;
+    float smallestPenetration = std::numeric_limits<float>::max();
+    float penetrationDepth = 0.0f;
+
+    // SAT theorem one - if there is an axis perpendicular to a face of either polyhedra where there is seperation:
+    for (const auto& face : faces) {
+        penetrationDepth = getPenetrationDepth(face.normal, aabb);
+        if (penetrationDepth <= 0) {
+            return result;
+        }
+        if (penetrationDepth < smallestPenetration) {
+            smallestPenetration = penetrationDepth;
+            result.intersectionPoint = face.vertexIndices[0]; // fix this
+            result.normal = face.normal;
+            result.collided = true;
+        }
+    }
+
+    std::vector<glm::vec3> aabbEdges = {
+        aabb.currentCorners[1] - aabb.currentCorners[0],
+        aabb.currentCorners[3] - aabb.currentCorners[0],
+        aabb.currentCorners[4] - aabb.currentCorners[0],
+    };
+    for (const auto& aabbEdge : aabbEdges) {
+        aabbEdge = glm::normalize(aabbEdge);
+        penetrationDepth = getPenetrationDepth(aabbEdge, aabb);
+        if (penetrationDepth <= 0) {
+            return results;
+        }
+        if (penetrationDepth < smallestPenetration) {
+            smallestPenetration = penetrationDepth;
+            result.intersectionPoint = face.vertexIndices[0]; // fix this
+            result.normal = aabbEdge;
+            result.collided = true;
+        }
+    }
+    // SAT theorem two: if there is an axis perpendicular to the edge of each polyhedra
+    for (const auto& edge : edges) {
+        for (const auto& aabbEdge : aabbEdges) {
+            glm::vec3 axis = glm::cross(edge, aabbEdge);
+            if (glm::length2(axis) > Confif::EPSILON) {
+                axis = glm::normalize(axis);
+                penetrationDepth = getPenetrationDepth(axis, aabb);
+                if (penetrationDepth <= 0) {
+                    return result;
+                }
+                if (penetrationDepth < smallestPenetration) {
+                    result.intersectionPoint = face.vertexIndices[0]; // fix this
+                    smallestPenetration = penetrationDepth;
+                    result.collided = true;
+                    result.normal = axis;
+                }
+            }
+        }
+    }
+    // ensure the normal points always in the same direction for consistency (which direction?). IF there's trouble start here
+    if (glm::dot(result.normal, aabb.currentCenter - this->currentCenter) < 0) {
+        result.normal = -result.normal;
+    }
+    return result;  
+}
+
+void ConvexHull::projectOntoAxis(const glm::vec3& axis, float& min, float& max) const {
+    min = max = glm::dot(points[0], axis);
+    for (size_t i = 1; i < points.size(); ++i) {
+        float projection = glm::dot(points[i], axis);
+        min = std::min(min, projection);
+        max = std::max(max, projection);
+    }
+}
+
+float ConvexHull::getPenetrationDepth(const glm::vec3& axis, const AABB& aabb) {
+    float minA, maxA, minB, maxB = 0;
+        
+    projectOntoAxis(axis, minA, maxA);
+    aabb.projectOntoAxis(axis, minB, maxB);
+
+    return std::min(maxA - minB, maxB - minA);
+}
+
+void ConvexHull::calculateCenter(PhysicsObject& obj) {
+        float* max = obj.objectModel->getMaxCoordinates();
+        float* min = obj.objectModel->getMinCoordinates();
+
+        for (int i = 0; i < 3; i++) {
+            this->max[i] = max[i];
+            this->min[i] = min[i];
+        }
+
+        // Calculate the range for each axis
+        float rangeX = (max[0] - min[0]);
+        float rangeY = (max[1] - min[1]);
+        float rangeZ = (max[2] - min[2]);
+
+        // Calculate the center using the actual range
+        initialCenter = glm::vec3(
+            (max[0] + min[0]) / 2.0f,
+            (max[1] + min[1]) / 2.0f,
+            (max[2] + min[2]) / 2.0f
+        );
+        currentCenter = initialCenter;
+}
+
+bool ConvexHull::edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, const glm::vec3& p3, const glm::vec3& p4, glm::vec3& intersectionPoint) const {
+    // create parametric equations of edges. P(t) = v1 + t(v2-v1) (offset and direction vectors)
+    // were looking for t and u values that minimize the distance between the two lines -> that's the point of contact
+    glm::vec3 d1 = p2 - p1; // Direction vector of edge1
+    glm::vec3 d2 = p4 - p3; // Direction vector of edge2
+
+    // Check if edges are parallel
+    glm::vec3 n = glm::cross(d1, d2);
+    if (glm::length2(n) < 1e-6f) return false; // Edges are parallel
+
+    // Set the constraint that the vector between the closet points should be perpendicular to both lines (minimize distance between lines):
+    // (P(t)-(Q(t))).d1 = 0 and (P(t)-(Q(t))).d2 = 0 (P(t) - Q(t) -> generalized vector from point on one line to point on the other)
+    //substitute and solve using Cramer's Rule (and vector triple product identity)
+    // in simplified form:
+    glm::vec3 p13 = p1 - p3;
+    float t = glm::dot(glm::cross(p13, d2), n) / glm::length2(n);
+    float u = glm::dot(glm::cross(p13, d1), n) / glm::length2(n);
+
+    // Check if intersection point is within both edge segments
+    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+        intersectionPoint = p1 + t * d1;
+        return true;
+    }
+
+    return false;
+}
+
+bool ConvexHull::faceAABBIntersection(const Face& face, const AABB& aabb, glm::vec3& intersectionPoint) const {
+    // Get face vertices
+    glm::vec3 v0 = points[face.vertexIndices[0]];
+    glm::vec3 v1 = points[face.vertexIndices[1]];
+    glm::vec3 v2 = points[face.vertexIndices[2]];
+
+    // Face plane equation: dot(n, X) + d = 0
+    glm::vec3 n = face.normal;
+    float d = -glm::dot(n, v0);
+
+    // Project AABB onto face normal - radius of aabb projection on plane
+    float r = aabb.getHalfExtents().x * std::abs(n.x) +
+              aabb.getHalfExtents().y * std::abs(n.y) +
+              aabb.getHalfExtents().z * std::abs(n.z);
+
+    // Compute distance of AABB center to face plane
+    float s = glm::dot(n, aabb.getCenter()) + d;
+
+    // No intersection if AABB is too far from face plane
+    if (std::abs(s) > r) return false;
+
+    // Compute intersection point
+    intersectionPoint = aabb.getCenter() - s * n;
+
+    // Check if intersection point is inside the face
+    glm::vec3 edge0 = v1 - v0;
+    glm::vec3 edge1 = v2 - v1;
+    glm::vec3 edge2 = v0 - v2;
+
+    glm::vec3 c0 = intersectionPoint - v0;
+    glm::vec3 c1 = intersectionPoint - v1;
+    glm::vec3 c2 = intersectionPoint - v2;
+    //Perform inside-outside test. 
+    // checks if the intersection point is on the same side of all three edges. If it is, the point is inside the triangle.
+    if (glm::dot(n, glm::cross(edge0, c0)) > 0 &&
+        glm::dot(n, glm::cross(edge1, c1)) > 0 &&
+        glm::dot(n, glm::cross(edge2, c2)) > 0) {
+        return true;
+    }
+
+    return false;
+}

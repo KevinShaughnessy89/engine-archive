@@ -50,3 +50,8 @@ void Plane::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& m
 void Plane::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold) const {
     return;
 }
+
+bool Plane::isPointOnPlane(glm::vec3 point) {
+    return (glm::dot(normal, point) < offset + Config::EPSILON &&
+            glm::dot(normal,point > offset - Config::EPSILON))
+}

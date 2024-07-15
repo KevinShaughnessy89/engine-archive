@@ -26,10 +26,12 @@ class AABB : public Shape {
         CollisionResult collideWithPlane(const Plane& plane) const override;
         CollisionResult collideWithAABB(const AABB& other) const override;
         CollisionResult intersectRay(const Ray& other) const override;
-        void populateContactManifold(const Shape& other, ContactManifold& manifold) const override;
-        void populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold) const override;
-        void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold) const override;
+        void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult result) const override;
+        void populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult result) const override;
+        void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult result) const override;
         void printData();
+        void projectOntoAxis(glm::vec3& axis, float& max, float& min);
+        bool containsPoint(glm::vec3 point);
 
 };
 

@@ -144,16 +144,16 @@ CollisionResult AABB::intersectRay(const Ray& ray) const {
 }
 
 
-void AABB::populateContactManifold(const Shape& other, ContactManifold& manifold) const {
+void AABB::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult result) const {
     other.populateContactManifoldWithAABB(*this, manifold);
 }
 
 
-void AABB::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold) const {
+void AABB::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult result) const {
     return;
 }
 
-void AABB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold) const {
+void AABB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult result) const {
     int maxContact = 4;
     for (const auto& vertex : this->currentCorners) {
         if (maxContact > 0) {
@@ -193,4 +193,19 @@ void AABB::printData() {
     }
     
     std::cout << "\n";
+}
+
+void AABB::projectOntoAxis(glm::vec3& axis, float& max, float min) {
+    min = max = glm::dot(axis, currentCorners[0]);
+    for (const auto& corner : currentCorners) {
+        float length = glm::dot(axis, corner);
+        max = std::max(length, max);
+        min = std::min(length, min);
+    }
+}
+
+bool AABB::containsPoint(const glm::vec3& point) const {
+    return (point.x >= min.x && point.x <= max.x &&
+            point.y >= min.y && point.y <= max.y &&
+            point.z >= min.z && point.z <= max.z);
 }

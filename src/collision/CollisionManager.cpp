@@ -24,12 +24,13 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
     for (auto objectA : m_PhysicsManager.DynamicObjectRegistry) {
         for (auto& objectB : m_PhysicsManager.DynamicObjectRegistry) {
             if (objectA == objectB) continue;
-            if (objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume())) {
+            CollisionResult result = objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume())
+            if (result.collided) {
                 std::cout << "found dynamic-dynamic with " << objectA->UID << " and " << objectB->UID << std::endl;
                 ContactManifold manifold;
                 manifold.bodyA = objectA;
                 manifold.bodyB = objectB;
-                objectA->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold);
+                objectA->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result);
                 resolveCollision(objectA, objectB, manifold);
             }
         }
@@ -39,12 +40,13 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
 void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
     for (auto objectA : m_PhysicsManager.StaticObjectRegistry) {
         for (auto objectB : m_PhysicsManager.DynamicObjectRegistry) {
-            if (objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume())) {
+            CollisionManager result = objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume())
+            if (result.collided) {
                 std::cout << "found dynamic-static with " << objectA->UID << " and " << objectB->UID << std::endl;
                 ContactManifold manifold;
                 manifold.bodyA = objectB;
                 manifold.bodyB = nullptr;
-                objectA->getBoundingVolume()->populateContactManifold(*objectB->getBoundingVolume(), manifold);
+                objectA->getBoundingVolume()->populateContactManifold(*objectB->getBoundingVolume(), manifold, result);
                 resolveCollision(objectB, manifold, duration);
             }
         }

@@ -13,8 +13,13 @@ class ConvexHull : public Shape {
     public:
         ConvexHull(PhysicsObject& obj);
         std::vector<glm::vec3> points;
-        std::vector<Face> faces;
+        glm::vec3 currentCenter;
+        glm::vec3 initialCenter;
+        std::vector<Face> m_faces;
+        std::set<std::pair<int,int>> edges;
+        std::
         void generate();
+        void calculateCenter(PhysicsObject& obj);
         //const std::vector<Face>& getFaces() const;
         //const std::vector<glm::vec3>& getVertices() const;
         bool isPointInsideFace(const glm::vec3& P, const Face& face, const ConvexHull& hull);
@@ -26,19 +31,20 @@ class ConvexHull : public Shape {
         CollisionResult collideWithPlane(const Plane& sphere) const override;
         CollisionResult collideWithAABB(const AABB& aabb) const override;
         CollisionResult intersectRay(const Ray& ray) const override;
-        void populateContactManifold(const Shape& other, ContactManifold& manifold) const override;
-        void populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold) const override;
-        void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold) const override;
-   
-        std::vector<glm::vec3> m_vertices;
-        std::vector<Face> m_faces;
-        
+        void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult result) const override;
+        void populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult result) const override;
+        void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult result) const override;
+        void projectOntoAxis(const glm::vec3& axis, float& min, float& max) const;
+        bool getPenetrationDepth(const glm::vec3& axis, const AABB& aabb);
+        bool faceAABBIntersection(const Face& face, const AABB& aabb, glm::vec3& intersectionPoint) const;
+        bool edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, const glm::vec3& p3, const glm::vec3& p4, glm::vec3& intersectionPoint) const;
         Face createFace(int a, int b, int c);
         glm::vec3 calculateNormal(int a, int b, int c) const;
         int findInitialPoint() const;
         int findSecondPoint(int firstPoint);
         int findThirdPoint(int firstPoint, int secondPoint);
-        int findMostDistantPoint(const Face& face, const glm::vec3& normal) const;
+        int findMostDistantPoint(int a, int b) const;
+        void addEdgesToset(const Face& face);
         //bool isVisible(int pointIndex, const Face& face) const;
         //void removeInternalFaces();
         

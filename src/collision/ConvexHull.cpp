@@ -292,21 +292,26 @@ void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactMan
 
 
 void ConvexHull::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const {
-    std::vector<glm::vec3> contactPoints;
-
     // 1. Check vertex-face contacts
-    for (const auto& vertex : points) {
-        if (aabb.containsPoint(vertex)) {
-            contactPoints.push_back(vertex);
+    for (int i = 0; i < 3; i++) {
+        for (const auto& vertex : face.vertexIndices[i]) {
+            if (std::abs(glm::dot(result.normal, face.normal)) > 0.707f) {
+                if (aabb.containsPoint(vertex)) {
+                    addContactPoint(manifold, vertex, aabb.calculateIntersectionNormal(vertex), 
+                                    getPenetrationDepth(vertex, result.normal));
+                }
+            }
         }
     }
-
     // 2. Check edge-edge contacts
     for (const auto& edge : edges) {
-        for (const auto& aabbEdge : aabb.getEdges()) {
+        for (const auto& aabbEdge : AABB::edgeIndices) {
             glm::vec3 point;
-            if (edgeEdgeIntersection(edge, aabbEdge, point)) {
-                contactPoints.push_back(point);
+            glm::vec3 aabbCorner1 = aabb.currentCorners[aabbEdge.first];
+            glm::vec3 aabbCorner2 = aabb.currentCorners[aabbEdge.second];
+            if (edgeEdgeIntersection(edge.first, edge.second, aabbCorner1, aabbCorner2, point)) {
+                addContactPoint(manifold, point, calculateEdgeEdgeNormal(edge.first, edge.second, aabbCorner1, aabbCorner2), 
+                                calculateEdgeEdgePenetrationDepth(point, edge.first, edge.second, aabbCorner1, aabbCorner2));
             }
         }
     }
@@ -315,76 +320,26 @@ void ConvexHull::populateContactManifoldWithAABB(const AABB& aabb, ContactManifo
     for (const auto& face : m_faces) {
         glm::vec3 point;
         if (faceAABBIntersection(face, aabb, point)) {
-            contactPoints.push_back(point);
+            addContactPoint(manifold, point, face.normal, getFacePenetrationDepth(point, face))
         }
     }
 
-    // Remove duplicate points and add to manifold
-    removeDuplicates(contactPoints);
-    for (const auto& point : contactPoints) {
-        manifold.addContactPoint(point, result.normal, penetrationDepth(point, aabb));
-    }
+    // Remove duplicate points from manifold
+    // HERE HERE HERE HERE 
 }
 
-CollisionResult ConvexHull::collideWithAABB(const AABB& aabb) {
-    CollisionResult result;
-// vertex detection
-    // SAT theorem one - if there is an axis perpendicular to a face of either polyhedra where there is seperation:
-    for (const auto& face : faces) {
-        for (int i = 0; i < 3; i++) {
-            if (isPointInsideFace(face, face.vertexIndices[i])) {
-                result.collided = true;
-                result.normal = face.normal;
-            }
-        }
-    } 
- 
-        // face  detection
-    std::vector<glm::vec3> aabbEdges = {
-        aabb.currentCorners[1] - aabb.currentCorners[0],
-        aabb.currentCorners[3] - aabb.currentCorners[0],
-        aabb.currentCorners[4] - aabb.currentCorners[0],
-    };
-    for (const auto& aabbEdge : aabbEdges) {
-        aabbEdge = glm::normalize(aabbEdge);
-        penetrationDepth = getPenetrationDepth(aabbEdge, aabb);
-        if (penetrationDepth <= 0) {
-            return results;
-        }
-        if (penetrationDepth < smallestPenetration) {
-            smallestPenetration = penetrationDepth;
-            result.intersectionPoint = face.vertexIndices[0]; // fix this
-            result.normal = aabbEdge;
-            result.collided = true;
-        }
-    }
-    // SAT theorem two: if there is an axis perpendicular to the edge of each polyhedra
-    for (const auto& edge : edges) {
-        for (const auto& aabbEdge : aabbEdges) {
-            glm::vec3 axis = glm::cross(edge, aabbEdge);
-            if (glm::length2(axis) > Confif::EPSILON) {
-                axis = glm::normalize(axis);
-                penetrationDepth = getPenetrationDepth(axis, aabb);
-                if (penetrationDepth <= 0) {
-                    return result;
-                }
-                if (penetrationDepth < smallestPenetration) {
-                    result.intersectionPoint = face.vertexIndices[0]; // fix this
-                    smallestPenetration = penetrationDepth;
-                    result.collided = true;
-                    result.normal = axis;
-                }
-            }
-        }
-    }
-    // ensure the normal points always in the same direction for consistency (which direction?). IF there's trouble start here
-    if (glm::dot(result.normal, aabb.currentCenter - this->currentCenter) < 0) {
-        result.normal = -result.normal;
-    }
-    return result;  
+float ConvexHull::getPenetrationDepth(const glm::vec3& point, const glm::vec3& collisionNormal) {
+    float min, max;
+    float hullProjection = glm::dot(point, collisionNormal);
+    aabb.projectAABBOntoAxis(collisionNormal, min, max);
+
+    float penetrationMax = max - hullProjection;
+    float penetrationMin = hullProjection - min;
+
+    return std::max({0.0f, penetrationMax, penetrationMin});
 }
 
-void ConvexHull::projectOntoAxis(const glm::vec3& axis, float& min, float& max) const {
+void ConvexHull::projectHullOntoAxis(const glm::vec3& axis, float& min, float& max) const {
     min = max = 0.0f;
     for (size_t i = 1; i < points.size(); ++i) {
         float projection = glm::dot(points[i], axis);
@@ -393,11 +348,11 @@ void ConvexHull::projectOntoAxis(const glm::vec3& axis, float& min, float& max) 
     }
 }
 
-float ConvexHull::getPenetrationDepth(const glm::vec3& axis, const AABB& aabb) {
+float ConvexHull::getHullPenetrationDepth(const glm::vec3& axis, const AABB& aabb) {
     float minA, maxA, minB, maxB = 0;
         
-    projectOntoAxis(axis, minA, maxA);
-    aabb.projectOntoAxis(axis, minB, maxB);
+    projectHullOntoAxis(axis, minA, maxA);
+    aabb.projectAABBOntoAxis(axis, minB, maxB);
 
     return std::min(maxA - minB, maxB - minA);
 }
@@ -493,4 +448,34 @@ bool ConvexHull::faceAABBIntersection(const Face& face, const AABB& aabb, glm::v
     }
 
     return false;
+}
+
+glm::vec3 ConvexHull:::calculateEdgeEdgeNormal(const glm::vec3& edge1Start, const glm::vec3& edge1End,
+                                  const glm::vec3& edge2Start, const glm::vec3& edge2End) {
+    glm::vec3 edge1Dir = glm::normalize(edge1End - edge1Start);
+    glm::vec3 edge2Dir = glm::normalize(edge2End - edge2Start);
+    return glm::normalize(glm::cross(edge1Dir, edge2Dir));
+}
+
+float ConvexHull::calculateEdgeEdgePenetrationDepth(const glm::vec3& intersectionPoint,
+                                        const glm::vec3& edge1Start, const glm::vec3& edge1End,
+                                        const glm::vec3& edge2Start, const glm::vec3& edge2End) {
+    float dist1 = glm::distance(intersectionPoint, closestPointOnLineSegment(intersectionPoint, edge1Start, edge1End));
+    float dist2 = glm::distance(intersectionPoint, closestPointOnLineSegment(intersectionPoint, edge2Start, edge2End));
+    return std::min(dist1, dist2);
+}
+
+glm::vec3 ConvexHull::closestPointOnLineSegment(const glm::vec3& point, const glm::vec3& lineStart, const glm::vec3& lineEnd) {
+    // It's derived from the vector projection formula: proj_v(u) = (u · v) / (v · v) * v
+    glm::vec3 line = lineEnd - lineStart; // line direction
+    float t = glm::dot(point - lineStart, line) / glm::dot(line, line);
+    t = glm::clamp(t, 0.0f, 1.0f);
+    return lineStart + t * line;
+}
+
+float ConveHull::getFacePenetrationDepth(glm::vec3 point, const Face& face) {
+    // dot(n,X) + d = 0 -> for face dot(face.normal, face.vertexIndices[0]) + d = 0
+    float d = glm::dot(face.normal, face.vertexIndices[0]);
+    float seperation = glm::dot(face.normal, point) - d;
+    return std::abs(std::min(0.0f, seperation));
 }

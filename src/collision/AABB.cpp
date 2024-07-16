@@ -6,6 +6,12 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 
+const std::vector<std::pair<int, int>> AABB::edgeIndices = {
+    {0, 1}, {1, 3}, {3, 2}, {2, 0},  // Bottom face
+    {4, 5}, {5, 7}, {7, 6}, {6, 4},  // Top face
+    {0, 4}, {1, 5}, {2, 6}, {3, 7}   // Vertical edges
+};
+
 AABB::AABB() {
     for (int i = 0; i < 8; i++) {
         initialCorners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
@@ -195,7 +201,9 @@ void AABB::printData() {
     std::cout << "\n";
 }
 
-void AABB::projectOntoAxis(glm::vec3& axis, float& max, float min) {
+
+
+void AABB::projectAABBOntoAxis(glm::vec3& axis, float& max, float min) {
     min = max = glm::dot(axis, currentCorners[0]);
     for (const auto& corner : currentCorners) {
         float length = glm::dot(axis, corner);
@@ -238,4 +246,29 @@ glm::vec3 AABB::calculateIntersectionNormal(glm::vec3 worldPoint) {
     }
     // If we get here, something went wrong
     return glm::vec3(0.0f);
+}
+
+std::vector<glm::vec3> AABB::getEdges() const {
+    std::vector<glm::vec3> edges;
+    edges.reserve(12);
+
+    // Bottom face
+    edges.push_back(currentCorners[1] - currentCorners[0]); // Edge 0
+    edges.push_back(currentCorners[3] - currentCorners[1]); // Edge 1
+    edges.push_back(currentCorners[2] - currentCorners[3]); // Edge 2
+    edges.push_back(currentCorners[0] - currentCorners[2]); // Edge 3
+
+    // Top face
+    edges.push_back(currentCorners[5] - currentCorners[4]); // Edge 4
+    edges.push_back(currentCorners[7] - currentCorners[5]); // Edge 5
+    edges.push_back(currentCorners[6] - currentCorners[7]); // Edge 6
+    edges.push_back(currentCorners[4] - currentCorners[6]); // Edge 7
+
+    // Vertical edges
+    edges.push_back(currentCorners[4] - currentCorners[0]); // Edge 8
+    edges.push_back(currentCorners[5] - currentCorners[1]); // Edge 9
+    edges.push_back(currentCorners[6] - currentCorners[2]); // Edge 10
+    edges.push_back(currentCorners[7] - currentCorners[3]); // Edge 11
+
+    return edges;
 }

@@ -32,7 +32,6 @@ class DynamicObject : public PhysicsObject {
         void updateIitw();
         glm::vec3 getVelocityAtPoint(const glm::vec3& point) const;
         void addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce);
-        glm::vec3 getIntersectionNormal(glm::vec3 worldPoint);
         glm::vec3 localToWorldPoint(glm::vec3 localPoint);
         glm::vec3 localToWorldVector(glm::vec3 localVector);
         glm::vec3 worldToLocalPoint(glm::vec3 worldPoint);

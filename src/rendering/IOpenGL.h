@@ -9,6 +9,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/quaternion.hpp>
+#include <glm/gtx/vector_angle.hpp>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include "/home/kevinshaughnessy89/engine/src/Config.h"
@@ -23,6 +24,7 @@
 #include <numeric>
 #include <limits>
 #include <cstddef>
+#include <set>
 #include <unordered_set>
 #include <functional>
 #include <unordered_map>

@@ -63,7 +63,7 @@ glm::vec3 DynamicObject::getVelocityAtPoint(const glm::vec3& point) const {
 
 // if rotation gets wonky I just changed the COM to centroid from position
 void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) {
-        glm::vec3 contactNormal = getIntersectionNormal(worldPoint);
+        glm::vec3 contactNormal = this->boundingVolume->calculateIntersectionNormal(worldPoint);
         float normalForceMagnitude = glm::dot(glm::normalize(worldForce), contactNormal) * glm::length(worldForce);
         glm::vec3 normalForce = normalForceMagnitude * contactNormal;
         glm::vec3 tangentialForce = worldForce - normalForce;
@@ -124,10 +124,6 @@ void DynamicObject::setPropertiesCalcBV() {
             physicsPropertiesCalculator = new PhysicsPropertiesCalculator<AABB>(static_cast<AABB*>(boundingVolume));
             break;
     }
-}
-
-glm::vec3 DynamicObject::getIntersectionNormal(glm::vec3 worldPoint) {
-    return physicsPropertiesCalculator->calculateIntersectionNormal(*this, worldPoint);
 }
 
 PhysicsProperties DynamicObject::getBaseProperties() {

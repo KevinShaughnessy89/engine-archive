@@ -28,6 +28,8 @@ class Shape {
         virtual void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const = 0;
         virtual void populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const = 0;
         virtual void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const = 0;
+        virtual glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const = 0;
+
         enum class Type {
             AABB,
             Plane,

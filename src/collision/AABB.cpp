@@ -1,5 +1,5 @@
 #include "AABB.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
+#include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
@@ -150,16 +150,16 @@ CollisionResult AABB::intersectRay(const Ray& ray) const {
 }
 
 
-void AABB::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult result) const {
-    other.populateContactManifoldWithAABB(*this, manifold);
+void AABB::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const {
+    other.populateContactManifoldWithAABB(*this, manifold, result);
 }
 
 
-void AABB::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult result) const {
+void AABB::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const {
     return;
 }
 
-void AABB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult result) const {
+void AABB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
     int maxContact = 4;
     for (const auto& vertex : this->currentCorners) {
         if (maxContact > 0) {
@@ -203,7 +203,7 @@ void AABB::printData() {
 
 
 
-void AABB::projectAABBOntoAxis(glm::vec3& axis, float& max, float min) {
+void AABB::projectAABBOntoAxis(glm::vec3& axis, float& max, float& min) const {
     min = max = glm::dot(axis, currentCorners[0]);
     for (const auto& corner : currentCorners) {
         float length = glm::dot(axis, corner);
@@ -213,12 +213,12 @@ void AABB::projectAABBOntoAxis(glm::vec3& axis, float& max, float min) {
 }
 
 bool AABB::containsPoint(const glm::vec3& point) const {
-    return (point.x >= min.x && point.x <= max.x &&
-            point.y >= min.y && point.y <= max.y &&
-            point.z >= min.z && point.z <= max.z);
+    return (point.x >= min[0] && point.x <= max[0] &&
+            point.y >= min[1] && point.y <= max[1] &&
+            point.z >= min[2] && point.z <= max[2]);
 }
 
-glm::vec3 AABB::calculateIntersectionNormal(glm::vec3 worldPoint) {
+glm::vec3 AABB::calculateIntersectionNormal(const glm::vec3& worldPoint) const {
     if (currentCorners.size() != 8) {
         return glm::vec3(0.0f);
     }

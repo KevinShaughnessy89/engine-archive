@@ -8,11 +8,6 @@ PhysicsProperties PhysicsPropertiesCalculator<BoundingVolumeType>::calculateBase
     throw std::runtime_error("Calculation not implemented for this bounding volume type");
 }
 
-template<typename BoundingVolumeType>
-glm::vec3 PhysicsPropertiesCalculator<BoundingVolumeType>::calculateIntersectionNormal(DynamicObject& obj, glm::vec3 worldPoint) {
-    throw std::runtime_error("Calculation not implemented for this bounding volume type");
-}
-
 PhysicsProperties PhysicsPropertiesCalculator<AABB>::calculateBaseProperties(DynamicObject& obj) {
     PhysicsProperties properties;
     properties.inertiaTensor = calculateInertiaTensorLocal(obj);

@@ -4,6 +4,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 class DynamicObject;
 class AABB;
+class ConvexHull;
 
 class PhysicsPropertiesCalculatorBase {
 public:
@@ -41,9 +42,9 @@ template<>
 class PhysicsPropertiesCalculator<ConvexHull> : public PhysicsPropertiesCalculatorBase {
     private:
         ConvexHull* bv;
-    public:AABB
+    public:
         PhysicsPropertiesCalculator(ConvexHull* boundingVolume) : bv(boundingVolume) {}
         PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
-}
+};
 
 #endif

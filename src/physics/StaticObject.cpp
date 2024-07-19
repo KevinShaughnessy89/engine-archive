@@ -10,3 +10,7 @@ StaticObject::StaticObject(std::string UID, std::string modelFilePath, glm::vec3
 void StaticObject::integrate(float duration) {
         return;
 }
+
+void StaticObject::update(float duration) {
+        return;
+}

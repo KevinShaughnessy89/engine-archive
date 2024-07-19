@@ -27,6 +27,10 @@ void Projectile::setMotion(glm::vec3 origin, glm::vec3 direction) {
     this->position = origin;
 }
 
+void Projectile::update(float duration) {
+    return;
+}
+
 void Projectile::integrate(float duration) {
     return;
 }

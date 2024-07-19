@@ -54,7 +54,23 @@ void Plane::populateContactManifold(const Shape& other, ContactManifold& manifol
 
 
 void Plane::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const {
-    return;
+    int maxContact = 4;
+    for (const auto& vertex : aabb.currentCorners) {
+        if (maxContact > 0) {
+            // Calculate signed distance from vertex to plane
+            float distance = glm::dot(normal, vertex) - offset;
+            
+            if (glm::epsilonEqual(distance, 0.0f, Config::EPSILON)) {
+                // Vertex is very close to the plane
+                addContactPoint(manifold, vertex, normal, 0.0f);
+                maxContact--;
+            } else if (distance < 0) {
+                // Vertex is on the "wrong" side of the plane
+                addContactPoint(manifold, vertex, normal, -distance);
+                maxContact--;
+            }
+        }
+    }
 }
 void Plane::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
     addContactPoint(manifold, result.intersectionPoint, result.normal, 

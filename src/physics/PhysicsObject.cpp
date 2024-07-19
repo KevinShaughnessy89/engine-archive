@@ -17,7 +17,9 @@ PhysicsObject::PhysicsObject() {
     centroid = glm::vec3(0.0f, 0.0f, 0.0f);
     restitution = 1.0f;
     friction = 1.0f;
-    isActive = false;
+    isAwake = false;
+    forceApplied = false;
+    sleepTimer = 0.0f;
 }
 /*(const glm::vec3& position, const glm::vec3& normal) { // set up orientated plane
     glm::vec3 tangent1 = glm::normalize(glm::cross(normal, glm::vec3(0.0f, 0.0f, 1.0f)));

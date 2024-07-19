@@ -16,7 +16,13 @@ namespace Config {
         extern const int SCREEN_HEIGHT;
         extern const int SCREEN_FPS;
         extern const float EPSILON;
-        
+        extern const float SLEEP_THRESHOLD;
+        extern const float FORCE_EPSILON;
+        extern const float TORQUE_EPSILON;
+        extern const float VELOCITY_EPSILON;
+        extern const float ANGULAR_VELOCITY_EPSILON;
+        extern const float VELOCITY_CHANGE_EPSILON;
+        extern const float ANGULAR_VELOCITY_CHANGE_EPSILON;
 }
 
 #endif

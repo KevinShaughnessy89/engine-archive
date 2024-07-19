@@ -76,6 +76,10 @@ void LightSource::setSpotshaders(ShaderProgram* shader) {
         shader->setfloat("spotLight.cutOff", this->cutOff);
 }
 
+void LightSource::update(float duration) {
+    return;
+}
+
 void LightSource::integrate(float duration) {
     return;
 }

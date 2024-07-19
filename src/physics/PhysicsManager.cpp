@@ -34,7 +34,7 @@ void PhysicsManager::addStaticObject(StaticObject* object) {
 
 void PhysicsManager::integrateGlobal(float duration) {
     for (auto& object : DynamicObjectRegistry) {
-            object->integrate(duration);
+            object->update(duration);
     }   
 }
 

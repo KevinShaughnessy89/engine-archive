@@ -3,10 +3,14 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 
 struct Face {
-    int a, b. c;  // Indices of vertices forming this face
-    glm::vec3 normal;                // Normal vector of the face
+    int a, b, c; 
+    glm::vec3 normal;                
 
-    Face(int a, int b, int c) : vertexIndices{a, b, c} {}
+    Face(int a, int b, int c) : a(a), b(b), c(c) {}
+
+    bool operator==(const Face& other) const {
+        return a == other.a && b == other.b && c == other.c;
+    }
 };
 
 class ConvexHull : public Shape {
@@ -22,7 +26,7 @@ class ConvexHull : public Shape {
         bool isFaceVisible(const Face& face, const glm::vec3& point) const;
         //const std::vector<Face>& getFaces() const;
         //const std::vector<glm::vec3>& getVertices() const;
-        bool isPointInsideFace(const glm::vec3& P, const Face& face, const ConvexHull& hull);
+        bool isPointInsideFace(const glm::vec3& P, const Face& face) const;
         //glm::vec3 getCenter() const;
         //double getVolume() const;
 
@@ -35,22 +39,23 @@ class ConvexHull : public Shape {
         void populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const override;
         void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const override;
         void projectHullOntoAxis(const glm::vec3& axis, float& min, float& max) const;
-        bool getPenetrationDepth(const glm::vec3& axis, const AABB& aabb);
+        bool getPointPenetrationDepth(const glm::vec3& axis, const AABB& aabb) const;
         bool faceAABBIntersection(const Face& face, const AABB& aabb, glm::vec3& intersectionPoint) const;
         bool edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, const glm::vec3& p3, const glm::vec3& p4, glm::vec3& intersectionPoint) const;
         float calculateEdgeEdgePenetrationDepth(const glm::vec3& intersectionPoint,
                                         const glm::vec3& edge1Start, const glm::vec3& edge1End,
-                                        const glm::vec3& edge2Start, const glm::vec3& edge2End);
+                                        const glm::vec3& edge2Start, const glm::vec3& edge2End) const;
         float getPointPenetrationDepth(const AABB& aabb, const glm::vec3& point, const glm::vec3& collisionNormal) const;
-        float getHullPenetrationDepth(const glm::vec3& axis, const AABB& aabb);
-        glm::vec3 closestPointOnLineSegment(const glm::vec3& point, const glm::vec3& lineStart, const glm::vec3& lineEnd);
-        float getFacePenetrationDepth(const glm::vec3& point, const Face& face);
+        float getHullPenetrationDepth(const glm::vec3& axis, const AABB& aabb) const;
+        glm::vec3 closestPointOnLineSegment(const glm::vec3& point, const glm::vec3& lineStart, const glm::vec3& lineEnd) const;
+        float getFacePenetrationDepth(const glm::vec3& point, const Face& face) const;
         Face createFace(int a, int b, int c);
         glm::vec3 calculateNormal(int a, int b, int c) const;
-        glm::vec3 calculateEdgeEdgeNormal(const glm::vec3& edge1Start, const glm::vec3& edge1End, const glm::vec3& edge2Start, const glm::vec3& edge2End);
+        glm::vec3 calculateEdgeEdgeNormal(const glm::vec3& edge1Start, const glm::vec3& edge1End, const glm::vec3& edge2Start, const glm::vec3& edge2End) const;
         int findInitialPoint() const;
         int findSecondPoint(int firstPoint);
         int findThirdPoint(int firstPoint, int secondPoint);
+        int findFourthPoint(const Face& initialFace);
         int findMostDistantPoint(int a, int b) const;
         void addEdges(const Face& face);
         void removeEdges(const Face& face);

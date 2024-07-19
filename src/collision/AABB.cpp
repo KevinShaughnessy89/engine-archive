@@ -17,9 +17,6 @@ AABB::AABB() {
         initialCorners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
         currentCorners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
     }
-    std::cout << "default constructor: ";
-    printData();
-    std::cout << std::endl;
 }
 
 //     6----7
@@ -67,13 +64,9 @@ AABB::AABB(PhysicsObject& obj) : AABB() {
         initialCorners[6] = glm::vec3(-r[0],  r[1],  r[2]);
         initialCorners[7] = glm::vec3( r[0],  r[1],  r[2]); 
     }
-    std::cout << "explicit constructor: ";
-    printData();
-    std::cout << std::endl;
 }
 
 void AABB::update(PhysicsObject& obj) {
-    std::cout << "object: " << obj.UID << std::endl;
     currentCenter = initialCenter;
     currentCorners = initialCorners; // gotta reset so model matrix transformation don't over accumulate.
     for (int i = 0; i < this->currentCorners.size(); i++) {
@@ -90,9 +83,6 @@ void AABB::update(PhysicsObject& obj) {
         this->max[i] = worldMax[i];
     }
     this->currentCenter = glm::vec3(obj.modelMatrix * glm::vec4(this->currentCenter, 1.0f));
-    std::cout << "update: ";
-    printData();
-    std::cout << std::endl;
 }
 
 CollisionResult AABB::collideWith(const Shape& other) const {
@@ -161,6 +151,10 @@ void AABB::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& ma
 
 void AABB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
     int maxContact = 4;
+    
+    // face-plane detection:
+
+    // vertex-plane detection 
     for (const auto& vertex : this->currentCorners) {
         if (maxContact > 0) {
             // Calculate signed distance from vertex to plane
@@ -203,7 +197,7 @@ void AABB::printData() {
 
 
 
-void AABB::projectAABBOntoAxis(glm::vec3& axis, float& max, float& min) const {
+void AABB::projectAABBOntoAxis(const glm::vec3& axis, float& max, float& min) const {
     min = max = glm::dot(axis, currentCorners[0]);
     for (const auto& corner : currentCorners) {
         float length = glm::dot(axis, corner);

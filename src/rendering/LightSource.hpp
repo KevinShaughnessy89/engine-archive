@@ -72,6 +72,7 @@ class LightSource : public PhysicsObject {
         DirectionalLight createDirectionalStruct();
         PointLight createPointLightStruct();
         SpotLight createSpotLightStruct();
+        void update(float duration) override;
         void integrate(float duration) override;
         DirectionalLight DirectionalLightStruct;
         PointLight PointLightStruct;

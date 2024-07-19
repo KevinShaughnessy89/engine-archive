@@ -20,6 +20,7 @@ class Projectile : public PhysicsObject {
         void setMotion(glm::vec3 origin, glm::vec3 direction);
         void integrate(float duration) override;
         glm::vec3 getPosition();
+        void update(float duration) override;
 };
 
 #endif

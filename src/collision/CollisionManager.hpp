@@ -22,6 +22,7 @@ class CollisionManager {
         void checkDynamicStaticObjectCollisions(float duration);
         void checkCameraCollisions();
     private:
+        std::unordered_map<std::pair<std::string,std::string>, ContactManifold> contactManifolds;
         Camera& m_CameraManager;
         PhysicsManager& m_PhysicsManager;
         ProjectileManager& m_ProjectileManager;

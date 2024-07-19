@@ -8,6 +8,7 @@ void addContactPoint(ContactManifold& manifold, const glm::vec3& position, const
     contact->normal = normal;
     contact->penetrationDepth = penetrationDepth;
     manifold.contacts.push_back(contact);
+    manifold.numContacts++;
 }
 
 void resolveCollision(DynamicObject* bodyA, DynamicObject* bodyB, ContactManifold& manifold) {

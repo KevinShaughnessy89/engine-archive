@@ -43,10 +43,18 @@ void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
             CollisionResult result = objectB->getBoundingVolume()->collideWith(*objectA->getBoundingVolume());
             if (result.collided) {
                 std::cout << "found dynamic-static with " << objectA->UID << " and " << objectB->UID << std::endl;
-                ContactManifold manifold;
-                manifold.bodyA = objectB;
-                manifold.bodyB = nullptr;
-                objectB->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result);
+                // if a contact manifold with that pair exists then operator on that otherwise create a new pair
+                auto pairKey = std::make_pair(objectA->UID, objectB->UID);
+                if (contactManifolds.find(pairKey) != contactManifolds.end()) {
+                    contactManiolds[pairKey].update(objectA->getBoundingVolume(), objectB->getBoundingVolume(), result);
+                } else {
+                    ContactManifold manifold;
+                    manifold.bodyA = objectB;
+                    manifold.bodyB = nullptr;
+                    objectB->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result);
+                    contactManifolds[pairKey] = manifold
+                }
+                // edit this, manifold already contains objectB
                 resolveCollision(objectB, manifold, duration);
             }
         }

@@ -9,6 +9,7 @@ class StaticObject : public PhysicsObject {
         StaticObject();
         StaticObject(std::string UID, std::string modelFilePath, glm::vec3 position, Shape::Type boundingVolume);
         void integrate(float duration) override;
+        void update(float duration) override;
 };
 
 #endif

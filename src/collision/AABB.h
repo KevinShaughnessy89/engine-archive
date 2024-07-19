@@ -32,7 +32,7 @@ class AABB : public Shape {
         void populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const override;
         void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const override;
         void printData();
-        void projectAABBOntoAxis(glm::vec3& axis, float& max, float& min) const;
+        void projectAABBOntoAxis(const glm::vec3& axis, float& max, float& min) const;
         bool containsPoint(const glm::vec3& point) const;
         glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override;
 

@@ -61,6 +61,11 @@ glm::vec3 DynamicObject::getVelocityAtPoint(const glm::vec3& point) const {
         return this->velocity + glm::cross(this->angularVelocity, point - this->position);
     }
 
+void DynamicObject::addForce(const glm::vec3& force) {
+    forceAcc += force;
+    forceApplied = true;
+}
+
 // if rotation gets wonky I just changed the COM to centroid from position
 void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) {
         glm::vec3 contactNormal = this->boundingVolume->calculateIntersectionNormal(worldPoint);
@@ -73,11 +78,49 @@ void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) 
         glm::vec3 point = worldPoint - position; // change here
         glm::vec3 worldTorque = glm::cross(point, worldTorque);
         worldTorqueAcc += worldTorque;
+        forceApplied = true;
+}
+
+bool DynamicObject::shouldSleep(float duration) {
+    bool forcesNearZero = glm::length(forceAcc) < Config::FORCE_EPSILON && glm::length(worldTorqueAcc) < Config::TORQUE_EPSILON;
+    bool velocityNearZero = glm::length(velocity) < Config::VELOCITY_EPSILON && glm::length(angularVelocity) < Config::ANGULAR_VELOCITY_EPSILON;
+    // handles gravity mostly
+    glm::vec3 velocityChange = forceAcc * inverseMass * duration;
+    glm::vec3 angularVelocityChange = worldTorqueAcc * inverseInertiaTensorWorld * duration;
+    bool smallVelocityChange = glm::length(velocityChange) < Config::VELOCITY_CHANGE_EPSILON && glm::length(angularVelocityChange) 
+            < Config::ANGULAR_VELOCITY_CHANGE_EPSILON;
+
+    return forcesNearZero && velocityNearZero && smallVelocityChange;
+}
+
+int updateCounter = 0;
+void DynamicObject::update(float duration) {
+    // The sleep timer logic might benefit from using a more sophisticated approach, 
+    // such as exponential decay, to handle intermittent small movements more gracefully.
+    std::cout << UID << " isAwake: " << isAwake << std::endl;
+    bool checkSleepCondition = shouldSleep(duration);
+    
+    if (checkSleepCondition && !forceApplied && sleepTimer > Config::SLEEP_THRESHOLD) {
+        isAwake = false;
+        sleepTimer += duration;
+        return;
+    } else if (checkSleepCondition && !forceApplied && sleepTimer > 0 && sleepTimer < Config::SLEEP_THRESHOLD) {
+        isAwake = true;
+        sleepTimer += duration;
+        if (updateCounter++ == 2) {
+            // consider adding a gradual increase in damping
+            integrate(duration);
+            updateCounter = 0;
+        }
+    } else if (!checkSleepCondition || forceApplied) {
+        isAwake = true;
+        sleepTimer = 0.0f;
+        integrate(duration);
+    }
+    
 }
 
 void DynamicObject::integrate(float duration) {
-        if (inverseMass == 0) return;
-
         glm::vec3 lastFrameAcceleration = acceleration;
         lastFrameAcceleration += forceAcc * inverseMass;
 
@@ -102,6 +145,7 @@ void DynamicObject::integrate(float duration) {
         forceAcc = glm::vec3(0.0f);
         worldTorqueAcc = glm::vec3(0.0f);
         localTorqueAcc = glm::vec3(0.0f);
+        forceApplied = false;
 }
 
 glm::mat3 DynamicObject::getInverseInertiaTensorLocal(glm::mat3 inertiaTensor) {
@@ -123,6 +167,7 @@ void DynamicObject::setPropertiesCalcBV() {
         case Shape::Type::AABB:
             physicsPropertiesCalculator = new PhysicsPropertiesCalculator<AABB>(static_cast<AABB*>(boundingVolume));
             break;
+
     }
 }
 

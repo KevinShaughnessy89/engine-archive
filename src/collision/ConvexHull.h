@@ -63,6 +63,7 @@ class ConvexHull : public Shape {
         std::vector<int> getFurthestVertices(const glm::vec3& point) const override {}
         glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB) const override {}
         glm::vec3 getVertexAtIndex(const int index) const override {}
+        int getVertexCount() const override {return points.size();}
         //bool isVisible(int pointIndex, const Face& face) const;
         //void removeInternalFaces();
         

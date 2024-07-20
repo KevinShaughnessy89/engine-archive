@@ -42,6 +42,7 @@ class Shape {
         virtual std::vector<int> getFurthestVertices(const glm::vec3& positon) const = 0;
         virtual glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB) const = 0;
         virtual glm::vec3 getVertexAtIndex(const int index) const = 0;
+        virtual int getVertexCount() const = 0;
         enum class Type {
             OBB,
             Plane,

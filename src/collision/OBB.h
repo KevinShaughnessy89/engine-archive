@@ -52,6 +52,7 @@ class OBB : public Shape {
             glm::vec3 getOppositeEdgeCenter(const glm::vec3& contact1, const glm::vec3& contact2, glm::vec3 const normal) const override;
             std::vector<int> getFurthestVertices(const glm::vec3& point) const override;
             glm::vec3 getVertexAtIndex(const int index) const override;
+            int getVertexCount() const override {return currentCorners.size();}
 };
 
 #endif

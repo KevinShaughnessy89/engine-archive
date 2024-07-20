@@ -192,7 +192,7 @@ glm::vec3 calculateThreeContactMomentArm(const ContactManifold& manifold, Dynami
     }
 
     glm::vec3 averageNormal = glm::normalize(contact1->normal + contact2->normal + contact3->normal);
-    glm::vec3 momentArm = currentCorners[chosenCorner] - centerOfContactTriangle;
+    glm::vec3 momentArm = object->getVertexAtIndex(chosenCorner) - centerOfContactTriangle;
     if (glm::dot(momentArm, averageNormal) < 0) {
         momentArm = -momentArm;
     }
@@ -205,10 +205,11 @@ glm::vec3 calculateMultiContactMomentArm(const ContactManifold& manifold, Dynami
     glm::vec3 highestVelocityCorner;
     float maxVelocity = 0.0f;
 
-    for (const auto& corner : manifold.bodyA->getBoundingVolume()->currentCorners) {
+    for (int i = 0; i < object->boundingVolume->getVertexCount(); i++) {
+        glm::vec3 corner = object->boundingVolume->getVertexAtIndex(i);
         if (!isCornerInContact(corner, manifold)) {
-            glm::vec3 r = corner - manifold.bodyA->position;
-            glm::vec3 cornerVelocity = manifold.bodyA->velocity + glm::cross(manifold.bodyA->angularVelocity, r);
+            glm::vec3 r = corner - object->position;
+            glm::vec3 cornerVelocity = object->velocity + glm::cross(object->angularVelocity, r);
             float velocityMagnitude = glm::length(cornerVelocity);
 
             if (velocityMagnitude > maxVelocity) {
@@ -220,8 +221,7 @@ glm::vec3 calculateMultiContactMomentArm(const ContactManifold& manifold, Dynami
 
     // If we found a non-contact corner, calculate moment arm to the nearest contact point
     if (maxVelocity > 0.0f) {
-        glm::vec3 nearestContactPoint = findNearestContactPo    
-        int(highestVelocityCorner, manifold);
+        glm::vec3 nearestContactPoint = findNearestContactPoint(highestVelocityCorner, manifold)
         return highestVelocityCorner - nearestContactPoint;
     }
 

@@ -248,7 +248,7 @@ Shape::Type ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
         std::string typeStr = doc["boundingVolume"].GetString();
         
         if (typeStr == "Plane") return Shape::Type::Plane;
-        if (typeStr == "AABB") return Shape::Type::AABB;
+        if (typeStr == "OBB") return Shape::Type::OBB;
               
         throw std::runtime_error("Invalid shape type: " + typeStr);
     }

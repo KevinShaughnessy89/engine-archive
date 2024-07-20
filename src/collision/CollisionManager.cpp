@@ -1,5 +1,5 @@
 #include "CollisionManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
@@ -27,11 +27,19 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
             CollisionResult result = objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume());
             if (result.collided) {
                 std::cout << "found dynamic-dynamic with " << objectA->UID << " and " << objectB->UID << std::endl;
-                ContactManifold manifold;
-                manifold.bodyA = objectA;
-                manifold.bodyB = objectB;
-                objectA->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result);
-                resolveCollision(objectA, objectB, manifold);
+                auto pairKey = std::make_pair(objectA->UID, objectB->UID);
+                if (contactManifolds.find(pairKey) != contactManifolds.end()) {
+                    contactManifolds[pairKey].update(result);
+                }
+                else {
+                    ContactManifold manifold;
+                    manifold.bodyA = objectA;
+                    manifold.bodyB = objectB;
+                    objectA->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result);
+                    contactManifolds[pairKey] = std::move(manifold);
+                }
+
+                resolveDDCollision(contactManifolds[pairKey]);
             }
         }
     }
@@ -46,19 +54,19 @@ void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
                 // if a contact manifold with that pair exists then operator on that otherwise create a new pair
                 auto pairKey = std::make_pair(objectA->UID, objectB->UID);
                 if (contactManifolds.find(pairKey) != contactManifolds.end()) {
-                    contactManiolds[pairKey].update(objectA->getBoundingVolume(), objectB->getBoundingVolume(), result);
+                    contactManifolds[pairKey].update(result);
                 } else {
                     ContactManifold manifold;
                     manifold.bodyA = objectB;
                     manifold.bodyB = nullptr;
                     objectB->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result);
-                    contactManifolds[pairKey] = manifold
+                    contactManifolds[pairKey] = std::move(manifold);
                 }
                 // edit this, manifold already contains objectB
-                resolveCollision(objectB, manifold, duration);
+                resolveDSCollision(contactManifolds[pairKey], duration);
             }
         }
-    }
+    }   
 }
 
 void CollisionManager::checkProjectileCollisions() {

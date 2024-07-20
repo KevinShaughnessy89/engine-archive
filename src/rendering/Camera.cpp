@@ -1,5 +1,5 @@
 #include "Camera.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 

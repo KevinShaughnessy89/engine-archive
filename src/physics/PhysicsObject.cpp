@@ -1,6 +1,6 @@
 #include "PhysicsObject.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 
 PhysicsObject::PhysicsObject() {
@@ -43,9 +43,9 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string mo
     } else {
         objectModel = new Model(modelFilePath);
         switch (bv) {
-            case Shape::Type::AABB:
-                setBoundingVolume(new AABB(*this));
-                this->volumeType = Shape::Type::AABB;
+            case Shape::Type::OBB:
+                setBoundingVolume(new OBB(*this));
+                this->volumeType = Shape::Type::OBB;
                 break;
             case Shape::Type::Plane:
                 setBoundingVolume(new Plane(

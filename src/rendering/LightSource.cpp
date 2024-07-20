@@ -5,7 +5,7 @@
 LightSource::LightSource(std::string UID, std::string modelFilePath, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 
                          glm::vec3 diffuse, glm::vec3 specular, float constant, float linear, float quadratic,
                          float cutOff, float outerCutOff)
-                        : PhysicsObject(UID, position, modelFilePath, Shape::Type::AABB) {
+                        : PhysicsObject(UID, position, modelFilePath, Shape::Type::OBB) {
     this->position = position;
     this->direction = direction;
     this->ambient = ambient;

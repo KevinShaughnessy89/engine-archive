@@ -4,7 +4,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 class Model;
 class ShaderProgram;
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 
 class Object {
 
@@ -27,8 +27,8 @@ class Object {
         glm::vec3 worldTorqueAcc;
         int staticFlag;
         Model* objectModel;
-        AABB initialAABB;
-        AABB workingAABB;
+        OBB initialAABB;
+        OBB workingAABB;
         void updateAABB();
         void calculateCentroid();
         void drawAxes();

@@ -3,7 +3,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
@@ -329,14 +329,14 @@ CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
     return result;
 }
 
-CollisionResult ConvexHull::collideWithAABB(const AABB& aabb) const {
+CollisionResult ConvexHull::collideWithAABB(const OBB& obb) const {
     CollisionResult result;
 
     for (const auto& point : points) {
-        if (aabb.containsPoint(point)) {
+        if (obb.containsPoint(point)) {
             result.collided = true;
             result.intersectionPoint = point;
-            result.normal = aabb.calculateIntersectionNormal(point);
+            result.normal = obb.calculateIntersectionNormal(point);
             return result;
         }
     }
@@ -356,57 +356,57 @@ void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactMan
             for (int i = 0; i < 3; i++) {
                 float distance = glm::dot(plane.normal, points[vertices[i]]) - plane.offset;
                 if (distance < Config::EPSILON && distance > -Config::EPSILON) {
-                    addContactPoint(manifold, points[vertices[i]], plane.normal, 0.0f);
+                    addContactPoint(manifold, points[vertices[i]], plane.normal, 0.0f, this);
                 }
                 if (distance < Config::EPSILON) {
-                    addContactPoint(manifold, points[vertices[i]], plane.normal, -distance); // this should make penetrationDepth positive
+                    addContactPoint(manifold, points[vertices[i]], plane.normal, -distance, this); // this should make penetrationDepth positive
                 }
             }
         }
     }
 }
 
-void ConvexHull::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const {
+void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result) const {
     // 1. Check vertex-face contacts
     for (const auto& face : m_faces) {
         int vertices[3] = {face.a, face.b, face.c};
         for (int i = 0; i < 3; i++) {
             if (std::abs(glm::dot(result.normal, face.normal)) > 0.707f) {
                 const auto& vertex = points[vertices[i]];
-                if (aabb.containsPoint(vertex)) {
-                    addContactPoint(manifold, vertex, aabb.calculateIntersectionNormal(vertex), 
-                                    getPointPenetrationDepth(aabb, vertex, result.normal));
+                if (obb.containsPoint(vertex)) {
+                    addContactPoint(manifold, vertex, obb.calculateIntersectionNormal(vertex), 
+                                    getPointPenetrationDepth(obb, vertex, result.normal), this);
                 }
             }
         }
     }
     // 2. Check edge-edge contacts
     for (const auto& edge : m_edges) {
-        for (const auto& aabbEdge : AABB::edgeIndices) {
+        for (const auto& aabbEdge : OBB::edgeIndices) {
             glm::vec3 point;
-            glm::vec3 aabbCorner1 = aabb.currentCorners[aabbEdge.first];
-            glm::vec3 aabbCorner2 = aabb.currentCorners[aabbEdge.second];
+            glm::vec3 aabbCorner1 = obb.currentCorners[aabbEdge.first];
+            glm::vec3 aabbCorner2 = obb.currentCorners[aabbEdge.second];
             if (edgeEdgeIntersection(points[edge.first], points[edge.second], aabbCorner1, aabbCorner2, point)) {
                 addContactPoint(manifold, point, calculateEdgeEdgeNormal(points[edge.first], points[edge.second], aabbCorner1, aabbCorner2), 
-                                calculateEdgeEdgePenetrationDepth(point, points[edge.first], points[edge.second], aabbCorner1, aabbCorner2));
+                                calculateEdgeEdgePenetrationDepth(point, points[edge.first], points[edge.second], aabbCorner1, aabbCorner2), this);
             }
         }
     }
     // 3. Check face-face contacts
     for (const auto& face : m_faces) {
         glm::vec3 point;
-        if (faceAABBIntersection(face, aabb, point)) {
-            addContactPoint(manifold, point, face.normal, getFacePenetrationDepth(point, face));
+        if (faceAABBIntersection(face, obb, point)) {
+            addContactPoint(manifold, point, face.normal, getFacePenetrationDepth(point, face), this);
         }
     }
     // Remove duplicate points from manifold
     // HERE HERE HERE HERE 
 }
 
-float ConvexHull::getPointPenetrationDepth(const AABB& aabb, const glm::vec3& point, const glm::vec3& collisionNormal) const {
+float ConvexHull::getPointPenetrationDepth(const OBB& obb, const glm::vec3& point, const glm::vec3& collisionNormal) const {
     float min, max;
     float hullProjection = glm::dot(point, collisionNormal);
-    aabb.projectAABBOntoAxis(collisionNormal, min, max);
+    obb.projectAABBOntoAxis(collisionNormal, min, max);
 
     float penetrationMax = max - hullProjection;
     float penetrationMin = hullProjection - min;
@@ -423,10 +423,10 @@ void ConvexHull::projectHullOntoAxis(const glm::vec3& axis, float& min, float& m
     }
 }
 
-float ConvexHull::getHullPenetrationDepth(const glm::vec3& axis, const AABB& aabb) const {
+float ConvexHull::getHullPenetrationDepth(const glm::vec3& axis, const OBB& obb) const {
     float minA = 0, maxA = 0, minB = 0, maxB = 0;
     projectHullOntoAxis(axis, minA, maxA);
-    aabb.projectAABBOntoAxis(axis, minB, maxB);
+    obb.projectAABBOntoAxis(axis, minB, maxB);
 
     return std::min(maxA - minB, maxB - minA);
 }
@@ -476,7 +476,7 @@ bool ConvexHull::edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, 
     return false;
 }
 
-bool ConvexHull::faceAABBIntersection(const Face& face, const AABB& aabb, glm::vec3& intersectionPoint) const {
+bool ConvexHull::faceAABBIntersection(const Face& face, const OBB& obb, glm::vec3& intersectionPoint) const {
     // Get face vertices
     glm::vec3 v0 = points[face.a];
     glm::vec3 v1 = points[face.b];
@@ -486,19 +486,19 @@ bool ConvexHull::faceAABBIntersection(const Face& face, const AABB& aabb, glm::v
     glm::vec3 n = face.normal;
     float d = -glm::dot(n, v0);
 
-    // Project AABB onto face normal - radius of aabb projection on plane
-    float r = aabb.r[0] * std::abs(n.x) +
-              aabb.r[1] * std::abs(n.y) +
-              aabb.r[2] * std::abs(n.z);
+    // Project OBB onto face normal - radius of obb projection on plane
+    float r = obb.r[0] * std::abs(n.x) +
+              obb.r[1] * std::abs(n.y) +
+              obb.r[2] * std::abs(n.z);
 
-    // Compute distance of AABB center to face plane
-    float s = glm::dot(n, aabb.currentCenter) + d;
+    // Compute distance of OBB center to face plane
+    float s = glm::dot(n, obb.currentCenter) + d;
 
-    // No intersection if AABB is too far from face plane
+    // No intersection if OBB is too far from face plane
     if (std::abs(s) > r) return false;
 
     // Compute intersection point
-    intersectionPoint = aabb.currentCenter - s * n;
+    intersectionPoint = obb.currentCenter - s * n;
 
     // Check if intersection point is inside the face
     glm::vec3 edge0 = v1 - v0;

@@ -1,5 +1,5 @@
 #include "Plane.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
@@ -23,10 +23,10 @@ CollisionResult Plane::collideWith(const Shape& other) const {
 }
 
 
-CollisionResult Plane::collideWithAABB(const AABB& aabb) const {
-    float rProj = (std::abs(this->normal.x) * aabb.r[0] + std::abs(this->normal.y) * aabb.r[1]
-                   + std::abs(this->normal.z) * aabb.r[2]);
-    float distance = glm::dot(this->normal, aabb.currentCenter) - this->offset;
+CollisionResult Plane::collideWithAABB(const OBB& obb) const {
+    float rProj = (std::abs(this->normal.x) * obb.r[0] + std::abs(this->normal.y) * obb.r[1]
+                   + std::abs(this->normal.z) * obb.r[2]);
+    float distance = glm::dot(this->normal, obb.currentCenter) - this->offset;
     bool result = std::abs(distance) <= rProj;
 
     return {result, {}};
@@ -53,20 +53,20 @@ void Plane::populateContactManifold(const Shape& other, ContactManifold& manifol
 }
 
 
-void Plane::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const {
+void Plane::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result) const {
     int maxContact = 4;
-    for (const auto& vertex : aabb.currentCorners) {
+    for (const auto& vertex : obb.currentCorners) {
         if (maxContact > 0) {
             // Calculate signed distance from vertex to plane
             float distance = glm::dot(normal, vertex) - offset;
             
             if (glm::epsilonEqual(distance, 0.0f, Config::EPSILON)) {
                 // Vertex is very close to the plane
-                addContactPoint(manifold, vertex, normal, 0.0f);
+                addContactPoint(manifold, vertex, normal, 0.0f, this);
                 maxContact--;
             } else if (distance < 0) {
                 // Vertex is on the "wrong" side of the plane
-                addContactPoint(manifold, vertex, normal, -distance);
+                addContactPoint(manifold, vertex, normal, -distance, this);
                 maxContact--;
             }
         }
@@ -74,7 +74,7 @@ void Plane::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& m
 }
 void Plane::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
     addContactPoint(manifold, result.intersectionPoint, result.normal, 
-                    getPenetrationDepth(result.intersectionPoint, plane));
+                    getPenetrationDepth(result.intersectionPoint, plane), this);
 }
 
 bool Plane::isPointOnPlane(const glm::vec3& point) {

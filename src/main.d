@@ -30,6 +30,7 @@
  /home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h \
  /home/kevinshaughnessy89/engine/src/physics/ProjectileForceGenerator.hpp \
  /home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp \
+ /home/kevinshaughnessy89/engine/src/collision/ObjectContact.h \
  /home/kevinshaughnessy89/engine/src/MouseHandling.h \
  /home/kevinshaughnessy89/engine/src/InputHandler.h
 /home/kevinshaughnessy89/engine/src/Game.h:
@@ -62,5 +63,6 @@
 /home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h:
 /home/kevinshaughnessy89/engine/src/physics/ProjectileForceGenerator.hpp:
 /home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp:
+/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h:
 /home/kevinshaughnessy89/engine/src/MouseHandling.h:
 /home/kevinshaughnessy89/engine/src/InputHandler.h:

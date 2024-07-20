@@ -1,4 +1,4 @@
-#include "AABB.h"
+#include "OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
@@ -6,13 +6,74 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 
-const std::vector<std::pair<int, int>> AABB::edgeIndices = {
-    {0, 1}, {1, 3}, {3, 2}, {2, 0},  // Bottom face
-    {4, 5}, {5, 7}, {7, 6}, {6, 4},  // Top face
-    {0, 4}, {1, 5}, {2, 6}, {3, 7}   // Vertical edges
+const std::vector<std::pair<int, int>> OBB::edgeIndices = {
+    {0, 1}, {1, 3}, {3, 2}, {2, 0},  
+    {4, 5}, {5, 7}, {7, 6}, {6, 4}, 
+    {0, 4}, {1, 5}, {2, 6}, {3, 7} 
 };
 
-AABB::AABB() {
+const std::vector<EdgeSet> OBB::oppositeFaceIndices = {
+    {std::make_pair(0, 1), std::array<std::pair<int, int>, 2>{std::make_pair(4, 5), std::make_pair(2, 3)}},
+    {std::make_pair(2, 3), std::array<std::pair<int, int>, 2>{std::make_pair(0, 1), std::make_pair(6, 7)}},
+    {std::make_pair(2, 0), std::array<std::pair<int, int>, 2>{std::make_pair(3, 1), std::make_pair(6, 4)}},
+    {std::make_pair(3, 1), std::array<std::pair<int, int>, 2>{std::make_pair(2, 0), std::make_pair(7, 5)}},
+    {std::make_pair(2, 6), std::array<std::pair<int, int>, 2>{std::make_pair(4, 0), std::make_pair(3, 7)}},
+    {std::make_pair(7, 3), std::array<std::pair<int, int>, 2>{std::make_pair(5, 1), std::make_pair(6, 2)}},
+    {std::make_pair(1, 5), std::array<std::pair<int, int>, 2>{std::make_pair(3, 7), std::make_pair(0, 4)}},
+    {std::make_pair(4, 0), std::array<std::pair<int, int>, 2>{std::make_pair(1, 5), std::make_pair(2, 6)}},
+    {std::make_pair(6, 4), std::array<std::pair<int, int>, 2>{std::make_pair(7, 5), std::make_pair(2, 0)}},
+    {std::make_pair(6, 7), std::array<std::pair<int, int>, 2>{std::make_pair(4, 5), std::make_pair(2, 3)}},
+    {std::make_pair(7, 5), std::array<std::pair<int, int>, 2>{std::make_pair(6, 4), std::make_pair(3, 1)}},
+    {std::make_pair(5, 4), std::array<std::pair<int, int>, 2>{std::make_pair(0, 1), std::make_pair(6, 7)}}
+};
+
+glm::vec3 OBB::calculateLocalCoordinates(const glm::vec3& P) {
+    // Calculate the box's local axes in world space
+    glm::vec3 xAxis = glm::normalize(currentCorners[1] - currentCorners[0]);
+    glm::vec3 yAxis = glm::normalize(currentCorners[2] - currentCorners[0]);
+    glm::vec3 zAxis = glm::normalize(currentCorners[4] - currentCorners[0]);
+    
+    // Calculate the point relative to the box's minimum corner (corner 0)
+    glm::vec3 relativePoint = P - currentCorners[0];
+    
+    // Project the relative point onto each axis and normalize
+    float u = glm::dot(relativePoint, xAxis) / (2 * r[0]);
+    float v = glm::dot(relativePoint, yAxis) / (2 * r[1]);
+    float w = glm::dot(relativePoint, zAxis) / (2 * r[2]);
+    
+    return glm::vec3(u, v, w);
+}
+
+FeatureID OBB::getFeatureID(const glm::vec3& pointCoordinates) {
+    glm::vec3 localCoords = calculateLocalCoordinates(pointCoordinates);
+    const float EPSILON = 1e-5f;
+    /*This classifies each coordinate as:
+        0 if it's close to 0 (minimum on that axis)
+        1 if it's close to 1 (maximum on that axis)
+        2 if it's in between
+        If no coordinate is 1, it's a vertex.
+        If exactly one coordinate is 1, it's on an edge.
+        If two or more coordinates are 1, it's on a face.*/
+    int x = (localCoords.x < EPSILON) ? 0 : (localCoords.x > 1 - EPSILON) ? 2 : 1;
+    int y = (localCoords.y < EPSILON) ? 0 : (localCoords.y > 1 - EPSILON) ? 2 : 1;
+    int z = (localCoords.z < EPSILON) ? 0 : (localCoords.z > 1 - EPSILON) ? 2 : 1;
+    // create a binary representation of the coordinate to represent specific faces
+    // none of the variables are == 1 so they can be represented by either 0 or 2
+    if (x != 2 && y != 2 && z != 2) {
+        return static_cast<FeatureID>(x * 4 + y * 2 + z); // 
+    }
+    if (x == 2 && y != 2 && z != 2) return static_cast<FeatureID>(static_cast<int>(FeatureID::VERTEX_EDGE_X_00) + y * 2 + z);
+    if (x != 2 && y == 2 && z != 2) return static_cast<FeatureID>(static_cast<int>(FeatureID::VERTEX_EDGE_Y_00) + x * 2 + z);
+    if (x != 2 && y != 2 && z == 2) return static_cast<FeatureID>(static_cast<int>(FeatureID::VERTEX_EDGE_Z_00) + x * 2 + y);
+    if (x == 1) return FeatureID::VERTEX_FACE_X_POS;
+    if (x == 0) return FeatureID::VERTEX_FACE_X_NEG;
+    if (y == 1) return FeatureID::VERTEX_FACE_Y_POS;
+    if (y == 0) return FeatureID::VERTEX_FACE_Y_NEG;
+    if (z == 1) return FeatureID::VERTEX_FACE_Z_POS;
+    return FeatureID::VERTEX_FACE_Z_NEG;
+}
+
+OBB::OBB() {
     for (int i = 0; i < 8; i++) {
         initialCorners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
         currentCorners.push_back(glm::vec3(0.0f, 0.0f, 0.0f));
@@ -25,7 +86,7 @@ AABB::AABB() {
 //   | 4--|-5
 //   |/   |/
 //   0----1
-AABB::AABB(PhysicsObject& obj) : AABB() {
+OBB::OBB(PhysicsObject& obj) : OBB() {
     // this function creates memory leaks
     if (obj.objectModel != NULL) {
         std::cout << "object: " << obj.UID << std::endl;
@@ -66,7 +127,68 @@ AABB::AABB(PhysicsObject& obj) : AABB() {
     }
 }
 
-void AABB::update(PhysicsObject& obj) {
+glm::vec3 OBB::getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3 normal) const {
+
+    int index1 = -1, index2 = -1;
+    for (int i = 0; i < 8; ++i) {
+        if (currentCorners[i] == vertexA) index1 = i;
+        if (currentCorners[i] == vertexB) index2 = i;
+        if (index1 != -1 && index2 != -1) break;
+    }
+
+    std::pair<int,int> currentEdge = {std::min(index1, index2), std::max(index1, index2)};    
+    glm::vec3 currentEdgeVector = glm::normalize(currentCorners[index2] - currentCorners[index1]);
+    std::array<std::pair<int, int>, 2> oppositeEdgeSet;
+    for (const auto& edgeSet : oppositeFaceIndices) {
+        if (edgeSet.first == currentEdge) {
+            oppositeEdgeSet = edgeSet.second;
+            break;
+        }
+    }
+
+    int edge1;
+    int edge2;
+    float minCosine = std::numeric_limits<float>::max();
+    for (const auto& edge : oppositeEdgeSet) {
+        glm::vec3 edgeDistance = glm::normalize(currentCorners[edge.second] - currentCorners[edge.second]); 
+        float cosine = glm::dot(edgeDistance, normal);
+        if (cosine < minCosine) {
+            minCosine = cosine;
+            edge1 = edge.first;
+            edge2 = edge.second;
+        }
+    }
+     return currentCorners[edge2] + currentCorners[edge1] * 0.5f; 
+}
+
+glm::vec3 OBB::getVertexAtIndex(const int index) const {
+    return currentCorners[index];
+}
+
+std::vector<int> OBB::getFurthestVertices(const glm::vec3& point) const {
+    float maxDistance = -std::numeric_limits<float>::max();
+    std::vector<int> furthestCorners;
+
+    // First pass: find the maximum distance
+    for (int i = 0; i < currentCorners.size(); i++) {
+        float distance = glm::distance2(currentCorners[i], point);  // Using distance squared for efficiency
+        if (distance > maxDistance) {
+            maxDistance = distance;
+        }
+    }
+
+    // Second pass: collect all corners at the maximum distance
+    for (int i = 0; i < currentCorners.size(); i++) {
+        float distance = glm::distance2(currentCorners[i], point);
+        if (std::abs(distance - maxDistance) < Config::EPSILON) {  // Use EPSILON for float comparison
+            furthestCorners.push_back(i);
+        }
+    }
+
+    return furthestCorners;
+}
+
+void OBB::update(PhysicsObject& obj) {
     currentCenter = initialCenter;
     currentCorners = initialCorners; // gotta reset so model matrix transformation don't over accumulate.
     for (int i = 0; i < this->currentCorners.size(); i++) {
@@ -85,11 +207,11 @@ void AABB::update(PhysicsObject& obj) {
     this->currentCenter = glm::vec3(obj.modelMatrix * glm::vec4(this->currentCenter, 1.0f));
 }
 
-CollisionResult AABB::collideWith(const Shape& other) const {
+CollisionResult OBB::collideWith(const Shape& other) const {
     return other.collideWithAABB(*this);
 }
 
-CollisionResult AABB::collideWithAABB(const AABB& other) const {
+CollisionResult OBB::collideWithAABB(const OBB& other) const {
     CollisionResult result;
     if (std::abs(other.currentCenter.x - this->currentCenter.x) > (other.r[0] + this->r[0])) { 
         return {false, {}};
@@ -103,7 +225,7 @@ CollisionResult AABB::collideWithAABB(const AABB& other) const {
     return {true, {}};
 }
 
-CollisionResult AABB::collideWithPlane(const Plane& plane) const {
+CollisionResult OBB::collideWithPlane(const Plane& plane) const {
     float rProj = (std::abs(plane.normal.x) * this->r[0] + std::abs(plane.normal.y) * this->r[1]
                    + std::abs(plane.normal.z) * this->r[2]);
     float distance = glm::dot(plane.normal, this->currentCenter) - plane.offset;
@@ -112,7 +234,7 @@ CollisionResult AABB::collideWithPlane(const Plane& plane) const {
     return {result, {}};
 }
 
-CollisionResult AABB::intersectRay(const Ray& ray) const {
+CollisionResult OBB::intersectRay(const Ray& ray) const {
     glm::vec3 intersectionPoint = glm::vec3(0.0f);
     float tmin = 0.0f; // set to -TRAVEL_MAX to get first hit on line
     float tmax = 100.0f; //TRAVEL_MAX;
@@ -140,16 +262,16 @@ CollisionResult AABB::intersectRay(const Ray& ray) const {
 }
 
 
-void AABB::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const {
+void OBB::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const {
     other.populateContactManifoldWithAABB(*this, manifold, result);
 }
 
 
-void AABB::populateContactManifoldWithAABB(const AABB& aabb, ContactManifold& manifold, const CollisionResult& result) const {
+void OBB::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result) const {
     return;
 }
 
-void AABB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
+void OBB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
     int maxContact = 4;
     
     // face-plane detection:
@@ -162,19 +284,19 @@ void AABB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold&
             
             if (glm::epsilonEqual(distance, 0.0f, Config::EPSILON)) {
                 // Vertex is very close to the plane
-                addContactPoint(manifold, vertex, plane.normal, 0.0f);
+                addContactPoint(manifold, vertex, plane.normal, 0.0f, this);
                 maxContact--;
             } else if (distance < 0) {
                 // Vertex is on the "wrong" side of the plane
-                addContactPoint(manifold, vertex, plane.normal, -distance);
+                addContactPoint(manifold, vertex, plane.normal, -distance, this);
                 maxContact--;
             }
         }
     }
 }
 
-void AABB::printData() {
-    std::cout << "AABB Data:\n";
+void OBB::printData() {
+    std::cout << "OBB Data:\n";
     std::cout << "Center: (" << currentCenter.x << ", " << currentCenter.y << ", " << currentCenter.z << ")\n";
     std::cout << "Half-extents (r): (" << r[0] << ", " << r[1] << ", " << r[2] << ")\n";
     std::cout << "Min: (" << min[0] << ", " << min[1] << ", " << min[2] << ")\n";
@@ -197,7 +319,7 @@ void AABB::printData() {
 
 
 
-void AABB::projectAABBOntoAxis(const glm::vec3& axis, float& max, float& min) const {
+void OBB::projectAABBOntoAxis(const glm::vec3& axis, float& max, float& min) const {
     min = max = glm::dot(axis, currentCorners[0]);
     for (const auto& corner : currentCorners) {
         float length = glm::dot(axis, corner);
@@ -206,13 +328,13 @@ void AABB::projectAABBOntoAxis(const glm::vec3& axis, float& max, float& min) co
     }
 }
 
-bool AABB::containsPoint(const glm::vec3& point) const {
+bool OBB::containsPoint(const glm::vec3& point) const {
     return (point.x >= min[0] && point.x <= max[0] &&
             point.y >= min[1] && point.y <= max[1] &&
             point.z >= min[2] && point.z <= max[2]);
 }
 
-glm::vec3 AABB::calculateIntersectionNormal(const glm::vec3& worldPoint) const {
+glm::vec3 OBB::calculateIntersectionNormal(const glm::vec3& worldPoint) const {
     if (currentCorners.size() != 8) {
         return glm::vec3(0.0f);
     }
@@ -242,7 +364,7 @@ glm::vec3 AABB::calculateIntersectionNormal(const glm::vec3& worldPoint) const {
     return glm::vec3(0.0f);
 }
 
-std::vector<glm::vec3> AABB::getEdges() const {
+std::vector<glm::vec3> OBB::getEdges() const {
     std::vector<glm::vec3> edges;
     edges.reserve(12);
 

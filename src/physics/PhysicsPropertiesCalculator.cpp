@@ -1,6 +1,6 @@
 #include "PhysicsPropertiesCalculator.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 
 
 template<typename BoundingVolumeType>
@@ -8,7 +8,7 @@ PhysicsProperties PhysicsPropertiesCalculator<BoundingVolumeType>::calculateBase
     throw std::runtime_error("Calculation not implemented for this bounding volume type");
 }
 
-PhysicsProperties PhysicsPropertiesCalculator<AABB>::calculateBaseProperties(DynamicObject& obj) {
+PhysicsProperties PhysicsPropertiesCalculator<OBB>::calculateBaseProperties(DynamicObject& obj) {
     PhysicsProperties properties;
     properties.inertiaTensor = calculateInertiaTensorLocal(obj);
     properties.principleAxes = calculatePrincipleAxes(obj, properties.inertiaTensor);
@@ -16,11 +16,11 @@ PhysicsProperties PhysicsPropertiesCalculator<AABB>::calculateBaseProperties(Dyn
     return properties;
 }
 
-glm::mat3 PhysicsPropertiesCalculator<AABB>::calculateInertiaTensorLocal(DynamicObject& obj) {
-    AABB* aabb = dynamic_cast<AABB*>(obj.boundingVolume);
-    float height = aabb->max[0] - aabb->min[0];
-    float width = aabb->max[1] - aabb->min[1];
-    float depth = aabb->max[2] - aabb->min[2];
+glm::mat3 PhysicsPropertiesCalculator<OBB>::calculateInertiaTensorLocal(DynamicObject& obj) {
+    OBB* obb = dynamic_cast<OBB*>(obj.boundingVolume);
+    float height = obb->max[0] - obb->min[0];
+    float width = obb->max[1] - obb->min[1];
+    float depth = obb->max[2] - obb->min[2];
 
     float I_h = (1.0f/12.0f) * (1/obj.inverseMass) * (width*width + depth*depth);
     float I_w = (1.0f/12.0f) * (1/obj.inverseMass) * (depth*depth + height*height);
@@ -35,7 +35,7 @@ glm::mat3 PhysicsPropertiesCalculator<AABB>::calculateInertiaTensorLocal(Dynamic
 }
 
 
-glm::mat3 PhysicsPropertiesCalculator<AABB>::calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor) {
+glm::mat3 PhysicsPropertiesCalculator<OBB>::calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor) {
     glm::mat3 principleAxes = glm::mat3(1.0f);
 
     Eigen::Matrix3f inertiaMatrix = Eigen::Matrix3f::Zero();
@@ -58,15 +58,15 @@ glm::mat3 PhysicsPropertiesCalculator<AABB>::calculatePrincipleAxes(DynamicObjec
     return principleAxes;
 }
 
-glm::vec3 PhysicsPropertiesCalculator<AABB>::calculateCentroid(DynamicObject& obj) {
-    AABB* aabb = dynamic_cast<AABB*>(obj.boundingVolume);
+glm::vec3 PhysicsPropertiesCalculator<OBB>::calculateCentroid(DynamicObject& obj) {
+    OBB* obb = dynamic_cast<OBB*>(obj.boundingVolume);
     glm::vec3 centroid = glm::vec3(0.0f);
     for (int i = 0; i < 3; i++) {
-        centroid[i] = (aabb->max[i] + aabb->min[i]) * 0.5f;
+        centroid[i] = (obb->max[i] + obb->min[i]) * 0.5f;
     }
     std::cout << "calculated centroid: " << glm::to_string(centroid) << std::endl;
     return centroid;
 }
 
 // Explicit instantiation of the template for types you'll use
-template class PhysicsPropertiesCalculator<AABB>;
+template class PhysicsPropertiesCalculator<OBB>;

@@ -3,7 +3,7 @@
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 class DynamicObject;
-class AABB;
+class OBB;
 class ConvexHull;
 
 class PhysicsPropertiesCalculatorBase {
@@ -25,11 +25,11 @@ public:
 };
 
 template<>
-class PhysicsPropertiesCalculator<AABB> : public PhysicsPropertiesCalculatorBase {
+class PhysicsPropertiesCalculator<OBB> : public PhysicsPropertiesCalculatorBase {
 private:
-    AABB* bv;
+    OBB* bv;
 public:
-    PhysicsPropertiesCalculator(AABB* boundingVolume) : bv(boundingVolume) {}
+    PhysicsPropertiesCalculator(OBB* boundingVolume) : bv(boundingVolume) {}
 
     PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
     glm::mat3 calculateInertiaTensorLocal(DynamicObject& obj);

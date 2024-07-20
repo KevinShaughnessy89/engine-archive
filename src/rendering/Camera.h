@@ -2,7 +2,7 @@
 #define _CAMERA
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyObserver.h"
 #include "/home/kevinshaughnessy89/engine/src/MouseObserver.h"
 
@@ -39,10 +39,10 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         float cameraSpeed = 0.05f;
 		float mouseSensitivity = 1.0f;
         
-        AABB cameraAABB;
+        OBB cameraAABB;
         void initCameraAABB();
         void updateCameraAABB();
-        AABB getCameraAABB() { return cameraAABB; }
+        OBB getCameraAABB() { return cameraAABB; }
 
         void onKeyEvent(int key, int scancode, int action, int mods) override;
         void onContinuousInput(float deltaTime, const KeyHandling& keyHandler) override;

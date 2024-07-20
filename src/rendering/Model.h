@@ -118,7 +118,7 @@ private:
             vector.y = mesh->mVertices[i].y;
             vector.z = mesh->mVertices[i].z;
 
-            // Get AABB values (min/max on each axis)
+            // Get OBB values (min/max on each axis)
             if (min[0] == std::numeric_limits<float>::infinity()) {
             min[0] = max[0] = vector.x;
             min[1] = max[1] = vector.y;

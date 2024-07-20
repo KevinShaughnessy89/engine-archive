@@ -3,9 +3,33 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
+
+
+void ContactManifold::update(const CollisionResult& result) {
+
+    std::vector<ContactPoint*> newContacts = bodyA->populateContactManifold(*this, result);
+
+    for (const auto& newContact : newContacts) {
+        auto existingContact = std::find_if(contacts.begin(), contacts.end(), 
+        [&newContact](const auto& c) {
+            if (c == newContact) return true;
+            return false;
+        });
+
+        if (existingContact != contacts.end()) {
+            existingContact->position = newContact->position;
+            existingContact->normal = newContact->normal;
+            existingContact->penetrationDepth = newContact.penetrationDepth;
+        }
+        else {
+            contacts.push_back(newContact);
+        }
+    }
+}
+
 
 ConvexHull::ConvexHull(PhysicsObject& obj) {
     for (const auto& mesh : obj.objectModel->meshes) {

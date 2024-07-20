@@ -1,5 +1,5 @@
 #include "DynamicObject.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/AABB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "PhysicsPropertiesCalculator.h"
 
 void DynamicObject::initFieldsDefault() {
@@ -164,8 +164,8 @@ glm::mat3 DynamicObject::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
 
 void DynamicObject::setPropertiesCalcBV() {
     switch (this->volumeType) {
-        case Shape::Type::AABB:
-            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<AABB>(static_cast<AABB*>(boundingVolume));
+        case Shape::Type::OBB:
+            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<OBB>(static_cast<OBB*>(boundingVolume));
             break;
 
     }

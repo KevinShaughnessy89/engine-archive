@@ -10,7 +10,7 @@ int TestSphereSphere(BoundingSphere a, BoundingSphere b) {
 }
 
 // Compute indices to the two most separated points of the (up to) six points
-// defining the AABB encompassing the point set. Return these as min and max.
+// defining the OBB encompassing the point set. Return these as min and max.
 void MostSeparatedPointsOnAABB(int &min, int &max, glm::vec3 pt[], int numPts) {
     
     // First find most extreme points along principal axes
@@ -42,7 +42,7 @@ void MostSeparatedPointsOnAABB(int &min, int &max, glm::vec3 pt[], int numPts) {
 }
 
 void SphereFromDistantPoints(BoundingSphere &s, glm::vec3 pt[], int numPts) {
-    // Find the most separated point pair defining the encompassing AABB
+    // Find the most separated point pair defining the encompassing OBB
     int min, max;
     MostSeparatedPointsOnAABB(min, max, pt, numPts);
     // Set up sphere to just encompass these two points

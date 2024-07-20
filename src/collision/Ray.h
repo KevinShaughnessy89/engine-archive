@@ -2,7 +2,7 @@
 #define _RAY
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 
-class AABB;
+class OBB;
 class Shape;
 struct CollisionResult;
 

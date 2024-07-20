@@ -1,8 +1,9 @@
 /home/kevinshaughnessy89/engine/src/collision/CollisionManager.o: \
  /home/kevinshaughnessy89/engine/src/collision/CollisionManager.cpp \
  /home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp \
- /home/kevinshaughnessy89/engine/src/collision/AABB.h \
+ /home/kevinshaughnessy89/engine/src/collision/ObjectContact.h \
  /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
+ /home/kevinshaughnessy89/engine/src/collision/AABB.h \
  /home/kevinshaughnessy89/engine/src/collision/Shape.h \
  /home/kevinshaughnessy89/engine/src/collision/Ray.h \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h \
@@ -22,11 +23,11 @@
  /home/kevinshaughnessy89/engine/src/physics/StaticObject.h \
  /home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h \
  /home/kevinshaughnessy89/engine/src/environment/GroundPlane.h \
- /home/kevinshaughnessy89/engine/src/collision/Plane.h \
- /home/kevinshaughnessy89/engine/src/collision/ObjectContact.h
+ /home/kevinshaughnessy89/engine/src/collision/Plane.h
 /home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp:
-/home/kevinshaughnessy89/engine/src/collision/AABB.h:
+/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h:
 /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
+/home/kevinshaughnessy89/engine/src/collision/AABB.h:
 /home/kevinshaughnessy89/engine/src/collision/Shape.h:
 /home/kevinshaughnessy89/engine/src/collision/Ray.h:
 /home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h:
@@ -47,4 +48,3 @@
 /home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h:
 /home/kevinshaughnessy89/engine/src/environment/GroundPlane.h:
 /home/kevinshaughnessy89/engine/src/collision/Plane.h:
-/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h:

@@ -1,6 +1,7 @@
 #include "DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "PhysicsPropertiesCalculator.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ConvexHull.h"
 
 void DynamicObject::initFieldsDefault() {
     this->inverseMass = 1.0f;
@@ -15,8 +16,8 @@ void DynamicObject::initFieldsDefault() {
     this->forceAcc = glm::vec3(0.0f, 0.0f, 0.0f);
     this->localTorqueAcc = glm::vec3(0.0f);
     this->worldTorqueAcc = glm::vec3(0.0f);
-    this->linearDamping = 0.5f;
-    this->angularDamping = 0.5f;
+    this->linearDamping = 0.6f;
+    this->angularDamping = 0.6f;
     this->assetType = Type::DynamicObject; 
 }
 
@@ -72,7 +73,7 @@ void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) 
         float normalForceMagnitude = glm::dot(glm::normalize(worldForce), contactNormal) * glm::length(worldForce);
         glm::vec3 normalForce = normalForceMagnitude * contactNormal;
         glm::vec3 tangentialForce = worldForce - normalForce;
-        tangentialForce = tangentialForce * 0.30f; // for realism
+        tangentialForce = tangentialForce * 0.10f; // for realism
         forceAcc += normalForce + tangentialForce;
 
         glm::vec3 point = worldPoint - position; // change here
@@ -82,42 +83,50 @@ void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) 
 }
 
 bool DynamicObject::shouldSleep(float duration) {
-    bool forcesNearZero = glm::length(forceAcc) < Config::FORCE_EPSILON && glm::length(worldTorqueAcc) < Config::TORQUE_EPSILON;
     bool velocityNearZero = glm::length(velocity) < Config::VELOCITY_EPSILON && glm::length(angularVelocity) < Config::ANGULAR_VELOCITY_EPSILON;
+    bool isRestingContact = std::abs(glm::length2(velocity - (forceAcc * inverseMass * duration))) < Config::VELOCITY_CHANGE_EPSILON_SQUARED; 
     // handles gravity mostly
-    glm::vec3 velocityChange = forceAcc * inverseMass * duration;
-    glm::vec3 angularVelocityChange = worldTorqueAcc * inverseInertiaTensorWorld * duration;
-    bool smallVelocityChange = glm::length(velocityChange) < Config::VELOCITY_CHANGE_EPSILON && glm::length(angularVelocityChange) 
-            < Config::ANGULAR_VELOCITY_CHANGE_EPSILON;
-
-    return forcesNearZero && velocityNearZero && smallVelocityChange;
+    std::cout << " velocityNearZero: " << velocityNearZero << " velocity: " << glm::to_string(velocity) << 
+    " angular velocity: " << glm::to_string(angularVelocity) << " isRestingContact: " << (isRestingContact) <<
+    "forceAcc" << glm::to_string(forceAcc) << std::endl;
+    return velocityNearZero && isRestingContact;
 }
 
-int updateCounter = 0;
 void DynamicObject::update(float duration) {
     // The sleep timer logic might benefit from using a more sophisticated approach, 
     // such as exponential decay, to handle intermittent small movements more gracefully.
     std::cout << UID << " isAwake: " << isAwake << std::endl;
     bool checkSleepCondition = shouldSleep(duration);
-    
-    if (checkSleepCondition && !forceApplied && sleepTimer > Config::SLEEP_THRESHOLD) {
+    if (checkSleepCondition && sleepTimer > Config::SLEEP_THRESHOLD) {
         isAwake = false;
         sleepTimer += duration;
-        return;
-    } else if (checkSleepCondition && !forceApplied && sleepTimer > 0 && sleepTimer < Config::SLEEP_THRESHOLD) {
+    }  
+    if (checkSleepCondition && sleepTimer < Config::SLEEP_THRESHOLD && isAwake) {
         isAwake = true;
         sleepTimer += duration;
-        if (updateCounter++ == 2) {
-            // consider adding a gradual increase in damping
-            integrate(duration);
-            updateCounter = 0;
-        }
-    } else if (!checkSleepCondition || forceApplied) {
+        std::cout << "falling asleep. sleepTimer: " << sleepTimer << std::endl;
+    }
+    if (!checkSleepCondition && isAwake) {
         isAwake = true;
         sleepTimer = 0.0f;
-        integrate(duration);
     }
-    
+    if (isAwake) {
+        integrate(duration);
+        return;
+    }
+    if (!isAwake) {
+        std::cout << "forceApplied: " << forceApplied << "sleepCondition: " << checkSleepCondition << std::endl;
+        if (forceApplied && !checkSleepCondition) {
+            isAwake = true;
+            sleepTimer = 0.0f;
+            integrate(duration);
+        } else {
+            velocity = glm::vec3(0.0f);
+            angularVelocity = glm::vec3(0.0f);
+            forceAcc = glm::vec3(0.0f);
+            worldTorqueAcc = glm::vec3(0.0f);
+        }
+    }
 }
 
 void DynamicObject::integrate(float duration) {
@@ -140,12 +149,10 @@ void DynamicObject::integrate(float duration) {
         rotate(deltaAngularPosition);
         updateIitw();
         updateModelMatrix();
-        printMemberVariables();
         this->boundingVolume->update(*this);
         forceAcc = glm::vec3(0.0f);
         worldTorqueAcc = glm::vec3(0.0f);
         localTorqueAcc = glm::vec3(0.0f);
-        forceApplied = false;
 }
 
 glm::mat3 DynamicObject::getInverseInertiaTensorLocal(glm::mat3 inertiaTensor) {
@@ -163,16 +170,38 @@ glm::mat3 DynamicObject::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
 }
 
 void DynamicObject::setPropertiesCalcBV() {
+    std::cerr << "setPropertiesCalcBV start" << std::endl;
+    std::cerr << "volumeType: " << static_cast<int>(this->volumeType) << std::endl;
+    std::cerr << "boundingVolume address: " << this->boundingVolume << std::endl;
+    if (this->volumeType != Shape::Type::OBB && this->volumeType != Shape::Type::ConvexHull) {
+        std::cerr << "Error: Invalid volumeType" << std::endl;
+    }
     switch (this->volumeType) {
         case Shape::Type::OBB:
             physicsPropertiesCalculator = new PhysicsPropertiesCalculator<OBB>(static_cast<OBB*>(boundingVolume));
             break;
-
+        case Shape::Type::ConvexHull:
+            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<ConvexHull>(static_cast<ConvexHull*>(boundingVolume));
+            break;
     }
+    std::cerr << "physicsPropertiesCalculator address: " << physicsPropertiesCalculator << std::endl;
+    std::cerr << "setPropertiesCalcBV end" << std::endl;
 }
 
 PhysicsProperties DynamicObject::getBaseProperties() {
-    return physicsPropertiesCalculator->calculateBaseProperties(*this);
+    std::cerr << "getBaseProperties start" << std::endl;
+    std::cerr << "physicsPropertiesCalculator address: " << physicsPropertiesCalculator << std::endl;
+    std::cerr << "this address: " << this << std::endl;
+    
+    if (physicsPropertiesCalculator == nullptr) {
+        std::cerr << "Error: physicsPropertiesCalculator is null" << std::endl;
+        throw std::runtime_error("physicsPropertiesCalculator is null");
+    }
+
+    std::cerr << "Calling calculateBaseProperties" << std::endl;
+    auto result = physicsPropertiesCalculator->calculateBaseProperties(*this);
+    std::cerr << "getBaseProperties end" << std::endl;
+    return result;
 }
 
 void DynamicObject::printMemberVariables() const {

@@ -22,6 +22,7 @@ namespace Config {
         extern const float VELOCITY_EPSILON;
         extern const float ANGULAR_VELOCITY_EPSILON;
         extern const float VELOCITY_CHANGE_EPSILON;
+        extern const float VELOCITY_CHANGE_EPSILON_SQUARED;
         extern const float ANGULAR_VELOCITY_CHANGE_EPSILON;
 }
 

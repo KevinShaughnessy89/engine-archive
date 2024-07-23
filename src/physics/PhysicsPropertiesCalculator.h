@@ -45,6 +45,10 @@ class PhysicsPropertiesCalculator<ConvexHull> : public PhysicsPropertiesCalculat
     public:
         PhysicsPropertiesCalculator(ConvexHull* boundingVolume) : bv(boundingVolume) {}
         PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
+        glm::mat3 calculateInertiaTensorLocal(DynamicObject& obj);
+        glm::mat3 calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor);
+        glm::vec3 calculateCentroid(DynamicObject& obj);
+
 };
 
 #endif

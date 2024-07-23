@@ -20,17 +20,18 @@ class Plane : public Shape {
         CollisionResult collideWithPlane(const Plane& other) const override;
         CollisionResult collideWithAABB(const OBB& obb) const override;
         CollisionResult intersectRay(const Ray& ray) const override;
-        void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const override;
-        void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result) const override;
-        void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const override;
+        void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& resul, ContactResolver& contactResolvert) const override;
+        void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const override;
         glm::vec3 getPlanePlaneIntersectionPoint(const Plane& other) const;
         glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override;
         bool isPointOnPlane(const glm::vec3& point);
         float getPenetrationDepth(const glm::vec3& point, const Plane& other) const;
-        glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB) const override {}
+        glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const override {}
         std::vector<int> getFurthestVertices(const glm::vec3& point) const override {}
         glm::vec3 getVertexAtIndex(const int index) const override {}
         int getVertexCount() const override {}
+        FeatureID getFeatureID(const glm::vec3& pointCoordinates) const override;
 };      
 
 

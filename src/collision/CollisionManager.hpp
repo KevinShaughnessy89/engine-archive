@@ -5,7 +5,11 @@ class PhysicsManager;
 class ProjectileManager;
 class Camera;
 class EnvironmentManager;
-#include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
+class ContactResolver;
+struct ContactPoint;
+class PhysicsObject;
+
+#include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 
 struct PairHash {
     template<class T1, class T2>
@@ -16,21 +20,50 @@ struct PairHash {
     }
 };
 
+class ContactManifold {
+    public:
+        ContactManifold();
+        std::vector<ContactPoint*> contacts;
+        int numContacts = 0;
+        const int maxContacts = 4;
+        PhysicsObject* bodyA;
+        PhysicsObject* bodyB;
+
+        std::size_t hash() const;
+        bool operator==(const ContactManifold& other) const;
+        ContactManifold(ContactManifold&& other) noexcept = default;
+        ContactManifold& operator=(ContactManifold&& other) noexcept;
+
+        void update(const CollisionResult& result, ContactResolver contactResolver);
+        bool contactsStillValid(const ContactPoint& contact);
+};
+
+namespace std {
+    template<>
+    struct hash<ContactManifold> {
+        std::size_t operator()(const ContactManifold& cm) const {
+            return cm.hash();
+        }
+    };
+}
+
 class CollisionManager {
 
     public:
         CollisionManager(PhysicsManager& extPhysicsManager, ProjectileManager& extProjectileManager, Camera& extCameraManager,
-                        EnvironmentManager& extEnvironmentManager) :
+                        EnvironmentManager& extEnvironmentManager, ContactResolver& extContactResolver) :
         m_PhysicsManager(extPhysicsManager), 
         m_CameraManager(extCameraManager), 
         m_ProjectileManager(extProjectileManager),
-        m_EnvironmentManager(extEnvironmentManager) {}
+        m_EnvironmentManager(extEnvironmentManager),
+        m_ContactResolver(extContactResolver) {}
         void ProcessCollisions(float duration);
         void checkProjectileCollisions();
         void checkDynamicObjectCollisions(float duration);
         void checkDynamicStaticObjectCollisions(float duration);
         void checkCameraCollisions();
     private:
+        ContactResolver& m_ContactResolver;
         std::unordered_map<std::pair<std::string,std::string>, ContactManifold, PairHash> contactManifolds;
         Camera& m_CameraManager;
         PhysicsManager& m_PhysicsManager;

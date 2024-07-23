@@ -7,8 +7,102 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/StaticObject.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 
+
+bool ContactManifold::operator==(const ContactManifold& other) const {
+    return bodyA->UID == other.bodyA->UID && bodyB->UID == other.bodyB->UID;
+}
+
+ContactManifold& ContactManifold::operator=(ContactManifold&& other) noexcept {
+    if (this != &other) {
+        // Move each member
+        contacts = std::move(other.contacts);
+        numContacts = other.numContacts;
+        // maxContacts is const, so we don't move it
+        bodyA = other.bodyA;
+        bodyB = other.bodyB;
+
+        // Reset the moved-from object
+        other.contacts.clear();
+        other.numContacts = 0;
+        other.bodyA = nullptr;
+        other.bodyB = nullptr;
+    }
+    return *this;
+}
+
+std::size_t ContactManifold::hash() const {
+    std::size_t h1 = std::hash<std::string>{}(bodyA->UID);
+    std::size_t h2 = std::hash<std::string>{}(bodyB->UID);
+    return h1 ^ (h2 << 1);
+}
+
+ContactManifold::ContactManifold() {
+    int numContacts = 0;
+    const int maxContacts = 4;
+    PhysicsObject* bodyA = nullptr;
+    PhysicsObject* bodyB = nullptr;
+}
+
+bool ContactManifold::contactsStillValid(const ContactPoint& current) {
+    for (const auto& contact : contacts) {
+        if (*contact == current) return true;
+    }
+    return false;
+}
+
+void ContactManifold::update(const CollisionResult& result, ContactResolver contactResolver) {
+    ContactManifold newManifold;
+    bodyA->getBoundingVolume()->populateContactManifold(*bodyB->getBoundingVolume(), newManifold, result, contactResolver);
+    
+    //  // Log newContacts after populateContactManifold
+    // std::cout << "New contacts after populateContactManifold:" << std::endl;
+    // for (const auto& contact : newManifold.contacts) {
+    //     std::cout << "Position: (" << contact->position.x << ", " << contact->position.y << ", " << contact->position.z << ") "
+    //               << "Normal: (" << contact->normal.x << ", " << contact->normal.y << ", " << contact->normal.z << ") "
+    //               << "Depth: " << contact->penetrationDepth << std::endl;
+    // }
+    
+    
+    // Remove contacts that are no longer present and update existing ones
+    contacts.erase(std::remove_if(contacts.begin(), contacts.end(),
+        [&newContacts = newManifold.contacts, &numContacts = this->numContacts](ContactPoint* oldContact) {
+            auto it = std::find_if(newContacts.begin(), newContacts.end(),
+                [&oldContact](const ContactPoint* newContact) {
+                    return *oldContact == *newContact;
+                });
+            if (it != newContacts.end()) {
+                // Update existing contact
+                oldContact->position = (*it)->position;
+                oldContact->normal = (*it)->normal;
+                oldContact->penetrationDepth = (*it)->penetrationDepth;
+                oldContact->numFrames++;
+                // Mark this new contact as processed
+                newContacts.erase(it);
+                return false; // Keep this contact
+            }
+            numContacts--;
+            return true; // Remove this contact
+        }), contacts.end());
+
+    // Add remaining new contacts
+    for (const auto& newContact : newManifold.contacts) {
+        if (numContacts < maxContacts) {
+            contacts.push_back(newContact);
+            numContacts++;
+        }
+    }
+
+    // std::cout << "Contacts after update:" << std::endl;
+    // for (const auto& contact : contacts) {
+    //     std::cout << "Position: (" << contact->position.x << ", " << contact->position.y << ", " << contact->position.z << ") "
+    //               << "Normal: (" << contact->normal.x << ", " << contact->normal.y << ", " << contact->normal.z << ") "
+    //               << "Depth: " << contact->penetrationDepth 
+    //               << "Frames: " << contact->numFrames << std::endl;
+    // }
+
+}
 
 // Make bounding shapes child classes from BoundingVolume. Then have a polymorphic checkCollision()
 void CollisionManager::checkCameraCollisions() {
@@ -29,17 +123,17 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
                 std::cout << "found dynamic-dynamic with " << objectA->UID << " and " << objectB->UID << std::endl;
                 auto pairKey = std::make_pair(objectA->UID, objectB->UID);
                 if (contactManifolds.find(pairKey) != contactManifolds.end()) {
-                    contactManifolds[pairKey].update(result);
+                    contactManifolds[pairKey].update(result, m_ContactResolver);
                 }
                 else {
                     ContactManifold manifold;
                     manifold.bodyA = objectA;
                     manifold.bodyB = objectB;
-                    objectA->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result);
+                    objectA->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result, m_ContactResolver);
                     contactManifolds[pairKey] = std::move(manifold);
                 }
 
-                resolveDDCollision(contactManifolds[pairKey]);
+                m_ContactResolver.resolveCollision(contactManifolds[pairKey], objectA, objectB, duration);
             }
         }
     }
@@ -54,16 +148,15 @@ void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
                 // if a contact manifold with that pair exists then operator on that otherwise create a new pair
                 auto pairKey = std::make_pair(objectA->UID, objectB->UID);
                 if (contactManifolds.find(pairKey) != contactManifolds.end()) {
-                    contactManifolds[pairKey].update(result);
+                    contactManifolds[pairKey].update(result, m_ContactResolver);
                 } else {
                     ContactManifold manifold;
-                    manifold.bodyA = objectB;
-                    manifold.bodyB = nullptr;
-                    objectB->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result);
+                    manifold.bodyA = objectA;
+                    manifold.bodyB = objectB;
+                    objectB->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result, m_ContactResolver);
                     contactManifolds[pairKey] = std::move(manifold);
                 }
-                // edit this, manifold already contains objectB
-                resolveDSCollision(contactManifolds[pairKey], duration);
+                m_ContactResolver.resolveCollision(contactManifolds[pairKey], objectB, objectA, duration);
             }
         }
     }   

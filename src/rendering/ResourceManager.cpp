@@ -247,6 +247,7 @@ Shape::Type ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
     if (doc.HasMember("boundingVolume") && doc["boundingVolume"].IsString()) {
         std::string typeStr = doc["boundingVolume"].GetString();
         
+        if (typeStr == "ConvexHull") return Shape::Type::ConvexHull;
         if (typeStr == "Plane") return Shape::Type::Plane;
         if (typeStr == "OBB") return Shape::Type::OBB;
               

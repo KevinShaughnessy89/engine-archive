@@ -14,6 +14,7 @@
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 #include "/home/kevinshaughnessy89/engine/src/MouseHandling.h"
 #include "/home/kevinshaughnessy89/engine/src/InputHandler.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
 
@@ -31,16 +32,18 @@ class Game {
         KeyHandling m_KeyHandler;
         MouseHandling m_MouseHandler;
         InputHandler m_InputHandler;
+        ContactResolver m_ContactResolver;
         GLFWwindow* window;
 
     public:
         Game() :
+            m_ContactResolver(),
             m_PhysicsManager(), 
             m_LightManager(), 
             m_CameraManager(),
             m_ProjectileManager(m_CameraManager), 
             m_DisplayManager(m_LightManager, m_PhysicsManager, m_ProjectileManager, m_EnvironmentManager, m_CameraManager),
-            m_CollisionManager(m_PhysicsManager, m_ProjectileManager, m_CameraManager, m_EnvironmentManager), 
+            m_CollisionManager(m_PhysicsManager, m_ProjectileManager, m_CameraManager, m_EnvironmentManager, m_ContactResolver), 
             m_KeyHandler(), 
             m_MouseHandler(),
             m_ResourceManager(Config::ObjectPath, Config::ProjectilePath, Config::LightPath, 

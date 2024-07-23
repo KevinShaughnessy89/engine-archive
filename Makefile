@@ -13,14 +13,14 @@ PCH_OBJECT = $(PCH_HEADER).gch
 SOURCES = $(srcPath)main.cpp $(renderPath)ResourceManager.cpp $(renderPath)Camera.cpp $(renderPath)Display.cpp \
 $(renderPath)ShaderProgram.cpp $(renderPath)Model.cpp \
 $(renderPath)Mesh.cpp $(physicsPath)GravityForceGenerator.cpp \
-$(renderPath)stbi_define.cpp $(physicsPath)PhysicsObject.cpp $(collisionPath)AABB.cpp \
+$(renderPath)stbi_define.cpp $(physicsPath)PhysicsObject.cpp $(collisionPath)OBB.cpp \
 $(srcPath)KeyHandling.cpp \
 $(physicsPath)PhysicsManager.cpp $(physicsPath)ObjectForceRegistry.cpp $(collisionPath)Ray.cpp \
 $(physicsPath)ProjectileManager.cpp $(physicsPath)Projectile.cpp $(collisionPath)CollisionManager.cpp \
 $(renderPath)LightManager.cpp $(renderPath)LightSource.cpp $(srcPath)MouseHandling.cpp \
 $(srcPath)Game.cpp $(srcPath)Config.cpp $(srcPath)InputHandler.cpp $(envPath)GroundPlane.cpp \
 $(envPath)EnvironmentManager.cpp $(physicsPath)StaticObject.cpp $(physicsPath)DynamicObject.cpp $(collisionPath)Shape.cpp \
-$(collisionPath)Plane.cpp $(physicsPath)PhysicsPropertiesCalculator.cpp $(collisionPath)ObjectContact.cpp \
+$(collisionPath)Plane.cpp $(physicsPath)PhysicsPropertiesCalculator.cpp $(collisionPath)ContactResolver.cpp \
 $(collisionPath)ConvexHull.cpp
 
 # Generate object file list

@@ -23,8 +23,8 @@ class PhysicsObject {
         glm::vec3 centroid;
         float restitution;
         float friction;
-        bool forceApplied;
         bool isAwake;
+        bool forceApplied;
         float sleepTimer;
         Shape* boundingVolume;
         virtual void update(float duration) = 0;

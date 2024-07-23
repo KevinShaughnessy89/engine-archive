@@ -6,20 +6,10 @@
 
 class Plane;
 class Ray;
-class Shape;
 struct ContactManifold;
 class DynamicObject;
 
 using EdgeSet = std::pair<std::pair<int, int>, std::array<std::pair<int, int>, 2>>;
-
-namespace std {
-    template<>
-    struct hash<FeatureID> {
-        size_t hash(const FeatureID& id) const {
-            return hash<underlying_type_t<FeatureID>>{}(static_cast<underlying_type_t<FeatureID>>(id));
-        }
-    };
-}
 
 class OBB : public Shape {
     public:
@@ -37,19 +27,19 @@ class OBB : public Shape {
             OBB(PhysicsObject& obj);
             void update(PhysicsObject& obj) override;
             FeatureID getFeatureID(const glm::vec3& pointCoordinates) const override;
-            glm::vec3 calculateLocalCoordinates(const glm::vec3& P);
+            glm::vec3 calculateLocalCoordinates(const glm::vec3& P) const;
             CollisionResult collideWith(const Shape& other) const override;
             CollisionResult collideWithPlane(const Plane& plane) const override;
             CollisionResult collideWithAABB(const OBB& other) const override;
             CollisionResult intersectRay(const Ray& other) const override;
-            void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const override;
-            void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result) const override;
-            void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const override;
+            void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const override;
+            void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const override;
+            void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const override;
             void printData();
             void projectAABBOntoAxis(const glm::vec3& axis, float& max, float& min) const;
             bool containsPoint(const glm::vec3& point) const;
             glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override;
-            glm::vec3 getOppositeEdgeCenter(const glm::vec3& contact1, const glm::vec3& contact2, glm::vec3 const normal) const override;
+            glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const override;
             std::vector<int> getFurthestVertices(const glm::vec3& point) const override;
             glm::vec3 getVertexAtIndex(const int index) const override;
             int getVertexCount() const override {return currentCorners.size();}

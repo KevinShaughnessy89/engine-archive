@@ -2,7 +2,6 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
-#include "ObjectContact.h"

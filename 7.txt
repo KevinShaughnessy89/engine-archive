@@ -1,0 +1,734 @@
+parseEnvironmentFromJSON
+environment asset created with UID terrain
+4.2 (Core Profile) Mesa 24.0.5-1ubuntu1
+ERROR::ASSIMP:: No suitable reader found for the file format of file "/home/kevinshaughnessy89/Downloads/gravel_road_4k.blend/textures/gravel_road_diff_4k.jpeg".
+constructed plane with points vec3(-250.000000, 0.000000, 0.000000) vec3(-249.000000, 0.000000, 0.000000) vec3(-250.000000, 0.000000, 1.000000)
+constructed plane with normal vec3(0.000000, 1.000000, 0.000000)and offset -0
+object: backpack
+calculated centroid: vec3(0.000000, 25.000000, 0.000000)
+initial centroid: vec3(0.000000, 25.000000, 0.000000)
+object: light0
+created light source
+created light source
+Asset registry info: 
+terrain /home/kevinshaughnessy89/Downloads/gravel_road_4k.blend/textures/gravel_road_diff_4k.jpeg
+backpack /home/kevinshaughnessy89/engine/assets/models/backpack.obj
+bullet1 null
+light0 /home/kevinshaughnessy89/engine/assets/models/cube.obj
+sun null
+asset type: GroundPlane
+constructed plane with points vec3(0.000000, 20.000000, 0.000000) vec3(1.000000, 20.000000, 0.000000) vec3(0.000000, 20.000000, 1.000000)
+constructed plane with normal vec3(0.000000, 1.000000, 0.000000)and offset -20
+pushed back ground plane /home/kevinshaughnessy89/Downloads/gravel_road_4k.blend/textures/gravel_road_diff_4k.jpg
+In resourceManager just built 0
+Point Light 0
+Position: 1.4013e-45, 0, 10
+Constant: 0
+Linear: 1
+Quadratic: 0.5
+Ambient: 0.8, 0.5, 0.5
+Diffuse: 0.5, 0.5, 0.5
+Specular: 0.5, 0.5, 0.5
+Directional Light 0
+Direction: 1.4013e-45, 0, -1
+Ambient: 0, 0.2, 0.2
+Diffuse: 0.2, 0.5, 0.5
+Specular: 0.5, 1, 1
+backpack isAwake: 0
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -0.849408, -1.73437) Normal: (0, 1, 0) Depth: 0.849408
+Position: (1.86763, -0.849408, -1.73437) Normal: (0, 1, 0) Depth: 0.849408
+Position: (-1.86763, -0.849408, 1.73437) Normal: (0, 1, 0) Depth: 0.849408
+Position: (1.86763, -0.849408, 1.73437) Normal: (0, 1, 0) Depth: 0.849408
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -1.07351, -1.73437) Normal: (0, 1, 0) Depth: 1.07351
+Position: (1.86763, -1.07351, -1.73437) Normal: (0, 1, 0) Depth: 1.07351
+Position: (-1.86763, -1.07351, 1.73437) Normal: (0, 1, 0) Depth: 1.07351
+Position: (1.86763, -1.07351, 1.73437) Normal: (0, 1, 0) Depth: 1.07351
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -1.27724, -1.73437) Normal: (0, 1, 0) Depth: 1.27724
+Position: (1.86763, -1.27724, -1.73437) Normal: (0, 1, 0) Depth: 1.27724
+Position: (-1.86763, -1.27724, 1.73437) Normal: (0, 1, 0) Depth: 1.27724
+Position: (1.86763, -1.27724, 1.73437) Normal: (0, 1, 0) Depth: 1.27724
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -1.5044, -1.73437) Normal: (0, 1, 0) Depth: 1.5044
+Position: (1.86763, -1.5044, -1.73437) Normal: (0, 1, 0) Depth: 1.5044
+Position: (-1.86763, -1.5044, 1.73437) Normal: (0, 1, 0) Depth: 1.5044
+Position: (1.86763, -1.5044, 1.73437) Normal: (0, 1, 0) Depth: 1.5044
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -1.68828, -1.73437) Normal: (0, 1, 0) Depth: 1.68828
+Position: (1.86763, -1.68828, -1.73437) Normal: (0, 1, 0) Depth: 1.68828
+Position: (-1.86763, -1.68828, 1.73437) Normal: (0, 1, 0) Depth: 1.68828
+Position: (1.86763, -1.68828, 1.73437) Normal: (0, 1, 0) Depth: 1.68828
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -1.89518, -1.73437) Normal: (0, 1, 0) Depth: 1.89518
+Position: (1.86763, -1.89518, -1.73437) Normal: (0, 1, 0) Depth: 1.89518
+Position: (-1.86763, -1.89518, 1.73437) Normal: (0, 1, 0) Depth: 1.89518
+Position: (1.86763, -1.89518, 1.73437) Normal: (0, 1, 0) Depth: 1.89518
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -2.09766, -1.73437) Normal: (0, 1, 0) Depth: 2.09766
+Position: (1.86763, -2.09766, -1.73437) Normal: (0, 1, 0) Depth: 2.09766
+Position: (-1.86763, -2.09766, 1.73437) Normal: (0, 1, 0) Depth: 2.09766
+Position: (1.86763, -2.09766, 1.73437) Normal: (0, 1, 0) Depth: 2.09766
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -2.31968, -1.73437) Normal: (0, 1, 0) Depth: 2.31968
+Position: (1.86763, -2.31968, -1.73437) Normal: (0, 1, 0) Depth: 2.31968
+Position: (-1.86763, -2.31968, 1.73437) Normal: (0, 1, 0) Depth: 2.31968
+Position: (1.86763, -2.31968, 1.73437) Normal: (0, 1, 0) Depth: 2.31968
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -2.52197, -1.73437) Normal: (0, 1, 0) Depth: 2.52197
+Position: (1.86763, -2.52197, -1.73437) Normal: (0, 1, 0) Depth: 2.52197
+Position: (-1.86763, -2.52197, 1.73437) Normal: (0, 1, 0) Depth: 2.52197
+Position: (1.86763, -2.52197, 1.73437) Normal: (0, 1, 0) Depth: 2.52197
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -2.70824, -1.73437) Normal: (0, 1, 0) Depth: 2.70824
+Position: (1.86763, -2.70824, -1.73437) Normal: (0, 1, 0) Depth: 2.70824
+Position: (-1.86763, -2.70824, 1.73437) Normal: (0, 1, 0) Depth: 2.70824
+Position: (1.86763, -2.70824, 1.73437) Normal: (0, 1, 0) Depth: 2.70824
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -2.93992, -1.73437) Normal: (0, 1, 0) Depth: 2.93992
+Position: (1.86763, -2.93992, -1.73437) Normal: (0, 1, 0) Depth: 2.93992
+Position: (-1.86763, -2.93992, 1.73437) Normal: (0, 1, 0) Depth: 2.93992
+Position: (1.86763, -2.93992, 1.73437) Normal: (0, 1, 0) Depth: 2.93992
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -3.11214, -1.73437) Normal: (0, 1, 0) Depth: 3.11214
+Position: (1.86763, -3.11214, -1.73437) Normal: (0, 1, 0) Depth: 3.11214
+Position: (-1.86763, -3.11214, 1.73437) Normal: (0, 1, 0) Depth: 3.11214
+Position: (1.86763, -3.11214, 1.73437) Normal: (0, 1, 0) Depth: 3.11214
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -3.37513, -1.73437) Normal: (0, 1, 0) Depth: 3.37513
+Position: (1.86763, -3.37513, -1.73437) Normal: (0, 1, 0) Depth: 3.37513
+Position: (-1.86763, -3.37513, 1.73437) Normal: (0, 1, 0) Depth: 3.37513
+Position: (1.86763, -3.37513, 1.73437) Normal: (0, 1, 0) Depth: 3.37513
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -3.57355, -1.73437) Normal: (0, 1, 0) Depth: 3.57355
+Position: (1.86763, -3.57355, -1.73437) Normal: (0, 1, 0) Depth: 3.57355
+Position: (-1.86763, -3.57355, 1.73437) Normal: (0, 1, 0) Depth: 3.57355
+Position: (1.86763, -3.57355, 1.73437) Normal: (0, 1, 0) Depth: 3.57355
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -3.71794, -1.73437) Normal: (0, 1, 0) Depth: 3.71794
+Position: (1.86763, -3.71794, -1.73437) Normal: (0, 1, 0) Depth: 3.71794
+Position: (-1.86763, -3.71794, 1.73437) Normal: (0, 1, 0) Depth: 3.71794
+Position: (1.86763, -3.71794, 1.73437) Normal: (0, 1, 0) Depth: 3.71794
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -3.93559, -1.73437) Normal: (0, 1, 0) Depth: 3.93559
+Position: (1.86763, -3.93559, -1.73437) Normal: (0, 1, 0) Depth: 3.93559
+Position: (-1.86763, -3.93559, 1.73437) Normal: (0, 1, 0) Depth: 3.93559
+Position: (1.86763, -3.93559, 1.73437) Normal: (0, 1, 0) Depth: 3.93559
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -4.14745, -1.73437) Normal: (0, 1, 0) Depth: 4.14745
+Position: (1.86763, -4.14745, -1.73437) Normal: (0, 1, 0) Depth: 4.14745
+Position: (-1.86763, -4.14745, 1.73437) Normal: (0, 1, 0) Depth: 4.14745
+Position: (1.86763, -4.14745, 1.73437) Normal: (0, 1, 0) Depth: 4.14745
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -4.36008, -1.73437) Normal: (0, 1, 0) Depth: 4.36008
+Position: (1.86763, -4.36008, -1.73437) Normal: (0, 1, 0) Depth: 4.36008
+Position: (-1.86763, -4.36008, 1.73437) Normal: (0, 1, 0) Depth: 4.36008
+Position: (1.86763, -4.36008, 1.73437) Normal: (0, 1, 0) Depth: 4.36008
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -4.56295, -1.73437) Normal: (0, 1, 0) Depth: 4.56295
+Position: (1.86763, -4.56295, -1.73437) Normal: (0, 1, 0) Depth: 4.56295
+Position: (-1.86763, -4.56295, 1.73437) Normal: (0, 1, 0) Depth: 4.56295
+Position: (1.86763, -4.56295, 1.73437) Normal: (0, 1, 0) Depth: 4.56295
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -4.74102, -1.73437) Normal: (0, 1, 0) Depth: 4.74102
+Position: (1.86763, -4.74102, -1.73437) Normal: (0, 1, 0) Depth: 4.74102
+Position: (-1.86763, -0.115202, -1.73437) Normal: (0, 1, 0) Depth: 0.115202
+Position: (1.86763, -0.115202, -1.73437) Normal: (0, 1, 0) Depth: 0.115202
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -4.9404, -1.73437) Normal: (0, 1, 0) Depth: 4.9404
+Position: (1.86763, -4.9404, -1.73437) Normal: (0, 1, 0) Depth: 4.9404
+Position: (-1.86763, -0.314578, -1.73437) Normal: (0, 1, 0) Depth: 0.314578
+Position: (1.86763, -0.314578, -1.73437) Normal: (0, 1, 0) Depth: 0.314578
+Contacts after update:
+backpack isAwake: 1
+found dynamic-static with terrain and backpack
+New contacts after populateContactManifold:
+Position: (-1.86763, -5.16374, -1.73437) Normal: (0, 1, 0) Depth: 5.16374
+Position: (1.86763, -5.16374, -1.73437) Normal: (0, 1, 0) Depth: 5.16374
+Position: (-1.86763, -0.537923, -1.73437) Normal: (0, 1, 0) Depth: 0.537923
+Position: (1.86763, -0.537923, -1.73437) Normal: (0, 1, 0) Depth: 0.537923
+Contacts after update:
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1
+backpack isAwake: 1

@@ -5,7 +5,7 @@
 	    "staticFlag": 0,
 	    "position": [0.0, 25.0, 0.0],
 	    "inverseMass": 0.0003,
-		"boundingVolume": "OBB"
+		"boundingVolume": "ConvexHull"
 	},
 	{
 		"UID": "terrain",

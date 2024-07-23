@@ -2,7 +2,7 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/ObjectContact.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 
 
 Plane::Plane() {
@@ -48,12 +48,12 @@ CollisionResult Plane::intersectRay(const Ray& ray) const {
     return {false, {}};
 }
 
-void Plane::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result) const {
-    other.populateContactManifoldWithPlane(*this, manifold, result);
+void Plane::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+    other.populateContactManifoldWithPlane(*this, manifold, result, contactResolver);
 }
 
 
-void Plane::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result) const {
+void Plane::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
     int maxContact = 4;
     for (const auto& vertex : obb.currentCorners) {
         if (maxContact > 0) {
@@ -62,19 +62,19 @@ void Plane::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& man
             
             if (glm::epsilonEqual(distance, 0.0f, Config::EPSILON)) {
                 // Vertex is very close to the plane
-                addContactPoint(manifold, vertex, normal, 0.0f, this);
+                contactResolver.addContactPoint(manifold, vertex, normal, 0.0f, this, &obb);
                 maxContact--;
             } else if (distance < 0) {
                 // Vertex is on the "wrong" side of the plane
-                addContactPoint(manifold, vertex, normal, -distance, this);
+                contactResolver.addContactPoint(manifold, vertex, normal, -distance, this, &obb);
                 maxContact--;
             }
         }
     }
 }
-void Plane::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result) const {
-    addContactPoint(manifold, result.intersectionPoint, result.normal, 
-                    getPenetrationDepth(result.intersectionPoint, plane), this);
+void Plane::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+    contactResolver.addContactPoint(manifold, result.intersectionPoint, result.normal, 
+                    getPenetrationDepth(result.intersectionPoint, plane), this, &plane);
 }
 
 bool Plane::isPointOnPlane(const glm::vec3& point) {
@@ -96,4 +96,8 @@ float Plane::getPenetrationDepth(const glm::vec3& point, const Plane& other) con
 
 glm::vec3 Plane::calculateIntersectionNormal(const glm::vec3& worldPoint) const {
 
+}
+
+FeatureID Plane::getFeatureID(const glm::vec3& pointCoordinates) const {
+    return FeatureID::DEFAULT;
 }

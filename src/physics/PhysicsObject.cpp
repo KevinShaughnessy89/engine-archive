@@ -2,6 +2,8 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ConvexHull.h"
+
 
 PhysicsObject::PhysicsObject() {
     UID = "null";
@@ -17,23 +19,11 @@ PhysicsObject::PhysicsObject() {
     centroid = glm::vec3(0.0f, 0.0f, 0.0f);
     restitution = 1.0f;
     friction = 1.0f;
-    isAwake = false;
+    isAwake = true;
     forceApplied = false;
     sleepTimer = 0.0f;
 }
-/*(const glm::vec3& position, const glm::vec3& normal) { // set up orientated plane
-    glm::vec3 tangent1 = glm::normalize(glm::cross(normal, glm::vec3(0.0f, 0.0f, 1.0f)));
-    if (glm::length(tangent1) < 0.001f) {
-        tangent1 = glm::normalize(glm::cross(normal, glm::vec3(0.0f, 1.0f, 0.0f)));
-    }
-    glm::vec3 tangent2 = glm::normalize(glm::cross(normal, tangent1));
-    
-    setBoundingVolume(new Plane(
-        position,
-        position + tangent1,
-        position + tangent2
-    ));
-}*/
+
 PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, Shape::Type bv)
 : PhysicsObject() {
     this->UID = UID;
@@ -43,6 +33,10 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string mo
     } else {
         objectModel = new Model(modelFilePath);
         switch (bv) {
+            case Shape::Type::ConvexHull:
+                setBoundingVolume(new ConvexHull(*this));
+                this->volumeType = Shape::Type::ConvexHull;
+                break;
             case Shape::Type::OBB:
                 setBoundingVolume(new OBB(*this));
                 this->volumeType = Shape::Type::OBB;
@@ -54,6 +48,8 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string mo
                         glm::vec3(position.x, 0.0f, position.z + 1.0f)    // A third point towards the Z-axis
                     ));
                 this->volumeType = Shape::Type::Plane;
+            default:
+                std::cout << "invalid volume type" << std::endl;
        }
     setInitialPosition(position); // set to initial position
     updateModelMatrix();
@@ -65,7 +61,6 @@ void PhysicsObject::translate(glm::vec3 translation) {
     this->position += translation;
     centroid += translation;
     this->translationMatrix = glm::translate(this->translationMatrix, translation);
-    std::cout << "centroid after translation: " << glm::to_string(centroid) << std::endl;
 }
 
 void PhysicsObject::rotate(glm::vec3 rotationAngle) {

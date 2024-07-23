@@ -66,6 +66,7 @@ void Game::update(float deltaTime) {
     m_ProjectileManager.integrateGlobal(deltaTime);
     m_KeyHandler.processContinousInput(deltaTime);
     m_ProjectileManager.setLastFrameTime(deltaTime);
+    m_ContactResolver.updateAverageTime(deltaTime);
 }
 
 using Clock = std::chrono::high_resolution_clock;

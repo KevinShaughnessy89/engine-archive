@@ -5,3 +5,4 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"

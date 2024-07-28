@@ -7,6 +7,9 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
+#include <deque>
+
+int OctTreeNode::numNodes = 0;
 
 ConvexHull::ConvexHull(PhysicsObject& obj) {
     size_t processedVertices = 0;
@@ -14,25 +17,270 @@ ConvexHull::ConvexHull(PhysicsObject& obj) {
         const auto& mesh = obj.objectModel->meshes[i];
         for (const auto& vertex : mesh.vertices) {
             points.push_back(glm::vec3(vertex.position));
-            ++processedVertices;
+            processedVertices++;
         }
-        std::cout << "Processed mesh " << i+1 << "/" << obj.objectModel->meshes.size() 
-                << ", Total vertices: " << processedVertices << std::endl;
     }
 
     auto compareVec3 = [](const glm::vec3& a, const glm::vec3 b) {
         return std::tie(a.x, a.y, a.z) < std::tie(b.x,b.y,b.z);
     };
+
     std::sort(points.begin(), points.end(), compareVec3);
     std::cout << "sorted" << std::endl;
     auto equateVec3 = [](const glm::vec3& a, const glm::vec3 b) {
         return a.x == b.x && a.y == b.y && a.z == b.z;
     };
+
     points.erase(std::unique(points.begin(), points.end(), equateVec3), points.end());
-    std::cout << "Points before culling: " << points.size() << std::endl;
-    std::cout << "Points after culling: " << points.size() << std::endl;    
-    generate();
+    std::cout << "Points vector after init: " << points.size() << std::endl;
+
+
+    for (int i = 0; i < points.size(); i++) {
+        pointsIndices.push_back(i);
+    }
+
+    float* max = obj.objectModel->getMaxCoordinates();
+    float* min = obj.objectModel->getMinCoordinates();
+
+    float range = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        float seperation = max[i] - min[i];
+        if (seperation > range) {
+            range = seperation;
+        }
+    }
+    this->octTreeRange = range;
+
     calculateCenter(obj);
+    buildOctTree();
+    generate();
+}
+
+void ConvexHull::buildOctTree() {
+    int previousNumNodes = octTreeRoot->numNodes;
+    glm::vec3 rootCenter = glm::vec3(0.0f);
+    octTreeRoot = new OctTreeNode(  rootCenter, octTreeRange, points, pointsIndices);
+    std::cout << "pointsIndices: " << pointsIndices.size() << " points: " << points.size() << std::endl; 
+    for (int i = 0; i < pointsIndices.size(); i++) {
+        octTreeRoot->insert(i);
+    }
+
+    std::cout << "numNodes after build:" << octTreeRoot->numNodes - previousNumNodes << std::endl;
+ //   octTreeRoot->printTree(2);
+}
+
+// void OctTreeNode::printTree(int depth) const {
+//     std::string indent(depth * 2, ' ');
+    
+//     // Print node information
+//     std::cout << indent << "Node at (" << center.x << ", " << center.y << ", " << center.z 
+//               << "), size: " << size << std::endl;
+    
+//     if (children[0]) {
+//         // This is an internal node
+//         std::cout << indent << "Internal node with " << numNodes << " descendants" << std::endl;
+        
+//         // Check consistency of child nodes
+//         for (int i = 0; i < 8; ++i) {
+//             glm::vec3 expectedCenter = center + glm::vec3(
+//                 ((i & 1) ? size/4 : -size/4),
+//                 ((i & 2) ? size/4 : -size/4),
+//                 ((i & 4) ? size/4 : -size/4)
+//             );
+            
+//             if (children[i]->center != expectedCenter) {
+//                 std::cout << indent << "WARNING: Child " << i << " has unexpected center" << std::endl;
+//                 std::cout << indent << "  Expected: (" << expectedCenter.x << ", " 
+//                           << expectedCenter.y << ", " << expectedCenter.z << ")" << std::endl;
+//                 std::cout << indent << "  Actual:   (" << children[i]->center.x << ", " 
+//                           << children[i]->center.y << ", " << children[i]->center.z << ")" << std::endl;
+//             }
+            
+//             if (std::abs(children[i]->size - size/2) > 1e-6) {
+//                 std::cout << indent << "WARNING: Child " << i << " has unexpected size" << std::endl;
+//                 std::cout << indent << "  Expected: " << size/2 << std::endl;
+//                 std::cout << indent << "  Actual:   " << children[i]->size << std::endl;
+//             }
+            
+//             // Recursively debug print child nodes
+//             children[i]->printTree(depth + 1);
+//         }
+//     } else {
+//         // This is a leaf node
+//         std::cout << indent << "Leaf node with " << numPoints << " points:" << std::endl;
+//         for (int i = 0; i < numPoints; ++i) {
+//             std::cout << indent << "  (" << pointsoctTreePoints[i].x << ", " 
+//                       << octTreePoints[i].y << ", " << octTreePoints[i].z << ")";
+            
+//             // Check if the point is actually inside this node
+//         //  //   if (!isPointInside(octTreePoints[i])) {
+//         //         std::cout << " WARNING: Point outside node boundaries!";
+//         //     }
+//             std::cout << std::endl;
+//         }
+//     }
+// }
+
+bool OctTreeNode::isPointInside(int point) {
+    glm::vec3 pointVector = points[pointsIndices[point]];
+    if (pointVector.x >= center.x - size / 2 && pointVector.x <= center.x + size / 2 &&  
+        pointVector.y >= center.y - size / 2 && pointVector.y <= center.y + size / 2 &&  
+        pointVector.z >= center.z - size / 2 && pointVector.z <= center.z + size / 2) {
+            return true;
+    }
+    return false;
+}
+
+int ConvexHull::getFurthestPoint(Face* face, OctTreeNode* node) {
+    glm::vec3 faceCenter = (points[face->vertices[0]] + points[face->vertices[1]] + points[face->vertices[2]]) / 3.0f;
+    float maxDistance = -std::numeric_limits<float>::max();
+    int furthestPoint = -1;
+    bool pointFound = false;
+    const float EPSILON = 1e-3;
+
+    std::function<void(OctTreeNode*)> search = [&](OctTreeNode* node) {
+        if (!node->children[0] && node->numPoints == 0) {
+            return;
+        }   
+        if (!node->children[0]) {
+            // Leaf node
+            if (processedPoints.size() != 0) {
+                for (int i = 0; i < node->numPoints; i++) {
+                    if (std::find(processedPoints.begin(), processedPoints.end(), node->octTreePoints[i]) != processedPoints.end()) {
+                        std::cout << "skipped algo for point" << node->octTreePoints[i] << std::endl;
+                        return;
+                    }
+                }
+            }
+            for (int i = 0; i < node->numPoints; i++) {
+                float distance = std::abs(glm::dot((points[node->octTreePoints[i]]), face->normal));
+                if (distance > maxDistance) {
+                        maxDistance = distance;
+                        furthestPoint = node->octTreePoints[i];
+                        pointFound = true;
+                }
+            }
+        } else {
+            // Internal node - decide which children to search
+            for (int i = 0; i < 8; i++) {
+                glm::vec3 cornerOffset(
+                    (i & 1) ? node->size/2 : -node->size/2,
+                    (i & 2) ? node->size/2 : -node->size/2,
+                    (i & 4) ? node->size/2 : -node->size/2
+                );
+                glm::vec3 cornerPoint = node->center + cornerOffset;
+                float cornerDistance = glm::dot(cornerPoint, face->normal);
+                if (cornerDistance > maxDistance) {
+                    search(node->children[i]);
+                }
+            }
+        }
+    };
+
+    search(octTreeRoot);
+
+    if (!pointFound) {
+        std::cout << "falling back to brute force search" << std::endl;
+        for (const auto& point : pointsIndices) {
+            bool duplicatePoint = false;
+            for (int i = 0; i < processedPoints.size(); i++) {
+                if (std::find(processedPoints.begin(), processedPoints.end(), point) != processedPoints.end()) {
+                    duplicatePoint = true;
+                }
+            }
+
+            if (!duplicatePoint) {
+                float distance = glm::dot(points[point], face->normal);
+                if (distance > 0 && distance > maxDistance) {
+                    maxDistance = distance;
+                    furthestPoint = point;
+                    std::cout << "found point " << point << std::endl;
+                }
+            } else {
+                std::cout << "skipped brute force for point " << point << std::endl;
+            }
+        }
+        if (furthestPoint != -1) {
+            processedPoints.push_back(furthestPoint);
+        }
+        
+        return furthestPoint;
+
+    } else {
+        if (furthestPoint != -1) {
+            processedPoints.push_back(furthestPoint);
+        }
+        
+        return furthestPoint;
+    }
+}
+
+
+OctTreeNode* OctTreeNode::find(int point) {
+    if (!isPointInside(point)) {
+        return nullptr;
+    }
+    else if (children[0]) {
+        int index = getOctantIndex(point);
+        children[index]->find(point);
+    }
+    else if (isPointInside(point)) {
+        return this;
+    }
+    else {
+        return nullptr;
+    }
+}
+
+void OctTreeNode::insert(int point) {
+    // point is not in this node
+    if (!isPointInside(point)) {
+        return;
+    }
+    // if this is an internal node, add point to a child
+    else if (children[0]) {
+        int index = getOctantIndex(point);
+        children[index]->insert(point);
+    }
+    // if the node isn't full add point
+    else if (numPoints < MAX_POINTS && !children[0]) {
+        octTreePoints[numPoints++] = point;
+    } 
+    else if (numPoints == MAX_POINTS && !children[0]) {
+        // if the node is full, subdivide and redistribute points
+        subdivide();
+        for (int i = 0; i < numPoints; i++) {
+            int index = getOctantIndex(octTreePoints[i]);
+            children[index]->insert(octTreePoints[i]);
+        }
+        
+        int index = getOctantIndex(point);
+        children[index]->insert(point);
+        numPoints = 0;
+    }
+}
+
+void OctTreeNode::subdivide() {
+    if (children[0]) return;
+    float newSize = size / 2;
+    float offset = newSize / 2;
+
+    for (int i = 0; i < 8; ++i) {
+        float x = ((i & 1) ? offset : -offset);
+        float y = ((i & 2) ? offset : -offset);
+        float z = ((i & 4) ? offset : -offset);
+        glm::vec3 newCenter = center + glm::vec3(x, y, z);
+        this->numNodes++;
+        children[i] = new OctTreeNode(newCenter, newSize, points, pointsIndices);
+    }
+}
+
+int OctTreeNode::getOctantIndex(int point) const {
+    int index = 0;
+    if (points[point].x >= center.x) index |= 1;
+    if (points[point].y >= center.y) index |= 2;
+    if (points[point].z >= center.z) index |= 4;
+    return index;
 }
 
 int ConvexHull::findInitialPoint() const {
@@ -75,17 +323,18 @@ int ConvexHull::findSecondPoint(int firstPoint) {
     return secondPoint;
 }
 
-int ConvexHull::findMostDistantPoint(int a, int b) const {
+
+int ConvexHull::findThirdPoint(int firstPoint, int secondPoint) const {
     int maxDistancePoint = -1;
     float maxAngle = 0.0f;
-    glm::vec3 edge = points[b] - points[a];
+    glm::vec3 edge = points[secondPoint] - points[firstPoint];
 
-    for (size_t i = 0; i < points.size(); i++) {
-        if (static_cast<int>(i) != a && static_cast<int>(i) != b) {
-            glm::vec3 toPoint = points[i] - points[a];
+    for (int i = 0; i < points.size(); i++) {
+        if (i != firstPoint && i != secondPoint) {
+            glm::vec3 toPoint = points[i] - points[firstPoint];
             float angle = glm::angle(edge, toPoint);
             if (angle > maxAngle) {
-                maxDistancePoint = static_cast<int>(i);
+                maxDistancePoint = i;
                 maxAngle = angle;
             }
         }
@@ -94,41 +343,72 @@ int ConvexHull::findMostDistantPoint(int a, int b) const {
     return maxDistancePoint;
 }
 
-int ConvexHull::pointFurthestFromFace(const Face& initialFace) {
-    glm::vec3 faceNormal = calculateNormal(initialFace.vertices[0], initialFace.vertices[1], 
-        initialFace.vertices[2]);
-    float maxDistance = Config::EPSILON; // Use a small epsilon instead of 0 to avoid numerical precision issues    int fourthPoint = -1;
-    int furthestPoint;
-    std::cout << "points.size() " << points.size() << std::endl;
-    if (points.size() < 4) return -1;
+std::vector<int> ConvexHull::getFurthestVertices(const glm::vec3& positon) const {}
+
+
+int ConvexHull::findFourthPoint(const Face* initialFace) {
+    const float EPSILON = 1e-4;
+
+    if (points.size() < 4) {
+        return -1;
+    }
+
+    float maxDistance = EPSILON; // Use a small epsilon instead of 0 to avoid numerical precision issues
+    int furthestPoint = -1;
 
     for (int i = 0; i < points.size(); ++i) {
-        if (i == initialFace.vertices[0] || i == initialFace.vertices[1] || 
-            i == initialFace.vertices[2]) 
+        if (i == initialFace->vertices[0] || i == initialFace->vertices[1] || i == initialFace->vertices[2]) {
             continue;
-
-        float distance = std::abs(glm::dot(faceNormal, points[i] - points[initialFace.vertices[0]]));
-        if (distance > maxDistance) {
+        }
+        // check if point is on line perpendicular from face
+        // line equation y = mx + b
+        // m is the normal vector, b is the center of the face
+        // if (points[i] == initialFace.normal)
+        glm::vec3 vectorToPoint = points[i] - points[initialFace->vertices[0]];
+        float distance = glm::dot(initialFace->normal, vectorToPoint);
+        if (distance > 0 && distance > maxDistance) {
             maxDistance = distance;
             furthestPoint = i;
         }
     }
 
-    // If all points are coplanar (or very close to coplanar), return -1
-    if (maxDistance <= Config::EPSILON) {
-        std::cout << "coplanar points" << std::endl;
+    if (maxDistance <= EPSILON) {
         return -1;
     }
-    std::cout << "maxDistance: " << maxDistance << std::endl;
     return furthestPoint;
 }
 
-void ConvexHull::addEdges(const Face& face) {
+glm::vec3 ConvexHull::calculateNormal(int a, int b, int c) const {
+    glm::vec3 edge1 = points[b] - points[a];
+    glm::vec3 edge2 = points[c] - points[a];
+    glm::vec3 normal = glm::cross(edge1, edge2);
+    normal = glm::normalize(normal);
+    return normal;
+}
+
+void ConvexHull::enforceOutwardNormal(Face* face) {
+    float scalar = 1.0f / 3.0f;
+    glm::vec3 faceCenter = (points[face->vertices[0]] + points[face->vertices[1]] + points[face->vertices[2]]) * scalar;
+    glm::vec3 vectorToCenter = this->currentCenter - faceCenter;
+    if (glm::dot(face->normal, vectorToCenter) > 0) {
+        face->normal = -face->normal;
+    }
+}
+
+bool ConvexHull::isFaceVisible(const Face* face, const glm::vec3& point) const {
+    return glm::dot(face->normal, point - points[face->vertices[0]]) > 0;
+}   
+
+void ConvexHull::addEdges(Face* face) {
     std::pair<int, int> edges[3] = {
-        {face.vertices[0], face.vertices[1]},
-        {face.vertices[1], face.vertices[2]},
-        {face.vertices[2], face.vertices[0]}
+        {face->vertices[0], face->vertices[1]},
+        {face->vertices[1], face->vertices[2]},
+        {face->vertices[2], face->vertices[0]}
     };
+
+    for (int i = 0; i < 3; i++) {
+        face->edges[i] = edges[i];
+    }
 
     for (const auto& edge : edges) {
         int a = edge.first;
@@ -138,169 +418,150 @@ void ConvexHull::addEdges(const Face& face) {
     }
 }
 
-void ConvexHull::removeEdges(const Face& face) {
-    std::pair<int, int> edges[3] = {
-        {face.vertices[0], face.vertices[1]},
-        {face.vertices[1], face.vertices[2]},
-        {face.vertices[2], face.vertices[0]}
-    };
-
-    for (const auto& edge : edges) {
-        int a = edge.first;
-        int b = edge.second;
-        if (a > b) std::swap(a,b);
-        m_edges.erase({a,b});
-    }
-}
-
-Face ConvexHull::createFace(int a, int b, int c) { 
-    Face face{a,b,c};
-    face.normal = calculateNormal(a,b,c);
-    return face;
-}
-
-glm::vec3 ConvexHull::calculateNormal(int a, int b, int c) const {
-    glm::vec3 edge1 = points[b] - points[a];
-    glm::vec3 edge2 = points[c] - points[a];
-    glm::vec3 normal = glm::cross(edge1, edge2);
-    return glm::normalize(normal);
-}
-
-bool ConvexHull::isFaceVisible(const Face& face, const glm::vec3& point) const {
-    return glm::dot(face.normal, point - points[face.vertices[0]]) > 0;
-}
-
-std::vector<glm::vec3> ConvexHull::cullPoints(const std::vector<glm::vec3>& points) {
-    glm::vec3 minX, maxX, minY, maxY, minZ, maxZ;
-    minX = maxX = minY = maxY = minZ = maxZ = points[0];
-
-    std::cout << "points.size(): " << points.size() << std::endl;
-
-    for (const auto& p : points) {
-        if (p.x < minX.x) minX = p;
-        if (p.x > maxX.x) maxX = p;
-        if (p.y < minY.y) minY = p;
-        if (p.y > maxY.y) maxY = p;
-        if (p.z < minZ.z) minZ = p;
-        if (p.z > maxZ.z) maxZ = p;
+bool ConvexHull::verifyConvexHull() {
+    // Remove duplicate faces
+    std::vector<Face> uniqueFaces;
+    for (const auto* face : m_faces) {
+        uniqueFaces.push_back(*face);
     }
 
-    std::vector<glm::vec3> extremePoints = {minX, maxX, minY, maxY, minZ, maxZ};
+    std::sort(uniqueFaces.begin(), uniqueFaces.end());
+    auto last = std::unique(uniqueFaces.begin(), uniqueFaces.end());
+    uniqueFaces.erase(last, uniqueFaces.end());
 
-    std::vector<glm::vec3> filteredPoints;
-    for (const auto& p : points) {
-        if (isOutsideOctahedron(p, extremePoints)) {
-            filteredPoints.push_back(p);
-        }
+    // Count unique vertices
+    std::set<int> uniqueVertices;
+    for (const auto& face : uniqueFaces) {
+        uniqueVertices.insert(face.vertices[0]);
+        uniqueVertices.insert(face.vertices[1]);
+        uniqueVertices.insert(face.vertices[2]);
     }
 
-    std::cout << "filteredPoints.size(): " << filteredPoints.size() << std::endl;
+    int V = uniqueVertices.size();
+    int E = m_edges.size();
+    int F = uniqueFaces.size();
 
-    return filteredPoints;
+    bool testHull = (V - E + F == 2);
+
+    std::cout << "Vertices: " << V << ", Edges: " << E << ", Faces: " << F << std::endl;
+    std::cout << "V - E + F = " << (V - E + F) << " (should be 2)" << std::endl;
+
+    return testHull;
 }
 
-bool ConvexHull::isOutsideOctahedron(const glm::vec3& p, const std::vector<glm::vec3>& extremePoints) {
-    if (extremePoints.size() != 6) {
-        throw std::runtime_error("Expected 6 extreme points for octahedron check");
-    }
+#include <iostream>
+#include <iomanip>
 
-    const glm::vec3& minX = extremePoints[0];
-    const glm::vec3& maxX = extremePoints[1];
-    const glm::vec3& minY = extremePoints[2];
-    const glm::vec3& maxY = extremePoints[3];
-    const glm::vec3& minZ = extremePoints[4];
-    const glm::vec3& maxZ = extremePoints[5];
-
-    // Check if the point is outside any of the 8 planes of the octahedron
-    // We'll use the plane equation: Ax + By + Cz + D = 0
-    // planeNormal = glm::cross(pointB - pointA, pointC - pointA);
-    // n.X = -d -> n.X = d = -glm::dot(planeNormal, pointOnPlane)
-    // shift = n*distance where distance is a ratio of distance between the origin and the extreme that the normal points to.
-    // 1,1,0 point to the positive extreme of x and y (maxX, maxY, 0)
-    // then add a shift we want to cre
-    // Then add another plane for each face and exlude points that exists between the two.
-    // Ax + By + Cz = - (D + shift)
-    // if glm::length2(point) > glm::length(-D) && glm::length2(point) < glm::length2(-(D + shift))
-
-    // Helper lambda to check if a point is on the positive side of offset plane
-    auto isPositiveSide = [](const glm::vec3& point, const glm::vec3& planePoint, const glm::vec3& planeNormal, float offset) {
-        return glm::dot(point - planePoint, planeNormal) < -0.5;
-    };
-
-    // implement this to vary offset based on dimensions.
-    // float objectSize = glm::length(maxX - minX); // Or use the largest dimension
-    // float expansionFactor = 0.001f * objectSize;
-    // float d1 = baseOffset + expansionFactor;
-
-    // Calculate offsets for each face
-    float extraDistance = 0.01f;
-    float d1 = glm::dot(glm::vec3(maxX.x, maxY.y, 0), glm::normalize(glm::vec3( 1,  1,  0))) + glm::dot(glm::vec3(maxX.x, maxY.y, 0), glm::normalize(glm::vec3( 1,  1,  0))) * extraDistance;
-    float d2 = glm::dot(glm::vec3(maxX.x, 0, maxZ.z), glm::normalize(glm::vec3( 1,  0,  1))) + glm::dot(glm::vec3(maxX.x, 0, maxZ.z), glm::normalize(glm::vec3( 1,  0,  1))) * extraDistance;
-    float d3 = glm::dot(glm::vec3(maxX.x, minY.y, 0), glm::normalize(glm::vec3( 1, -1,  0))) + glm::dot(glm::vec3(maxX.x, minY.y, 0), glm::normalize(glm::vec3( 1, -1,  0))) * extraDistance;
-    float d4 = glm::dot(glm::vec3(maxX.x, 0, minZ.z), glm::normalize(glm::vec3( 1,  0, -1))) + glm::dot(glm::vec3(maxX.x, 0, minZ.z), glm::normalize(glm::vec3( 1,  0, -1))) * extraDistance;
-    float d5 = glm::dot(glm::vec3(minX.x, maxY.y, 0), glm::normalize(glm::vec3(-1,  1,  0))) + glm::dot(glm::vec3(minX.x, maxY.y, 0), glm::normalize(glm::vec3(-1,  1,  0))) * extraDistance;
-    float d6 = glm::dot(glm::vec3(minX.x, 0, maxZ.z), glm::normalize(glm::vec3(-1,  0,  1))) + glm::dot(glm::vec3(minX.x, 0, maxZ.z), glm::normalize(glm::vec3(-1,  0,  1))) * extraDistance;
-    float d7 = glm::dot(glm::vec3(minX.x, minY.y, 0), glm::normalize(glm::vec3(-1, -1,  0))) + glm::dot(glm::vec3(minX.x, minY.y, 0), glm::normalize(glm::vec3(-1, -1,  0))) * extraDistance;
-    float d8 = glm::dot(glm::vec3(minX.x, 0, minZ.z), glm::normalize(glm::vec3(-1,  0, -1))) + glm::dot(glm::vec3(minX.x, 0, minZ.z), glm::normalize(glm::vec3(-1,  0, -1))) * extraDistance;
-
-    // Check against the 8 planes of the octahedron
-    if (isPositiveSide(p, minX, glm::normalize(glm::vec3( 1,  1,  0)), d1)) return true;
-    if (isPositiveSide(p, minX, glm::normalize(glm::vec3( 1,  0,  1)), d2)) return true;
-    if (isPositiveSide(p, minX, glm::normalize(glm::vec3( 1, -1,  0)), d3)) return true;
-    if (isPositiveSide(p, minX, glm::normalize(glm::vec3( 1,  0, -1)), d4)) return true;
-    if (isPositiveSide(p, maxX, glm::normalize(glm::vec3(-1,  1,  0)), d5)) return true;
-    if (isPositiveSide(p, maxX, glm::normalize(glm::vec3(-1,  0,  1)), d6)) return true;
-    if (isPositiveSide(p, maxX, glm::normalize(glm::vec3(-1, -1,  0)), d7)) return true;
-    if (isPositiveSide(p, maxX, glm::normalize(glm::vec3(-1,  0, -1)), d8)) return true;
-
-    return false;
-}
 void ConvexHull::generate() {
+
+    std::cout << "Starting Convex Hull generation\n";
+
+    std::vector<Face*> unprocessedFaces;
+    
     int firstPoint = findInitialPoint();
     int secondPoint = findSecondPoint(firstPoint);
-    int thirdPoint = findMostDistantPoint(firstPoint, secondPoint);
+    int thirdPoint = findThirdPoint(firstPoint, secondPoint);
+        
     std::vector<int> initialFaceIndices = {firstPoint, secondPoint, thirdPoint};
-
-    Face initialFace = createFace(initialFaceIndices[0], initialFaceIndices[1], initialFaceIndices[2]);
-    m_faces.push_back(initialFace);
-    addEdges(initialFace);
+    Face* initialFace = new Face(initialFaceIndices[0], initialFaceIndices[1], initialFaceIndices[2]);
+    initialFace->normal = calculateNormal(initialFaceIndices[0], initialFaceIndices[1], initialFaceIndices[2]);
     
-    int fourthPoint = pointFurthestFromFace(initialFace);
+    unprocessedFaces.push_back(initialFace);
+    addEdges(initialFace);
+
+    int fourthPoint = findFourthPoint(initialFace);
 
     // Create three more faces to complete the tetrahedron
     for (int i = 0; i < 3; ++i) {
-        Face nextFace = createFace(initialFaceIndices[i], initialFaceIndices[(i+1)%3], fourthPoint);
-        m_faces.push_back(nextFace);
+        Face* nextFace = new Face(initialFaceIndices[i], initialFaceIndices[(i+1)%3], fourthPoint);
+        nextFace->normal = calculateNormal(initialFaceIndices[i], initialFaceIndices[(i+1)%3], fourthPoint);
+        unprocessedFaces.push_back(nextFace);
         addEdges(nextFace);
     }
     
-    std::vector<Face> newFaces;
-    std::vector<glm::vec3> pointsToKeep;
+    processFaces(unprocessedFaces);
 
-    for (auto it = m_faces.begin(); it != m_faces.end();) {
-        Face* face = &(*it);
-        int furthestPoint = pointFurthestFromFace(*face);    
-        std::cout << "furthestPoint " << furthestPoint << std::endl;
-        std::cout << "face: " << face->vertices[0] << " " << face->vertices[1] << " " <<  face->vertices[2] << std::endl;
-        if (furthestPoint == -1) break;           
-        for (int j = 0; j < 3; ++j) {
-            int v1 = face->vertices[j];
-            int v2 = face->vertices[(j+1) % 3];
-            newFaces.push_back({v1, v2, furthestPoint});
-            m_edges.insert(minmax(v1, furthestPoint));
-            m_edges.insert(minmax(v2, furthestPoint));
-            m_edges.erase(minmax(v1,v2));
-            std::cout << "processed new face" << std::endl;
-            for (auto point = points.begin(); point != points.end();) {
-                if (isFaceVisible(*face, *point)) {
-                    point++;
-                }
-                else {
-                    point = points.erase(point);
-                }
-            }
+    for (const auto& face : m_faces) {
+        std::cout << "Final face: " << face->vertices[0] << ", " << face->vertices[1] << ", " << face->vertices[2] << "\n";
+    }
+    
+    for (const auto& edge : m_edges) {
+        std::cout << "Final edge: " << edge.first << ", " << edge.second << "\n";
+    }
+
+    if (verifyConvexHull() == 1) {
+        std::cout << "This convex hull is valid" << std::endl;
+    } else
+        std::cout << "This convex hull is invalid" << std::endl;
+}
+
+void ConvexHull::discardPoints(Face* face) {
+    std::cout << "points before culling: " << pointsIndices.size() << std::endl;
+    std::vector<int> pointsToKeep;
+    
+        for (int i = 0; i < pointsIndices.size(); i++) {
+            if (isFaceVisible(face, points[pointsIndices[i]])) {
+                pointsToKeep.push_back(i);
+            }        
         }
-        it = m_faces.erase(it);
+
+    pointsIndices = std::move(pointsToKeep);
+    std::cout << "points after culling: " << pointsIndices.size() << std::endl;
+    buildOctTree();
+}
+
+std::vector<Face*> ConvexHull::expandFace(Face* currentFace) {
+    std::vector<Face*> newFaces;
+    enforceOutwardNormal(currentFace);
+    int furthestPoint = getFurthestPoint(currentFace, octTreeRoot);
+
+    if (furthestPoint != -1 && furthestPoint < points.size()) { 
+        for (int j = 0; j < 3; ++j) {
+            int v1 = currentFace->vertices[j];
+            int v2 = currentFace->vertices[(j+1) % 3];
+            Face* newFace = new Face(v1, v2, furthestPoint);
+            newFace->normal = calculateNormal(v1, v2, furthestPoint);
+            addEdges(newFace);
+            m_edges.erase(minmax(v1, v2));
+            newFaces.push_back(newFace);
+        }
+    } else {
+        std::cout << "Invalid vertex indices, skipping face creation" << std::endl;
+    }
+
+    return newFaces;
+}
+
+bool ConvexHull::isSurfaceFace(Face* currentFace) {
+    for (int i = 0; i < pointsIndices.size(); i++) {
+        if (isFaceVisible(currentFace, points[pointsIndices[i]])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void ConvexHull::processFaces(std::vector<Face*>& initialFaces) {
+    
+    std::queue<Face*> unprocessedFaces;
+    for (const auto& face : initialFaces) {
+        unprocessedFaces.push(face);
+    }
+
+    while (!unprocessedFaces.empty()) {
+        Face* currentFace = unprocessedFaces.front();
+        unprocessedFaces.pop();
+
+        if (isSurfaceFace(currentFace)) {
+            m_faces.push_back(currentFace);
+        } else {
+            discardPoints(currentFace);
+            std::vector<Face*> newFaces = expandFace(currentFace);
+            for (Face* face : newFaces) {
+                unprocessedFaces.push(face);
+            }
+            delete currentFace;
+        }
     }
 }
 
@@ -314,8 +575,8 @@ CollisionResult ConvexHull::intersectRay(const Ray& ray) const {
     float nearestDistance = std::numeric_limits<float>::max();
 
     for (const auto& face : m_faces) {
-        glm::vec3 normal = face.normal;
-        float d = -glm::dot(normal, points[face.vertices[0]]);
+        glm::vec3 normal = face->normal;
+        float d = -glm::dot(normal, points[face->vertices[0]]);
         float denom = glm::dot(normal, ray.direction);
         if (std::abs(denom) > 1e-6f) { // Not parallel
             float t = -(glm::dot(normal, ray.origin) + d) / denom;
@@ -340,15 +601,15 @@ CollisionResult ConvexHull::intersectRay(const Ray& ray) const {
 glm::vec3 ConvexHull::calculateIntersectionNormal(const glm::vec3& point) const {
     for (const auto& face : m_faces) {
         if (isPointInsideFace(point, face)) {
-            return calculateNormal(face.vertices[0], face.vertices[1], face.vertices[2]);
+            return calculateNormal(face->vertices[0], face->vertices[1], face->vertices[2]);
         }
     }
 }
 
-bool ConvexHull::isPointInsideFace(const glm::vec3& P, const Face& face) const {
-    glm::vec3 A = points[face.vertices[0]];
-    glm::vec3 B = points[face.vertices[1]];
-    glm::vec3 C = points[face.vertices[2]];
+bool ConvexHull::isPointInsideFace(const glm::vec3& P, const Face* face) const {
+    glm::vec3 A = points[face->vertices[0]];
+    glm::vec3 B = points[face->vertices[1]];
+    glm::vec3 C = points[face->vertices[2]];
 
     glm::vec3 BminusA = B - A;
     glm::vec3 CminusA = C - A;
@@ -436,8 +697,8 @@ void ConvexHull::populateContactManifold(const Shape& other, ContactManifold& ma
 void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
     for (const auto& face : m_faces) {
         // might need to negate the dot product here
-        if (std::abs(glm::dot(result.normal, face.normal)) > 0.707f) { // exclude faces that are more than 45 degrees away from parallel with contact normal
-            int vertices[3] = {face.vertices[0], face.vertices[1], face.vertices[2]};
+        if (std::abs(glm::dot(result.normal, face->normal)) > 0.707f) { // exclude faces that are more than 45 degrees away from parallel with contact normal
+            int vertices[3] = {face->vertices[0], face->vertices[1], face->vertices[2]};
             for (int i = 0; i < 3; i++) {
                 float distance = glm::dot(plane.normal, points[vertices[i]]) - plane.offset;
                 if (distance < Config::EPSILON && distance > -Config::EPSILON) {
@@ -454,9 +715,9 @@ void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactMan
 void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
     // 1. Check vertex-face contacts
     for (const auto& face : m_faces) {
-        int vertices[3] = {face.vertices[0], face.vertices[1], face.vertices[2]};
+        int vertices[3] = {face->vertices[0], face->vertices[1], face->vertices[2]};
         for (int i = 0; i < 3; i++) {
-            if (std::abs(glm::dot(result.normal, face.normal)) > 0.707f) {
+            if (std::abs(glm::dot(result.normal, face->normal)) > 0.707f) {
                 const auto& vertex = points[vertices[i]];
                 if (obb.containsPoint(vertex)) {
                     contactResolver.addContactPoint(manifold, vertex, obb.calculateIntersectionNormal(vertex), 
@@ -481,7 +742,7 @@ void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold
     for (const auto& face : m_faces) {
         glm::vec3 point;
         if (faceAABBIntersection(face, obb, point)) {
-            contactResolver.addContactPoint(manifold, point, face.normal, getFacePenetrationDepth(point, face), this, &obb);
+            contactResolver.addContactPoint(manifold, point, face->normal, getFacePenetrationDepth(point, face), this, &obb);
         }
     }
 }
@@ -559,14 +820,14 @@ bool ConvexHull::edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, 
     return false;
 }
 
-bool ConvexHull::faceAABBIntersection(const Face& face, const OBB& obb, glm::vec3& intersectionPoint) const {
+bool ConvexHull::faceAABBIntersection(const Face* face, const OBB& obb, glm::vec3& intersectionPoint) const {
     // Get face vertices
-    glm::vec3 v0 = points[face.vertices[0]];
-    glm::vec3 v1 = points[face.vertices[1]];
-    glm::vec3 v2 = points[face.vertices[2]];
+    glm::vec3 v0 = points[face->vertices[0]];
+    glm::vec3 v1 = points[face->vertices[1]];
+    glm::vec3 v2 = points[face->vertices[2]];
 
     // Face plane equation: dot(n, X) + d = 0
-    glm::vec3 n = face.normal;
+    glm::vec3 n = face->normal;
     float d = -glm::dot(n, v0);
 
     // Project OBB onto face normal - radius of obb projection on plane
@@ -625,13 +886,65 @@ glm::vec3 ConvexHull::closestPointOnLineSegment(const glm::vec3& point, const gl
     return lineStart + t * line;
 }
 
-float ConvexHull::getFacePenetrationDepth(const glm::vec3& point, const Face& face) const {
-    // dot(n,X) + d = 0 -> for face dot(face.normal, face.vertices[0]) + d = 0
-    float d = glm::dot(face.normal, points[face.vertices[0]]);
-    float separation = glm::dot(face.normal, point) - d;
+float ConvexHull::getFacePenetrationDepth(const glm::vec3& point, const Face* face) const {
+    // dot(n,X) + d = 0 -> for face dot(face->normal, face->vertices[0]) + d = 0
+    float d = glm::dot(face->normal, points[face->vertices[0]]);
+    float separation = glm::dot(face->normal, point) - d;
     return std::abs(std::min(0.0f, separation));
 }
 
 FeatureID ConvexHull::getFeatureID(const glm::vec3& pointCoordinates) const {
     return FeatureID::DEFAULT;
+}
+
+void ConvexHull::render(const ShaderProgram* shader, AssetType assetType) {
+    static GLuint VAOFaces = 0, VBOFaces = 0, VAONormals = 0, VBONormals = 0;
+
+    if (VAOFaces == 0) {
+        for (const auto& face : m_faces) {
+            faceRenderData.push_back(points[face->vertices[0]]);
+            faceRenderData.push_back(points[face->vertices[1]]);
+            faceRenderData.push_back(points[face->vertices[2]]);
+        }
+
+        glGenVertexArrays(1, &VAOFaces);
+        glGenBuffers(1, &VBOFaces);
+
+        glBindVertexArray(VAOFaces);
+        glBindBuffer(GL_ARRAY_BUFFER, VBOFaces);
+        glBufferData(GL_ARRAY_BUFFER, faceRenderData.size()*sizeof(float), faceRenderData.data(), GL_STATIC_DRAW);
+
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float)*3, (void*)0);
+    }
+
+    if (VAONormals == 0)  {
+        for (const auto& face : m_faces) {
+            normalRenderData.push_back(face->normal);
+            glm::vec3 startLine = points[face->vertices[0]] + points[face->vertices[1]] + points[face->vertices[2]] * 0.333f;
+            normalRenderData.push_back(startLine);
+
+        }
+
+        glGenVertexArrays(1, &VAONormals);
+        glGenBuffers(1, &VBONormals);
+
+        glBindVertexArray(VAONormals);
+        glBindBuffer(GL_ARRAY_BUFFER, VBONormals);
+        glBufferData(GL_ARRAY_BUFFER, normalRenderData.size()*sizeof(float), normalRenderData.data(), GL_STATIC_DRAW);
+
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float)*3, (void*)0);
+    }
+
+    glBindVertexArray(VAOFaces);
+    glBindBuffer(GL_ARRAY_BUFFER, VBOFaces);
+    glDrawArrays(GL_TRIANGLES, 0, faceRenderData.size() / 3);
+
+    glBindVertexArray(VAONormals);
+    glBindBuffer(GL_ARRAY_BUFFER, VBONormals);
+    glDrawArrays(GL_LINES, 0, normalRenderData.size() / 3);
+
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }

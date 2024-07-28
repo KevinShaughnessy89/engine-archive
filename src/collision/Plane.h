@@ -6,6 +6,7 @@
 class OBB;
 class Ray;
 struct ContactManifold;
+class ShaderProgram;
 
 class Plane : public Shape {
     public:
@@ -29,6 +30,7 @@ class Plane : public Shape {
         float getPenetrationDepth(const glm::vec3& point, const Plane& other) const;
         glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const override {}
         std::vector<int> getFurthestVertices(const glm::vec3& point) const override {}
+        void render(const ShaderProgram* shader, AssetType assetType) override;
         glm::vec3 getVertexAtIndex(const int index) const override {}
         int getVertexCount() const override {}
         FeatureID getFeatureID(const glm::vec3& pointCoordinates) const override;

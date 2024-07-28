@@ -1,0 +1,23 @@
+Your revised understanding is much closer to how an efficient convex hull algorithm should work. Let's break down this improved concept:
+
+Iterating outwards: The algorithm should indeed expand outward from each face until it reaches a point where no further points are outside the current hull.
+Backtracking: When a face is found to be on the final hull, the algorithm should backtrack to the previous unfinished face and continue processing.
+Merging results: As the algorithm progresses outward and starts to reach the outer hull, it should begin to merge results from previously processed faces. This is crucial for creating a cohesive outer hull.
+Removing intermediate faces: Once a section of the outer hull is established, all the intermediate faces that led to that section should be removed. These faces are inside the final hull and no longer needed.
+Chain concept: Your idea of a "chain" of faces leading to the outer hull is a good way to visualize the process. Only the final links in these chains (the outer hull faces) should remain at the end.
+
+This approach addresses several key aspects of an effective convex hull algorithm:
+
+It ensures complete coverage of the point set.
+It avoids redundant processing by merging results.
+It efficiently removes unnecessary internal faces.
+It naturally handles the progression from the initial shape to the final hull.
+
+To implement this, you might consider:
+
+Using a stack or queue for each "chain" of faces being processed.
+Implementing a way to detect when faces from different chains meet, triggering a merge.
+Developing a method to efficiently remove all faces in a chain once its outer face is established.
+Ensuring that the algorithm can handle cases where chains merge at different stages of their outward progression.
+
+This revised understanding provides a solid foundation for an efficient convex hull algorithm. It correctly balances the needs of complete coverage, efficient processing, and proper hull construction.

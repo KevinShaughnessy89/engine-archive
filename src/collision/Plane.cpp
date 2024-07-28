@@ -3,6 +3,7 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 
 
 Plane::Plane() {
@@ -46,6 +47,10 @@ CollisionResult Plane::collideWithPlane(const Plane& other) const {
 
 CollisionResult Plane::intersectRay(const Ray& ray) const {
     return {false, {}};
+}
+
+void Plane::render(const ShaderProgram* shader, AssetType assetType) {
+    
 }
 
 void Plane::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {

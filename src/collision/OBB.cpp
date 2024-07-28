@@ -5,6 +5,7 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 
 const std::vector<std::pair<int, int>> OBB::edgeIndices = {
     {0, 1}, {1, 3}, {3, 2}, {2, 0},  
@@ -384,4 +385,8 @@ std::vector<glm::vec3> OBB::getEdges() const {
     edges.push_back(currentCorners[7] - currentCorners[3]); // Edge 11
 
     return edges;
+}
+
+void OBB::render(const ShaderProgram* shader, AssetType assetType) {
+    
 }

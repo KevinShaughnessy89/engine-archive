@@ -11,6 +11,7 @@ class Ray;
 struct ContactManifold;
 struct CollisionResult;
 class ContactResolver;
+class ShaderProgram;
 
 namespace std {
     template<>
@@ -39,6 +40,7 @@ class Shape {
         virtual glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const = 0;
         virtual glm::vec3 getVertexAtIndex(const int index) const = 0;
         virtual int getVertexCount() const = 0;
+        virtual void render(const ShaderProgram* shader, AssetType assetType) = 0;
         enum class Type {
             ConvexHull,
             OBB,

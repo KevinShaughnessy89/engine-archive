@@ -8,6 +8,7 @@ class Plane;
 class Ray;
 struct ContactManifold;
 class DynamicObject;
+class ShaderProgram;
 
 using EdgeSet = std::pair<std::pair<int, int>, std::array<std::pair<int, int>, 2>>;
 
@@ -41,6 +42,7 @@ class OBB : public Shape {
             glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override;
             glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const override;
             std::vector<int> getFurthestVertices(const glm::vec3& point) const override;
+            void render(const ShaderProgram* shader, AssetType assetType) override;
             glm::vec3 getVertexAtIndex(const int index) const override;
             int getVertexCount() const override {return currentCorners.size();}
 };

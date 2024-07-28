@@ -60,6 +60,7 @@ void PhysicsManager::drawObjects(ShaderProgram* shader) {
         shader->setMat4("model", object->modelMatrix);
         shader->setMat3("inverseTranspose", calculateInverseTranspose(object->modelMatrix));
         object->objectModel->Draw(*shader, AssetType::Mesh);
+        object->boundingVolume->render(shader, AssetType::Mesh);
     }
     for (auto& object : StaticObjectRegistry) {
         if (object->objectModel == NULL) return;
@@ -74,7 +75,7 @@ void PhysicsManager::applyForceOnObject( DynamicObject* object, ObjectForceGener
 }
 
 void PhysicsManager::runPhysics(float duration) {
-    applyGravity();
+    //applyGravity();
     ObjectForceRegistry.updateForces(duration);
     integrateGlobal(duration);
 }

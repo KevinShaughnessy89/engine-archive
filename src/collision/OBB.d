@@ -13,6 +13,7 @@
  /home/kevinshaughnessy89/engine/src/rendering/Model.h \
  /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
  /home/kevinshaughnessy89/engine/src/rendering/Mesh.h \
+ /home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h \
  /home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h
 /home/kevinshaughnessy89/engine/src/collision/OBB.h:
 /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
@@ -27,4 +28,5 @@
 /home/kevinshaughnessy89/engine/src/rendering/Model.h:
 /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
 /home/kevinshaughnessy89/engine/src/rendering/Mesh.h:
+/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h:
 /home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h:

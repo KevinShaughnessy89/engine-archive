@@ -4,7 +4,7 @@ physicsPath := /home/kevinshaughnessy89/engine/src/physics/
 collisionPath := /home/kevinshaughnessy89/engine/src/collision/
 srcPath := /home/kevinshaughnessy89/engine/src/
 envPath := /home/kevinshaughnessy89/engine/src/environment/
-
+chPath := /home/kevinshaughnessy89/engine/src/collision/QuickHull/
 # PCH settings
 PCH_HEADER = $(renderPath)IOpenGL.h
 PCH_OBJECT = $(PCH_HEADER).gch
@@ -21,7 +21,7 @@ $(renderPath)LightManager.cpp $(renderPath)LightSource.cpp $(srcPath)MouseHandli
 $(srcPath)Game.cpp $(srcPath)Config.cpp $(srcPath)InputHandler.cpp $(envPath)GroundPlane.cpp \
 $(envPath)EnvironmentManager.cpp $(physicsPath)StaticObject.cpp $(physicsPath)DynamicObject.cpp $(collisionPath)Shape.cpp \
 $(collisionPath)Plane.cpp $(physicsPath)PhysicsPropertiesCalculator.cpp $(collisionPath)ContactResolver.cpp \
-$(collisionPath)ConvexHull.cpp
+$(collisionPath)ConvexHull.cpp $(chPath)QuickHull.cpp
 
 # Generate object file list
 OBJS = $(patsubst %.cpp,%.o,$(filter %.cpp,$(SOURCES)))

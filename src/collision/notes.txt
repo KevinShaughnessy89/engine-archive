@@ -21,3 +21,66 @@ Developing a method to efficiently remove all faces in a chain once its outer fa
 Ensuring that the algorithm can handle cases where chains merge at different stages of their outward progression.
 
 This revised understanding provides a solid foundation for an efficient convex hull algorithm. It correctly balances the needs of complete coverage, efficient processing, and proper hull construction.
+
+int ConvexHull::findFourthPoint(const Face* initialFace) {
+    const float EPSILON = 1e-4;
+
+    if (points.size() < 4) {
+        return -1;
+    }
+
+    float maxDistance = EPSILON; // Use a small epsilon instead of 0 to avoid numerical precision issues
+    int furthestPoint = -1;
+
+    for (int i = 0; i < points.size(); ++i) {
+        if (i == initialFace->vertices[0] || i == initialFace->vertices[1] || i == initialFace->vertices[2]) {
+            continue;
+        }
+        // check if point is on line perpendicular from face
+        // line equation y = mx + b
+        // m is the normal vector, b is the center of the face
+        // if (points[i] == initialFace.normal)
+        glm::vec3 vectorToPoint = points[i] - points[initialFace->vertices[0]];
+        float distance = glm::dot(initialFace->normal, vectorToPoint);
+        if (distance > 0 && distance > maxDistance) {
+            maxDistance = distance;
+            furthestPoint = i;
+        }
+    }
+
+    if (maxDistance <= EPSILON) {
+        return -1;
+    }
+    return furthestPoint;
+}
+
+int ConvexHull::findFourthPoint(const Face* initialFace) {
+    const float EPSILON = 1e-4;
+
+    if (points.size() < 4) {
+        return -1;
+    }
+
+    glm::vec3 a = points[initialFace->vertices[0]];
+    glm::vec3 b = points[initialFace->vertices[1]];
+    glm::vec3 c = points[initialFace->vertices[2]];
+
+    float maxVolume = EPSILON; // Use a small epsilon instead of 0 to avoid numerical precision issues
+    int furthestPoint = -1;
+
+    for (int i = 0; i < points.size(); ++i) {
+        if (i == initialFace->vertices[0] || i == initialFace->vertices[1] || i == initialFace->vertices[2]) {
+            continue;
+        }
+        float volume = std::abs(glm::dot(glm::cross(b - a, c - a), points[i] - a));
+        if (volume > 0 && volume > maxVolume) {
+            maxVolume = volume;
+            furthestPoint = i;
+        }
+    }
+
+    if (maxVolume <= EPSILON) {
+        return -1;
+    }
+    return furthestPoint;
+}

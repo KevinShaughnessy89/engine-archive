@@ -86,16 +86,12 @@ bool DynamicObject::shouldSleep(float duration) {
     bool velocityNearZero = glm::length(velocity) < Config::VELOCITY_EPSILON && glm::length(angularVelocity) < Config::ANGULAR_VELOCITY_EPSILON;
     bool isRestingContact = std::abs(glm::length2(velocity - (forceAcc * inverseMass * duration))) < Config::VELOCITY_CHANGE_EPSILON_SQUARED; 
     // handles gravity mostly
-    std::cout << " velocityNearZero: " << velocityNearZero << " velocity: " << glm::to_string(velocity) << 
-    " angular velocity: " << glm::to_string(angularVelocity) << " isRestingContact: " << (isRestingContact) <<
-    "forceAcc" << glm::to_string(forceAcc) << std::endl;
     return velocityNearZero && isRestingContact;
 }
 
 void DynamicObject::update(float duration) {
     // The sleep timer logic might benefit from using a more sophisticated approach, 
     // such as exponential decay, to handle intermittent small movements more gracefully.
-    std::cout << UID << " isAwake: " << isAwake << std::endl;
     bool checkSleepCondition = shouldSleep(duration);
     if (checkSleepCondition && sleepTimer > Config::SLEEP_THRESHOLD) {
         isAwake = false;
@@ -104,7 +100,6 @@ void DynamicObject::update(float duration) {
     if (checkSleepCondition && sleepTimer < Config::SLEEP_THRESHOLD && isAwake) {
         isAwake = true;
         sleepTimer += duration;
-        std::cout << "falling asleep. sleepTimer: " << sleepTimer << std::endl;
     }
     if (!checkSleepCondition && isAwake) {
         isAwake = true;
@@ -115,7 +110,6 @@ void DynamicObject::update(float duration) {
         return;
     }
     if (!isAwake) {
-        std::cout << "forceApplied: " << forceApplied << "sleepCondition: " << checkSleepCondition << std::endl;
         if (forceApplied && !checkSleepCondition) {
             isAwake = true;
             sleepTimer = 0.0f;

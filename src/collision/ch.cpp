@@ -9,6 +9,102 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include <deque>
 
+void ConvexHull::render(const ShaderProgram* shader, AssetType assetType) {
+    GLuint VAOFaces = 0, VBOFaces = 0, VAONormals = 0, VBONormals = 0;
+    // Calculate face centers
+    std::vector<glm::vec3> faceCenters;
+    for (size_t i = 0; i < initialFaceRender.size(); i += 3) {
+        glm::vec3 faceCenter = (initialFaceRender[i] + initialFaceRender[i+1] + initialFaceRender[i+2]) / 3.0f;
+        faceCenters.push_back(faceCenter);
+    }
+
+    // Calculate tetrahedron center
+    glm::vec3 tetraCenter(0);
+    for (const auto& fc : faceCenters) {
+        tetraCenter += fc;
+    }
+    tetraCenter /= faceCenters.size();
+
+    // Move faces and normals
+    std::vector<glm::vec3> separatedFaces = initialFaceRender;
+    std::vector<glm::vec3> separatedNormals = initialNormalRender;
+    float separationDistance = 3.0f; // Adjust this value to increase or decrease separation
+
+    for (size_t i = 0, j = 0; i < separatedFaces.size(); i += 3, j += 2) {
+        glm::vec3 faceCenter = faceCenters[i/3];
+        glm::vec3 moveDirection = glm::normalize(faceCenter - tetraCenter);
+        glm::vec3 moveVector = moveDirection * separationDistance;
+        
+        // Move face vertices
+        separatedFaces[i] += moveVector;
+        separatedFaces[i+1] += moveVector;
+        separatedFaces[i+2] += moveVector;
+        
+        // Move normal start and end points
+        separatedNormals[j] += moveVector;
+        separatedNormals[j+1] += moveVector;
+
+      // for (const auto& face : m_faces) {
+        //     faceRenderData.push_back(points[face->vertices[0]]);
+        //     faceRenderData.push_back(points[face->vertices[1]]);
+        //     faceRenderData.push_back(points[face->vertices[2]]);
+        // }
+        std::cout << "Rendering " << initialFaceRender.size() / 3 << " triangles." << std::endl;
+        for (size_t i = 0; i < initialFaceRender.size(); i += 3) {
+            std::cout << "Triangle " << i/3 << ": " 
+                    << glm::to_string(initialFaceRender[i]) << ", "
+                    << glm::to_string(initialFaceRender[i+1]) << ", "
+                    << glm::to_string(initialFaceRender[i+2]) << ", Normal: "
+                    << "start: " << glm::to_string(initialNormalRender[i])
+                    << " end: " << glm::to_string(initialNormalRender[2*i+1]) << std::endl;
+        }
+
+        for (size_t i = 0; i < initialFaceRender.size(); i += 3) {
+            glm::vec3 center = (initialFaceRender[i] + initialFaceRender[i+1] + initialFaceRender[i+2]) / 3.0f;
+            std::cout << "Triangle " << i/3 << " center: " << glm::to_string(center) << "\n";
+        }
+        
+        glGenVertexArrays(1, &VAOFaces);
+        glGenBuffers(1, &VBOFaces);
+
+        glBindVertexArray(VAOFaces);
+        glBindBuffer(GL_ARRAY_BUFFER, VBOFaces);
+        glBufferData(GL_ARRAY_BUFFER, separatedFaces.size()*sizeof(glm::vec3), separatedFaces.data(), GL_STATIC_DRAW);
+        
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
+    }
+
+        // for (const auto& face : m_faces) {
+        //     normalRenderData.push_back(face->normal);
+        //     glm::vec3 startLine = points[face->vertices[0]] + points[face->vertices[1]] + points[face->vertices[2]] * 0.333f;
+        //     normalRenderData.push_back(startLine);
+        // }
+
+        glGenVertexArrays(1, &VAONormals);
+        glGenBuffers(1, &VBONormals);
+
+        glBindVertexArray(VAONormals);
+        glBindBuffer(GL_ARRAY_BUFFER, VBONormals);
+        glBufferData(GL_ARRAY_BUFFER, separatedNormals.size()*sizeof(glm::vec3), separatedNormals.data(), GL_STATIC_DRAW);
+
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
+
+
+    glBindVertexArray(VAOFaces);
+    glBindBuffer(GL_ARRAY_BUFFER, VBOFaces);
+    glDrawArrays(GL_TRIANGLES, 0, initialFaceRender.size());
+    
+    glBindVertexArray(VAONormals);
+    glBindBuffer(GL_ARRAY_BUFFER, VBONormals);
+    glLineWidth(5.0f);  // Make lines thicker for visibility
+    glDrawArrays(GL_LINES, 0, initialNormalRender.size());
+    glLineWidth(1.0f);
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+}
+
 int OctTreeNode::numNodes = 0;
 
 ConvexHull::ConvexHull(PhysicsObject& obj) {
@@ -527,6 +623,58 @@ bool ConvexHull::isSurfaceFace(Face* currentFace) {
         std::cout << "found surface face (isFaceVisible condition), no point culling" << std::endl;
         return true;
     } else return false;
+}
+
+void ConvexHull::render(const ShaderProgram* shader, AssetType assetType) {
+    static GLuint VAOFaces = 0, VBOFaces = 0, VAONormals = 0, VBONormals = 0;
+
+    if (VAOFaces == 0) {
+        // for (const auto& face : m_faces) {
+        //     faceRenderData.push_back(points[face->vertices[0]]);
+        //     faceRenderData.push_back(points[face->vertices[1]]);
+        //     faceRenderData.push_back(points[face->vertices[2]]);
+        // }
+
+        glGenVertexArrays(1, &VAOFaces);
+        glGenBuffers(1, &VBOFaces);
+
+        glBindVertexArray(VAOFaces);
+        glBindBuffer(GL_ARRAY_BUFFER, VBOFaces);
+        glBufferData(GL_ARRAY_BUFFER, faceRenderData.size()*sizeof(float), faceRenderData.data(), GL_STATIC_DRAW);
+
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float)*3, (void*)0);
+    }
+
+    if (VAONormals == 0)  {
+        for (const auto& face : m_faces) {
+            normalRenderData.push_back(face->normal);
+            glm::vec3 startLine = points[face->vertices[0]] + points[face->vertices[1]] + points[face->vertices[2]] * 0.333f;
+            normalRenderData.push_back(startLine);
+
+        }
+
+        glGenVertexArrays(1, &VAONormals);
+        glGenBuffers(1, &VBONormals);
+
+        glBindVertexArray(VAONormals);
+        glBindBuffer(GL_ARRAY_BUFFER, VBONormals);
+        glBufferData(GL_ARRAY_BUFFER, normalRenderData.size()*sizeof(float), normalRenderData.data(), GL_STATIC_DRAW);
+
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float)*3, (void*)0);
+    }
+
+    glBindVertexArray(VAOFaces);
+    glBindBuffer(GL_ARRAY_BUFFER, VBOFaces);
+    glDrawArrays(GL_TRIANGLES, 0, faceRenderData.size() / 3);
+
+    glBindVertexArray(VAONormals);
+    glBindBuffer(GL_ARRAY_BUFFER, VBONormals);
+    glDrawArrays(GL_LINES, 0, normalRenderData.size() / 3);
+
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
 void ConvexHull::processFaces(Face* node) {

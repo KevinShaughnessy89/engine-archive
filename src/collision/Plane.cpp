@@ -15,8 +15,6 @@ Plane::Plane(glm::vec3 pointA, glm::vec3 pointB, glm::vec3 pointC) {
     normal = glm::normalize(glm::cross( (pointC - pointA), (pointB - pointA)));
     offset = -glm::dot(normal, pointA);
     pointOnPlane = pointA;
-    std::cout << "constructed plane with points " << glm::to_string(pointA) << " " << glm::to_string(pointB) << " " << glm::to_string(pointC) << std::endl;
-    std::cout << "constructed plane with normal " << glm::to_string(normal) << "and offset " << offset << std::endl;
 }
 
 CollisionResult Plane::collideWith(const Shape& other) const {

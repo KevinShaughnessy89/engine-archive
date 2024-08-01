@@ -43,8 +43,6 @@ void Mesh::setupMesh() {
 void Mesh::Draw(ShaderProgram &shader, AssetType assetType)  {
     if (assetType == AssetType::Mesh)
         shader.setInt("assetType", 0);
-    if(assetType == AssetType::GroundPlane)
-        shader.setInt("assetType", 1);
     if(assetType == AssetType::LightSource)
         shader.setInt("assetType", 0);
     // bind appropriate textures

@@ -73,7 +73,7 @@ void LightManager::initUBOs() {
     glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), std::min(MAX_DIR_LIGHTS, (int)DirectionalStructRegistry.size()) * sizeof(DirectionalLight), DirectionalStructRegistry.data());
     glBindBufferBase(GL_UNIFORM_BUFFER, 2, directionalLightUBO);
 
-    printUBOShaderData();
+    //WprintUBOShaderData();
 }
 
 void LightManager::updateUBOs() {

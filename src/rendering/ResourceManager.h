@@ -165,7 +165,7 @@ class ResourceManager {
         void buildObjects(PhysicsManager& PhysicsManager);
         void buildProjectiles(ProjectileManager& ProjectileManager);
         void buildLightSources(LightManager& LightManager);
-        void buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager);
+        // void buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager);
         void setCameraValues(Camera& CameraManager);
         void getAssetRegistryInfo();
 
@@ -185,7 +185,7 @@ class ResourceManager {
         std::unordered_set<ObjectAsset> ObjectRegistry;
         std::unordered_set<ProjectileAsset> ProjectileRegistry;
         std::unordered_set<LightAsset> LightSourceRegistry;
-        std::unordered_set<EnvironmentAsset> EnvironmentRegistry;
+        // std::unordered_set<EnvironmentAsset> EnvironmentRegistry;
 };
 
 #endif

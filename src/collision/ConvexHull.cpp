@@ -49,88 +49,81 @@ void ConvexHull::generateQuickHull(PhysicsObject& obj) {
 }
 
 bool ConvexHull::buildMeshComponents() {
-    
-    std::map<std::pair<int, int>, std::shared_ptr<Edge>> edgeMap;
     assert(indices.size() % 3 == 0);
-    std::cout << "indices.size() = " << indices.size() << std::endl;
-    for (int i = 0; i < indices.size(); i += 3) {
-        std::cout << "i: " << i << " i+1: " << i+1 << " i+2: " << i+2 << std::endl;
 
-        std::shared_ptr<Face> face = std::make_shared<Face>(vertices[indices[i]]->position, vertices[indices[i+1]]->position, vertices[indices[i+2]]->position);
+    // Pre-allocate edges
+    m_edges.reserve(indices.size());
+
+    for (int i = 0; i < indices.size(); i += 3) {
+        
+        auto face = std::make_shared<Face>(
+            vertices[indices[i]]->position,
+            vertices[indices[i+1]]->position,
+            vertices[indices[i+2]]->position
+        );
+
         std::array<std::shared_ptr<Edge>, 3> faceEdges;
 
         for (int j = 0; j < 3; ++j) {
             int startIdx = indices[i + j];
             int endIdx = indices[i + (j + 1) % 3];
-            
-            auto edgeKey = std::minmax(startIdx, endIdx);
-            std::cout << "Attempting to emplace edge: " << edgeKey.first << ", " << edgeKey.second << std::endl;
-            auto [it, inserted] = edgeMap.try_emplace(edgeKey, nullptr);
-            std::cout << "Emplace result: " << (inserted ? "inserted" : "already exists") << std::endl;
-                        
-            if (inserted) {
-                std::cout << "Inserted. EdgeMap size: " << edgeMap.size() << std::endl;
-                it->second = std::make_shared<Edge>(vertices[startIdx], vertices[endIdx]);
-                vertices[startIdx]->edge = it->second;
-                vertices[endIdx]->edge = it->second;
+
+            // Find existing edge or create a new one
+            auto edgeIt = std::find_if(m_edges.begin(), m_edges.end(),
+                [this, startIdx, endIdx](const std::shared_ptr<Edge>& e) {
+                    return (e->start->position == vertices[startIdx]->position && e->end->position == vertices[endIdx]->position) ||
+                           (e->start->position == vertices[endIdx]->position && e->end->position == vertices[startIdx]->position);
+                });
+
+            if (edgeIt == m_edges.end()) {
+                // Create new edge
+                auto newEdge = std::make_shared<Edge>(vertices[startIdx], vertices[endIdx]);
+                m_edges.push_back(newEdge);
+                faceEdges[j] = newEdge;
+
+                vertices[startIdx]->edge = newEdge;
+                vertices[endIdx]->edge = newEdge;
             } else {
-                std::cout << "not inserted" << std::endl;
+                faceEdges[j] = *edgeIt;
             }
-            assert(it->second != nullptr);
-            faceEdges[j] = it->second;
         }
 
         face->edge = faceEdges[0];
-        std::cout << "placing " << face << "into m_faces..." << std::endl;
+        assert(face != nullptr);
         m_faces.push_back(face);
-        std::cout << "m_faces.size() " << m_faces.size() << std::endl;
 
-
+        // Set up face and winged edge pointers
         for (int j = 0; j < 3; ++j) {
             std::shared_ptr<Edge> current = faceEdges[j];
             std::shared_ptr<Edge> next = faceEdges[(j + 1) % 3];
             std::shared_ptr<Edge> prev = faceEdges[(j + 2) % 3];
 
-            // Set up face and winged edge pointers
             bool isEdgeForward = (current->end == next->start || current->end == next->end);
             if (isEdgeForward) {
                 if (!current->left) {
-                    current->left = m_faces.back(); 
+                    current->left = face;
                     current->leftCW = prev;
                     current->leftCCW = next;
                 } else {
-                    current->right = m_faces.back();
+                    current->right = face;
                     current->rightCW = next;
                     current->rightCCW = prev;
                 }
             } else {
                 if (!current->right) {
-                    current->right = m_faces.back();
+                    current->right = face;
                     current->rightCW = prev;
                     current->rightCCW = next;
                 } else {
-                    current->left = m_faces.back();
+                    current->left = face;
                     current->leftCW = next;
                     current->leftCCW = prev;
                 }
             }
         }
-    }
-    int i = 0;
-    for (const auto& face : m_faces) {
-        std::shared_ptr<Edge> edge = face->edge;
-        do {
-            i++;
-             std::cout << "i: " << i << "Current edge: " << edge 
-              << ", Next edge: " << edge->nextEdge(face)
-              << ", Left face: " << edge->left
-              << ", Right face: " << edge->right
-              << ", LeftCCW: " << edge->leftCCW
-              << ", RightCW: " << edge->rightCW
-              << std::endl;
-            m_edges.push_back(edge->nextEdge(face));
-        } while (edge != face->edge);
-    }
+    }   
+      
+    return true;
 }
 
 void ConvexHull::postProcessing() {
@@ -158,10 +151,11 @@ glm::vec3 ConvexHull::calculateNormal(const glm::vec3 a, const glm::vec3 b, cons
     return normal;
 }
 
+using FaceInfo = std::pair<std::shared_ptr<Face>, glm::vec3>;
 CollisionResult ConvexHull::intersectRay(const Ray& ray) const {
     CollisionResult result;
     result.collided = false;
-    float nearestDistance = std::numeric_limits<float>::max();
+    std::vector<FaceInfo> candidates;
 
     for (const auto& face : m_faces) {
         glm::vec3 normal = face->plane->normal;
@@ -169,33 +163,44 @@ CollisionResult ConvexHull::intersectRay(const Ray& ray) const {
         float denom = glm::dot(normal, ray.direction);
         if (std::abs(denom) > 1e-6f) { // Not parallel
             float t = -(glm::dot(normal, ray.origin) + d) / denom;
-            if (t >= 0.0f) { // In front of ray origin
+            if (t >= Config::EPSILON) { // In front of ray origin
                 glm::vec3 intersectionPoint = ray.origin + t * ray.direction;
-
-                // Now check if point is inside face boundaries
-                if (isPointInsideFace(intersectionPoint, face)) {
-                    if (t < nearestDistance) {
-                        nearestDistance = t;
-                        result.collided = true;
-                        result.intersectionPoint = intersectionPoint;
-                        result.normal = normal;
-                    }
-                }
+                candidates.push_back(std::make_pair(face, intersectionPoint));
             }
         }
     }
-    return result;
+        float nearestDistance = std::numeric_limits<float>::max();
+        // Now check if point is inside face boundaries
+        for (const auto& candidate : candidates) {
+            std::shared_ptr<Face> face = candidate.first;
+            glm::vec3 intersectionPoint = candidate.second;
+            float distanceSq = glm::length2(intersectionPoint - ray.origin);
+            if (isPointInsideFace(intersectionPoint, face)) {
+                if (distanceSq < nearestDistance) {
+                    nearestDistance = distanceSq;
+                    result.collided = true;
+                    result.intersectionPoint = intersectionPoint;
+                    result.normal = face->plane->normal;
+                    break;
+                }
+            }
+        }
+
+    return result;  
 }
 
 glm::vec3 ConvexHull::calculateIntersectionNormal(const glm::vec3& point) const {
     for (const auto& face : m_faces) {
         if (isPointInsideFace(point, face)) {
-            return calculateNormal(face->vertices[0], face->vertices[1], face->vertices[2]);
+            return face->plane->normal;
         }
     }
 }
 
 bool ConvexHull::isPointInsideFace(const glm::vec3& P, const std::shared_ptr<Face> face) const {
+    static int i = 0;
+    i++;
+    std::cout << "Got to iteration: " << i << std::endl;
     // barycentric coordinates
     glm::vec3 A = face->vertices[0];
     glm::vec3 B = face->vertices[1];
@@ -210,8 +215,9 @@ bool ConvexHull::isPointInsideFace(const glm::vec3& P, const std::shared_ptr<Fac
     float d11 = glm::dot(CminusA, CminusA);
     float d20 = glm::dot(PminusA, BminusA);
     float d21 = glm::dot(PminusA, CminusA);
-
+    
     float denom = d00 * d11 - d01 * d01;
+    assert(denom != 0);
 
     float v = (d11 * d20 - d01 * d21) / denom;
     float w = (d00 * d21 - d01 * d20) / denom;

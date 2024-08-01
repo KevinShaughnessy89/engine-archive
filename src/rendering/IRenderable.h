@@ -3,7 +3,7 @@
 
 enum class AssetType {
     Mesh,
-    GroundPlane
+    Terrain
 };
 
 class IRenderable {

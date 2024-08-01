@@ -48,7 +48,7 @@
 enum class AssetType {
     Mesh,
     LightSource,
-    GroundPlane
+    Terrain
 };
 
 struct PhysicsProperties {

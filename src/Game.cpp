@@ -47,8 +47,9 @@ bool Game::initGL(int argc, char **argv) {
     m_ResourceManager.buildProjectiles(m_ProjectileManager);
     m_ResourceManager.buildLightSources(m_LightManager);
     m_ResourceManager.setCameraValues(m_CameraManager);
-    m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
+    // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     m_LightManager.initUBOs();
+    m_EnvironmentManager.init();
     // WINDOW AND CALLBACKS
     glfwSetWindowUserPointer(window, &m_InputHandler);
     glfwSetKeyCallback(window, InputHandler::keyboard_callback_);

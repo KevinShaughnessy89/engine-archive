@@ -7,7 +7,7 @@ struct Material {
     float shininess;
 }; 
 
-struct GroundPlane {
+struct Terrain {
     sampler2D texture;
 };
 
@@ -74,7 +74,7 @@ in vec2 texCoords;
 uniform int assetType;
 uniform vec3 viewPos;
 uniform Material material;
-uniform GroundPlane groundPlane;
+uniform Terrain terrain;
 
 // function prototypes
 vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir);
@@ -107,7 +107,7 @@ void main()
         }
 
     if (assetType == 1) {
-        FragColor = vec4(texture(groundPlane.texture, texCoords));
+        FragColor = vec4(0.4, 0.5, 2.0, 1.0);
     }
 }
 

@@ -1,17 +1,16 @@
 #ifndef _ENVIRONMENTMANAGER
 #define _ENVIRONMENTMANAGER
-#include "/home/kevinshaughnessy89/engine/src/environment/GroundPlane.h"
+#include "/home/kevinshaughnessy89/engine/src/environment/Terrain.h"
 
 class ShaderProgram;
 
 
 class EnvironmentManager {
     public:
-        EnvironmentManager() {}
-        void addObject(GroundPlane groundPlane);
+        EnvironmentManager() : terrain(100.0f, 100.0f, 10.0f)  {}
+        void init();
         void draw(ShaderProgram* shader);
-        void initGroundPlane();
-        std::vector<GroundPlane> EnvironmentRegistry;
+        Terrain terrain;
     private:
 };
 

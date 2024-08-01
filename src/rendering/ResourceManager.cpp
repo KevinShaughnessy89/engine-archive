@@ -17,11 +17,11 @@ ResourceManager::ResourceManager(std::string objectPath, std::string projectileP
   loadJSONFromFile(projectilePath, projectile);
   loadJSONFromFile(lightPath, light);
   loadJSONFromFile(cameraPath, camera);
-  loadJSONFromFile(environmentPath, environment);
+  // loadJSONFromFile(environmentPath, environment);
   this->ObjectRegistry = parseObjectsFromJSON(object);
   this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
   this->LightSourceRegistry = parseLightSourcesFromJSON(light);
-  this->EnvironmentRegistry = parseEnvironmentFromJSON(environment);
+  // this->EnvironmentRegistry = parseEnvironmentFromJSON(environment);
 }
 
 bool ResourceManager::loadJSONFromFile(const std::string& filename, rapidjson::Document& doc) {
@@ -96,7 +96,6 @@ std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(co
 std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(const rapidjson::Document& doc) {
   std::unordered_set<EnvironmentAsset> environment;
   const rapidjson::Value& environmentArray = doc;
-  std::cout << "parseEnvironmentFromJSON" << std::endl;
   for (rapidjson::SizeType i = 0; i < environmentArray.Size(); i++) {
     const rapidjson::Value& object = environmentArray[i];
     if (!object.IsObject()) {
@@ -114,7 +113,6 @@ std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(c
   environmentAsset.yOffset = object["yOffset"].GetFloat();
   environmentAsset.zOffset = object["zOffset"].GetFloat();
   environment.insert(environmentAsset);
-  std::cout << "environment asset created with UID " << environmentAsset.UID << std::endl;
   }
   return environment;
 }
@@ -197,19 +195,16 @@ void ResourceManager::buildLightSources(LightManager& LightManager) {
                       i->quadratic, i->cutOff, i->outerCutOff);
     LightManager.addLightSource(light);
   }
-  getAssetRegistryInfo();
 }
 
-void ResourceManager::buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager) {
-  for (auto i = EnvironmentRegistry.begin(); i != EnvironmentRegistry.end(); i++) {
-    std::cout << "asset type: " << i->type << std::endl;
-      if (i->type.compare("GroundPlane") == 0) {
-        GroundPlane groundPlane(i->texturePath.c_str(), i->size, i->xOffset, i->yOffset, i->zOffset);
-        m_EnvironmentManager.addObject(groundPlane);
-        std::cout << "In resourceManager just built " << i->zOffset << std::endl;
-    }
-  }
-}
+// void ResourceManager::buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager) {
+//   for (auto i = EnvironmentRegistry.begin(); i != EnvironmentRegistry.end(); i++) {
+//       if (i->type.compare("Terrain") == 0) {
+//         Terrain groundPlane(i->texturePath.c_str(), i->size, i->xOffset, i->yOffset, i->zOffset);
+//         m_EnvironmentManager.addObject(groundPlane);
+//     }
+//   }
+// }
 
 void ResourceManager::setCameraValues(Camera& CameraManager) {
   const rapidjson::Value& valueArray = camera;

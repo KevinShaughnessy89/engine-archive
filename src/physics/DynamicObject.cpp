@@ -35,7 +35,6 @@ DynamicObject::DynamicObject(std::string UID, std::string filePath, glm::vec3 po
     this->inverseInertiaTensorWorld = getInverseInertiaTensorWorld(this->inertiaTensorLocal);
     this->principleAxes = properties.principleAxes;
     this->centroid = properties.centroid;
-    std::cout << "initial centroid: " << glm::to_string(this->centroid) << std::endl;
 }
 
 void DynamicObject::updateIitw() {

@@ -15,7 +15,7 @@ void PhysicsManager::applyGravity() {
 void PhysicsManager::applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, DynamicObject* object) {
     ProjectileForceGenerator* pf = new ProjectileForceGenerator(position, direction, force);
         ObjectForceRegistry.applyForceOnObject(object, pf);
-    }
+}
 
 void PhysicsManager::printObjectLibrary() {
     for (auto i = DynamicObjectRegistry.begin(); i != DynamicObjectRegistry.end(); i++) {

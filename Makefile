@@ -18,7 +18,7 @@ $(srcPath)KeyHandling.cpp \
 $(physicsPath)PhysicsManager.cpp $(physicsPath)ObjectForceRegistry.cpp $(collisionPath)Ray.cpp \
 $(physicsPath)ProjectileManager.cpp $(physicsPath)Projectile.cpp $(collisionPath)CollisionManager.cpp \
 $(renderPath)LightManager.cpp $(renderPath)LightSource.cpp $(srcPath)MouseHandling.cpp \
-$(srcPath)Game.cpp $(srcPath)Config.cpp $(srcPath)InputHandler.cpp $(envPath)GroundPlane.cpp \
+$(srcPath)Game.cpp $(srcPath)Config.cpp $(srcPath)InputHandler.cpp $(envPath)Terrain.cpp \
 $(envPath)EnvironmentManager.cpp $(physicsPath)StaticObject.cpp $(physicsPath)DynamicObject.cpp $(collisionPath)Shape.cpp \
 $(collisionPath)Plane.cpp $(physicsPath)PhysicsPropertiesCalculator.cpp $(collisionPath)ContactResolver.cpp \
 $(collisionPath)ConvexHull.cpp $(chPath)QuickHull.cpp
@@ -31,8 +31,8 @@ DEPS = $(OBJS:.o=.d)
 
 MAKEFLAGS +=
 CXX = g++
-COMPILER_FLAGS = -w -g -fsanitize=address -fno-omit-frame-pointer -O0 -std=c++17 -include $(PCH_HEADER) -MMD -MP # Added -MMD and -MP for dependency generation
-LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp -fsanitize=address -lasan
+COMPILER_FLAGS = -w -g -std=c++17 -include $(PCH_HEADER) -MMD -MP # Added -MMD and -MP for dependency generation
+LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp
 OBJ_NAME = engine
 
 all: $(OBJ_NAME)

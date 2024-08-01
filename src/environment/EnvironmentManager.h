@@ -7,7 +7,7 @@ class ShaderProgram;
 
 class EnvironmentManager {
     public:
-        EnvironmentManager() : terrain(100.0f, 100.0f, 10.0f)  {}
+        EnvironmentManager() : terrain(100.0f, 100.0f, 20.0f)  {}
         void init();
         void draw(ShaderProgram* shader);
         Terrain terrain;

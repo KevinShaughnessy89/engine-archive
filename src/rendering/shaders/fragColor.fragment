@@ -76,6 +76,11 @@ uniform vec3 viewPos;
 uniform Material material;
 uniform Terrain terrain;
 
+uniform vec3 lowColor;
+uniform vec3 highColor;
+uniform float minHeight;
+uniform float maxHeight;
+
 // function prototypes
 vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir);
 vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir);
@@ -107,7 +112,9 @@ void main()
         }
 
     if (assetType == 1) {
-        FragColor = vec4(0.4, 0.5, 2.0, 1.0);
+        float normalizedHeight = (FragPos.y - minHeight) / (maxHeight - minHeight);
+        vec3 terrainColor = mix(lowColor, highColor, normalizedHeight);
+        FragColor = vec4(terrainColor, 1.0);
     }
 }
 

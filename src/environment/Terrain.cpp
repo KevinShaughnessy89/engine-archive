@@ -14,15 +14,14 @@ void Terrain::generateHeightMap() {
         for (int x = 0; x < width; ++x) {
             float xf = static_cast<float>(x) / width;
             float zf = static_cast<float>(z) / height;
-            
             // Simple sine wave pattern
-            float height = sin(xf * 3.14159f * 2) * 0.5f + 
-                            sin(zf * 3.14159f * 2) * 0.5f;
+            float height = sin(xf * 3.14159f * 2) * 25.5f + 
+                            sin(zf * 3.14159f * 2) * 12.5f;
             
             // Normalize height to 0-1 range
-            height = height * 0.5f + 0.5f;
             
             heightMap[x][z] = height;
+            std::cout << "height for " << x << ", " << z << " : " << heightMap[x][z] << std::endl;
         }
     }
 }
@@ -69,7 +68,9 @@ float Terrain::getHeight(float x, float z) {
 }
 
 void Terrain::init() {
-
+    for (const auto& vertex : vertices) {
+            std::cout << "vertex : " << glm::to_string(vertex.position) << std::endl;
+    }
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
     glGenBuffers(1, &EBO);
@@ -90,7 +91,6 @@ void Terrain::init() {
 
     glBindVertexArray(0);
 
-    loadTexture(texturePath);
 }
 
 void Terrain::loadTexture(const char* texturePath) {

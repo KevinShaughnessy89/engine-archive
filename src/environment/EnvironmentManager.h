@@ -11,6 +11,7 @@ class EnvironmentManager {
         void init();
         void draw(ShaderProgram* shader);
         Terrain terrain;
+        Terrain* getTerrain();
     private:
 };
 

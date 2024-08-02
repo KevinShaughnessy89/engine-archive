@@ -21,14 +21,20 @@ class Terrain {
         float height;
         float width;
         float scale;
+        float minHeight;
+        float maxHeight;
 
     public:
         Terrain(float width, float height, float scale);
             ~Terrain() = default;
         void generateHeightMap();
         void generateMesh();
-        void init();
+        void init(const char* texturePath);
         float getHeight(float x, float z);
+        float getCameraHeight(float cameraX, float cameraZ);
+        float getMapHeight();
+        float getMapWidth();
+        float getScale();
         void calculateNormals();
         void loadTexture(const char* texturePath);
         void render(ShaderProgram* shader);

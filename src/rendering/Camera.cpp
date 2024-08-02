@@ -2,6 +2,7 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
+#include "/home/kevinshaughnessy89/engine/src/environment/Terrain.h"
 
 const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
 const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
@@ -100,7 +101,10 @@ void Camera::Update() {
 	cameraForward = glm::rotate(orientation, cameraForward); // normalizing these messes up pitch boundary
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
 	cameraUp = glm::cross(cameraForward, cameraRight);
-	cameraPOS += deltaCameraPOS;
+
+    cameraPOS += deltaCameraPOS;
+    cameraPOS.y = terrain->getCameraHeight(cameraPOS.x, cameraPOS.z) +  headHeight;
+
 	cameraTarget = cameraPOS + cameraForward * 1.0f;
 
 	//damping for smooth camera, if off or too low causes gimbal lock/erratic movement issues
@@ -119,6 +123,10 @@ void Camera::initCameraAABB() {
     } 
 }
 
+void Camera::setTerrain(Terrain* terrain) {
+    this->terrain = terrain;
+}
+
 void Camera::updateCameraAABB() {
 	cameraAABB.currentCenter = glm::vec3(cameraPOS);
 }
@@ -135,7 +143,6 @@ void Camera::moveForward(float deltaTime) {
 			movementVector = glm::normalize(movementVector);
 		} else movementVector = lastValidMovementDirection;
 	}
-
 	deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
 
 	if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
@@ -180,7 +187,7 @@ void Camera::moveRight(float deltaTime) {
             movementVector = lastValidMovementDirection;
         }
     }
-
+    
     deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
 
     if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
@@ -203,7 +210,6 @@ void Camera::moveLeft(float deltaTime) {
             movementVector = lastValidMovementDirection;
         }
     }
-
     deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
 
     if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {

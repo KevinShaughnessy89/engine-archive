@@ -58,9 +58,9 @@ void LightSource::setPointShaders(ShaderProgram* shader) {
         shader->setVec3("pointLights[" + std::to_string(i) + "].ambient" , this->ambient);
         shader->setVec3("pointLights[" + std::to_string(i) + "].diffuse" , this->diffuse);
         shader->setVec3("pointLights[" + std::to_string(i) + "].specular" , this->specular);
-        shader->setfloat("pointLights[" + std::to_string(i) + "].constant" , this->constant);
-        shader->setfloat("pointLights[" + std::to_string(i) + "].linear" , this->linear);
-        shader->setfloat("pointLights[" + std::to_string(i) + "].quadratic" , this->quadratic);
+        shader->setFloat("pointLights[" + std::to_string(i) + "].constant" , this->constant);
+        shader->setFloat("pointLights[" + std::to_string(i) + "].linear" , this->linear);
+        shader->setFloat("pointLights[" + std::to_string(i) + "].quadratic" , this->quadratic);
     }
 }
 
@@ -69,11 +69,11 @@ void LightSource::setSpotshaders(ShaderProgram* shader) {
         shader->setVec3("spotLight.direction" , this->ambient);
         shader->setVec3("spotLight.diffuse" , this->diffuse);
         shader->setVec3("spotLight.specular" , this->specular);
-        shader->setfloat("spotLight.constant" , this->constant);
-        shader->setfloat("spotLight.linear" , this->linear);
-        shader->setfloat("spotLight.quadratic" , this->quadratic);
-        shader->setfloat("spotLight.outerCutOff" , this->outerCutOff);
-        shader->setfloat("spotLight.cutOff", this->cutOff);
+        shader->setFloat("spotLight.constant" , this->constant);
+        shader->setFloat("spotLight.linear" , this->linear);
+        shader->setFloat("spotLight.quadratic" , this->quadratic);
+        shader->setFloat("spotLight.outerCutOff" , this->outerCutOff);
+        shader->setFloat("spotLight.cutOff", this->cutOff);
 }
 
 void LightSource::update(float duration) {

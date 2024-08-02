@@ -68,9 +68,10 @@ layout(std140, binding = 2) uniform DirectionalLightsBuffer {
 
 #define MAX_LIGHTS 100
 
-in vec3 fragmentPosition;
+in vec3 FragPos;
 in vec3 lightingNormal;
 in vec2 texCoords;
+in vec3 WorldPos;
 uniform int assetType;
 uniform vec3 viewPos;
 uniform Material material;
@@ -91,7 +92,7 @@ void main()
     if (assetType == 0) {
         // properties
         vec3 norm = normalize(lightingNormal);
-        vec3 viewDir = normalize(viewPos - fragmentPosition);
+        vec3 viewDir = normalize(viewPos - FragPos);
         vec3 result = vec3(0.0,0.0,0.0);
         // == =====================================================
         // Our lighting is set up in 3 phases: directional, point lights and an optional flashlight
@@ -104,17 +105,17 @@ void main()
             result += CalcDirLight(directionalLights[i], norm, viewDir);
 
         for(int i = 0; i < min(numPointLights, MAX_POINT_LIGHTS); i++)
-            result += CalcPointLight(pointLights[i], norm, fragmentPosition, viewDir);
+            result += CalcPointLight(pointLights[i], norm, FragPos, viewDir);
 
-        for(int i = 0; i < min(numSpotLights, MAX_SPOT_LIGHTS); i++)
-            result += CalcSpotLight(spotLights[i], norm, fragmentPosition, viewDir);
+        for (int i = 0; i < min(numSpotLights, MAX_SPOT_LIGHTS); i++)
+            result += CalcSpotLight(spotLights[i], norm, FragPos, viewDir);
         FragColor = vec4(result, 1.0);
         }
 
     if (assetType == 1) {
-        float normalizedHeight = (FragPos.y - minHeight) / (maxHeight - minHeight);
-        vec3 terrainColor = mix(lowColor, highColor, normalizedHeight);
-        FragColor = vec4(terrainColor, 1.0);
+        float tileScale = 0.5;
+        vec2 tiledCoord = WorldPos.xz * tileScale;
+        FragColor = texture(terrain.texture, tiledCoord);
     }
 }
 

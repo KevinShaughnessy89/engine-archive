@@ -7,6 +7,7 @@
 #include "/home/kevinshaughnessy89/engine/src/MouseObserver.h"
 
 class KeyHandling;
+class Terrain;
 
 enum CameraMode {
     FREE,
@@ -18,10 +19,10 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
     public:
         Camera();
         ~Camera();
-        
+        Terrain* terrain;
         void insertCallbackFunction(int key, void(Camera::*function)(float));
         void setcameraKeyBindings();
-        
+        void setTerrain(Terrain* terrain);
         glm::vec3 cameraPOS;
 		glm::vec3 deltaCameraPOS;
         glm::vec3 cameraForward;
@@ -34,7 +35,7 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         float pitch;
         float maxYawRate;
 		float maxPitchRate;
-
+        const float headHeight = 1.80f;
         int cameraMode = FIXED;
         float cameraSpeed = 0.05f;
 		float mouseSensitivity = 1.0f;

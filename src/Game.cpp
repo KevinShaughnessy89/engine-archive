@@ -50,6 +50,7 @@ bool Game::initGL(int argc, char **argv) {
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     m_LightManager.initUBOs();
     m_EnvironmentManager.init();
+    m_CameraManager.setTerrain(m_EnvironmentManager.getTerrain());
     // WINDOW AND CALLBACKS
     glfwSetWindowUserPointer(window, &m_InputHandler);
     glfwSetKeyCallback(window, InputHandler::keyboard_callback_);
@@ -79,7 +80,7 @@ void Game::run() {
         lastFrameTime = currentTime;
         update(deltaTime);
         m_DisplayManager.render();
-        glCheckError();
+        //glCheckError();
         glfwSwapBuffers(window);
         glfwPollEvents();
     }

@@ -200,7 +200,6 @@ glm::vec3 ConvexHull::calculateIntersectionNormal(const glm::vec3& point) const 
 bool ConvexHull::isPointInsideFace(const glm::vec3& P, const std::shared_ptr<Face> face) const {
     static int i = 0;
     i++;
-    std::cout << "Got to iteration: " << i << std::endl;
     // barycentric coordinates
     glm::vec3 A = face->vertices[0];
     glm::vec3 B = face->vertices[1];

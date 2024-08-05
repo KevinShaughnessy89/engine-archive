@@ -34,10 +34,25 @@ bool Game::initGL(int argc, char **argv) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_DEBUG_OUTPUT);
     std:: cout << glGetString(GL_VERSION) << std:: endl;
     // DISPLAY
-    m_DisplayManager.loadShader(Config::VertexPath, Config::FragmentPath);
-    m_DisplayManager.useShader();
+    m_DisplayManager.loadModelShader(
+        "/home/kevinshaughnessy89/engine/src/rendering/shaders/modelShader.vx", 
+        "/home/kevinshaughnessy89/engine/src/rendering/shaders/modelShader.fg"
+    );
+    m_DisplayManager.loadLightShader(
+        "/home/kevinshaughnessy89/engine/src/rendering/shaders/lightShader.vx", 
+        "/home/kevinshaughnessy89/engine/src/rendering/shaders/lightShader.fg"
+    );
+    m_DisplayManager.loadTerrainShader(
+    "/home/kevinshaughnessy89/engine/src/rendering/shaders/terrainShader.vx", 
+    "/home/kevinshaughnessy89/engine/src/rendering/shaders/terrainShader.fg"
+    );
+    m_DisplayManager.LoadSkyShader(
+    "/home/kevinshaughnessy89/engine/src/rendering/shaders/skybox.vx", 
+    "/home/kevinshaughnessy89/engine/src/rendering/shaders/skybox.fg"
+    );
     // EVENT HANDLING
     m_KeyHandler.addObserver(&m_CameraManager);
     m_MouseHandler.addObserver(&m_ProjectileManager);
@@ -46,12 +61,14 @@ bool Game::initGL(int argc, char **argv) {
     m_ResourceManager.buildObjects(m_PhysicsManager);
     m_ResourceManager.buildProjectiles(m_ProjectileManager);
     m_ResourceManager.buildLightSources(m_LightManager);
+    m_EnvironmentManager.init(m_DisplayManager.getSkyShader(), m_DisplayManager.getTerrainShader());
     m_ResourceManager.setCameraValues(m_CameraManager);
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     m_LightManager.initUBOs();
-    m_EnvironmentManager.init();
     m_CameraManager.setTerrain(m_EnvironmentManager.getTerrain());
+    m_DisplayManager.updateProjectionMatrix();
     // WINDOW AND CALLBACKS
+    
     glfwSetWindowUserPointer(window, &m_InputHandler);
     glfwSetKeyCallback(window, InputHandler::keyboard_callback_);
     glfwSetCursorPosCallback(window, InputHandler::mouseCursor_callback_);

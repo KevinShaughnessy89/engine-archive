@@ -1,0 +1,2086 @@
+4.2 (Core Profile) Mesa 24.0.5-1ubuntu1
+ERROR::ASSIMP:: No suitable reader found for the file format of file "/home/kevinshaughnessy89/Downloads/gravel_road_4k.blend/textures/gravel_road_diff_4k.jpeg".
+invalid volume type
+Created :522 faces.
+vertices.size() :263
+object: light0
+created light source
+created light source
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+fracX: 0, fracZ: 0
+Camera pos: (0, 5)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00099
+Camera position: (0, 6.80099, 5)
+Interpolated terrain height: 5.00099
+fracX: 0.269183, fracZ: 0.228641
+Camera pos: (1.34591, 6.1432)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00032
+fracX: 0.269183, fracZ: 0.228641
+Camera pos: (1.34591, 6.1432)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 5.00032
+Camera position: (1.34591, 6.80032, 6.1432)
+Interpolated terrain height: 5.00032
+fracX: 0.735713, fracZ: 0.624326
+Camera pos: (3.67856, 8.12163)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 4.99894
+fracX: 0.735713, fracZ: 0.624326
+Camera pos: (3.67856, 8.12163)
+Grid coords: (0, 1) to (1, 2)
+Heights: 5.00099, 4.99853, 5.00121, 4.99792
+Interpolated height: 4.99894
+Camera position: (3.67856, 6.79894, 8.12163)
+Interpolated terrain height: 4.99894
+fracX: 0.344671, fracZ: 0.140138
+Camera pos: (6.72335, 10.7007)
+Grid coords: (1, 2) to (2, 3)
+Heights: 4.99792, 4.99714, 5.00093, 4.99677
+Interpolated height: 4.99791
+fracX: 0.344671, fracZ: 0.140138
+Camera pos: (6.72335, 10.7007)
+Grid coords: (1, 2) to (2, 3)
+Heights: 4.99792, 4.99714, 5.00093, 4.99677
+Interpolated height: 4.99791
+Camera position: (6.72335, 6.79791, 10.7007)
+Interpolated terrain height: 4.99791
+fracX: 0.0449898, fracZ: 0.732675
+Camera pos: (10.2249, 13.6634)
+Grid coords: (2, 2) to (3, 3)
+Heights: 4.99714, 5.00128, 4.99677, 4.99525
+Interpolated height: 4.99687
+fracX: 0.0449898, fracZ: 0.732675
+Camera pos: (10.2249, 13.6634)
+Grid coords: (2, 2) to (3, 3)
+Heights: 4.99714, 5.00128, 4.99677, 4.99525
+Interpolated height: 4.99687
+Camera position: (10.2249, 6.79687, 13.6634)
+Interpolated terrain height: 4.99687
+fracX: 0.813882, fracZ: 0.382574
+Camera pos: (14.0694, 16.9129)
+Grid coords: (2, 3) to (3, 4)
+Heights: 4.99677, 4.99525, 5.0052, 4.99948
+Interpolated height: 4.99745
+fracX: 0.813882, fracZ: 0.382574
+Camera pos: (14.0694, 16.9129)
+Grid coords: (2, 3) to (3, 4)
+Heights: 4.99677, 4.99525, 5.0052, 4.99948
+Interpolated height: 4.99745
+Camera position: (14.0694, 6.79745, 16.9129)
+Interpolated terrain height: 4.99745
+fracX: 0.625787, fracZ: 0.068234
+Camera pos: (18.1289, 20.3412)
+Grid coords: (3, 4) to (4, 5)
+Heights: 4.99948, 4.99632, 5.00461, 5.0016
+Interpolated height: 4.99786
+fracX: 0.625787, fracZ: 0.068234
+Camera pos: (18.1289, 20.3412)
+Grid coords: (3, 4) to (4, 5)
+Heights: 4.99948, 4.99632, 5.00461, 5.0016
+Interpolated height: 4.99786
+Camera position: (18.1289, 6.79786, 20.3412)
+Interpolated terrain height: 4.99786
+fracX: 0.270638, fracZ: 0.00182343
+Camera pos: (21.3532, 25.0091)
+Grid coords: (4, 5) to (5, 6)
+Heights: 5.0016, 4.99581, 4.99928, 4.9914
+Interpolated height: 5.00003
+fracX: 0.270638, fracZ: 0.00182343
+Camera pos: (21.3532, 25.0091)
+Grid coords: (4, 5) to (5, 6)
+Heights: 5.0016, 4.99581, 4.99928, 4.9914
+Interpolated height: 5.00003
+Camera position: (21.3532, 6.80003, 25.0091)
+Interpolated terrain height: 5.00003
+fracX: 0.789367, fracZ: 0.110548
+Camera pos: (23.9468, 30.5527)
+Grid coords: (4, 6) to (5, 7)
+Heights: 4.99928, 4.9914, 5.00828, 4.99848
+Interpolated height: 4.99389
+fracX: 0.789367, fracZ: 0.110548
+Camera pos: (23.9468, 30.5527)
+Grid coords: (4, 6) to (5, 7)
+Heights: 4.99928, 4.9914, 5.00828, 4.99848
+Interpolated height: 4.99389
+Camera position: (23.9468, 6.79389, 30.5527)
+Interpolated terrain height: 4.99389
+fracX: 0.409818, fracZ: 0.136822
+Camera pos: (27.0491, 35.6841)
+Grid coords: (5, 7) to (6, 8)
+Heights: 4.99848, 5.00868, 5.00749, 4.98928
+Interpolated height: 5.0023
+fracX: 0.409818, fracZ: 0.136822
+Camera pos: (27.0491, 35.6841)
+Grid coords: (5, 7) to (6, 8)
+Heights: 4.99848, 5.00868, 5.00749, 4.98928
+Interpolated height: 5.0023
+Camera position: (27.0491, 6.8023, 35.6841)
+Interpolated terrain height: 5.0023
+fracX: 0.103158, fracZ: 0.0983448
+Camera pos: (30.5158, 40.4917)
+Grid coords: (6, 8) to (7, 9)
+Heights: 4.98928, 5.01073, 5.00454, 4.99463
+Interpolated height: 4.99267
+fracX: 0.103158, fracZ: 0.0983448
+Camera pos: (30.5158, 40.4917)
+Grid coords: (6, 8) to (7, 9)
+Heights: 4.98928, 5.01073, 5.00454, 4.99463
+Interpolated height: 4.99267
+Camera position: (30.5158, 6.79267, 40.4917)
+Interpolated terrain height: 4.99267
+fracX: 0.843794, fracZ: 0.00506401
+Camera pos: (34.219, 45.0253)
+Grid coords: (6, 9) to (7, 10)
+Heights: 5.00454, 4.99463, 5.00148, 5.00482
+Interpolated height: 4.99622
+fracX: 0.843794, fracZ: 0.00506401
+Camera pos: (34.219, 45.0253)
+Grid coords: (6, 9) to (7, 10)
+Heights: 5.00454, 4.99463, 5.00148, 5.00482
+Interpolated height: 4.99622
+Camera position: (34.219, 6.79622, 45.0253)
+Interpolated terrain height: 4.99622
+fracX: 0.613181, fracZ: 0.865005
+Camera pos: (38.0659, 49.325)
+Grid coords: (7, 9) to (8, 10)
+Heights: 4.99463, 4.99406, 5.00482, 5.01321
+Interpolated height: 5.00785
+fracX: 0.613181, fracZ: 0.865005
+Camera pos: (38.0659, 49.325)
+Grid coords: (7, 9) to (8, 10)
+Heights: 4.99463, 4.99406, 5.00482, 5.01321
+Interpolated height: 5.00785
+Camera position: (38.0659, 6.80785, 49.325)
+Interpolated terrain height: 5.00785
+fracX: 0.223737, fracZ: 0.897792
+Camera pos: (41.1187, 54.489)
+Grid coords: (8, 10) to (9, 11)
+Heights: 5.01321, 4.99187, 4.99623, 5.01532
+Interpolated height: 5.00131
+fracX: 0.223737, fracZ: 0.897792
+Camera pos: (41.1187, 54.489)
+Grid coords: (8, 10) to (9, 11)
+Heights: 5.01321, 4.99187, 4.99623, 5.01532
+Interpolated height: 5.00131
+Camera position: (41.1187, 6.80131, 54.489)
+Interpolated terrain height: 5.00131
+fracX: 0.715139, fracZ: 0.0596981
+Camera pos: (43.5757, 60.2985)
+Grid coords: (8, 12) to (9, 13)
+Heights: 4.98601, 5.01598, 5.01103, 4.9825
+Interpolated height: 5.00644
+fracX: 0.715139, fracZ: 0.0596981
+Camera pos: (43.5757, 60.2985)
+Grid coords: (8, 12) to (9, 13)
+Heights: 4.98601, 5.01598, 5.01103, 4.9825
+Interpolated height: 5.00644
+Camera position: (43.5757, 6.80644, 60.2985)
+Interpolated terrain height: 5.00644
+fracX: 0.293419, fracZ: 0.107466
+Camera pos: (46.4671, 65.5373)
+Grid coords: (9, 13) to (10, 14)
+Heights: 4.9825, 4.99603, 5.00092, 5.00764
+Interpolated height: 4.98824
+fracX: 0.293419, fracZ: 0.107466
+Camera pos: (46.4671, 65.5373)
+Grid coords: (9, 13) to (10, 14)
+Heights: 4.9825, 4.99603, 5.00092, 5.00764
+Interpolated height: 4.98824
+Camera position: (46.4671, 6.78824, 65.5373)
+Interpolated terrain height: 4.98824
+fracX: 0.939069, fracZ: 0.0714817
+Camera pos: (49.6953, 70.3574)
+Grid coords: (9, 14) to (10, 15)
+Heights: 5.00092, 5.00764, 4.99477, 5.01799
+Interpolated height: 5.0079
+fracX: 0.939069, fracZ: 0.0714817
+Camera pos: (49.6953, 70.3574)
+Grid coords: (9, 14) to (10, 15)
+Heights: 5.00092, 5.00764, 4.99477, 5.01799
+Interpolated height: 5.0079
+Camera position: (49.6953, 6.8079, 70.3574)
+Interpolated terrain height: 5.0079
+fracX: 0.423306, fracZ: 0.794493
+Camera pos: (52.1165, 73.9725)
+Grid coords: (10, 14) to (11, 15)
+Heights: 5.00764, 5.01078, 5.01799, 4.99919
+Interpolated height: 5.00981
+fracX: 0.423306, fracZ: 0.794493
+Camera pos: (52.1165, 73.9725)
+Grid coords: (10, 14) to (11, 15)
+Heights: 5.00764, 5.01078, 5.01799, 4.99919
+Interpolated height: 5.00981
+Camera position: (52.1165, 6.80981, 73.9725)
+Interpolated terrain height: 5.00981
+projectile position: vec3(52.116531, 6.809814, 73.972466) direction: vec3(0.749240, -0.204639, 0.629890)
+HIT

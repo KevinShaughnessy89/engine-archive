@@ -55,12 +55,13 @@ glm::mat3 PhysicsManager::calculateInverseTranspose(glm::mat4 modelMatrix) {
 }
 
 void PhysicsManager::drawObjects(ShaderProgram* shader) {
+    shader->use();
     for (auto& object : DynamicObjectRegistry) {
         if (object->objectModel == NULL) return;
         shader->setMat4("model", object->modelMatrix);
         shader->setMat3("inverseTranspose", calculateInverseTranspose(object->modelMatrix));
         object->objectModel->Draw(*shader, AssetType::Mesh);
-        object->boundingVolume->render(shader, AssetType::Mesh);
+        //object->boundingVolume->render(shader, AssetType::Mesh);
     }
     for (auto& object : StaticObjectRegistry) {
         if (object->objectModel == NULL) return;

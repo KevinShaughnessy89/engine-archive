@@ -18,24 +18,61 @@ Display::Display(LightManager& extLightManager, PhysicsManager& extPhysicsManage
     perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
 }
 
-void Display::loadShader(std::string vertexPath, std::string fragmentPath) {
-  shader = new ShaderProgram(vertexPath, fragmentPath);
+void Display::loadModelShader(std::string vertexPath, std::string fragmentPath) {
+  modelShader = new ShaderProgram(vertexPath, fragmentPath);
 }
 
-ShaderProgram* Display::getShader() {
-  return shader;
+void Display::loadLightShader(std::string vertexPath, std::string fragmentPath) {
+  lightShader = new ShaderProgram(vertexPath, fragmentPath);
 }
 
-void Display::useShader() {
-  shader->use();
+void Display::loadTerrainShader(std::string vertexPath, std::string fragmentPath) {
+  terrainShader = new ShaderProgram(vertexPath, fragmentPath);
 }
+
+void Display::LoadSkyShader(std::string vertexPath, std::string fragmentPath) {
+  skyShader = new ShaderProgram(vertexPath, fragmentPath);
+}
+
+ShaderProgram* Display::getSkyShader() {
+  return skyShader;
+}
+
+ShaderProgram* Display::getModelShader() {
+  return modelShader;
+}
+
+ShaderProgram* Display::getLightShader() {
+  return lightShader;
+}
+
+ShaderProgram* Display::getTerrainShader() {
+  return terrainShader;
+}
+
+void Display::useModelShader() {
+  modelShader->use();
+}
+
+void Display::useLightShader() {
+  lightShader->use();
+}
+
+void Display::useTerrainShader() {
+  terrainShader->use();
+}
+
+void Display::useSkyShader() {
+  skyShader->use();
+}
+
 
 void Display::setDummyInverseTranspose() {
-  shader->setMat3("inverseTranspose", glm::mat3(1.0f));
+  modelShader->setMat3("inverseTranspose", glm::mat3(1.0f));
 }
 
 glm::mat4 Display::getShaderViewMatrix() {
-    GLint uniformLocation = glGetUniformLocation(shader->ID, "view");
+    GLint uniformLocation = glGetUniformLocation(modelShader->ID, "view");
     
     if (uniformLocation == -1)
     {
@@ -44,7 +81,7 @@ glm::mat4 Display::getShaderViewMatrix() {
     }
 
     GLfloat matrixArray[16];
-    glGetUniformfv(shader->ID, uniformLocation, matrixArray);
+    glGetUniformfv(modelShader->ID, uniformLocation, matrixArray);
     return glm::make_mat4(matrixArray);
 }
 
@@ -56,8 +93,8 @@ void Display::renderCrosshair() {
   setOrthographicProjection();
   setDummyInverseTranspose();
   glm::mat4 modelMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(Config::SCREEN_WIDTH / 2, Config::SCREEN_HEIGHT / 2, 0.0f));
-  shader->setMat4("model", modelMatrix);
-  shader->setMat4("view", glm::mat4(1.0));
+  modelShader->setMat4("model", modelMatrix);
+  modelShader->setMat4("view", glm::mat4(1.0));
   
   static GLuint VAO = 0, VBO = 0;
 
@@ -96,25 +133,81 @@ void Display::renderCrosshair() {
   setPerspectiveProjection();
   glBindVertexArray(0);
   glBindBuffer(GL_ARRAY_BUFFER, 0);
-  shader->setMat4("view", previousViewMatrix);
+  modelShader->setMat4("view", previousViewMatrix);
 }
 
 void Display::setOrthographicProjection() {
-  shader->setMat4("projection", this->orthographicMatrix);
+  modelShader->setMat4("projection", this->orthographicMatrix);
 }
 
 void Display::setPerspectiveProjection() {
-  shader->setMat4("projection", this->perspectiveMatrix);
+  modelShader->setMat4("projection", this->perspectiveMatrix);
 }
 
 void Display::render() {    
     setPerspectiveProjection();
-    shader->setMat4("view", m_CameraManager.getViewMatrix());
-    shader->setVec3("viewPos", m_CameraManager.getCameraForward());
-    m_LightManager.Draw(shader);
-    m_PhysicsManager.drawObjects(shader);
-    m_ProjectileManager.drawProjectiles(shader);
-    m_EnvironmentManager.draw(shader);
+    updateViewMatrix();
+    // Before rendering lights
+    useLightShader();
+    lightShader->setMat4("view", m_CameraManager.getViewMatrix());
+    lightShader->setVec3("viewPos", m_CameraManager.getCameraForward());
+    m_LightManager.Draw(lightShader);
+    
+    // Before rendering physics objects
+    useModelShader();
+    modelShader->setMat4("view", m_CameraManager.getViewMatrix());
+    modelShader->setVec3("viewPos", m_CameraManager.getCameraForward());
+    m_PhysicsManager.drawObjects(modelShader);
+    
+    // Before rendering projectiles
+    useModelShader();
+    m_ProjectileManager.drawProjectiles(modelShader);
+    
+    // Before rendering environment
+    useTerrainShader();
+    terrainShader->setMat4("view", m_CameraManager.getViewMatrix());
+    terrainShader->setVec3("viewPos", m_CameraManager.getCameraForward());
+    m_EnvironmentManager.draw(skyShader, terrainShader, m_CameraManager);
   
+    // Before rendering crosshair
+    useModelShader();
     renderCrosshair();
+}
+
+void Display::updateViewMatrix() {
+    glm::mat4 viewMatrix = m_CameraManager.getViewMatrix();
+    
+    // Update view matrix for model shader
+    modelShader->use();
+    modelShader->setMat4("view", viewMatrix);
+    
+    // Update view matrix for light shader
+    lightShader->use();
+    lightShader->setMat4("view", viewMatrix);
+    
+    // Update view matrix for terrain shader
+    terrainShader->use();
+    terrainShader->setMat4("view", viewMatrix);
+    
+    // Update view matrix for sky shader
+    skyShader->use();
+    skyShader->setMat4("view", viewMatrix);
+}
+
+void Display::updateProjectionMatrix() {
+    // Update projection matrix for model shader
+    modelShader->use();
+    modelShader->setMat4("projection", perspectiveMatrix);
+    
+    // Update projection matrix for light shader
+    lightShader->use();
+    lightShader->setMat4("projection", perspectiveMatrix);
+    
+    // Update projection matrix for terrain shader
+    terrainShader->use();
+    terrainShader->setMat4("projection", perspectiveMatrix);
+    
+    // Update projection matrix for sky shader
+    skyShader->use();
+    skyShader->setMat4("projection", perspectiveMatrix);
 }

@@ -41,10 +41,7 @@ void Mesh::setupMesh() {
 
 // render the mesh
 void Mesh::Draw(ShaderProgram &shader, AssetType assetType)  {
-    if (assetType == AssetType::Mesh)
-        shader.setInt("assetType", 0);
-    if(assetType == AssetType::LightSource)
-        shader.setInt("assetType", 0);
+    shader.use();
     // bind appropriate textures
     unsigned int diffuseNr  = 1;
     unsigned int specularNr = 1;

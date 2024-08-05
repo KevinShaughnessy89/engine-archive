@@ -9,6 +9,7 @@ struct Material {
 
 struct Terrain {
     sampler2D texture;
+  //  samplerCube skyBoxTexture;
 };
 
 struct DirLight {
@@ -71,11 +72,13 @@ layout(std140, binding = 2) uniform DirectionalLightsBuffer {
 in vec3 FragPos;
 in vec3 lightingNormal;
 in vec2 texCoords;
+in vec3 texCoordsv3;
 in vec3 WorldPos;
 uniform int assetType;
 uniform vec3 viewPos;
 uniform Material material;
 uniform Terrain terrain;
+//uniform samplerCube skyBoxTexture;
 
 uniform vec3 lowColor;
 uniform vec3 highColor;
@@ -116,6 +119,10 @@ void main()
         float tileScale = 0.5;
         vec2 tiledCoord = WorldPos.xz * tileScale;
         FragColor = texture(terrain.texture, tiledCoord);
+    }
+    if (assetType == 2) {
+     //       FragColor = vec4(1.0, 1.0, 0.0, 1.0);
+        //FragColor = texture(terrain.skyBoxTexture, texCoordsv3);
     }
 }
 

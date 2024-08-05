@@ -98,8 +98,12 @@ void LightManager::updateUBOs() {
 
 void LightManager::Draw(ShaderProgram* shader) {
     for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
+        shader->use();
         shader->setMat4("model", (*i)->modelMatrix);
-        if ((*i)->objectModel != nullptr) (*i)->objectModel->Draw(*shader, AssetType::LightSource);
+        if ((*i)->objectModel != nullptr) {
+            // Use light shader for rendering light sources
+            (*i)->objectModel->Draw(*shader, AssetType::LightSource);
+        }
     }
 }
 

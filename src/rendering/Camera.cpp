@@ -103,9 +103,12 @@ void Camera::Update() {
 	cameraUp = glm::cross(cameraForward, cameraRight);
 
     cameraPOS += deltaCameraPOS;
-    cameraPOS.y = terrain->getCameraHeight(cameraPOS.x, cameraPOS.z) +  headHeight;
-
+    cameraPOS.y = terrain->getWorldHeight(cameraPOS.x, cameraPOS.z) +  headHeight;
 	cameraTarget = cameraPOS + cameraForward * 1.0f;
+    float terrainHeight = terrain->getWorldHeight(cameraPOS.x, cameraPOS.z);
+
+    // std::cout << "Camera position: (" << cameraPOS.x << ", " << cameraPOS.y << ", " << cameraPOS.z << ")" << std::endl;
+    // std::cout << "Interpolated terrain height: " << terrainHeight << std::endl;
 
 	//damping for smooth camera, if off or too low causes gimbal lock/erratic movement issues
 	yaw *= 0.75f;

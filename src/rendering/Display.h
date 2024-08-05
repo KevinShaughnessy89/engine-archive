@@ -18,18 +18,34 @@ class Display {
         ProjectileManager& extProjectileManager, EnvironmentManager& extEnvironmentManager,
         Camera& extCameraManager);
         ~Display() {
-            delete shader;
+            delete modelShader;
+            delete lightShader;
+            delete terrainShader;
         }
-        ShaderProgram* getShader();
-        void loadShader(std::string vertexPath, std::string fragmentPath);
-        void useShader();
+        ShaderProgram* getModelShader();
+        ShaderProgram* getLightShader();
+        ShaderProgram* getTerrainShader();
+        ShaderProgram* getSkyShader();
+        void loadModelShader(std::string vertexPath, std::string fragmentPath);
+        void loadLightShader(std::string vertexPath, std::string fragmentPath);
+        void loadTerrainShader(std::string vertexPath, std::string fragmentPath);
+        void LoadSkyShader(std::string vertexPath, std::string fragmentPath);
+        void useModelShader();
+        void useLightShader();
+        void useTerrainShader();
+        void useSkyShader();
         void render();
         void renderCrosshair();
+        void updateViewMatrix();
+            void updateProjectionMatrix();
         void setOrthographicProjection();
         void setPerspectiveProjection();
         void setDummyInverseTranspose();
         glm::mat4 getShaderViewMatrix();
-        ShaderProgram* shader;
+        ShaderProgram* modelShader;
+        ShaderProgram* lightShader;
+        ShaderProgram* terrainShader;
+        ShaderProgram* skyShader;
         glm::mat4 orthographicMatrix;
         glm::mat4 perspectiveMatrix;
 

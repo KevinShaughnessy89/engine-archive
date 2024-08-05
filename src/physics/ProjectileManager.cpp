@@ -27,6 +27,7 @@ void ProjectileManager::integrateGlobal(float duration) {
 }
 
 void ProjectileManager::drawProjectiles(ShaderProgram* shader) {
+    shader->use();
     for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
         if (i->objectModel != NULL) i->projectileModel->Draw(*shader, AssetType::Mesh);
     }

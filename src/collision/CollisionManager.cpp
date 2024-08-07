@@ -8,6 +8,7 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
+#include "/home/kevinshaughnessy89/engine/src/environment/Terrain.h"
 
 
 bool ContactManifold::operator==(const ContactManifold& other) const {
@@ -52,7 +53,7 @@ bool ContactManifold::contactsStillValid(const ContactPoint& current) {
     return false;
 }
 
-void ContactManifold::update(const CollisionResult& result, ContactResolver contactResolver) {
+void ContactManifold::update(const CollisionResult* result, ContactResolver contactResolver) {
     ContactManifold newManifold;
     bodyA->getBoundingVolume()->populateContactManifold(*bodyB->getBoundingVolume(), newManifold, result, contactResolver);
     
@@ -118,8 +119,8 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
     for (auto objectA : m_PhysicsManager.DynamicObjectRegistry) {
         for (auto& objectB : m_PhysicsManager.DynamicObjectRegistry) {
             if (objectA == objectB) continue;
-            CollisionResult result = objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume());
-            if (result.collided) {
+            CollisionResult* result = objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume());
+            if (result->collided) {
                 std::cout << "found dynamic-dynamic with " << objectA->UID << " and " << objectB->UID << std::endl;
                 auto pairKey = std::make_pair(objectA->UID, objectB->UID);
                 if (contactManifolds.find(pairKey) != contactManifolds.end()) {
@@ -142,8 +143,8 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
 void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
     for (auto objectA : m_PhysicsManager.StaticObjectRegistry) {
         for (auto objectB : m_PhysicsManager.DynamicObjectRegistry) {
-            CollisionResult result = objectB->getBoundingVolume()->collideWith(*objectA->getBoundingVolume());
-            if (result.collided) {
+            CollisionResult* result = objectB->getBoundingVolume()->collideWith(*objectA->getBoundingVolume());
+            if (result->collided) {
                 std::cout << "found dynamic-static with " << objectA->UID << " and " << objectB->UID << std::endl;
                 // if a contact manifold with that pair exists then operator on that otherwise create a new pair
                 auto pairKey = std::make_pair(objectA->UID, objectB->UID);
@@ -166,9 +167,9 @@ void CollisionManager::checkProjectileCollisions() {
     for (auto i = m_ProjectileManager.ProjectileRegistry.begin(); i != m_ProjectileManager.ProjectileRegistry.end();) {
         bool collisionDetected = false;
         for (auto object : m_PhysicsManager.DynamicObjectRegistry) {
-            CollisionResult collisionResult = ((*i).m_ray.intersectRay(*object->getBoundingVolume()));
+            CollisionResult* collisionResult = ((*i).m_ray.intersectRay(*object->getBoundingVolume()));
             std::cout << "HIT" << std::endl;
-            m_PhysicsManager.applyProjectileForce(collisionResult.intersectionPoint, (*i).m_ray.direction, (*i).force, object);
+            m_PhysicsManager.applyProjectileForce(collisionResult->intersectionPoint, (*i).m_ray.direction, (*i).force, object);
             i = m_ProjectileManager.ProjectileRegistry.erase(i);
             collisionDetected = true;
             break;
@@ -179,9 +180,24 @@ void CollisionManager::checkProjectileCollisions() {
     }
 }
 
+bool CollisionManager::checkCameraTerrainCollisions() {
+    Ray& cameraRay = m_CameraManager.getCameraRay();
+
+    for (const auto& triangle : m_Terrain->triangles) {
+        CollisionResult* result = triangle.intersectRay(cameraRay);
+        if (result && result->intersectionPoint.y < m_CameraManager.getPosition().y) {
+            m_CameraManager.handleTerrainCollision(result->intersectionPoint, true);
+        }
+    }
+}
+
 void CollisionManager::ProcessCollisions(float duration)  {
     checkProjectileCollisions();
     checkDynamicStaticObjectCollisions(duration);
     checkDynamicObjectCollisions(duration);
     checkCameraCollisions();
+}
+
+void CollisionManager::setTerrain(Terrain* terrain) {
+    this->m_Terrain = terrain;
 }

@@ -66,6 +66,7 @@ bool Game::initGL(int argc, char **argv) {
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     m_LightManager.initUBOs();
     m_CameraManager.setTerrain(m_EnvironmentManager.getTerrain());
+    m_CollisionManager.setTerrain(m_EnvironmentManager.getTerrain());
     m_DisplayManager.updateProjectionMatrix();
     // WINDOW AND CALLBACKS
     
@@ -86,6 +87,7 @@ void Game::update(float deltaTime) {
     m_KeyHandler.processContinousInput(deltaTime);
     m_ProjectileManager.setLastFrameTime(deltaTime);
     m_ContactResolver.updateAverageTime(deltaTime);
+    m_CameraManager.Update(deltaTime);
 }
 
 using Clock = std::chrono::high_resolution_clock;

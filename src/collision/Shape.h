@@ -27,13 +27,13 @@ class Shape {
     public:
         virtual ~Shape() = default;
         virtual void update(PhysicsObject& obj) = 0;
-        virtual CollisionResult collideWith(const Shape& other) const = 0;
-        virtual CollisionResult collideWithPlane(const Plane& sphere) const = 0;
-        virtual CollisionResult collideWithAABB(const OBB& obb) const = 0;
-        virtual CollisionResult intersectRay(const Ray& ray) const = 0;
-        virtual void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const = 0;
-        virtual void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const = 0;
-        virtual void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const = 0;
+        virtual CollisionResult* collideWith(const Shape& other) const = 0;
+        virtual CollisionResult* collideWithPlane(const Plane& sphere) const = 0;
+        virtual CollisionResult* collideWithAABB(const OBB& obb) const = 0;
+        virtual CollisionResult* intersectRay(const Ray& ray) const = 0;
+        virtual void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
+        virtual void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
+        virtual void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
         virtual glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const = 0;
         virtual FeatureID getFeatureID(const glm::vec3& pointCoordinates) const = 0;
         virtual std::vector<int> getFurthestVertices(const glm::vec3& positon) const = 0;

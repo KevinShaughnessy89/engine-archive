@@ -205,43 +205,46 @@ void OBB::update(PhysicsObject& obj) {
     this->currentCenter = glm::vec3(obj.modelMatrix * glm::vec4(this->currentCenter, 1.0f));
 }
 
-CollisionResult OBB::collideWith(const Shape& other) const {
+CollisionResult* OBB::collideWith(const Shape& other) const {
     return other.collideWithAABB(*this);
 }
 
-CollisionResult OBB::collideWithAABB(const OBB& other) const {
-    CollisionResult result;
+CollisionResult* OBB::collideWithAABB(const OBB& other) const {
+    CollisionResult* result = new CollisionResult();
     if (std::abs(other.currentCenter.x - this->currentCenter.x) > (other.r[0] + this->r[0])) { 
-        return {false, {}};
+        return result;
     }
     if (std::abs(other.currentCenter.y - this->currentCenter.y) > (other.r[1] + this->r[1])) {
-        return {false, {}};
+        return result;
     }
     if (std::abs(other.currentCenter.z - this->currentCenter.z) > (other.r[2] + this->r[2])) {
-        return {false, {}};
+        return result;
     }
-    return {true, {}};
+    result->collided = true;
+    return result;
 }
 
-CollisionResult OBB::collideWithPlane(const Plane& plane) const {
+CollisionResult* OBB::collideWithPlane(const Plane& plane) const {
+    CollisionResult* result = new CollisionResult();
     float rProj = (std::abs(plane.normal.x) * this->r[0] + std::abs(plane.normal.y) * this->r[1]
                    + std::abs(plane.normal.z) * this->r[2]);
     float distance = glm::dot(plane.normal, this->currentCenter) - plane.offset;
-    bool result = std::abs(distance) <= rProj;
+    result->collided = std::abs(distance) <= rProj;
 
-    return {result, {}};
+    return result;
 }
 
-CollisionResult OBB::intersectRay(const Ray& ray) const {
+CollisionResult* OBB::intersectRay(const Ray& ray) const {
     glm::vec3 intersectionPoint = glm::vec3(0.0f);
     float tmin = 0.0f; // set to -TRAVEL_MAX to get first hit on line
     float tmax = 100.0f; //TRAVEL_MAX;
+    CollisionResult* result = new CollisionResult();
 
     for (int i = 0; i < 3; i++) {
         // Ray is parallel to slab
         if (std::abs(ray.direction[i]) < Config::EPSILON) {  // small value used to handle precision issues in floating-point comparisons.
         // No hit if origin not within slab
-            if (ray.origin[i] < this->min[i] || ray.origin[i] > this->max[i]) return {false, {}};
+            if (ray.origin[i] < this->min[i] || ray.origin[i] > this->max[i]) return result;
         }
         float ood = 1.0f / ray.direction[i];
         float t1 = (this->min[i] - ray.origin[i]) * ood;
@@ -252,24 +255,25 @@ CollisionResult OBB::intersectRay(const Ray& ray) const {
         if (t1 > tmin) tmin = t1;
         if (t2 < tmax) tmax = t2;
         // indicates that the ray's intersection interval with the slabs is empty or invalid.
-        if (tmin > tmax) return {false, {}};
+        if (tmin > tmax) return result;
     }
-
-    intersectionPoint = ray.origin + ray.direction * tmin;
-    return {true, intersectionPoint};
+    
+    result->collided = true;
+    result->intersectionPoint = ray.origin + ray.direction * tmin;
+    return result;
 }
 
 
-void OBB::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+void OBB::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     other.populateContactManifoldWithAABB(*this, manifold, result, contactResolver);
 }
 
 
-void OBB::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+void OBB::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     return;
 }
 
-void OBB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+void OBB::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     int maxContact = 4;
     
     // face-plane detection:

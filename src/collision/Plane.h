@@ -17,13 +17,13 @@ class Plane : public Shape {
         Plane();
         Plane(glm::vec3 pointA, glm::vec3 pointB, glm::vec3 pointC);
         void update(PhysicsObject& ob) override {} // planes don't move right now.
-        CollisionResult collideWith(const Shape& other) const override;
-        CollisionResult collideWithPlane(const Plane& other) const override;
-        CollisionResult collideWithAABB(const OBB& obb) const override;
-        CollisionResult intersectRay(const Ray& ray) const override;
-        void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& resul, ContactResolver& contactResolvert) const override;
-        void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const override;
-        void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const override;
+        CollisionResult* collideWith(const Shape& other) const override;
+        CollisionResult* collideWithPlane(const Plane& other) const override;
+        CollisionResult* collideWithAABB(const OBB& obb) const override;
+        CollisionResult* intersectRay(const Ray& ray) const override;
+        void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult* resul, ContactResolver& contactResolvert) const override;
+        void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
         glm::vec3 getPlanePlaneIntersectionPoint(const Plane& other) const;
         glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override;
         bool isPointOnPlane(const glm::vec3& point);

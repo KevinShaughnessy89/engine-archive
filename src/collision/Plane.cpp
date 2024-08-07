@@ -17,46 +17,49 @@ Plane::Plane(glm::vec3 pointA, glm::vec3 pointB, glm::vec3 pointC) {
     pointOnPlane = pointA;
 }
 
-CollisionResult Plane::collideWith(const Shape& other) const {
+CollisionResult* Plane::collideWith(const Shape& other) const {
     return other.collideWithPlane(*this);
 }
 
 
-CollisionResult Plane::collideWithAABB(const OBB& obb) const {
+CollisionResult* Plane::collideWithAABB(const OBB& obb) const {
     float rProj = (std::abs(this->normal.x) * obb.r[0] + std::abs(this->normal.y) * obb.r[1]
                    + std::abs(this->normal.z) * obb.r[2]);
     float distance = glm::dot(this->normal, obb.currentCenter) - this->offset;
-    bool result = std::abs(distance) <= rProj;
-
-    return {result, {}};
+    bool collided = std::abs(distance) <= rProj;
+    CollisionResult* result = new CollisionResult();
+    result->collided = collided;
+    return result;
 }
 
-CollisionResult Plane::collideWithPlane(const Plane& other) const {
-    CollisionResult result;
+CollisionResult* Plane::collideWithPlane(const Plane& other) const {
+    CollisionResult* result = new CollisionResult();
 
     float relativeAngle = glm::dot(this->normal, other.normal);
 
     if (std::abs(relativeAngle) < 1.0f - Config::EPSILON) {
-        result.collided = true;
-        result.normal = this->normal;
-        result.intersectionPoint = getPlanePlaneIntersectionPoint(other);
+        result->collided = true;
+        result->normal = this->normal;
+        result->intersectionPoint = getPlanePlaneIntersectionPoint(other);
     }
+
+    return result;
 }
 
-CollisionResult Plane::intersectRay(const Ray& ray) const {
-    return {false, {}};
+CollisionResult* Plane::intersectRay(const Ray& ray) const {
+    return new CollisionResult();
 }
 
 void Plane::render(const ShaderProgram* shader, AssetType assetType) {
     
 }
 
-void Plane::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+void Plane::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     other.populateContactManifoldWithPlane(*this, manifold, result, contactResolver);
 }
 
 
-void Plane::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+void Plane::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     int maxContact = 4;
     for (const auto& vertex : obb.currentCorners) {
         if (maxContact > 0) {
@@ -75,9 +78,9 @@ void Plane::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& man
         }
     }
 }
-void Plane::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
-    contactResolver.addContactPoint(manifold, result.intersectionPoint, result.normal, 
-                    getPenetrationDepth(result.intersectionPoint, plane), this, &plane);
+void Plane::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+    contactResolver.addContactPoint(manifold, result->intersectionPoint, result->normal, 
+                    getPenetrationDepth(result->intersectionPoint, plane), this, &plane);
 }
 
 bool Plane::isPointOnPlane(const glm::vec3& point) {

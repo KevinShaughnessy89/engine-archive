@@ -8,6 +8,7 @@ class EnvironmentManager;
 class ContactResolver;
 struct ContactPoint;
 class PhysicsObject;
+class Terrain;
 
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 
@@ -34,7 +35,7 @@ class ContactManifold {
         ContactManifold(ContactManifold&& other) noexcept = default;
         ContactManifold& operator=(ContactManifold&& other) noexcept;
 
-        void update(const CollisionResult& result, ContactResolver contactResolver);
+        void update(const CollisionResult* result, ContactResolver contactResolver);
         bool contactsStillValid(const ContactPoint& contact);
 };
 
@@ -62,6 +63,8 @@ class CollisionManager {
         void checkDynamicObjectCollisions(float duration);
         void checkDynamicStaticObjectCollisions(float duration);
         void checkCameraCollisions();
+        bool checkCameraTerrainCollisions();
+        void setTerrain(Terrain* terrain);
     private:
         ContactResolver& m_ContactResolver;
         std::unordered_map<std::pair<std::string,std::string>, ContactManifold, PairHash> contactManifolds;
@@ -69,6 +72,7 @@ class CollisionManager {
         PhysicsManager& m_PhysicsManager;
         ProjectileManager& m_ProjectileManager;
         EnvironmentManager& m_EnvironmentManager;
+        Terrain* m_Terrain;
 };
 
 #endif

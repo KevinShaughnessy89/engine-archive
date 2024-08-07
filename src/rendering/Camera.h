@@ -2,12 +2,13 @@
 #define _CAMERA
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyObserver.h"
 #include "/home/kevinshaughnessy89/engine/src/MouseObserver.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 
 class KeyHandling;
 class Terrain;
+struct Ray;
 
 enum CameraMode {
     FREE,
@@ -20,6 +21,11 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         Camera();
         ~Camera();
         Terrain* terrain;
+        Ray cameraRay;
+        bool isGrounded;
+        float verticalVelocity;
+        float terminalVelicity;
+        float gravity;
         void insertCallbackFunction(int key, void(Camera::*function)(float));
         void setcameraKeyBindings();
         void setTerrain(Terrain* terrain);
@@ -35,16 +41,14 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         float pitch;
         float maxYawRate;
 		float maxPitchRate;
-        const float headHeight = 1.80f;
+        float terrainHeight;
+        const float headHeight = 0.80f;
         int cameraMode = FIXED;
         float cameraSpeed = 0.05f;
 		float mouseSensitivity = 1.0f;
-        
-        OBB cameraAABB;
-        void initCameraAABB();
-        void updateCameraAABB();
-        OBB getCameraAABB() { return cameraAABB; }
-
+        // void initCameraAABB();
+        // void updateCameraAABB();
+        void handleTerrainCollision(glm::vec3 intersectionPoint);
         void onKeyEvent(int key, int scancode, int action, int mods) override;
         void onContinuousInput(float deltaTime, const KeyHandling& keyHandler) override;
         void mouseCursorEvent(double xPosIn, double yposIn);
@@ -54,7 +58,7 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         void moveRight(float deltaTime);
         glm::vec3 lastValidMovementDirection;
         bool firstMouse;
-        
+        Ray& getCameraRay() {return cameraRay;}
         void setDirection(float x, float y, float z);
         glm::vec3 getPosition() { return cameraPOS; }
         glm::vec3 getcameraTarget() { return cameraTarget; }
@@ -71,8 +75,9 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         void sendMatricesToShader();
 		void setCameraKeyBindings();
         void toggleFreelook(float deltaTime);
+        void handleTerrainCollision(glm::vec3 intersectionPoint, bool collided);
 
-		void Update();
+		void Update(float deltaTime);
 
         void DEBUGVARIABLES_CAMERA();
 

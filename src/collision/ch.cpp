@@ -757,9 +757,9 @@ std::pair<int, int> ConvexHull::minmax(int a, int b) {
     return a < b ? std::make_pair(a, b) : std::make_pair(b, a);
 }
 
-CollisionResult ConvexHull::intersectRay(const Ray& ray) const {
-    CollisionResult result;
-    result.collided = false;
+CollisionResult& ConvexHull::intersectRay(const Ray& ray) const {
+    CollisionResult* result = new CollisionResult();
+    result->collided = false;
     float nearestDistance = std::numeric_limits<float>::max();
 
     for (const auto& face : m_faces) {
@@ -775,8 +775,8 @@ CollisionResult ConvexHull::intersectRay(const Ray& ray) const {
                 if (isPointInsideFace(intersectionPoint, face)) {
                     if (t < nearestDistance) {
                         nearestDistance = t;
-                        result.collided = true;
-                        result.intersectionPoint = intersectionPoint;
+                        result->collided = true;
+                        result->intersectionPoint = intersectionPoint;
                         result.normal = normal;
                     }
                 }
@@ -820,15 +820,15 @@ bool ConvexHull::isPointInsideFace(const glm::vec3& P, const Face& face) const {
 
 void ConvexHull::update(PhysicsObject& obj) {}
 
-CollisionResult ConvexHull::collideWith(const Shape& other) const {
+CollisionResult& ConvexHull::collideWith(const Shape& other) const {
     // return other.collidWithConvexHull(*this);
-    CollisionResult result;
+    CollisionResult* result = new CollisionResult();
     // Implement collision logic here
     return result;
 }
 
-CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
-    CollisionResult result;
+CollisionResult& ConvexHull::collideWithPlane(const Plane& plane) const {
+    CollisionResult* result = new CollisionResult();
     bool hasPositive = false;
     bool hasNegative = false;
     float closestDistance = std::numeric_limits<float>::max();
@@ -837,8 +837,8 @@ CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
     for (const auto& point : points) {
         float distance = glm::dot(plane.normal, point) - plane.offset;
         if (std::abs(distance) < Config::EPSILON) {
-            result.collided = true;
-            result.intersectionPoint = point;
+            result->collided = true;
+            result->intersectionPoint = point;
             result.normal = plane.normal;
             return result;
         }
@@ -854,8 +854,8 @@ CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
         }
         if (hasPositive && hasNegative) {
             // Hull intersects the plane
-            result.collided = true;
-            result.intersectionPoint = *closestPoint - plane.normal * closestDistance;
+            result->collided = true;
+            result->intersectionPoint = *closestPoint - plane.normal * closestDistance;
             result.normal = plane.normal;
             break;
         }
@@ -863,13 +863,13 @@ CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
     return result;
 }
 
-CollisionResult ConvexHull::collideWithAABB(const OBB& obb) const {
-    CollisionResult result;
+CollisionResult& ConvexHull::collideWithAABB(const OBB& obb) const {
+    CollisionResult* result = new CollisionResult();
 
     for (const auto& point : points) {
         if (obb.containsPoint(point)) {
-            result.collided = true;
-            result.intersectionPoint = point;
+            result->collided = true;
+            result->intersectionPoint = point;
             result.normal = obb.calculateIntersectionNormal(point);
             return result;
         }

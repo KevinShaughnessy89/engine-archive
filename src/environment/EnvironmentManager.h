@@ -7,7 +7,7 @@ class Camera;
 
 class EnvironmentManager {
     public:
-        EnvironmentManager() : terrain(64.0f, 64.0f, 10.0f)  {}
+        EnvironmentManager() : terrain(64.0f, 64.0f, 2.5f)  {}
         void init(ShaderProgram* skyShader, ShaderProgram* terrainShader);
         void draw(ShaderProgram* skyShader, ShaderProgram* terrainShader, Camera& CameraManager);
         void renderSkyBox(ShaderProgram* shader, Camera& CameraManager);

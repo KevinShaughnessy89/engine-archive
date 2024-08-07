@@ -21,7 +21,7 @@ $(renderPath)LightManager.cpp $(renderPath)LightSource.cpp $(srcPath)MouseHandli
 $(srcPath)Game.cpp $(srcPath)Config.cpp $(srcPath)InputHandler.cpp $(envPath)Terrain.cpp \
 $(envPath)EnvironmentManager.cpp $(physicsPath)StaticObject.cpp $(physicsPath)DynamicObject.cpp $(collisionPath)Shape.cpp \
 $(collisionPath)Plane.cpp $(physicsPath)PhysicsPropertiesCalculator.cpp $(collisionPath)ContactResolver.cpp \
-$(collisionPath)ConvexHull.cpp $(chPath)QuickHull.cpp
+$(collisionPath)ConvexHull.cpp $(chPath)QuickHull.cpp $(collisionPath)Triangle.cpp
 
 # Generate object file list
 OBJS = $(patsubst %.cpp,%.o,$(filter %.cpp,$(SOURCES)))

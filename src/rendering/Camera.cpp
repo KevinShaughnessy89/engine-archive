@@ -44,7 +44,6 @@ void Camera::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
             func(deltaTime);
         }
     }
-    Update();
 }
 
 double lastX = Config::SCREEN_HEIGHT / 2.0;
@@ -70,7 +69,6 @@ void Camera::mouseCursorEvent(double xposIn, double yposIn) {
     setPitch(pitch + glm::radians(yoffset));
 
     // update Front, Right and Up Vectors using the updated Euler angles
-    Update();
 }
 
 Camera:: ~Camera() {}
@@ -86,12 +84,16 @@ Camera:: Camera() {
     pitch              = 0.0f;
     // Initial camera location
     viewMatrix = glm::translate( glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f) );
-    bool firstMouse = true;
-    updateCameraAABB();
+    firstMouse = true;
+    isGrounded = false;
+    terminalVelicity = 4.0f;
+    gravity = 9.81f;
+    verticalVelocity = 0.0f;
+    // updateCameraAABB();
     setCameraKeyBindings();
 }
 
-void Camera::Update() {
+void Camera::Update(float deltaTime) {
 	glm::quat pitchQuat = glm::angleAxis(pitch, cameraRight);
 	glm::quat yawQuat = glm::angleAxis(yaw, WORLD_UP_AXIS);
   
@@ -102,7 +104,25 @@ void Camera::Update() {
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
 	cameraUp = glm::cross(cameraForward, cameraRight);
 
-    cameraPOS += deltaCameraPOS;
+    cameraPOS.x += deltaCameraPOS.x;
+    cameraPOS.z += deltaCameraPOS.z;
+    
+    if (cameraMode == FIXED) {
+        if (!isGrounded) {
+            verticalVelocity += gravity * deltaTime;
+            verticalVelocity = std::max(verticalVelocity, terminalVelicity);
+            cameraPOS.y += verticalVelocity * deltaTime;
+        }
+
+        if (isGrounded) {
+            verticalVelocity = 0.0f;
+            cameraPOS.y = terrainHeight;
+        }
+    } else {
+        cameraPOS.y += deltaCameraPOS.y;
+    }
+
+
     cameraPOS.y = terrain->getWorldHeight(cameraPOS.x, cameraPOS.z) +  headHeight;
 	cameraTarget = cameraPOS + cameraForward * 1.0f;
     float terrainHeight = terrain->getWorldHeight(cameraPOS.x, cameraPOS.z);
@@ -116,23 +136,27 @@ void Camera::Update() {
 	deltaCameraPOS = deltaCameraPOS * 0.75f;
 
 	viewMatrix = glm::lookAt(cameraPOS, cameraTarget, WORLD_UP_AXIS);
+
+    cameraRay.origin = cameraPOS;
+    cameraRay.direction = -cameraUp;
+
 }
 
-void Camera::initCameraAABB() {
-    cameraAABB.currentCenter = glm::vec3(cameraPOS);
-    float rad[3]            = { 1.0f, 1.0f, 1.0f };
-    for (int i = 0; i < 3; ++i) {
-        cameraAABB.r[i] = rad[i];
-    } 
-}
+// void Camera::initCameraAABB() {
+//     cameraAABB.currentCenter = glm::vec3(cameraPOS);
+//     float rad[3]            = { 1.0f, 1.0f, 1.0f };
+//     for (int i = 0; i < 3; ++i) {
+//         cameraAABB.r[i] = rad[i];
+//     } 
+// }
 
 void Camera::setTerrain(Terrain* terrain) {
     this->terrain = terrain;
 }
 
-void Camera::updateCameraAABB() {
-	cameraAABB.currentCenter = glm::vec3(cameraPOS);
-}
+// void Camera::updateCameraAABB() {
+// 	cameraAABB.currentCenter = glm::vec3(cameraPOS);
+// }
 
 void Camera::moveForward(float deltaTime) {
 	glm::vec3 movementVector;
@@ -253,4 +277,9 @@ void Camera:: DEBUGVARIABLES_CAMERA() {
         std:: cout << output << std:: endl;
         outputHistory_.insert(output);
     }
+}
+
+void Camera::handleTerrainCollision(glm::vec3 intersectionPoint, bool collided) {
+    isGrounded = collided;
+    terrainHeight = intersectionPoint.y + headHeight;
 }

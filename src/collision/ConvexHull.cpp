@@ -152,9 +152,9 @@ glm::vec3 ConvexHull::calculateNormal(const glm::vec3 a, const glm::vec3 b, cons
 }
 
 using FaceInfo = std::pair<std::shared_ptr<Face>, glm::vec3>;
-CollisionResult ConvexHull::intersectRay(const Ray& ray) const {
-    CollisionResult result;
-    result.collided = false;
+CollisionResult* ConvexHull::intersectRay(const Ray& ray) const {
+    CollisionResult* result = new CollisionResult();
+    result->collided = false;
     std::vector<FaceInfo> candidates;
 
     for (const auto& face : m_faces) {
@@ -178,9 +178,9 @@ CollisionResult ConvexHull::intersectRay(const Ray& ray) const {
             if (isPointInsideFace(intersectionPoint, face)) {
                 if (distanceSq < nearestDistance) {
                     nearestDistance = distanceSq;
-                    result.collided = true;
-                    result.intersectionPoint = intersectionPoint;
-                    result.normal = face->plane->normal;
+                    result->collided = true;
+                    result->intersectionPoint = intersectionPoint;
+                    result->normal = face->plane->normal;
                     break;
                 }
             }
@@ -227,15 +227,15 @@ bool ConvexHull::isPointInsideFace(const glm::vec3& P, const std::shared_ptr<Fac
 
 void ConvexHull::update(PhysicsObject& obj) {}
 
-CollisionResult ConvexHull::collideWith(const Shape& other) const {
+CollisionResult* ConvexHull::collideWith(const Shape& other) const {
     // return other.collidWithConvexHull(*this);
-    CollisionResult result;
+    CollisionResult* result = new CollisionResult();
     // Implement collision logic here
     return result;
 }
 
-CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
-    CollisionResult result;
+CollisionResult* ConvexHull::collideWithPlane(const Plane& plane) const {
+    CollisionResult* result = new CollisionResult();
     bool hasPositive = false;
     bool hasNegative = false;
     float closestDistance = std::numeric_limits<float>::max();
@@ -244,9 +244,9 @@ CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
     for (const auto& vertex : vertices) {
         float distance = glm::dot(plane.normal, vertex->position) - plane.offset;
         if (std::abs(distance) < Config::EPSILON) {
-            result.collided = true;
-            result.intersectionPoint = vertex->position;
-            result.normal = plane.normal;
+            result->collided = true;
+            result->intersectionPoint = vertex->position;
+            result->normal = plane.normal;
             return result;
         }
         if (distance > 0) {
@@ -261,38 +261,38 @@ CollisionResult ConvexHull::collideWithPlane(const Plane& plane) const {
         }
         if (hasPositive && hasNegative) {
             // Hull intersects the plane
-            result.collided = true;
-            result.intersectionPoint = *closestPoint - plane.normal * closestDistance;
-            result.normal = plane.normal;
+            result->collided = true;
+            result->intersectionPoint = *closestPoint - plane.normal * closestDistance;
+            result->normal = plane.normal;
             break;
         }
     }
     return result;
 }
 
-CollisionResult ConvexHull::collideWithAABB(const OBB& obb) const {
-    CollisionResult result;
+CollisionResult* ConvexHull::collideWithAABB(const OBB& obb) const {
+    CollisionResult* result = new CollisionResult();
 
     for (const auto& vertex : vertices) {
         if (obb.containsPoint(vertex->position)) {
-            result.collided = true;
-            result.intersectionPoint = vertex->position;
-            result.normal = obb.calculateIntersectionNormal(vertex->position);
+            result->collided = true;
+            result->intersectionPoint = vertex->position;
+            result->normal = obb.calculateIntersectionNormal(vertex->position);
             return result;
         }
     }
     return result;
 }
 
-void ConvexHull::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     // return this.populateContactManifoldWithConvexHull(*this);
     // Implement contact manifold population logic here
 }
 
-void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     for (const auto& face : m_faces) {
         // might need to negate the dot product here
-        if (std::abs(glm::dot(result.normal, face->plane->normal)) > 0.707f) { // exclude faces that are more than 45 degrees away from parallel with contact normal
+        if (std::abs(glm::dot(result->normal, face->plane->normal)) > 0.707f) { // exclude faces that are more than 45 degrees away from parallel with contact normal
             glm::vec3 vertices[3] = {face->vertices[0], face->vertices[1], face->vertices[2]};
             for (int i = 0; i < 3; i++) {
                 float distance = glm::dot(plane.normal, vertices[i]) - plane.offset;
@@ -307,16 +307,16 @@ void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactMan
     }
 }
 
-void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult& result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     // 1. Check vertex-face contacts
     for (const auto& face : m_faces) {
         glm::vec3 vertices[3] = {face->vertices[0], face->vertices[1], face->vertices[2]};
         for (int i = 0; i < 3; i++) {
-            if (std::abs(glm::dot(result.normal, face->plane->normal)) > 0.707f) {
+            if (std::abs(glm::dot(result->normal, face->plane->normal)) > 0.707f) {
                 const auto& vertex = vertices[i];
                 if (obb.containsPoint(vertex)) {
                     contactResolver.addContactPoint(manifold, vertex, obb.calculateIntersectionNormal(vertex), 
-                                    getPointPenetrationDepth(obb, vertex, result.normal), this, &obb);
+                                    getPointPenetrationDepth(obb, vertex, result->normal), this, &obb);
                 }
             }
         }

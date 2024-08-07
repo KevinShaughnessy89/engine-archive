@@ -14,7 +14,7 @@ class Ray {
         Ray(glm::vec3 x_origin, glm::vec3 x_direction) : origin(x_origin), direction(x_direction) {}
         Ray() : origin(glm::vec3(0.0f, 0.0f, 0.0f)), direction(glm::vec3(0.0f, 0.0f, 0.0f)) {}
         Ray(const Ray& other) : origin(other.origin), direction(other.direction) {}
-        CollisionResult intersectRay(const Shape& other) const;
+        CollisionResult* intersectRay(const Shape& other) const;
 };
 
 inline std::ostream& operator<<(std::ostream& os, const Ray& ray) {

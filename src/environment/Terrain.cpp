@@ -5,25 +5,10 @@
     float maxHeight = -std::numeric_limits<float>::max();
     float minHeight = std::numeric_limits<float>::max();
     initPermutationTable();
-    // initGradients();
 }
 
 const float gridSpacing = 32.0f;  // Should match the value in perlin2D
-std::vector<std::vector<glm::vec2>> Terrain::generateGradientVector() {
-    int gradientWidth = static_cast<int>(std::ceil(width / gridSpacing)) + 1;
-    int gradientHeight = static_cast<int>(std::ceil(height / gridSpacing)) + 1;
-    
-    std::vector<std::vector<glm::vec2>> gradients(gradientWidth, std::vector<glm::vec2>(gradientHeight));
 
-    for (int z = 0; z < gradientHeight; z++) {
-        for (int x = 0; x < gradientWidth; x++) {
-            float theta = glm::linearRand(0.0f, glm::two_pi<float>());
-            gradients[x][z] = glm::vec2(std::cos(theta), std::sin(theta));
-        }
-    }
-
-    return gradients;
-}
 
 void Terrain::initPermutationTable() {
     // Initialize with values 0-255
@@ -37,21 +22,6 @@ void Terrain::initPermutationTable() {
     // Duplicate the array
     std::copy_n(perm.begin(), PERM_SIZE, perm.begin() + PERM_SIZE);
 }
-
-// void Terrain::initGradients() {
-//     std::array<std::array<float, 3>, NUM_GRADIENTS> baseGradients = {{
-//         {1,1,0}, {-1,1,0}, {1,-1,0}, {-1,-1,0},
-//         {1,0,1}, {-1,0,1}, {1,0,-1}, {-1,0,-1},
-//         {0,1,1}, {0,-1,1}, {0,1,-1}, {0,-1,-1}
-//     }};
-
-//     for (int i = 0; i < NUM_GRADIENTS; i++) {
-//         float len = std::sqrt(std::inner_product(baseGradients[i].begin(), baseGradients[i].end(), baseGradients[i].begin(), 0.0f));
-//         for (int j = 0; j < 3; j++) {
-//             gradients[i][j] = baseGradients[i][j] / len;
-//         }
-//     }
-// }
 
 float Terrain::octavePerlin2D(float x, float z, int octaves, float persistence, float lacunarity) {
 
@@ -132,37 +102,32 @@ void Terrain::generateMesh() {
     }
 
     // Generate triangles
-    size_t numTriangles = vertices.size() / 3;
-    for (int i = 0; i < numTriangles; i += 3) {
-        Triangle triangle;
-        triangle.vertices[0] = vertices[i];
-        triangle.vertices[1] = vertices[i + 1];
-        triangle.vertices[2] = vertices[i + 2];
-    }
-
-    std::cout << "vertices.size(): " << vertices.size() << std::endl;
-
-    for (unsigned int z = 0; z < triangleCount; ++z) {
-        for (unsigned int x = 0; x < triangleCount; ++x) {
-            indices.push_back(z * (triangleCount + 1) + x);
-            indices.push_back((z + 1) * (triangleCount + 1) + x);
+    int gridSize = triangleCount + 1;
+    for (int z = 0; z < triangleCount; z++) {
+        for (int x = 0; x < triangleCount; x++) {
+            Triangle triangle;
+            triangle.vertices[0] = vertices[z * gridSize + x];
+            triangle.vertices[1] = vertices[z * gridSize + (x + 1)];
+            triangle.vertices[2] = vertices[(z + 1) * gridSize + x];
+            triangles.push_back(triangle);
             
-            // std::cout << "created triangle strip " 
-            //           << (z * (triangleCount + 1) + x) << " " 
-            //           << ((z + 1) * (triangleCount + 1) + x) << std::endl;
-            
-            // Add a degenerate triangle to break the strip at the end of each row
-            if (x == triangleCount - 1 && z < triangleCount - 1) {
-                indices.push_back((z + 1) * (triangleCount + 1) + x);
-                indices.push_back((z + 1) * (triangleCount + 1) + x + 1);
-                
-                // std::cout << "added degenerate triangle " 
-                //           << ((z + 1) * (triangleCount + 1) + x) << " " 
-                //           << ((z + 1) * (triangleCount + 1) + x + 1) << std::endl;
-            }
         }
     }
-    std::cout << "indices.size(): " << indices.size() << std::endl;
+
+    std::cout << "triangles: " << triangles.size() << std::endl; 
+    
+        for (unsigned int z = 0; z < triangleCount; ++z) {
+            for (unsigned int x = 0; x < triangleCount; ++x) {
+                indices.push_back(z * (triangleCount + 1) + x);
+                indices.push_back((z + 1) * (triangleCount + 1) + x);
+            }
+            
+            // Add degenerate triangles if not the last row
+            if (z < triangleCount - 1) {
+                indices.push_back((z + 1) * (triangleCount + 1) + triangleCount);
+                indices.push_back((z + 1) * (triangleCount + 1));
+            }
+        }
 }
  
 float Terrain::heightMapAt(float x, float z) {
@@ -269,39 +234,28 @@ float Terrain::bicubicInterpolateHelper(float p[4][4], float x, float y) const {
 float Terrain::perlin2D(float x, float z) {
     int X = static_cast<int>(std::floor(x)) & 255;
     int Z = static_cast<int>(std::floor(z)) & 255;
-    // std::cout << "Grid coordinates: X = " << X << ", Z = " << Z << std::endl;
 
     x -= std::floor(x);
     z -= std::floor(z);
-    // std::cout << "Fractional parts: x = " << x << ", z = " << z << std::endl;
 
     float u = smoothstep(x);
     float w = smoothstep(z);
-    // std::cout << "Smoothstep values: u = " << u << ", w = " << w << std::endl;
 
     int A = perm[X] + Z;
     int B = perm[X + 1] + Z;
-    // std::cout << "Hash values: A = " << A << ", B = " << B << std::endl;
 
     float g1 = grad(perm[A & 255], x, 0, z);
     float g2 = grad(perm[B & 255], x-1, 0, z);
     float g3 = grad(perm[(A+1) & 255], x, 0, z-1);
     float g4 = grad(perm[(B+1) & 255], x-1, 0, z-1);
 
-    // std::cout << "Gradient values: g1 = " << g1 << ", g2 = " << g2 << ", g3 = " << g3 << ", g4 = " << g4 << std::endl;
 
     float l1 = lerp(g1, g2, u);
     float l2 = lerp(g3, g4, u);
-    // std::cout << "First lerp results: l1 = " << l1 << ", l2 = " << l2 << std::endl;
 
     float result = lerp(l1, l2, w);
-    // std::cout << "Final result: " << result << std::endl;
 
     return result;
-}
-
-float Terrain::dotProductGradientDistance(int ix, int iz, float x, float z, const std::vector<std::vector<glm::vec2>>& gradients) {
-    return (x * gradients[ix][iz].x + z * gradients[ix][iz].y);
 }
 
 float cubicInterpolate(float p0, float p1, float p2, float p3, float t) {
@@ -339,44 +293,6 @@ float Terrain::getWorldHeight(float x, float z) {
     return lerp(y0, y1, dz);  // We can use lerp here for simplicity
 }
 
-// float Terrain::getWorldHeight(float cameraX, float cameraZ) {
-//     float mapX = cameraX / (1/100.0f * width) * resolution;
-//     float mapZ = cameraZ / (1/100.0f * width) * resolution;
- 
-//     int x1 = static_cast<int>(floor(mapX));
-//     int z1 = static_cast<int>(floor(mapZ));
-//     int x2 = x1 + 1;
-//     int z2 = z1 + 1;
-
-//     float fracX = mapX - floor(mapX);
-//     float fracZ = mapZ - floor(mapZ);
-
-//     // Clamp to heightmap bounds
-//     x1 = std::clamp(x1, 0, static_cast<int>(width) - 1);
-//     z1 = std::clamp(z1, 0, static_cast<int>(height) - 1);
-//     x2 = std::clamp(x2, 0, static_cast<int>(width) - 1);
-//     z2 = std::clamp(z2, 0, static_cast<int>(height) - 1);
-
-//     // Bilinear interpolation
-//     float h11 = heightMap[x1][z1];
-//     float h21 = heightMap[x2][z1];
-//     float h12 = heightMap[x1][z2];
-//     float h22 = heightMap[x2][z2];
-
-//     float h1 = h11 * (1 - fracX) + h21 * fracX; // interpolate between z1(x1) and z1(x2)
-//     float h2 = h12 * (1 - fracX) + h22 * fracX; // interpolate between z2(x1) and z2(c2)
-//     float cameraHeight = h1 * (1 - fracZ) + h2 * fracZ;
-
-//     // std::cout << "fracX: " << fracX << ", fracZ: " << fracZ << std::endl;
-//     // std::cout << "Camera pos: (" << cameraX << ", " << cameraZ << ")" << std::endl;
-//     // std::cout << "Grid coords: (" << x1 << ", " << z1 << ") to (" << x2 << ", " << z2 << ")" << std::endl;
-//     // std::cout << "Heights: " << h11 << ", " << h21 << ", " << h12 << ", " << h22 << std::endl;
-//     // std::cout << "Interpolated height: " << cameraHeight << std::endl;
-
-
-//     return cameraHeight; // interpolate for z between z0 and z1;
-
-// }
 
 float Terrain::getMapHeight() {
     return height;
@@ -450,12 +366,12 @@ void Terrain::render(ShaderProgram* shader) {
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, textureID);
      shader->setInt("terrainTexture", 0);
-     glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    //  glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     // Draw ground plane
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLE_STRIP, indices.size(), GL_UNSIGNED_INT, 0);
     glBindVertexArray(0);
-     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    //  glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
 void Terrain::laplacianSmooth(int iterations, float lambda) {

@@ -73,7 +73,7 @@ void Camera::mouseCursorEvent(double xposIn, double yposIn) {
 
 Camera:: ~Camera() {}
 Camera:: Camera() {
-    cameraPOS          = glm::vec3(0.0f, 0.0f, -1.0f);
+    cameraPosition          = glm::vec3(0.0f, 0.0f, 0.0f);
 	deltaCameraPOS     = glm::vec3(0.0f, 0.0f, 0.0f);
     cameraForward    = glm::vec3(0.0f, 0.0f, -1.0f);
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
@@ -86,9 +86,14 @@ Camera:: Camera() {
     viewMatrix = glm::translate( glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f) );
     firstMouse = true;
     isGrounded = false;
-    terminalVelicity = 4.0f;
-    gravity = 9.81f;
+    terminalVelocity = -10.0f;
+    terrainHeight = 20.0f;
+    gravity = -9.81f;
     verticalVelocity = 0.0f;
+    sphereRadius = 1.0f;
+    cameraRay.origin = cameraPosition;
+    glm::vec3 collisionSphereDisplacement = glm::vec3(1.0f);
+    cameraRay.direction = glm::vec3(0.0f, -1.0f, 0.0f);
     // updateCameraAABB();
     setCameraKeyBindings();
 }
@@ -102,32 +107,33 @@ void Camera::Update(float deltaTime) {
 
 	cameraForward = glm::rotate(orientation, cameraForward); // normalizing these messes up pitch boundary
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
-	cameraUp = glm::cross(cameraForward, cameraRight);
+	cameraUp = glm::cross(cameraRight, cameraForward);
 
-    cameraPOS.x += deltaCameraPOS.x;
-    cameraPOS.z += deltaCameraPOS.z;
+    cameraPosition.x += deltaCameraPOS.x;
+    cameraPosition.z += deltaCameraPOS.z;
     
     if (cameraMode == FIXED) {
         if (!isGrounded) {
-            verticalVelocity += gravity * deltaTime;
-            verticalVelocity = std::max(verticalVelocity, terminalVelicity);
-            cameraPOS.y += verticalVelocity * deltaTime;
+            verticalVelocity += gravity * (deltaTime / 10);
+            verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
+            cameraPosition.y += verticalVelocity * (deltaTime / 10);
         }
 
         if (isGrounded) {
             verticalVelocity = 0.0f;
-            cameraPOS.y = terrainHeight;
+            cameraPosition.y = collisionSphereDisplacement.y;
+            collisionSphereDisplacement = glm::vec3(0.0f);
         }
     } else {
-        cameraPOS.y += deltaCameraPOS.y;
+        cameraPosition.y += deltaCameraPOS.y;
     }
 
 
-    cameraPOS.y = terrain->getWorldHeight(cameraPOS.x, cameraPOS.z) +  headHeight;
-	cameraTarget = cameraPOS + cameraForward * 1.0f;
-    float terrainHeight = terrain->getWorldHeight(cameraPOS.x, cameraPOS.z);
+    //cameraPosition.y = terrain->getWorldHeight(cameraPosition.x, cameraPosition.z) +  headHeight;
+	cameraTarget = cameraPosition + cameraForward * 1.0f;
+    //terrainHeight = terrain->getWorldHeight(cameraPosition.x, cameraPosition.z);
 
-    // std::cout << "Camera position: (" << cameraPOS.x << ", " << cameraPOS.y << ", " << cameraPOS.z << ")" << std::endl;
+    //std::cout << "Camera position: (" << cameraPosition.x << ", " << cameraPosition.y << ", " << cameraPosition.z << ")" << std::endl;
     // std::cout << "Interpolated terrain height: " << terrainHeight << std::endl;
 
 	//damping for smooth camera, if off or too low causes gimbal lock/erratic movement issues
@@ -135,15 +141,16 @@ void Camera::Update(float deltaTime) {
 	pitch *= 0.75f;
 	deltaCameraPOS = deltaCameraPOS * 0.75f;
 
-	viewMatrix = glm::lookAt(cameraPOS, cameraTarget, WORLD_UP_AXIS);
+	viewMatrix = glm::lookAt(cameraPosition, cameraTarget, WORLD_UP_AXIS);
 
-    cameraRay.origin = cameraPOS;
-    cameraRay.direction = -cameraUp;
+    cameraRay.origin = cameraPosition;
+    //std::cout << "origin: " << glm::to_string(cameraRay.origin) << std::endl;
+    // std::cout << "direction: " << glm::to_string(cameraRay.direction) << std::endl;
 
 }
 
 // void Camera::initCameraAABB() {
-//     cameraAABB.currentCenter = glm::vec3(cameraPOS);
+//     cameraAABB.currentCenter = glm::vec3(cameraPosition);
 //     float rad[3]            = { 1.0f, 1.0f, 1.0f };
 //     for (int i = 0; i < 3; ++i) {
 //         cameraAABB.r[i] = rad[i];
@@ -155,7 +162,7 @@ void Camera::setTerrain(Terrain* terrain) {
 }
 
 // void Camera::updateCameraAABB() {
-// 	cameraAABB.currentCenter = glm::vec3(cameraPOS);
+// 	cameraAABB.currentCenter = glm::vec3(cameraPosition);
 // }
 
 void Camera::moveForward(float deltaTime) {
@@ -215,7 +222,7 @@ void Camera::moveRight(float deltaTime) {
         }
     }
     
-    deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
+    deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
 
     if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;
@@ -237,7 +244,7 @@ void Camera::moveLeft(float deltaTime) {
             movementVector = lastValidMovementDirection;
         }
     }
-    deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
+    deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
 
     if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;
@@ -272,14 +279,33 @@ glm::vec3 Camera::getCameraForward() {
 std:: unordered_set<std:: string> outputHistory_;
 void Camera:: DEBUGVARIABLES_CAMERA() {
     std::string output = "cameraForward: " + glm:: to_string(cameraForward) + "\n" +
-    "cameraPOS: "         + glm::to_string(cameraPOS) + "\n";
+    "cameraPosition: "         + glm::to_string(cameraPosition) + "\n";
     if (outputHistory_.count(output) == 0) {
         std:: cout << output << std:: endl;
         outputHistory_.insert(output);
     }
 }
 
-void Camera::handleTerrainCollision(glm::vec3 intersectionPoint, bool collided) {
-    isGrounded = collided;
-    terrainHeight = intersectionPoint.y + headHeight;
+// camera coordinate    ------ 
+// distance to ground   |||||||
+// if cameraPosition.y > headHeight + safety && distanceToGround > headHeight + safety
+// condition grounded: distanceToGround > headHeight - safety && distanceToGround < headHeight + safety
+void Camera::handleTerrainCollision(float distanceToGround, bool collided) {
+    float safety = 0.50f;
+    if (cameraPosition.y > headHeight + safety && distanceToGround > headHeight + safety) {
+        isGrounded = false;
+    }
+    if (distanceToGround > headHeight - safety && distanceToGround < headHeight + safety) {
+        isGrounded = true;
+        terrainHeight = cameraPosition.y + (cameraPosition.y - distanceToGround);
+    }
+    
+    if (distanceToGround < (headHeight - safety)) {
+        isGrounded = true;
+        terrainHeight = cameraPosition.y + distanceToGround;
+    }
+}
+
+void Camera::handleTerrainCollisionSphere(glm::vec3 normal, float penetrationDepth) {
+    collisionSphereDisplacement = normal * penetrationDepth;
 }

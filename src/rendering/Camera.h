@@ -24,12 +24,12 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         Ray cameraRay;
         bool isGrounded;
         float verticalVelocity;
-        float terminalVelicity;
+        float terminalVelocity;
         float gravity;
         void insertCallbackFunction(int key, void(Camera::*function)(float));
         void setcameraKeyBindings();
         void setTerrain(Terrain* terrain);
-        glm::vec3 cameraPOS;
+        glm::vec3 cameraPosition;
 		glm::vec3 deltaCameraPOS;
         glm::vec3 cameraForward;
         glm::vec3 cameraRight;
@@ -42,13 +42,13 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         float maxYawRate;
 		float maxPitchRate;
         float terrainHeight;
-        const float headHeight = 0.80f;
+        const float headHeight = 1.80f;
         int cameraMode = FIXED;
         float cameraSpeed = 0.05f;
 		float mouseSensitivity = 1.0f;
         // void initCameraAABB();
         // void updateCameraAABB();
-        void handleTerrainCollision(glm::vec3 intersectionPoint);
+        void handleTerrainCollision(float distanceToGround, bool collided);
         void onKeyEvent(int key, int scancode, int action, int mods) override;
         void onContinuousInput(float deltaTime, const KeyHandling& keyHandler) override;
         void mouseCursorEvent(double xPosIn, double yposIn);
@@ -58,24 +58,27 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         void moveRight(float deltaTime);
         glm::vec3 lastValidMovementDirection;
         bool firstMouse;
+        float sphereRadius;
         Ray& getCameraRay() {return cameraRay;}
         void setDirection(float x, float y, float z);
-        glm::vec3 getPosition() { return cameraPOS; }
+        glm::vec3 getPosition() const { return cameraPosition; }
         glm::vec3 getcameraTarget() { return cameraTarget; }
         void setCameraFront(float x, float y, float z);
+        float getRadius() { return sphereRadius; }
 		float getMouseSenawsitivity() { return mouseSensitivity; }
         float getYaw() { return yaw; }
+        glm::vec3 collisionSphereDisplacement;
+        void handleTerrainCollisionSphere(glm::vec3 normal, float penetrationDepth);
         float getPitch() { return pitch; }
         void setMaxYawRate(float value) { this->maxYawRate = glm::radians(value);}
         void setMaxPitchRate(float value) { this->maxPitchRate = glm::radians(value);}
-        void setCameraPOS(float x, float y, float z) { this->cameraPOS = glm::vec3(x,y,z); }
+        void setCameraPOS(float x, float y, float z) { this->cameraPosition = glm::vec3(x,y,z); }
         void setYaw(float radians);
         void setPitch(float radians);
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void sendMatricesToShader();
 		void setCameraKeyBindings();
         void toggleFreelook(float deltaTime);
-        void handleTerrainCollision(glm::vec3 intersectionPoint, bool collided);
 
 		void Update(float deltaTime);
 
@@ -85,7 +88,7 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         glm::vec3 getCameraForward();
 
         glm::vec3 getCameraPOS() {
-            return cameraPOS;
+            return cameraPosition;
         }
 
         int getViewLoc() {

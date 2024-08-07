@@ -218,8 +218,8 @@ void ResourceManager::setCameraValues(Camera& CameraManager) {
 
     CameraManager.setMaxYawRate(object["maxYaw"].GetFloat());
     CameraManager.setMaxPitchRate(object["maxPitch"].GetFloat());
-    const rapidjson::Value& cameraPOS = object["cameraPOS"];
-    CameraManager.setCameraPOS(cameraPOS[0].GetFloat(), cameraPOS[1].GetFloat(), cameraPOS[2].GetFloat());
+    const rapidjson::Value& cameraPosition = object["cameraPosition"];
+    CameraManager.setCameraPOS(cameraPosition[0].GetFloat(), cameraPosition[1].GetFloat(), cameraPosition[2].GetFloat());
     CameraManager.setCameraSpeed(object["cameraSpeed"].GetFloat());
   }
 }

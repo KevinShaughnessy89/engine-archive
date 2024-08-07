@@ -1,11 +1,12 @@
 /home/kevinshaughnessy89/engine/src/rendering/Display.o: \
  /home/kevinshaughnessy89/engine/src/rendering/Display.cpp \
- /home/kevinshaughnessy89/engine/src/rendering/Display.h \
  /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
  /home/kevinshaughnessy89/engine/src/Config.h \
+ /home/kevinshaughnessy89/engine/src/rendering/stb_image.h \
+ /home/kevinshaughnessy89/engine/src/rendering/Display.h \
+ /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
  /home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h \
  /home/kevinshaughnessy89/engine/src/environment/Terrain.h \
- /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
  /home/kevinshaughnessy89/engine/src/collision/Triangle.h \
  /home/kevinshaughnessy89/engine/src/collision/Shape.h \
  /home/kevinshaughnessy89/engine/src/collision/CollisionEnums.h \
@@ -30,12 +31,13 @@
  /home/kevinshaughnessy89/engine/src/physics/ProjectileForceGenerator.hpp \
  /home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp \
  /home/kevinshaughnessy89/engine/src/physics/Projectile.hpp
-/home/kevinshaughnessy89/engine/src/rendering/Display.h:
 /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
 /home/kevinshaughnessy89/engine/src/Config.h:
+/home/kevinshaughnessy89/engine/src/rendering/stb_image.h:
+/home/kevinshaughnessy89/engine/src/rendering/Display.h:
+/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
 /home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h:
 /home/kevinshaughnessy89/engine/src/environment/Terrain.h:
-/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
 /home/kevinshaughnessy89/engine/src/collision/Triangle.h:
 /home/kevinshaughnessy89/engine/src/collision/Shape.h:
 /home/kevinshaughnessy89/engine/src/collision/CollisionEnums.h:

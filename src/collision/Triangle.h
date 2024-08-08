@@ -20,7 +20,11 @@ class Triangle : public Shape {
         void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
         glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override {}
         FeatureID getFeatureID(const glm::vec3& pointCoordinates) const override {}
-        CollisionResult* sphereTriangleIntersection(const glm::vec3& sphereCenter, float sphereRadius, const Triangle& triangle);
+        glm::vec3 findClosestPointOnTriangle(const glm::vec3& point);
+        bool isPointOnTriangleFace(const glm::vec3& point);
+        bool isPointOnTriangleEdge(const glm::vec3& point);
+        bool isPointInTriangle(const glm::vec3& point);
+        CollisionResult* sphereTriangleIntersection(const glm::vec3& sphereCenter, float sphereRadius);
         std::vector<int> getFurthestVertices(const glm::vec3& positon) const override {}
         glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const override {}
         glm::vec3 getVertexAtIndex(const int index) const override {}

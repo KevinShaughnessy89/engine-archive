@@ -1,5 +1,6 @@
 #include "Camera.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Triangle.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 #include "ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
 #include "/home/kevinshaughnessy89/engine/src/environment/Terrain.h"
@@ -85,12 +86,14 @@ Camera:: Camera() {
     // Initial camera location
     viewMatrix = glm::translate( glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f) );
     firstMouse = true;
-    isGrounded = false;
+    cameraBarycentricPosition = glm::vec3(0.0f);
+    groundContact = false;
+    wasGrounded = false;
     terminalVelocity = -10.0f;
-    terrainHeight = 20.0f;
     gravity = -9.81f;
     verticalVelocity = 0.0f;
-    sphereRadius = 1.0f;
+    penetrationCorrection = glm::vec3(0.0f);
+    sphereRadius = 2.0f;
     cameraRay.origin = cameraPosition;
     glm::vec3 collisionSphereDisplacement = glm::vec3(1.0f);
     cameraRay.direction = glm::vec3(0.0f, -1.0f, 0.0f);
@@ -108,62 +111,54 @@ void Camera::Update(float deltaTime) {
 	cameraForward = glm::rotate(orientation, cameraForward); // normalizing these messes up pitch boundary
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
 	cameraUp = glm::cross(cameraRight, cameraForward);
-
-    cameraPosition.x += deltaCameraPOS.x;
-    cameraPosition.z += deltaCameraPOS.z;
     
     if (cameraMode == FIXED) {
-        if (!isGrounded) {
+        if (!groundContact) {
             verticalVelocity += gravity * (deltaTime / 10);
             verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
             cameraPosition.y += verticalVelocity * (deltaTime / 10);
         }
 
-        if (isGrounded) {
+        if (groundContact && !wasGrounded) {
             verticalVelocity = 0.0f;
-            cameraPosition.y = collisionSphereDisplacement.y;
-            collisionSphereDisplacement = glm::vec3(0.0f);
+            cameraPosition = cameraPosition;
+            cameraBarycentricPosition = worldToBarycentric(cameraPosition);
+            wasGrounded = false;
+        }
+
+        if (groundContact && wasGrounded) {
+            glm::vec barycentricDeltaPOS = worldToBarycentric(deltaCameraPOS);
+            cameraBarycentricPosition += barycentricDeltaPOS;
+            // clamp to triangle
+            cameraBarycentricPosition = glm::clamp(cameraBarycentricPosition, glm::vec3(0.0f), glm::vec3(1.0f));
+            cameraBarycentricPosition /= (cameraBarycentricPosition.x + cameraBarycentricPosition.y + cameraBarycentricPosition.z);
+            // convert back to world coordinates
+            cameraPosition += barycentricToWorld(cameraBarycentricPosition);
         }
     } else {
         cameraPosition.y += deltaCameraPOS.y;
     }
 
+    cameraRay.origin = cameraPosition;
+    cameraRay.direction = -cameraUp;
 
-    //cameraPosition.y = terrain->getWorldHeight(cameraPosition.x, cameraPosition.z) +  headHeight;
 	cameraTarget = cameraPosition + cameraForward * 1.0f;
-    //terrainHeight = terrain->getWorldHeight(cameraPosition.x, cameraPosition.z);
 
     //std::cout << "Camera position: (" << cameraPosition.x << ", " << cameraPosition.y << ", " << cameraPosition.z << ")" << std::endl;
-    // std::cout << "Interpolated terrain height: " << terrainHeight << std::endl;
 
-	//damping for smooth camera, if off or too low causes gimbal lock/erratic movement issues
+	// damping for smooth camera, if off or too low causes gimbal lock/erratic movement issues
 	yaw *= 0.75f;
 	pitch *= 0.75f;
 	deltaCameraPOS = deltaCameraPOS * 0.75f;
 
 	viewMatrix = glm::lookAt(cameraPosition, cameraTarget, WORLD_UP_AXIS);
 
-    cameraRay.origin = cameraPosition;
-    //std::cout << "origin: " << glm::to_string(cameraRay.origin) << std::endl;
-    // std::cout << "direction: " << glm::to_string(cameraRay.direction) << std::endl;
-
+    penetrationCorrection = glm::vec3(0.0f);
 }
-
-// void Camera::initCameraAABB() {
-//     cameraAABB.currentCenter = glm::vec3(cameraPosition);
-//     float rad[3]            = { 1.0f, 1.0f, 1.0f };
-//     for (int i = 0; i < 3; ++i) {
-//         cameraAABB.r[i] = rad[i];
-//     } 
-// }
 
 void Camera::setTerrain(Terrain* terrain) {
     this->terrain = terrain;
 }
-
-// void Camera::updateCameraAABB() {
-// 	cameraAABB.currentCenter = glm::vec3(cameraPosition);
-// }
 
 void Camera::moveForward(float deltaTime) {
 	glm::vec3 movementVector;
@@ -286,26 +281,70 @@ void Camera:: DEBUGVARIABLES_CAMERA() {
     }
 }
 
-// camera coordinate    ------ 
-// distance to ground   |||||||
-// if cameraPosition.y > headHeight + safety && distanceToGround > headHeight + safety
-// condition grounded: distanceToGround > headHeight - safety && distanceToGround < headHeight + safety
-void Camera::handleTerrainCollision(float distanceToGround, bool collided) {
-    float safety = 0.50f;
-    if (cameraPosition.y > headHeight + safety && distanceToGround > headHeight + safety) {
-        isGrounded = false;
-    }
-    if (distanceToGround > headHeight - safety && distanceToGround < headHeight + safety) {
-        isGrounded = true;
-        terrainHeight = cameraPosition.y + (cameraPosition.y - distanceToGround);
-    }
+// void Camera::handleTerrainCollision(float distanceToGround, bool collided) {
+//     float safety = 0.50f;
+//     if (cameraPosition.y > headHeight + safety && distanceToGround > headHeight + safety) {
+//         isGrounded = false;
+//     }
+//     if (distanceToGround > headHeight - safety && distanceToGround < headHeight + safety) {
+//         isGrounded = true;
+//         terrainHeight = cameraPosition.y + (cameraPosition.y - distanceToGround);
+//     }
     
-    if (distanceToGround < (headHeight - safety)) {
-        isGrounded = true;
-        terrainHeight = cameraPosition.y + distanceToGround;
+//     if (distanceToGround < (headHeight - safety)) {
+//         isGrounded = true;
+//         terrainHeight = cameraPosition.y + distanceToGround;
+//     }
+// }
+
+void Camera::setTerrainHeight(float distanceToGround) {
+    terrainHeight = cameraPosition.y - distanceToGround;
+}
+
+
+bool isCameraInsideTriangle(Triangle* triangle) {
+    float maxCoords[3];
+    float minCoords[3];
+
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (triangle->vertices[i].x > maxCoords[i]) {
+
+            }
     }
 }
 
-void Camera::handleTerrainCollisionSphere(glm::vec3 normal, float penetrationDepth) {
-    collisionSphereDisplacement = normal * penetrationDepth;
+void Camera::setAdjacentTriangles(std::vector<Triangle*> adjacentTriangles) {   
+
+    for ()
+    if (result->normal.y > 0.70) { 
+        groundContact = true;
+    }
+    surfaceTriangle = triangle;
+    penetrationCorrection = result->penetrationDepth * result->normal;
+}
+
+glm::vec3 Camera::worldToBarycentric(const glm::vec3& worldPoint) {
+    glm::vec3 v0 = surfaceTriangle->vertices[1] - surfaceTriangle->vertices[0];
+    glm::vec3 v1 = surfaceTriangle->vertices[2] - surfaceTriangle->vertices[0];
+    glm::vec3 v2 = worldPoint - surfaceTriangle->vertices[0];
+
+    float d00 = glm::dot(v0, v0);
+    float d01 = glm::dot(v0, v1);
+    float d11 = glm::dot(v1, v1);
+    float d20 = glm::dot(v2, v0);
+    float d21 = glm::dot(v2, v1);
+
+    float denom = d00 * d11 - d01 * d01;
+    float v = (d11 * d20 - d01 * d21) / denom;
+    float w = (d00 * d21 - d01 * d20) / denom;
+    float u = 1.0f - v - w;
+
+    return glm::vec3(u, v, w);
+}
+
+glm::vec3 Camera::barycentricToWorld(const glm::vec3& barycentric) {
+    return surfaceTriangle->vertices[0] * barycentric.x +
+            surfaceTriangle->vertices[1] * barycentric.y +
+            surfaceTriangle->vertices[2] * barycentric.z;
 }

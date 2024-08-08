@@ -67,17 +67,11 @@ void EnvironmentManager::loadSkyBoxTexture(ShaderProgram* shader) {
     for (unsigned int i = 0; i < faces.size(); i++)
     {
         unsigned char *data = stbi_load(faces[i].c_str(), &width, &height, &nrChannels, 0);
-        if (data)
-        {
-            printf("Successfully loaded image %s: %dx%d, %d channels\n", 
-                faces[i].c_str(), width, height, nrChannels);
-        }
+
         if (data)
         {
             GLenum internalFormat = (nrChannels == 3) ? GL_RGB8 : GL_RGBA8;
             GLenum format = (nrChannels == 3) ? GL_RGB : GL_RGBA;
-            
-            printf("Loading face %d: %dx%d, %d channels\n", i, width, height, nrChannels);
 
             glTexImage2D(faceText[i], 0, GL_RGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data); 
            

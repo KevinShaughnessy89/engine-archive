@@ -15,6 +15,7 @@ struct CollisionResult {
     glm::vec3 intersectionPoint = glm::vec3(std::numeric_limits<float>::quiet_NaN());
     glm::vec3 normal = glm::vec3(0.0f, 0.0f, 0.0f);
     operator bool() const { return collided; }
+    float penetrationDepth = 0.0f;
 };
 
 struct ContactPoint {

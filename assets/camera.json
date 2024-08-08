@@ -2,7 +2,7 @@
     {
         "maxYaw": 0.4,
         "maxPitch": 15,
-        "cameraPosition": [30.0, 50.0, 30.0],
+        "cameraPosition": [30.0, 30.0, 30.0],
         "cameraSpeed": 1.0
     }
 ]

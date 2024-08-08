@@ -41,6 +41,7 @@ class Shape {
         virtual glm::vec3 getVertexAtIndex(const int index) const = 0;
         virtual int getVertexCount() const = 0;
         virtual void render(const ShaderProgram* shader, AssetType assetType) = 0;
+        static glm::vec3 closestPointOnLine(const glm::vec3& point, const glm::vec3& lineStart, const glm::vec3& lineEnd);
         enum class Type {
             ConvexHull,
             OBB,

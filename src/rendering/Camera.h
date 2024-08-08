@@ -6,9 +6,12 @@
 #include "/home/kevinshaughnessy89/engine/src/MouseObserver.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 
+
 class KeyHandling;
 class Terrain;
 struct Ray;
+struct CollisionResult;
+class Triangle;
 
 enum CameraMode {
     FREE,
@@ -22,14 +25,19 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         ~Camera();
         Terrain* terrain;
         Ray cameraRay;
-        bool isGrounded;
+        bool groundContact;
+        bool wasGrounded;
+        glm::vec3 surfaceNormal;
+        Triangle* surfaceTriangle;
         float verticalVelocity;
         float terminalVelocity;
         float gravity;
         void insertCallbackFunction(int key, void(Camera::*function)(float));
         void setcameraKeyBindings();
         void setTerrain(Terrain* terrain);
+        void setTerrainHeight(float distanceToGround);
         glm::vec3 cameraPosition;
+        glm::vec3 cameraBarycentricPosition;
 		glm::vec3 deltaCameraPOS;
         glm::vec3 cameraForward;
         glm::vec3 cameraRight;
@@ -42,13 +50,14 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         float maxYawRate;
 		float maxPitchRate;
         float terrainHeight;
+        float MAX_STEP_SIZE = 0.5;
         const float headHeight = 1.80f;
         int cameraMode = FIXED;
         float cameraSpeed = 0.05f;
 		float mouseSensitivity = 1.0f;
+        glm::vec3 penetrationCorrection;
         // void initCameraAABB();
         // void updateCameraAABB();
-        void handleTerrainCollision(float distanceToGround, bool collided);
         void onKeyEvent(int key, int scancode, int action, int mods) override;
         void onContinuousInput(float deltaTime, const KeyHandling& keyHandler) override;
         void mouseCursorEvent(double xPosIn, double yposIn);
@@ -67,8 +76,9 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         float getRadius() { return sphereRadius; }
 		float getMouseSenawsitivity() { return mouseSensitivity; }
         float getYaw() { return yaw; }
-        glm::vec3 collisionSphereDisplacement;
-        void handleTerrainCollisionSphere(glm::vec3 normal, float penetrationDepth);
+        void setAdjacentTriangles(std::vector<Triangle*> adjacentTriangles);
+        glm::vec3 worldToBarycentric(const glm::vec3& worldPoint);
+        glm::vec3 barycentricToWorld(const glm::vec3& barycentric);
         float getPitch() { return pitch; }
         void setMaxYawRate(float value) { this->maxYawRate = glm::radians(value);}
         void setMaxPitchRate(float value) { this->maxPitchRate = glm::radians(value);}

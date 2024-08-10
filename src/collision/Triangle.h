@@ -8,6 +8,8 @@ class Triangle : public Shape {
     public:
         glm::vec3 vertices[3];
         glm::vec3 normal;
+        float min[2];
+        float max[2];
 
         void update(PhysicsObject& obj) override {};
         CollisionResult* collideWith(const Shape& other) const override {}

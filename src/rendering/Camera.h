@@ -76,9 +76,6 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         float getRadius() { return sphereRadius; }
 		float getMouseSenawsitivity() { return mouseSensitivity; }
         float getYaw() { return yaw; }
-        void setAdjacentTriangles(std::vector<Triangle*> adjacentTriangles);
-        glm::vec3 worldToBarycentric(const glm::vec3& worldPoint);
-        glm::vec3 barycentricToWorld(const glm::vec3& barycentric);
         float getPitch() { return pitch; }
         void setMaxYawRate(float value) { this->maxYawRate = glm::radians(value);}
         void setMaxPitchRate(float value) { this->maxPitchRate = glm::radians(value);}

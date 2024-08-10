@@ -152,6 +152,7 @@ bool Triangle::isPointInTriangle(const glm::vec3& point) {
     float u = 1.0f - v - w;
 
     return u >= 0.0f && v >= 0.0f && w >= 0.0f && (u + v + w <= 1.0f);
+}
 
 bool Triangle::isPointOnTriangleEdge(const glm::vec3& point) {
     const float EPSILON = 1e-6f; // Adjust as needed

@@ -182,34 +182,38 @@ void CollisionManager::checkProjectileCollisions() {
     }
 }
 
-void CollisionManager::checkCameraTerrainCollisions() {
-    Ray& cameraRay = m_CameraManager.getCameraRay();
-    std::vector<Trianlge*> adjacentTriangles;
-    for (int i = 0; i < m_Terrain->triangles.size(); i++) {
-        Triangle* triangle = &m_Terrain->triangles[i];
+// void CollisionManager::checkCameraTerrainCollisions() {
+//     Ray& cameraRay = m_CameraManager.getCameraRay();
+//     std::vector<std::pair<Triangle, CollisionResult*>> adjacentTriangles;
+    
+//     for (int i = 0; i < m_Terrain->triangles.size(); i++) {
+//         Triangle* triangle = &m_Terrain->triangles[i];
 
-        CollisionResult* result = triangle->intersectRay(m_CameraManager.getCameraRay());
-        if (result->collided) {
-            float distanceToGround = triangle->getDistanceAlongNormal(m_CameraManager.getCameraRay());
-            m_CameraManager.setTerrainHeight(distanceToGround);
-         //   std::cout << "distance from ground: " << distanceToGround << std::endl;
-        }
+//         CollisionResult* result = triangle->intersectRay(m_CameraManager.getCameraRay());
+//         if (result->collided) {
+//             float distanceToGround = triangle->getDistanceAlongNormal(m_CameraManager.getCameraRay());
+//             m_CameraManager.setTerrainHeight(distanceToGround);
+//         }
 
-        result = triangle->sphereTriangleIntersection(m_CameraManager.getPosition(), m_CameraManager.getRadius());
-        if (result->collided) {
-            m_CameraManager.handleTerrainCollision(result, triangle);
-        }
+//         result = triangle->sphereTriangleIntersection(m_CameraManager.getPosition(), m_CameraManager.getRadius());
+//         if (result->collided) {
+//             auto collisionTriangle = std::make_pair(triangle, result);
+//             adjacentTriangles.push_back(collisionTriangle);
+//         }
 
-        delete result;
-        result = nullptr;
-    }
-}
+//         delete result;
+//         result = nullptr;
+//     }
+//     if (adjacentTriangles.size() > 0) {
+//         m_CameraManager.setAdjacentTriangles(adjacentTriangles);
+//     }
+// }
 
 void CollisionManager::ProcessCollisions(float duration)  {
     checkProjectileCollisions();
     checkDynamicStaticObjectCollisions(duration);
     checkDynamicObjectCollisions(duration);
-    checkCameraTerrainCollisions();
+    // checkCameraTerrainCollisions();
 }
 
 void CollisionManager::setTerrain(Terrain* terrain) {

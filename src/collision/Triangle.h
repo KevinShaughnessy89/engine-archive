@@ -16,6 +16,7 @@ class Triangle : public Shape {
         CollisionResult* collideWithPlane(const Plane& sphere) const override {}
         CollisionResult* collideWithAABB(const OBB& obb) const override {}
         CollisionResult* intersectRay(const Ray& ray) const override;
+        CollisionResult* intersectRayStraightDown(const Ray& ray) const;
         float getDistanceAlongNormal(const Ray& ray) const;
         void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
         void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
@@ -26,6 +27,8 @@ class Triangle : public Shape {
         bool isPointOnTriangleFace(const glm::vec3& point);
         bool isPointOnTriangleEdge(const glm::vec3& point);
         bool isPointInTriangle(const glm::vec3& point);
+        bool checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, float epsilon) const;
+        bool checkEdgeIntersection(const Ray& ray, const glm::vec3& v1, const glm::vec3& v2, float epsilon) const;
         CollisionResult* sphereTriangleIntersection(const glm::vec3& sphereCenter, float sphereRadius);
         std::vector<int> getFurthestVertices(const glm::vec3& positon) const override {}
         glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const override {}

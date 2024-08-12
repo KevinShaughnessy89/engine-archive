@@ -5,61 +5,172 @@
 // Möller–Trumbore algorithm
 CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     const float EPSILON = 0.0000001f;
+    const float EDGE_EPSILON = 0.01f;
     glm::vec3 edge1, edge2, h, s, q;
     float a, f, u, v, t;
     CollisionResult* result = new CollisionResult();
 
+    // Check for ray-edge alignment
+    for (int i = 0; i < 3; ++i) {
+        glm::vec3 edge = vertices[(i+1)%3] - vertices[i];
+        glm::vec3 cross_product = glm::cross(ray.direction, edge);
+        if (glm::length(cross_product) < EPSILON) {
+            std::cout << "Ray aligned with edge " << i << std::endl;
+            // Handle edge alignment case
+            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+                result->collided = true;
+                // Calculate intersection point
+                // (implementation left as an exercise)
+                return result;
+            }
+        }
+    }
+
     edge1 = vertices[1] - vertices[0];
     edge2 = vertices[2] - vertices[0];
 
-    // gives a vector whose magnitude is proportional to the area of
-    // the parallelogram formed by rayDirection and edge2.
     h = glm::cross(ray.direction, edge2);
-
-    a = glm::dot(h, edge1);
+    a = glm::dot(edge1, h);
 
     if (std::abs(a) < EPSILON) {
-        // std::cout << "found a ray but it's parallel to face" << std::endl;
+        // Ray is parallel to triangle, check vertices and edges
+                std::cout << "Ray is parallel to triangle, checking edges..." << std::endl;
+        for (int i = 0; i < 3; ++i) {
+            if (checkVertexIntersection(ray, vertices[i], EPSILON)) {
+                result->collided = true;
+                result->intersectionPoint = vertices[i];
+                return result;
+            }
+            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+                result->collided = true;
+                // Calculate exact intersection point on edge
+                // (implementation left as an exercise)
+                return result;
+            }
+        }
+                std::cout << "No edge intersection found for parallel ray" << std::endl;
         return result;
     }
 
-    f = 1.0f / std::abs(a);
-
+    f = 1.0f / a;
     s = ray.origin - vertices[0];
-
-    // equivalent to the scalar triple product (s · (rayDirection × edge2)). This triple 
-    //product  gives the volume of the parallelepiped formed by these three vectors.
-    // This volume is proportional to the area of the formed by projecting the
-    // vector s onto the plane of the 
-    // The factor f scales this to give a ratio of areas, which is exactly what a barycentric coordinate represents.
     u = f * glm::dot(s, h);
 
-    if (u < 0.0f || u > 1.0f) {
-        // std::cout << "found a ray but it's outside this face" << std::endl;
-        return result;
+    bool outsideU = (u < 0.0f || u > 1.0f);
+    if (outsideU) {
+        std::cout << "Intersection failed: u out of bounds (u = " << u << ")" << std::endl;
     }
-    
-    q = glm::cross(edge1, s);
 
+    q = glm::cross(s, edge1);
     v = f * glm::dot(ray.direction, q);
 
-    if (v < 0.0f || u + v > 1.0f) {
-        // std::cout << "found a ray inside u but outside v" << std::endl;
-        return result;
+    bool outsideV = (v < 0.0f - EDGE_EPSILON || u + v > 1.0f + EDGE_EPSILON);
+    if (outsideV) {
+        std::cout << "Intersection failed: v out of bounds (v = " << v << ", u + v = " << u + v << ")" << std::endl;
     }
 
-    // The dot product of edge2 with q essentially measures how much edge2 aligns with the plane defined by s and edge1
-    // this alignment is proportional to the distance along the ray to the intersection point
     t = f * glm::dot(edge2, q);
 
     if (t > EPSILON) {
         result->collided = true;
         result->intersectionPoint = ray.origin + ray.direction * t;
-        // std::cout << "RAY INTERSECTION: " << glm::to_string(result->intersectionPoint) << std::endl;
         return result;
     } else {
-        // std::cout << "found a ray but t is too damn small" << std::endl;
-        return result;
+            std::cout << "Intersection failed: t too small (t = " << t << ")" << std::endl;
+    }
+
+    // If we haven't found an intersection yet, check vertices and edges
+    if (outsideU && outsideV) {
+        for (int i = 0; i < 3; ++i) {
+            std::cout << "no intersection yet, testing vertices and edges..." << std::endl;
+            if (checkVertexIntersection(ray, vertices[i], EPSILON)) {
+                result->collided = true;
+                result->intersectionPoint = vertices[i];
+                return result;
+            }
+            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+                result->collided = true;
+                // Calculate exact intersection point on edge
+                // (implementation left as an exercise)
+                return result;
+            }
+        }
+    }
+
+    return result;
+}
+
+CollisionResult* Triangle::intersectRayStraightDown(const Ray& ray) const {
+    const float EPSILON = 0.0000001f;
+    const float EDGE_EPSILON = 0.01f;
+    CollisionResult* result = new CollisionResult();
+
+    // Check if ray origin is very close to any vertex
+    for (int i = 0; i < 3; ++i) {
+        if (glm::length(ray.origin - vertices[i]) < EPSILON) {
+            std::cout << "Ray origin very close to vertex " << i << std::endl;
+            result->collided = true;
+            result->intersectionPoint = vertices[i];
+            return result;
+        }
+    }
+
+    return intersectRay(ray);
+}
+
+bool Triangle::checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, float epsilon) const {
+    // Calculate the vector from ray origin to vertex
+    glm::vec3 v = vertex - ray.origin;
+    
+    // Project this vector onto the ray direction
+    float t = glm::dot(v, ray.direction);
+    
+    // If t is negative, the vertex is behind the ray origin
+    if (t < 0) {
+        std::cout << "checkVertexIntersection: t is negative, the vertex is behind the ray origin" << std::endl;
+        return false;
+    }
+    // Calculate the closest point on the ray to the vertex
+    glm::vec3 closestPoint = ray.origin + t * ray.direction;
+    
+    // Check if this point is close enough to the vertex
+    bool distanceCheck = glm::distance(closestPoint, vertex) < epsilon;
+    if (distanceCheck) return distanceCheck;
+    else {
+        std::cout << "failed at distanceCheck - the closest point on ray is too far from the vertex" << std::endl;
+        return distanceCheck;
+    }
+}
+
+bool Triangle::checkEdgeIntersection(const Ray& ray, const glm::vec3& v1, const glm::vec3& v2, float epsilon) const {
+    // Calculate edge vector
+    glm::vec3 edge = v2 - v1;
+    
+    // Calculate vector from ray origin to first vertex
+    glm::vec3 w0 = ray.origin - v1;
+    
+    // Calculate cross products
+    glm::vec3 a = glm::cross(ray.direction, edge);
+    glm::vec3 b = glm::cross(w0, edge);
+    
+    // Calculate parameters
+    float denom = glm::dot(a, a);
+    
+    // Check if ray is parallel to edge
+    if (denom < epsilon) {
+        std::cout << "checkEdgeIntersection - the ray is parallel to the edge (probably a fucking lie)" << std::endl;
+        return false;
+    }
+    // Calculate and check parameters
+    float t = glm::dot(b, a) / denom;
+    float u = glm::dot(w0, a) / denom;
+    
+    // Check if intersection point is on the edge
+    if (t >= 0 && u >= 0 && u <= 1) {
+        return true;
+    } else {
+        std::cout << "checkEdgeIntersection: t >= 0 and u >= 0, and u <= 1 are all false" << std::endl;
+        return false;
     }
 }
 
@@ -69,6 +180,13 @@ float Triangle::getDistanceAlongNormal(const Ray& ray) const {
     glm::vec3 edge2 = vertices[2] - vertices[0];
 
     glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
+
+    float normalDotProduct = glm::dot(normal, ray.direction);
+    
+    // ensure distance is always measured from the ray origin along the ray direction
+    if (normalDotProduct > 0) {
+        normal = -normal;
+    }
 
     float d = -glm::dot(normal, vertices[0]);
     

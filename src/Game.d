@@ -1,12 +1,11 @@
 /home/kevinshaughnessy89/engine/src/Game.o: \
  /home/kevinshaughnessy89/engine/src/Game.cpp \
- /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
- /home/kevinshaughnessy89/engine/src/Config.h \
- /home/kevinshaughnessy89/engine/src/rendering/stb_image.h \
  /home/kevinshaughnessy89/engine/src/Game.h \
  /home/kevinshaughnessy89/engine/src/Config.h \
+ /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
  /home/kevinshaughnessy89/engine/src/rendering/Display.h \
  /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
+ /home/kevinshaughnessy89/engine/src/Config.h \
  /home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h \
  /home/kevinshaughnessy89/engine/src/environment/Terrain.h \
  /home/kevinshaughnessy89/engine/src/collision/Triangle.h \
@@ -35,13 +34,12 @@
  /home/kevinshaughnessy89/engine/src/collision/ContactResolver.h \
  /home/kevinshaughnessy89/engine/src/MouseHandling.h \
  /home/kevinshaughnessy89/engine/src/InputHandler.h
-/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
-/home/kevinshaughnessy89/engine/src/Config.h:
-/home/kevinshaughnessy89/engine/src/rendering/stb_image.h:
 /home/kevinshaughnessy89/engine/src/Game.h:
 /home/kevinshaughnessy89/engine/src/Config.h:
+/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
 /home/kevinshaughnessy89/engine/src/rendering/Display.h:
 /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
+/home/kevinshaughnessy89/engine/src/Config.h:
 /home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h:
 /home/kevinshaughnessy89/engine/src/environment/Terrain.h:
 /home/kevinshaughnessy89/engine/src/collision/Triangle.h:

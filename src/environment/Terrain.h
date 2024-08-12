@@ -20,16 +20,18 @@ class Terrain {
                 
                 std::vector<std::vector<GridCell>> grid;
                 std::vector<std::vector<float>> cameraHeightMap;
-                float cellSize;
+                float gridSize;
                 int HEIGHTMAP_RESOLUTION_CAMERA;;
                 glm::vec2 worldMin, worldMax;
                 int gridWidth, gridDepth;
 
-                Grid(float cellSize, glm::vec2 worldMin, glm::vec2 worldMax, std::vector<glm::vec3> vertices);
+                Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std::vector<glm::vec3> vertices);
                 void insertTriangle(const Triangle& triangle);
                 std::vector<Triangle> getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax);
                 void generateCollisionHeightMap();
                 float getHeightAt(float x, float z);
+                void debugPrintHeightmapSection(int startX, int startZ, int width, int height);
+                void debugRayIntersection(const Ray& ray, const Triangle& triangle, bool intersects, float distance);
         };
 
         int HEIGHTMAP_RESOLUTION = 1024;
@@ -53,7 +55,7 @@ class Terrain {
         float scale;
         float minHeight;
         float maxHeight;
-        int resolution = 4;
+        int resolution = 1;
         Terrain(float width, float height, float scale);
             ~Terrain() = default;
         void generateHeightMap();

@@ -1,9 +1,7 @@
 /home/kevinshaughnessy89/engine/src/physics/PhysicsManager.o: \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsManager.cpp \
- /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
- /home/kevinshaughnessy89/engine/src/Config.h \
- /home/kevinshaughnessy89/engine/src/rendering/stb_image.h \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h \
+ /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
  /home/kevinshaughnessy89/engine/src/physics/ObjectForceRegistry.h \
  /home/kevinshaughnessy89/engine/src/physics/GravityForceGenerator.h \
  /home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h \
@@ -26,10 +24,8 @@
  /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h \
  /home/kevinshaughnessy89/engine/src/physics/StaticObject.h \
  /home/kevinshaughnessy89/engine/src/physics/DynamicObject.h
-/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
-/home/kevinshaughnessy89/engine/src/Config.h:
-/home/kevinshaughnessy89/engine/src/rendering/stb_image.h:
 /home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h:
+/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
 /home/kevinshaughnessy89/engine/src/physics/ObjectForceRegistry.h:
 /home/kevinshaughnessy89/engine/src/physics/GravityForceGenerator.h:
 /home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h:

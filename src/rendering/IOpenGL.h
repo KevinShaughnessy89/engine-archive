@@ -57,4 +57,41 @@ struct PhysicsProperties {
         glm::vec3 centroid;
 };
 
+#include <iostream>
+#include <sstream>
+#include <cstdlib>
+
+#define CUSTOM_ASSERT(condition, message, ...) \
+    do { \
+        if (!(condition)) { \
+            std::ostringstream values_stream; \
+            CUSTOM_ASSERT_PRINT_VALUES(values_stream, #__VA_ARGS__, __VA_ARGS__); \
+            std::cerr << "Assertion failed: " << #condition << "\n" \
+                      << "Message: " << message << "\n" \
+                      << "Values: " << values_stream.str() << "\n" \
+                      << "File: " << __FILE__ << "\n" \
+                      << "Line: " << __LINE__ << "\n"; \
+            std::abort(); \
+        } \
+    } while (0)
+
+#define CUSTOM_ASSERT_PRINT_VALUES(stream, ...) \
+    CUSTOM_ASSERT_PRINT_VALUES_IMPL(stream, __VA_ARGS__, NULL)
+
+#define CUSTOM_ASSERT_PRINT_VALUES_IMPL(stream, name, value, ...) \
+    do { \
+        if (name && name[0] != '\0') { \
+            stream << name << " = " << value << ", "; \
+            CUSTOM_ASSERT_PRINT_VALUES_IMPL(stream, __VA_ARGS__); \
+        } \
+    } while (0)
+
+// Usage example
+// int main() {
+//     int x = 5;
+//     int y = 7;
+//     CUSTOM_ASSERT(x + y == 10, "Sum should be 10", x, y);
+//     return 0;
+// }
+
 #endif

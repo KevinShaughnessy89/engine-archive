@@ -32,6 +32,8 @@ bool Game::initGL(int argc, char **argv) {
     // Initialize clear color
     glClearColor(0.f, 0.f, 0.f, 1.f);
     glEnable(GL_BLEND);
+    glEnable(GL_PRIMITIVE_RESTART);
+    glPrimitiveRestartIndex(0xFFFF);  // Often uses the max value of your index type
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_DEBUG_OUTPUT);

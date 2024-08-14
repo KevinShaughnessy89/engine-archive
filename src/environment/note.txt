@@ -34,3 +34,28 @@ float Terrain::getCameraHeight(float cameraX, float cameraZ) {
     return cameraHeight; // interpolate for z between z0 and z1;
 
 }
+
+
+    glm::vec2 minPoint(triangle.vertices[0].x, triangle.vertices[0].z);
+            glm::vec2 maxPoint(triangle.vertices[0].x, triangle.vertices[0].z);
+        
+ // Check other vertices
+            for (int i = 1; i < 3; ++i) {
+                // Update min point
+                minPoint.x = std::min(minPoint.x, triangle.vertices[i].x);
+                minPoint.y = std::min(minPoint.y, triangle.vertices[i].z);
+
+                // Update max point
+                maxPoint.x = std::max(maxPoint.x, triangle.vertices[i].x);
+                maxPoint.y = std::max(maxPoint.y, triangle.vertices[i].z);
+            }
+            
+            triangle.max[0] = maxPoint.x;
+            triangle.max[1] = maxPoint.y;
+            triangle.min[0] = minPoint.x;
+            triangle.min[1] = minPoint.y;
+            if (triangle.max[0] >
+             0 - Config::EPSILON && triangle.max[1] > 0 - Config::EPSILON && triangle.min[0] > 0 - Config::EPSILON 
+            && triangle.min[1] > 0 - Config::EPSILON) {
+                insertTriangle(triangle);  
+            }

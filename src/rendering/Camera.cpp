@@ -87,9 +87,9 @@ Camera:: Camera() {
     viewMatrix = glm::translate( glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f) );
     firstMouse = true;
     cameraBarycentricPosition = glm::vec3(0.0f);
-    groundContact = false;
     wasGrounded = false;
-    terminalVelocity = -10.0f;
+    isGrounded = false;
+    terminalVelocity = -12.0f;
     gravity = -9.81f;
     verticalVelocity = 0.0f;
     penetrationCorrection = glm::vec3(0.0f);
@@ -106,7 +106,7 @@ void Camera::Update(float deltaTime) {
 	glm::quat yawQuat = glm::angleAxis(yaw, WORLD_UP_AXIS);
   
 	orientation = pitchQuat * yawQuat;
-	orientation = glm::normalize(orientation) ;
+	orientation = glm::normalize(orientation);
 
 	cameraForward = glm::rotate(orientation, cameraForward); // normalizing these messes up pitch boundary
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
@@ -114,33 +114,27 @@ void Camera::Update(float deltaTime) {
     
     cameraPosition.x += deltaCameraPOS.x;
     cameraPosition.z += deltaCameraPOS.z;
-    cameraPosition.y = terrain->meshGrid->getHeightAt(cameraPosition.x, cameraPosition.z);
-    // if (cameraMode == FIXED) {
-    //     if (!groundContact) {
-    //         verticalVelocity += gravity * (deltaTime / 10);
-    //         verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
-    //         cameraPosition.y += verticalVelocity * (deltaTime / 10);
-    //     }
+    if (cameraMode == FIXED) {
+        if (!isGrounded) {
+            verticalVelocity += gravity * (deltaTime / 10);
+            verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
+            cameraPosition.y += verticalVelocity * (deltaTime / 10);
+        }
 
-    //     if (groundContact && !wasGrounded) {
-    //         verticalVelocity = 0.0f;
-    //         cameraPosition = cameraPosition;
-    //         cameraBarycentricPosition = worldToBarycentric(cameraPosition);
-    //         wasGrounded = false;
-    //     }
+        if (isGrounded && !wasGrounded) {
+            verticalVelocity = 0.0f;
+            cameraPosition = cameraPosition;
+            wasGrounded = false;
+        }
 
-    //     if (groundContact && wasGrounded) {
-    //         glm::vec barycentricDeltaPOS = worldToBarycentric(deltaCameraPOS);
-    //         cameraBarycentricPosition += barycentricDeltaPOS;
-    //         // clamp to triangle
-    //         cameraBarycentricPosition = glm::clamp(cameraBarycentricPosition, glm::vec3(0.0f), glm::vec3(1.0f));
-    //         cameraBarycentricPosition /= (cameraBarycentricPosition.x + cameraBarycentricPosition.y + cameraBarycentricPosition.z);
-    //         // convert back to world coordinates
-    //         cameraPosition += barycentricToWorld(cameraBarycentricPosition);
-    //     }
-    // } else {
-    //     cameraPosition.y += deltaCameraPOS.y;
-    // }
+        if (isGrounded && wasGrounded) {
+            // clamp to triangle
+            cameraPosition.y = terrainHeight;
+        }
+    } 
+    else {
+            cameraPosition.y += deltaCameraPOS.y;
+    }
 
 	cameraTarget = cameraPosition + cameraForward * 1.0f;
 
@@ -152,11 +146,14 @@ void Camera::Update(float deltaTime) {
 	deltaCameraPOS = deltaCameraPOS * 0.75f;
 
 	viewMatrix = glm::lookAt(cameraPosition, cameraTarget, WORLD_UP_AXIS);
-
 }
 
 void Camera::setTerrain(Terrain* terrain) {
     this->terrain = terrain;
+}
+
+void Camera::setTerrainHeight(float newHeight) {
+    terrainHeight = newHeight;
 }
 
 void Camera::moveForward(float deltaTime) {

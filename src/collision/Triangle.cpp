@@ -195,30 +195,52 @@ float Triangle::getDistanceAlongNormal(const Ray& ray) const {
     return relativeDistance;
 }
 
-CollisionResult* Triangle::sphereTriangleIntersection(const glm::vec3& sphereCenter, float sphereRadius) {
+CollisionResult* Triangle::collideWithSphere(const glm::vec3& sphereCenter, float sphereRadius) const {
     CollisionResult* result = new CollisionResult();
     
+    std::cout << "sphereCenter: " << glm::to_string(sphereCenter) << std::endl;
+    std::cout << "sphereRadius: " << sphereRadius << std::endl;
+
+    std::cout << "triangle " << std::endl;
+    std::cout << "vertex 1:" <<  glm::to_string(vertices[0]) << std::endl;
+    std::cout << "vertex 2:" <<  glm::to_string(vertices[1]) << std::endl;
+    std::cout << "vertex 3:" <<  glm::to_string(vertices[2]) << std::endl;
+
     // Calculate the face normal
     glm::vec3 edge1 = vertices[1] - vertices[0];
     glm::vec3 edge2 = vertices[2] - vertices[0];
     glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
-    
+
+    std::cout << "edge1: " << glm::to_string(edge1) << std::endl;
+    std::cout << "edge2: " << glm::to_string(edge2) << std::endl;
+    std::cout << "normal: " << glm::to_string(normal) << std::endl;
+
     // Find the closest point on the triangle to the sphere center
     glm::vec3 closestPoint = findClosestPointOnTriangle(sphereCenter);
-    
+    std::cout << "closestPoint: " << glm::to_string(closestPoint) << std::endl;
+
     // Calculate the vector from the closest point to the sphere center
     glm::vec3 diff = sphereCenter - closestPoint;
     float distanceSquared = glm::dot(diff, diff);
-    
+
+    std::cout << "diff: " << glm::to_string(diff) << std::endl;
+    std::cout << "distanceSquared: " << distanceSquared << std::endl;
+
     // Check for collision
     if (distanceSquared <= sphereRadius * sphereRadius) {
         result->collided = true;
         result->intersectionPoint = closestPoint;
-        
+
+        std::cout << "Collision detected" << std::endl;
+        std::cout << "intersectionPoint: " << glm::to_string(result->intersectionPoint) << std::endl;
+
         // Calculate penetration depth
         float distance = std::sqrt(distanceSquared);
         result->penetrationDepth = sphereRadius - distance;
-        
+
+        std::cout << "distance: " << distance << std::endl;
+        std::cout << "penetrationDepth: " << result->penetrationDepth << std::endl;
+
         // Calculate normal
         if (distance > 0) {
             result->normal = diff / distance; // Normalize the diff vector
@@ -226,8 +248,10 @@ CollisionResult* Triangle::sphereTriangleIntersection(const glm::vec3& sphereCen
             // If the sphere center is exactly on the triangle, use the triangle normal
             result->normal = normal;
         }
-        
-        // // Determine if it's a face, edge, or vertex collision
+
+        std::cout << "result->normal: " << glm::to_string(result->normal) << std::endl;
+
+        // Determine if it's a face, edge, or vertex collision
         // if (isPointOnTriangleFace(closestPoint)) {
         //     std::cout << "Intersection with face" << std::endl;
         // } else if (isPointOnTriangleEdge(closestPoint)) {
@@ -235,12 +259,16 @@ CollisionResult* Triangle::sphereTriangleIntersection(const glm::vec3& sphereCen
         // } else {
         //     std::cout << "Intersection with vertex" << std::endl;
         // }
+    } else {
+        std::cout << "No collision detected" << std::endl;
     }
-    
+
+    std::cout << "result->collided: " << (result->collided ? "true" : "false") << std::endl;
+
     return result;
 }
 
-bool Triangle::isPointOnTriangleFace(const glm::vec3& point) {
+bool Triangle::isPointOnTriangleFace(const glm::vec3& point) const {
     glm::vec3 edge0 = vertices[1] - vertices[0];
     glm::vec3 edge1 = vertices[2] - vertices[1];
     glm::vec3 edge2 = vertices[0] - vertices[2];
@@ -253,7 +281,7 @@ bool Triangle::isPointOnTriangleFace(const glm::vec3& point) {
             glm::dot(normal, glm::cross(edge2, c2)) > 0);
 }
 
-bool Triangle::isPointInTriangle(const glm::vec3& point) {
+bool Triangle::isPointInTriangle(const glm::vec3& point) const {
     glm::vec3 v0 = vertices[1] - vertices[0];
     glm::vec3 v1 = vertices[2] - vertices[0];
     glm::vec3 v2 = point - vertices[0];
@@ -272,14 +300,14 @@ bool Triangle::isPointInTriangle(const glm::vec3& point) {
     return u >= 0.0f && v >= 0.0f && w >= 0.0f && (u + v + w <= 1.0f);
 }
 
-bool Triangle::isPointOnTriangleEdge(const glm::vec3& point) {
+bool Triangle::isPointOnTriangleEdge(const glm::vec3& point) const {
     const float EPSILON = 1e-6f; // Adjust as needed
     return (glm::distance2(point, Shape::closestPointOnLine(point, vertices[0], vertices[1])) < EPSILON ||
             glm::distance2(point, Shape::closestPointOnLine(point, vertices[1], vertices[2])) < EPSILON ||
             glm::distance2(point, Shape::closestPointOnLine(point, vertices[2], vertices[0])) < EPSILON);
 }
 
-glm::vec3 Triangle::findClosestPointOnTriangle(const glm::vec3& point) {
+glm::vec3 Triangle::findClosestPointOnTriangle(const glm::vec3& point) const {
     glm::vec3 ab = vertices[1] - vertices[0];
     glm::vec3 ac = vertices[2] - vertices[0];
     glm::vec3 ap = point - vertices[0];
@@ -335,4 +363,29 @@ glm::vec3 Triangle::findClosestPointOnTriangle(const glm::vec3& point) {
     float v = vb * denom;
     float w = vc * denom;
     return vertices[0] + ab * v + ac * w;
+}
+
+glm::vec3 Triangle::worldToBarycentric(const glm::vec3& worldPoint) const {
+    glm::vec3 v0 = this->vertices[1] - this->vertices[0];
+    glm::vec3 v1 = this->vertices[2] - this->vertices[0];
+    glm::vec3 v2 = worldPoint - this->vertices[0];
+
+    float d00 = glm::dot(v0, v0);
+    float d01 = glm::dot(v0, v1);
+    float d11 = glm::dot(v1, v1);
+    float d20 = glm::dot(v2, v0);
+    float d21 = glm::dot(v2, v1);
+
+    float denom = d00 * d11 - d01 * d01;
+    float v = (d11 * d20 - d01 * d21) / denom;
+    float w = (d00 * d21 - d01 * d20) / denom;
+    float u = 1.0f - v - w;
+
+    return glm::vec3(u, v, w);
+}
+
+glm::vec3 Triangle::barycentricToWorld(const glm::vec3& barycentric) const{
+    return this->vertices[0] * barycentric.x +
+            this->vertices[1] * barycentric.y +
+            this->vertices[2] * barycentric.z;
 }

@@ -23,16 +23,18 @@ class Triangle : public Shape {
         void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
         glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override {}
         FeatureID getFeatureID(const glm::vec3& pointCoordinates) const override {}
-        glm::vec3 findClosestPointOnTriangle(const glm::vec3& point);
-        bool isPointOnTriangleFace(const glm::vec3& point);
-        bool isPointOnTriangleEdge(const glm::vec3& point);
-        bool isPointInTriangle(const glm::vec3& point);
+        glm::vec3 findClosestPointOnTriangle(const glm::vec3& point) const;
+        bool isPointOnTriangleFace(const glm::vec3& point) const;
+        bool isPointOnTriangleEdge(const glm::vec3& point) const;
+        bool isPointInTriangle(const glm::vec3& point) const;
         bool checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, float epsilon) const;
         bool checkEdgeIntersection(const Ray& ray, const glm::vec3& v1, const glm::vec3& v2, float epsilon) const;
-        CollisionResult* sphereTriangleIntersection(const glm::vec3& sphereCenter, float sphereRadius);
+        CollisionResult* collideWithSphere(const glm::vec3& sphereCenter, float sphereRadius) const;
         std::vector<int> getFurthestVertices(const glm::vec3& positon) const override {}
         glm::vec3 getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const override {}
         glm::vec3 getVertexAtIndex(const int index) const override {}
         int getVertexCount() const override {}
+        glm::vec3 worldToBarycentric(const glm::vec3& worldPoint) const;
+        glm::vec3 barycentricToWorld(const glm::vec3& barycentric) const;
         void render(const ShaderProgram* shader, AssetType assetType) override {}
 };

@@ -23,13 +23,15 @@ class Terrain {
                 float gridSize;
                 int HEIGHTMAP_RESOLUTION_CAMERA;;
                 glm::vec2 worldMin, worldMax;
-                int gridWidth, gridDepth;
+                int numCellsX, numCellsZ;
 
                 Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std::vector<glm::vec3> vertices);
                 void insertTriangle(const Triangle& triangle);
                 std::vector<Triangle> getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax);
                 void generateCollisionHeightMap();
                 float getHeightAt(float x, float z);
+                void generateTriangles(std::vector<glm::vec3> vertices);                
+                void calculateTriangleMinMax(Triangle& triangle);
                 void debugPrintHeightmapSection(int startX, int startZ, int width, int height);
                 void debugRayIntersection(const Ray& ray, const Triangle& triangle, bool intersects, float distance);
         };
@@ -45,7 +47,7 @@ class Terrain {
         float grad(int hash, float x, float y, float z) const;
         Grid* meshGrid;
         std::vector<glm::vec3> vertices;
-        std::vector<unsigned int> indices;
+        std::vector<unsigned short> indices;
         std::vector<std::vector<float>> heightMap;
         GLuint VAO, VBO, EBO;
         unsigned int textureID;
@@ -62,7 +64,7 @@ class Terrain {
         void generateMesh();
         float smoothstep(float t);
         void laplacianSmooth(int iterations, float lambda);
-        void generateCollisionHeightMap();
+        float getCameraHeight(const glm::vec3& cameraPosition, const Triangle& triangle);
         float lerp(float a, float b, float t);
         float perlin2D(float x, float z);
         float bicubicInterpolateHelper(float p[4][4], float x, float y) const;

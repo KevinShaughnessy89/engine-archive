@@ -156,14 +156,16 @@ CollisionResult* ConvexHull::intersectRay(const Ray& ray) const {
     CollisionResult* result = new CollisionResult();
     result->collided = false;
     std::vector<FaceInfo> candidates;
-
+    // std::cout << "testing ray against convex hull" << std::endl;
     for (const auto& face : m_faces) {
+        // std::cout << "testing face with vertex: " << glm::to_string(face->vertices[0]) << std::endl;
         glm::vec3 normal = face->plane->normal;
         float d = -glm::dot(normal, face->vertices[0]);
         float denom = glm::dot(normal, ray.direction);
         if (std::abs(denom) > 1e-6f) { // Not parallel
             float t = -(glm::dot(normal, ray.origin) + d) / denom;
             if (t >= Config::EPSILON) { // In front of ray origin
+                // std::cout << "found candidate face" << std::endl;
                 glm::vec3 intersectionPoint = ray.origin + t * ray.direction;
                 candidates.push_back(std::make_pair(face, intersectionPoint));
             }
@@ -183,6 +185,8 @@ CollisionResult* ConvexHull::intersectRay(const Ray& ray) const {
                     result->normal = face->plane->normal;
                     break;
                 }
+            } else {
+                // std::cout << "not inside this face" << std::endl;
             }
         }
 

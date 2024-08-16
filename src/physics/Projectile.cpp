@@ -12,6 +12,8 @@ Projectile::Projectile(std::string UID, std::string modelFilePath, glm::vec3 pos
     this->force = force;
     this->position = position;
     this->projectileModel = nullptr;
+    maxLifetime = 2.0f;
+    currentLifetime = 0.0f;
 }
 
 Projectile::Projectile(const Projectile& other) : PhysicsObject(other) {

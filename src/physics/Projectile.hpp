@@ -14,6 +14,8 @@ class Projectile : public PhysicsObject {
         Ray m_ray;
         Model* projectileModel;
         float force;
+        float maxLifetime;
+        float currentLifetime;
         Projectile(std::string UID, std::string modelFilePath, glm::vec3 position, int staticFlag,
                    float inverseMass, float force);
         Projectile(const Projectile& other);

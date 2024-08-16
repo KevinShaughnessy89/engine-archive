@@ -5,6 +5,7 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include <glm/gtc/random.hpp>
 #include <random>
+#include <queue>
 
 class ShaderProgram;
 
@@ -15,7 +16,7 @@ class Terrain {
                 struct GridCell {
                     glm::vec2 minCoord;
                     glm::vec2 maxCoord;
-                    std::vector<Triangle> triangles;
+                    std::vector<Triangle*> triangles;
                 };
                 
                 std::vector<std::vector<GridCell>> grid;
@@ -26,12 +27,12 @@ class Terrain {
                 int numCellsX, numCellsZ;
 
                 Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std::vector<glm::vec3> vertices);
-                void insertTriangle(const Triangle& triangle);
-                std::vector<Triangle> getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax);
+                void insertTriangle(Triangle* triangle);
+                std::vector<Triangle*> getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax);
                 void generateCollisionHeightMap();
                 float getHeightAt(float x, float z);
-                void generateTriangles(std::vector<glm::vec3> vertices);                
-                void calculateTriangleMinMax(Triangle& triangle);
+                void generateTriangles(const std::vector<glm::vec3>& vertices);                
+                void calculateTriangleMinMax(Triangle* triangle);
                 void debugPrintHeightmapSection(int startX, int startZ, int width, int height);
                 void debugRayIntersection(const Ray& ray, const Triangle& triangle, bool intersects, float distance);
         };
@@ -64,7 +65,9 @@ class Terrain {
         void generateMesh();
         float smoothstep(float t);
         void laplacianSmooth(int iterations, float lambda);
-        float getCameraHeight(const glm::vec3& cameraPosition, const Triangle& triangle);
+        float getTerrainHeight(const glm::vec3& worldPosition, const Triangle* triangle);
+        glm::vec3 getBarycentricCoordinates(const glm::vec3& cameraPosition, const Triangle* triangle) ;
+        float interpolateHeight(const Triangle& triangle, const glm::vec3& barycentric) const;
         float lerp(float a, float b, float t);
         float perlin2D(float x, float z);
         float bicubicInterpolateHelper(float p[4][4], float x, float y) const;

@@ -6,10 +6,12 @@ struct CollisionResult;
 
 class Triangle : public Shape {
     public:
+        int index;
         glm::vec3 vertices[3];
         glm::vec3 normal;
         float min[2];
         float max[2];
+        Triangle* adjacentTriangles[3];
 
         void update(PhysicsObject& obj) override {};
         CollisionResult* collideWith(const Shape& other) const override {}
@@ -27,6 +29,7 @@ class Triangle : public Shape {
         bool isPointOnTriangleFace(const glm::vec3& point) const;
         bool isPointOnTriangleEdge(const glm::vec3& point) const;
         bool isPointInTriangle(const glm::vec3& point) const;
+        bool isPointInTriangleBarycentric(const glm::vec3& barycentric) const;
         bool checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, float epsilon) const;
         bool checkEdgeIntersection(const Ray& ray, const glm::vec3& v1, const glm::vec3& v2, float epsilon) const;
         CollisionResult* collideWithSphere(const glm::vec3& sphereCenter, float sphereRadius) const;

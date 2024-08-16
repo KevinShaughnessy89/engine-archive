@@ -108,7 +108,7 @@ CollisionResult* Triangle::intersectRayStraightDown(const Ray& ray) const {
     // Check if ray origin is very close to any vertex
     for (int i = 0; i < 3; ++i) {
         if (glm::length(ray.origin - vertices[i]) < EPSILON) {
-            std::cout << "Ray origin very close to vertex " << i << std::endl;
+            // std::cout << "Ray origin very close to vertex " << i << std::endl;
             result->collided = true;
             result->intersectionPoint = vertices[i];
             return result;
@@ -127,7 +127,7 @@ bool Triangle::checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, 
     
     // If t is negative, the vertex is behind the ray origin
     if (t < 0) {
-        std::cout << "checkVertexIntersection: t is negative, the vertex is behind the ray origin" << std::endl;
+        // std::cout << "checkVertexIntersection: t is negative, the vertex is behind the ray origin" << std::endl;
         return false;
     }
     // Calculate the closest point on the ray to the vertex
@@ -137,7 +137,7 @@ bool Triangle::checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, 
     bool distanceCheck = glm::distance(closestPoint, vertex) < epsilon;
     if (distanceCheck) return distanceCheck;
     else {
-        std::cout << "failed at distanceCheck - the closest point on ray is too far from the vertex" << std::endl;
+        // std::cout << "failed at distanceCheck - the closest point on ray is too far from the vertex" << std::endl;
         return distanceCheck;
     }
 }
@@ -158,7 +158,7 @@ bool Triangle::checkEdgeIntersection(const Ray& ray, const glm::vec3& v1, const 
     
     // Check if ray is parallel to edge
     if (denom < epsilon) {
-        std::cout << "checkEdgeIntersection - the ray is parallel to the edge (probably a fucking lie)" << std::endl;
+        // std::cout << "checkEdgeIntersection - the ray is parallel to the edge (probably a fucking lie)" << std::endl;
         return false;
     }
     // Calculate and check parameters
@@ -169,7 +169,7 @@ bool Triangle::checkEdgeIntersection(const Ray& ray, const glm::vec3& v1, const 
     if (t >= 0 && u >= 0 && u <= 1) {
         return true;
     } else {
-        std::cout << "checkEdgeIntersection: t >= 0 and u >= 0, and u <= 1 are all false" << std::endl;
+        // std::cout << "checkEdgeIntersection: t >= 0 and u >= 0, and u <= 1 are all false" << std::endl;
         return false;
     }
 }
@@ -198,48 +198,48 @@ float Triangle::getDistanceAlongNormal(const Ray& ray) const {
 CollisionResult* Triangle::collideWithSphere(const glm::vec3& sphereCenter, float sphereRadius) const {
     CollisionResult* result = new CollisionResult();
     
-    std::cout << "sphereCenter: " << glm::to_string(sphereCenter) << std::endl;
-    std::cout << "sphereRadius: " << sphereRadius << std::endl;
+    // std::cout << "sphereCenter: " << glm::to_string(sphereCenter) << std::endl;
+    // std::cout << "sphereRadius: " << sphereRadius << std::endl;
 
-    std::cout << "triangle " << std::endl;
-    std::cout << "vertex 1:" <<  glm::to_string(vertices[0]) << std::endl;
-    std::cout << "vertex 2:" <<  glm::to_string(vertices[1]) << std::endl;
-    std::cout << "vertex 3:" <<  glm::to_string(vertices[2]) << std::endl;
+    // std::cout << "triangle " << std::endl;
+    // std::cout << "vertex 1:" <<  glm::to_string(vertices[0]) << std::endl;
+    // std::cout << "vertex 2:" <<  glm::to_string(vertices[1]) << std::endl;
+    // std::cout << "vertex 3:" <<  glm::to_string(vertices[2]) << std::endl;
 
     // Calculate the face normal
     glm::vec3 edge1 = vertices[1] - vertices[0];
     glm::vec3 edge2 = vertices[2] - vertices[0];
     glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
 
-    std::cout << "edge1: " << glm::to_string(edge1) << std::endl;
-    std::cout << "edge2: " << glm::to_string(edge2) << std::endl;
-    std::cout << "normal: " << glm::to_string(normal) << std::endl;
+    // std::cout << "edge1: " << glm::to_string(edge1) << std::endl;
+    // std::cout << "edge2: " << glm::to_string(edge2) << std::endl;
+    // std::cout << "normal: " << glm::to_string(normal) << std::endl;
 
     // Find the closest point on the triangle to the sphere center
     glm::vec3 closestPoint = findClosestPointOnTriangle(sphereCenter);
-    std::cout << "closestPoint: " << glm::to_string(closestPoint) << std::endl;
+    // std::cout << "closestPoint: " << glm::to_string(closestPoint) << std::endl;
 
     // Calculate the vector from the closest point to the sphere center
     glm::vec3 diff = sphereCenter - closestPoint;
     float distanceSquared = glm::dot(diff, diff);
 
-    std::cout << "diff: " << glm::to_string(diff) << std::endl;
-    std::cout << "distanceSquared: " << distanceSquared << std::endl;
+    // std::cout << "diff: " << glm::to_string(diff) << std::endl;
+    // std::cout << "distanceSquared: " << distanceSquared << std::endl;
 
     // Check for collision
     if (distanceSquared <= sphereRadius * sphereRadius) {
         result->collided = true;
         result->intersectionPoint = closestPoint;
 
-        std::cout << "Collision detected" << std::endl;
-        std::cout << "intersectionPoint: " << glm::to_string(result->intersectionPoint) << std::endl;
+        // std::cout << "Collision detected" << std::endl;
+        // std::cout << "intersectionPoint: " << glm::to_string(result->intersectionPoint) << std::endl;
 
         // Calculate penetration depth
         float distance = std::sqrt(distanceSquared);
         result->penetrationDepth = sphereRadius - distance;
 
-        std::cout << "distance: " << distance << std::endl;
-        std::cout << "penetrationDepth: " << result->penetrationDepth << std::endl;
+        // std::cout << "distance: " << distance << std::endl;
+        // std::cout << "penetrationDepth: " << result->penetrationDepth << std::endl;
 
         // Calculate normal
         if (distance > 0) {
@@ -249,7 +249,7 @@ CollisionResult* Triangle::collideWithSphere(const glm::vec3& sphereCenter, floa
             result->normal = normal;
         }
 
-        std::cout << "result->normal: " << glm::to_string(result->normal) << std::endl;
+        // std::cout << "result->normal: " << glm::to_string(result->normal) << std::endl;
 
         // Determine if it's a face, edge, or vertex collision
         // if (isPointOnTriangleFace(closestPoint)) {
@@ -260,10 +260,10 @@ CollisionResult* Triangle::collideWithSphere(const glm::vec3& sphereCenter, floa
         //     std::cout << "Intersection with vertex" << std::endl;
         // }
     } else {
-        std::cout << "No collision detected" << std::endl;
+        // std::cout << "No collision detected" << std::endl;
     }
 
-    std::cout << "result->collided: " << (result->collided ? "true" : "false") << std::endl;
+    // std::cout << "result->collided: " << (result->collided ? "true" : "false") << std::endl;
 
     return result;
 }
@@ -298,6 +298,11 @@ bool Triangle::isPointInTriangle(const glm::vec3& point) const {
     float u = 1.0f - v - w;
 
     return u >= 0.0f && v >= 0.0f && w >= 0.0f && (u + v + w <= 1.0f);
+}
+
+bool Triangle::isPointInTriangleBarycentric(const glm::vec3& barycentric) const {
+    return barycentric.x >= 0 && barycentric.y >= 0 && barycentric.z >= 0 &&
+            std::abs(barycentric.x + barycentric.y + barycentric.z - 1.0f) < 1e-6f;
 }
 
 bool Triangle::isPointOnTriangleEdge(const glm::vec3& point) const {

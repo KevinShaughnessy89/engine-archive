@@ -193,17 +193,20 @@ void CollisionManager::checkCameraTerrainCollisions() {
         m_CameraManager.getCameraPOS().z + 1
     );
 
-    std::vector<Triangle> contactTriangles = m_Terrain->meshGrid->getTrianglesInArea(cameraMin, cameraMax);
+    std::vector<Triangle*> contactTriangles = m_Terrain->meshGrid->getTrianglesInArea(cameraMin, cameraMax);
     bool collisionDetected = false;
-    std::cout << "cameraMin: " << glm::to_string(cameraMin) << " cameraMax: " << glm::to_string(cameraMax) << std::endl;
+    // std::cout << "cameraMin: " << glm::to_string(cameraMin) << " cameraMax: " << glm::to_string(cameraMax) << std::endl;
     for (const auto& triangle : contactTriangles) {
         // std::cout << "testing a triangle. contactTriangles.size(): " << contactTriangles.size() << std::endl;
 
-        CollisionResult* result = triangle.collideWithSphere(m_CameraManager.getCameraPOS(), m_CameraManager.sphereRadius);
+        CollisionResult* result = triangle->collideWithSphere(m_CameraManager.getCameraPOS(), m_CameraManager.sphereRadius);
         if (result->collided) {
-            std::cout << "BOOM" << std::endl;
-            m_CameraManager.setTerrainHeight(m_Terrain->getCameraHeight(m_CameraManager.getCameraPOS(), triangle));
+            // std::cout << "BOOM" << std::endl;
+            m_CameraManager.setTerrainHeight(m_Terrain->getTerrainHeight(m_CameraManager.getCameraPOS(), triangle));
+            m_CameraManager.setCurrentTriangle(triangle);
             collisionDetected = true;
+            delete result;
+            result = nullptr;
             break;
         }
 

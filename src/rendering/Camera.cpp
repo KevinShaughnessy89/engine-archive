@@ -75,11 +75,14 @@ void Camera::mouseCursorEvent(double xposIn, double yposIn) {
 Camera:: ~Camera() {}
 Camera:: Camera() {
     cameraPosition          = glm::vec3(0.0f, 0.0f, 0.0f);
+    cameraVelocity = glm::vec3(0.0f);
+    cameraAcceleration = glm::vec3(0.0f);
 	deltaCameraPOS     = glm::vec3(0.0f, 0.0f, 0.0f);
     cameraForward    = glm::vec3(0.0f, 0.0f, -1.0f);
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
 	cameraUp = WORLD_UP_AXIS;
-    cameraTarget       = glm::vec3(0.0f, 0.0f, 0.0f);
+    cameraTarget       = cameraPosition;
+    cameraLookAt = glm::vec3(0.0f, 0.0f, 0.0f);
 	orientation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
     yaw                 = 0.0f;
     pitch              = 0.0f;
@@ -90,18 +93,24 @@ Camera:: Camera() {
     wasGrounded = false;
     isGrounded = false;
     terminalVelocity = -12.0f;
-    gravity = -9.81f;
+    gravity = -3.0f;
     verticalVelocity = 0.0f;
+    cameraInverseMass = 0.01f;
+    forceAcc = glm::vec3(0.0f);
     penetrationCorrection = glm::vec3(0.0f);
     sphereRadius = 2.0f;
     cameraRay.origin = cameraPosition;
-    glm::vec3 collisionSphereDisplacement = glm::vec3(1.0f);
     cameraRay.direction = glm::vec3(0.0f, -1.0f, 0.0f);
+    currentTriangle = nullptr;
+    applyGravity = true;
     // updateCameraAABB();
     setCameraKeyBindings();
 }
 
 void Camera::Update(float deltaTime) {
+    float stopThreshold = 0.01f;
+    float lerpFactor = 0.1f;
+
 	glm::quat pitchQuat = glm::angleAxis(pitch, cameraRight);
 	glm::quat yawQuat = glm::angleAxis(yaw, WORLD_UP_AXIS);
   
@@ -112,40 +121,47 @@ void Camera::Update(float deltaTime) {
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
 	cameraUp = glm::cross(cameraRight, cameraForward);
     
-    cameraPosition.x += deltaCameraPOS.x;
-    cameraPosition.z += deltaCameraPOS.z;
     if (cameraMode == FIXED) {
         if (!isGrounded) {
+            wasGrounded = false;
             verticalVelocity += gravity * (deltaTime / 10);
             verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
             cameraPosition.y += verticalVelocity * (deltaTime / 10);
+            cameraTarget.y += verticalVelocity * (deltaTime / 10);
         }
 
         if (isGrounded && !wasGrounded) {
             verticalVelocity = 0.0f;
             cameraPosition = cameraPosition;
-            wasGrounded = false;
+            cameraTarget = cameraPosition;
+            wasGrounded = true;
         }
 
         if (isGrounded && wasGrounded) {
-            // clamp to triangle
-            cameraPosition.y = terrainHeight;
+            cameraTarget += deltaCameraPOS;
+            cameraTarget.y = terrain->getTerrainHeight(cameraTarget, currentTriangle) + headHeight;
+            if (glm::length(cameraTarget - cameraPosition) > stopThreshold) {
+                cameraPosition = glm::mix(cameraPosition, cameraTarget, lerpFactor);
+            }            
         }
     } 
     else {
-            cameraPosition.y += deltaCameraPOS.y;
+            cameraPosition += deltaCameraPOS;
     }
 
-	cameraTarget = cameraPosition + cameraForward * 1.0f;
+    cameraLookAt = cameraPosition + cameraForward;
 
-    //std::cout << "Camera position: (" << cameraPosition.x << ", " << cameraPosition.y << ", " << cameraPosition.z << ")" << std::endl;
-
+    // std::cout << "Camera height: " << cameraPosition.y << std::endl;
+    // // std::cout << "Camera forward: (" << glm::to_string(glm::normalize(cameraForward)) << std::endl;
+    // if (isGrounded) {
+    //     std::cout << "Target Height: " << terrain->getTerrainHeight(cameraTarget, currentTriangle) + headHeight << std::endl;
+    // }
 	// damping for smooth camera, if off or too low causes gimbal lock/erratic movement issues
 	yaw *= 0.75f;
 	pitch *= 0.75f;
 	deltaCameraPOS = deltaCameraPOS * 0.75f;
 
-	viewMatrix = glm::lookAt(cameraPosition, cameraTarget, WORLD_UP_AXIS);
+	viewMatrix = glm::lookAt(cameraPosition, cameraLookAt, WORLD_UP_AXIS);
 }
 
 void Camera::setTerrain(Terrain* terrain) {
@@ -156,90 +172,113 @@ void Camera::setTerrainHeight(float newHeight) {
     terrainHeight = newHeight;
 }
 
-void Camera::moveForward(float deltaTime) {
-	glm::vec3 movementVector;
+void Camera::moveForward(float deltaTime) {        
+        glm::vec3 movementVector;
 
-	if (cameraMode == FREE) {
-		movementVector = cameraForward;
-	}
-	if (cameraMode == FIXED) {
-		movementVector = glm::vec3(cameraForward.x, 0.0f, cameraForward.z);
-		if (glm::length(movementVector) > 0.001f) {
-			movementVector = glm::normalize(movementVector);
-		} else movementVector = lastValidMovementDirection;
-	}
-	deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
+        if (cameraMode == FREE) {
+            movementVector = cameraForward;
+        }
+        if (cameraMode == FIXED) {
+            movementVector = glm::vec3(cameraForward.x, 0.0f, cameraForward.z);
+            if (glm::length(movementVector) > 0.001f) {
+                movementVector = glm::normalize(movementVector);
+            } else movementVector = lastValidMovementDirection;
+        }
 
-	if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
-		lastValidMovementDirection = movementVector;
-	}
+        deltaCameraPOS += movementVector * cameraSpeed * deltaTime * 1.0f;
+
+        if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
+            lastValidMovementDirection = movementVector;
+        }
 }
 
 void Camera::moveBackward(float deltaTime) {
-	glm::vec3 movementVector;
+        glm::vec3 movementVector;
 
-	if (cameraMode == FREE) {
-		movementVector = cameraForward;
-	}
-	if (cameraMode == FIXED) {
-		movementVector = glm::vec3(cameraForward.x, 0.0f, cameraForward.z);
-		if (glm::length(movementVector) > 0.001f) {
-			movementVector = glm::normalize(movementVector);
-		} else movementVector = lastValidMovementDirection;
-	}
+        if (cameraMode == FREE) {
+            movementVector = cameraForward;
+        }
+        if (cameraMode == FIXED) {
+            movementVector = glm::vec3(cameraForward.x, 0.0f, cameraForward.z);
+            if (glm::length(movementVector) > 0.001f) {
+                movementVector = glm::normalize(movementVector);
+            } else movementVector = lastValidMovementDirection;
+        }
 
-	deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
+        deltaCameraPOS -= movementVector * cameraSpeed * deltaTime * 1.0f;
 
-	if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
-		lastValidMovementDirection = movementVector;
-	}
+        if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
+            lastValidMovementDirection = movementVector;
+        }
 }
 
 // doesn't work very well near 90 degrees of pitch
 void Camera::moveRight(float deltaTime) {
+        glm::vec3 movementVector;
 
-    glm::vec3 movementVector;
-
-    if (cameraMode == FREE) {
-        movementVector = glm::cross(cameraForward, cameraUp);
-    }
-    if (cameraMode == FIXED) {
-        movementVector = glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z));
-        //movementVector = glm::vec3(right.x, 0.0f, right.z);
-        if (glm::length(movementVector) > 0.001f) {
-            movementVector = glm::normalize(movementVector);
-        } else {
-            movementVector = lastValidMovementDirection;
+        if (cameraMode == FREE) {
+            movementVector = glm::cross(cameraForward, cameraUp);
         }
-    }
-    
-    deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
+        if (cameraMode == FIXED) {
+            movementVector = glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z));
+            //movementVector = glm::vec3(right.x, 0.0f, right.z);
+            if (glm::length(movementVector) > 0.001f) {
+                movementVector = glm::normalize(movementVector);
+            } else {
+                movementVector = lastValidMovementDirection;
+            }
+        }
+        
+        deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
 
-    if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
-        lastValidMovementDirection = movementVector;
-    }
+        if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
+            lastValidMovementDirection = movementVector;
+        }
 }
 
 // doesn't work very well near 90 degrees of pitch
 void Camera::moveLeft(float deltaTime) {
-    glm::vec3 movementVector;
 
-    if (cameraMode == FREE) {
-        movementVector = glm::cross(cameraForward, cameraUp);
-    }
-    if (cameraMode == FIXED) {
-    	movementVector = glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z));
-        if (glm::length(movementVector) > 0.001f) {
-            movementVector = glm::normalize(movementVector);
-        } else {
-            movementVector = lastValidMovementDirection;
+        glm::vec3 movementVector;
+
+        if (cameraMode == FREE) {
+            movementVector = glm::cross(cameraForward, cameraUp);
         }
-    }
-    deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
+        if (cameraMode == FIXED) {
+            movementVector = glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z));
+            if (glm::length(movementVector) > 0.001f) {
+                movementVector = glm::normalize(movementVector);
+            } else {
+                movementVector = lastValidMovementDirection;
+            }
+        }
+        
+        deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
 
-    if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
-        lastValidMovementDirection = movementVector;
+        if (cameraMode == FIXED && glm::length(movementVector) > 0.001f) {
+            lastValidMovementDirection = movementVector;
+        }
+}
+
+void Camera::addSpringForce(glm::vec3 nextPosition) {
+    float k = 0.5f;
+    float damping = 2.0f * sqrt(k * cameraInverseMass); // critically damped
+    glm::vec3 dx = cameraPosition - nextPosition;
+    forceAcc += -k * dx - damping * cameraVelocity;
+}
+
+void Camera::integrate(float deltaTime) {
+    cameraAcceleration += forceAcc * cameraInverseMass;
+    cameraVelocity += cameraAcceleration * deltaTime;
+    cameraPosition += cameraVelocity * deltaTime;
+
+    cameraVelocity *= 0.98f;
+
+    if (cameraPosition.y < terrainHeight + headHeight) {
+        cameraPosition.y = terrainHeight + headHeight;
     }
+
+    forceAcc = glm::vec3(0.0f);
 }
 
 void Camera::setPitch(float radians) {
@@ -266,6 +305,15 @@ glm::mat4 Camera::getViewMatrix() {
 glm::vec3 Camera::getCameraForward() {
     return this->cameraForward;
 }
+
+void Camera::setCurrentTriangle(Triangle* triangle) {
+    currentTriangle = triangle;
+}
+
+void Camera::setGroundedStatus(bool collisionDetected) { 
+    isGrounded = collisionDetected;
+}
+
 
 std:: unordered_set<std:: string> outputHistory_;
 void Camera:: DEBUGVARIABLES_CAMERA() {

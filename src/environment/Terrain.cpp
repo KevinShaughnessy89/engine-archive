@@ -420,59 +420,99 @@ Terrain::Grid::Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std:
     // }
 }
 
-void Terrain::Grid::generateTriangles(std::vector<glm::vec3> vertices) {
-    // Generate triangles
+void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
     int trianglesPerGrid = 150;
+    std::vector<std::vector<Triangle*>> triangleGrid((trianglesPerGrid - 1) * 2, std::vector<Triangle*>(trianglesPerGrid - 1));
+    int triangleIndex = 0;
+    int i = 0;
+
     for (int z = 0; z < trianglesPerGrid - 1; z++) {
         for (int x = 0; x < trianglesPerGrid - 1; x++) {
-            Triangle triangle1;
             // First triangle of the quad
-            triangle1.vertices[0] = vertices[z * trianglesPerGrid + x];
-            triangle1.vertices[1] = vertices[z * trianglesPerGrid + (x + 1)];
-            triangle1.vertices[2] = vertices[(z + 1) * trianglesPerGrid + x];
+            Triangle* triangle1 = new Triangle();
+            triangle1->vertices[0] = vertices[z * trianglesPerGrid + x];
+            triangle1->vertices[1] = vertices[z * trianglesPerGrid + (x + 1)];
+            triangle1->vertices[2] = vertices[(z + 1) * trianglesPerGrid + x];
+            triangle1->index = triangleIndex++;
             calculateTriangleMinMax(triangle1);
             insertTriangle(triangle1);
+            triangleGrid[z * 2][x] = triangle1; // 0 2 4
             // Second triangle of the quad
-            Triangle triangle2;
-            triangle2.vertices[0] = vertices[z * trianglesPerGrid + (x + 1)];
-            triangle2.vertices[1] = vertices[(z + 1) * trianglesPerGrid + (x + 1)];
-            triangle2.vertices[2] = vertices[(z + 1) * trianglesPerGrid + x];
+            Triangle* triangle2 = new Triangle();
+            triangle2->vertices[0] = vertices[z * trianglesPerGrid + (x + 1)];
+            triangle2->vertices[1] = vertices[(z + 1) * trianglesPerGrid + (x + 1)];
+            triangle2->vertices[2] = vertices[(z + 1) * trianglesPerGrid + x];
+            triangle2->index = triangleIndex++;
             calculateTriangleMinMax(triangle2);
             insertTriangle(triangle2);
+            triangleGrid[z * 2 + 1][x] = triangle2; // 1 3 5
         }
     }
+
+    // Second pass: Establish connections
+    for (int z = 0; z < (trianglesPerGrid - 1) * 2; z++) {
+        for (int x = 0; x < trianglesPerGrid - 1; x++) {
+            
+            Triangle* currentTriangle = triangleGrid[z][x];
+            // std::cout << "current triangle: " << currentTriangle->index << std::endl;
+            // Connect to the triangle sharing the hypotenuse (always exists)
+            currentTriangle->adjacentTriangles[0] = triangleGrid[z ^ 1][x];
+            if (currentTriangle->adjacentTriangles[0]) {
+                // std::cout << "triangle sharing hypotenuse: " << currentTriangle->adjacentTriangles[0]->index << std::endl;
+            }
+            // Connect to the triangle on the right (if it exists)
+            if (x < trianglesPerGrid - 2) {
+                currentTriangle->adjacentTriangles[1] = triangleGrid[z][x + 1];
+                // std::cout << "triangle sharing right side: " << currentTriangle->adjacentTriangles[1]->index << std::endl;
+            }
+
+            int zAdjacent = (z % 2 == 0) ? z + 2 : z - 2;
+            // std::cout << "zAdjacent for z = " << z << " x = " << x << " - " << zAdjacent << std::endl;
+        
+            // Connect to the triangle above/below (if it exists)
+            if (zAdjacent >= 0 && zAdjacent < (trianglesPerGrid - 1) * 2) {
+                currentTriangle->adjacentTriangles[2] = triangleGrid[zAdjacent][x];
+                // std::cout << "triangle above/below: " << currentTriangle->adjacentTriangles[2]->index << std::endl;
+            }
+            else {
+                currentTriangle->adjacentTriangles[2] = nullptr;
+            }
+        }
+    }
+
+    // Clean up the temporary grid
+    triangleGrid.clear();
 }
 
-void Terrain::Grid::calculateTriangleMinMax(Triangle& triangle) {
-    glm::vec2 minPoint(triangle.vertices[0].x, triangle.vertices[0].z);
-    glm::vec2 maxPoint(triangle.vertices[0].x, triangle.vertices[0].z);
+void Terrain::Grid::calculateTriangleMinMax(Triangle* triangle) {
+    glm::vec2 minPoint(triangle->vertices[0].x, triangle->vertices[0].z);
+    glm::vec2 maxPoint(triangle->vertices[0].x, triangle->vertices[0].z);
 
     for (int i = 1; i < 3; ++i) {
         // Update min point
-        minPoint.x = std::min(minPoint.x, triangle.vertices[i].x);
-        minPoint.y = std::min(minPoint.y, triangle.vertices[i].z);
+        minPoint.x = std::min(minPoint.x, triangle->vertices[i].x);
+        minPoint.y = std::min(minPoint.y, triangle->vertices[i].z);
         // Update max point
-        maxPoint.x = std::max(maxPoint.x, triangle.vertices[i].x);
-        maxPoint.y = std::max(maxPoint.y, triangle.vertices[i].z);
+        maxPoint.x = std::max(maxPoint.x, triangle->vertices[i].x);
+        maxPoint.y = std::max(maxPoint.y, triangle->vertices[i].z);
     }
         // Set triangle min/max
-        triangle.max[0] = maxPoint.x;
-        triangle.max[1] = maxPoint.y;
-        triangle.min[0] = minPoint.x;
-        triangle.min[1] = minPoint.y;
+        triangle->max[0] = maxPoint.x;
+        triangle->max[1] = maxPoint.y;
+        triangle->min[0] = minPoint.x;
+        triangle->min[1] = minPoint.y;
 }
 
-void Terrain::Grid::insertTriangle(const Triangle& triangle) {
-            //    std::cout << "triangle" << std::endl;
-            //     std::cout << "vertex 1:" <<  glm::to_string(triangle.vertices[0]) << std::endl;
-            //     std::cout << "vertex 2:" <<  glm::to_string(triangle.vertices[1]) << std::endl;
-            //     std::cout << "vertex 3:" <<  glm::to_string(triangle.vertices[2]) << std::endl;
-                
+void Terrain::Grid::insertTriangle(Triangle* triangle) {
+            //    std::cout << "triangle " << triangle->index << std::endl;
+            //     std::cout << "vertex 1:" <<  glm::to_string(triangle->vertices[0]) << std::endl;
+            //     std::cout << "vertex 2:" <<  glm::to_string(triangle->vertices[1]) << std::endl;
+            //     std::cout << "vertex 3:" <<  glm::to_string(triangle->vertices[2]) << std::endl;
     // Convert world coordinates to grid indices
-    int minGridX = static_cast<int>((triangle.min[0] - worldMin.x) / gridSize);
-    int minGridZ = static_cast<int>((triangle.min[1] - worldMin.y) / gridSize);
-    int maxGridX = static_cast<int>((triangle.max[0] - worldMin.x) / gridSize);
-    int maxGridZ = static_cast<int>((triangle.max[1] - worldMin.y) / gridSize);
+    int minGridX = static_cast<int>((triangle->min[0] - worldMin.x) / gridSize);
+    int minGridZ = static_cast<int>((triangle->min[1] - worldMin.y) / gridSize);
+    int maxGridX = static_cast<int>((triangle->max[0] - worldMin.x) / gridSize);
+    int maxGridZ = static_cast<int>((triangle->max[1] - worldMin.y) / gridSize);
 
     // Clamp grid indices to valid range
     minGridX = std::max(0, std::min(minGridX, numCellsX - 1));
@@ -494,8 +534,8 @@ void Terrain::Grid::insertTriangle(const Triangle& triangle) {
     }    
 }
 
-std::vector<Triangle> Terrain::Grid::getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax) {
-    std::vector<Triangle> result;
+std::vector<Triangle*> Terrain::Grid::getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax) {
+    std::vector<Triangle*> result;
     std::unordered_set<Triangle*> uniqueTriangles;
 
     // Convert world coordinates to grid indices and clamp to grid bounds
@@ -507,22 +547,82 @@ std::vector<Triangle> Terrain::Grid::getTrianglesInArea(const glm::vec2& worldMi
     // Collect unique triangles from the grid cells
     for (int x = minGridX; x <= maxGridX; ++x) {
         for (int y = minGridY; y <= maxGridY; ++y) {
-            for (auto& triangle : grid[x][y].triangles) {
-                uniqueTriangles.insert(&triangle);
+            for (auto triangle : grid[x][y].triangles) {
+                uniqueTriangles.insert(triangle);
             }
         }
     }
 
-    // Convert unique pointers back to triangles
     result.reserve(uniqueTriangles.size());
-    for (const auto* trianglePtr : uniqueTriangles) {
-        result.push_back(*trianglePtr);
+    for (auto trianglePtr : uniqueTriangles) {
+        result.push_back(trianglePtr);
     }
 
     return result;
 }
 
-// Add these debug functions to your Terrain::Grid class
+float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const Triangle* startTriangle) {
+    std::queue<const Triangle*> triangleQueue;
+    std::unordered_set<const Triangle*> visitedTriangles;
+    
+    triangleQueue.push(startTriangle);
+    visitedTriangles.insert(startTriangle);
+
+    while (!triangleQueue.empty()) {
+        const Triangle* currentTriangle = triangleQueue.front();
+        triangleQueue.pop();
+
+        glm::vec3 barycentric = getBarycentricCoordinates(worldPosition, currentTriangle);
+        
+        if (currentTriangle->isPointInTriangleBarycentric(barycentric)) {
+            return interpolateHeight(*currentTriangle, barycentric);
+        }
+
+
+        for (int i = 0; i < 3; ++i) {
+            const Triangle* adjacent = currentTriangle->adjacentTriangles[i];
+            if (adjacent && visitedTriangles.find(adjacent) == visitedTriangles.end()) {
+                triangleQueue.push(adjacent);
+                visitedTriangles.insert(adjacent);
+            }
+        }
+    }
+
+    // No valid intersection found
+    return std::numeric_limits<float>::lowest();
+}
+
+float Terrain::interpolateHeight(const Triangle& triangle, const glm::vec3& barycentric) const {
+    float height = barycentric.x * triangle.vertices[0].y +
+            barycentric.y * triangle.vertices[1].y +
+            barycentric.z * triangle.vertices[2].y;
+    // std::cout << "interpolated height: " << height << std::endl;
+    return height;
+}
+
+glm::vec3 Terrain::getBarycentricCoordinates(const glm::vec3& cameraPosition, const Triangle* triangle) {
+
+    // Extract x and z coordinates for calculation
+    float x = cameraPosition.x;
+    float z = cameraPosition.z;
+    float x1 = triangle->vertices[1].x;
+    float z1 = triangle->vertices[1].z;
+    float x2 =  triangle->vertices[2].x; 
+    float z2 =  triangle->vertices[2].z;
+    float x3 =  triangle->vertices[3].x;
+    float z3 =  triangle->vertices[3].z;
+
+    // Calculate barycentric coordinates
+    float denominator = ((z2 - z3) * (x1 - x3) + (x3 - x2) * (z1 - z3));
+     
+    float u = ((z2 - z3) * (x - x3) + (x3 - x2) * (z - z3)) / denominator;
+    float v = ((z3 - z1) * (x - x3) + (x1 - x3) * (z - z3)) / denominator;
+    float w = 1.0f - u - v;
+
+    glm::vec3 barycentricCoordinates = glm::vec3(u, v, w);
+
+    return barycentricCoordinates;
+}
 
 void Terrain::Grid::debugPrintHeightmapSection(int startX, int startZ, int width, int height) {
     std::cout << "Heightmap section from (" << startX << ", " << startZ << ") to ("
@@ -547,36 +647,4 @@ void Terrain::Grid::debugRayIntersection(const Ray& ray, const Triangle& triangl
         std::cout << "Distance: " << distance << std::endl;
     }
     std::cout << std::endl;
-}
-
-
-float Terrain::getCameraHeight(const glm::vec3& cameraPosition, const Triangle& triangle) {
-
-    // Extract x and z coordinates for calculation
-    float x = cameraPosition.x;
-    float z = cameraPosition.z;
-    float x1 = triangle.vertices[1].x;
-    float z1 = triangle.vertices[1].z;
-    float x2 =  triangle.vertices[2].x; 
-    float z2 =  triangle.vertices[2].z;
-    float x3 =  triangle.vertices[3].x;
-    float z3 =  triangle.vertices[3].z;
-
-    // Calculate barycentric coordinates
-    float denominator = ((z2 - z3) * (x1 - x3) + (x3 - x2) * (z1 - z3));
-    
-    // Check for degenerate triangle
-    if (std::abs(denominator) < 1e-6f) {
-        // Handle degenerate case (e.g., return average height)
-        return (triangle.vertices[1].y + triangle.vertices[2].y + triangle.vertices[3].y) / 3.0f;
-    }
-
-    float u = ((z2 - z3) * (x - x3) + (x3 - x2) * (z - z3)) / denominator;
-    float v = ((z3 - z1) * (x - x3) + (x1 - x3) * (z - z3)) / denominator;
-    float w = 1.0f - u - v;
-
-    // Interpolate height (y-coordinate)
-    float interpolatedHeight = u * triangle.vertices[1].y + v * triangle.vertices[2].y + w * triangle.vertices[3].y;
-
-    return interpolatedHeight;
 }

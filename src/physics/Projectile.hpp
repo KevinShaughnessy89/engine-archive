@@ -12,7 +12,6 @@ class Projectile : public PhysicsObject {
         static int bulletCount;
         int bulletID;
         Ray m_ray;
-        Model* projectileModel;
         float force;
         float maxLifetime;
         float currentLifetime;

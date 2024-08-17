@@ -26,7 +26,7 @@ class OBB : public Shape {
             float max[3];
             OBB();
             OBB(PhysicsObject& obj);
-            void update(PhysicsObject& obj) override;
+            void update(PhysicsObject* obj) override;
             FeatureID getFeatureID(const glm::vec3& pointCoordinates) const override;
             glm::vec3 calculateLocalCoordinates(const glm::vec3& P) const;
             CollisionResult* collideWith(const Shape& other) const override;

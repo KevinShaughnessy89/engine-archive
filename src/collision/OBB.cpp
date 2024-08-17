@@ -186,15 +186,15 @@ std::vector<int> OBB::getFurthestVertices(const glm::vec3& point) const {
     return furthestCorners;
 }
 
-void OBB::update(PhysicsObject& obj) {
+void OBB::update(PhysicsObject* obj) {
     currentCenter = initialCenter;
     currentCorners = initialCorners; // gotta reset so model matrix transformation don't over accumulate.
     for (int i = 0; i < this->currentCorners.size(); i++) {
-        this->currentCorners[i] = glm::vec3(obj.modelMatrix * glm::vec4(this->currentCorners[i], 1.0f));
+        this->currentCorners[i] = glm::vec3(obj->modelMatrix * glm::vec4(this->currentCorners[i], 1.0f));
     }
     glm::vec3 worldMin = this->currentCorners[0];
     glm::vec3 worldMax = this->currentCorners[0];
-    for (const auto& currentCorners : this->currentCorners) {
+    for  (const auto& currentCorners : this->currentCorners) {
         worldMin = glm::min(worldMin, currentCorners);
         worldMax = glm::max(worldMax, currentCorners);
     }
@@ -202,7 +202,7 @@ void OBB::update(PhysicsObject& obj) {
         this->min[i] = worldMin[i];
         this->max[i] = worldMax[i];
     }
-    this->currentCenter = glm::vec3(obj.modelMatrix * glm::vec4(this->currentCenter, 1.0f));
+    this->currentCenter = glm::vec3(obj->modelMatrix * glm::vec4(this->currentCenter, 1.0f));
 }
 
 CollisionResult* OBB::collideWith(const Shape& other) const {

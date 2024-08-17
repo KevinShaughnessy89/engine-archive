@@ -423,29 +423,26 @@ Terrain::Grid::Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std:
 void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
     int trianglesPerGrid = 150;
     std::vector<std::vector<Triangle*>> triangleGrid((trianglesPerGrid - 1) * 2, std::vector<Triangle*>(trianglesPerGrid - 1));
-    int triangleIndex = 0;
     int i = 0;
 
     for (int z = 0; z < trianglesPerGrid - 1; z++) {
         for (int x = 0; x < trianglesPerGrid - 1; x++) {
             // First triangle of the quad
-            Triangle* triangle1 = new Triangle();
-            triangle1->vertices[0] = vertices[z * trianglesPerGrid + x];
-            triangle1->vertices[1] = vertices[z * trianglesPerGrid + (x + 1)];
-            triangle1->vertices[2] = vertices[(z + 1) * trianglesPerGrid + x];
-            triangle1->index = triangleIndex++;
-            calculateTriangleMinMax(triangle1);
+            Triangle* triangle1 = new Triangle(
+                 vertices[z * trianglesPerGrid + x],
+                 vertices[z * trianglesPerGrid + (x + 1)],
+                 vertices[(z + 1) * trianglesPerGrid + x]
+            );
             insertTriangle(triangle1);
-            triangleGrid[z * 2][x] = triangle1; // 0 2 4
+            triangleGrid[z * 2][x] = triangle1;
             // Second triangle of the quad
-            Triangle* triangle2 = new Triangle();
-            triangle2->vertices[0] = vertices[z * trianglesPerGrid + (x + 1)];
-            triangle2->vertices[1] = vertices[(z + 1) * trianglesPerGrid + (x + 1)];
-            triangle2->vertices[2] = vertices[(z + 1) * trianglesPerGrid + x];
-            triangle2->index = triangleIndex++;
-            calculateTriangleMinMax(triangle2);
+            Triangle* triangle2 = new Triangle(
+                 vertices[z * trianglesPerGrid + (x + 1)],
+                 vertices[(z + 1) * trianglesPerGrid + (x + 1)],
+                 vertices[(z + 1) * trianglesPerGrid + x]
+            );
             insertTriangle(triangle2);
-            triangleGrid[z * 2 + 1][x] = triangle2; // 1 3 5
+            triangleGrid[z * 2 + 1][x] = triangle2;
         }
     }
 
@@ -484,35 +481,16 @@ void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
     triangleGrid.clear();
 }
 
-void Terrain::Grid::calculateTriangleMinMax(Triangle* triangle) {
-    glm::vec2 minPoint(triangle->vertices[0].x, triangle->vertices[0].z);
-    glm::vec2 maxPoint(triangle->vertices[0].x, triangle->vertices[0].z);
-
-    for (int i = 1; i < 3; ++i) {
-        // Update min point
-        minPoint.x = std::min(minPoint.x, triangle->vertices[i].x);
-        minPoint.y = std::min(minPoint.y, triangle->vertices[i].z);
-        // Update max point
-        maxPoint.x = std::max(maxPoint.x, triangle->vertices[i].x);
-        maxPoint.y = std::max(maxPoint.y, triangle->vertices[i].z);
-    }
-        // Set triangle min/max
-        triangle->max[0] = maxPoint.x;
-        triangle->max[1] = maxPoint.y;
-        triangle->min[0] = minPoint.x;
-        triangle->min[1] = minPoint.y;
-}
-
 void Terrain::Grid::insertTriangle(Triangle* triangle) {
             //    std::cout << "triangle " << triangle->index << std::endl;
             //     std::cout << "vertex 1:" <<  glm::to_string(triangle->vertices[0]) << std::endl;
             //     std::cout << "vertex 2:" <<  glm::to_string(triangle->vertices[1]) << std::endl;
             //     std::cout << "vertex 3:" <<  glm::to_string(triangle->vertices[2]) << std::endl;
     // Convert world coordinates to grid indices
-    int minGridX = static_cast<int>((triangle->min[0] - worldMin.x) / gridSize);
-    int minGridZ = static_cast<int>((triangle->min[1] - worldMin.y) / gridSize);
-    int maxGridX = static_cast<int>((triangle->max[0] - worldMin.x) / gridSize);
-    int maxGridZ = static_cast<int>((triangle->max[1] - worldMin.y) / gridSize);
+    int minGridX = static_cast<int>((triangle->min.x - worldMin.x) / gridSize);
+    int minGridZ = static_cast<int>((triangle->min.z - worldMin.y) / gridSize);
+    int maxGridX = static_cast<int>((triangle->max.x - worldMin.x) / gridSize);
+    int maxGridZ = static_cast<int>((triangle->max.z - worldMin.y) / gridSize);
 
     // Clamp grid indices to valid range
     minGridX = std::max(0, std::min(minGridX, numCellsX - 1));

@@ -5,14 +5,14 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 
-void ProjectileManager::addProjectile(Projectile* projectile) {
-    Projectiles.push_back(projectile);
+void ProjectileManager::addProjectile(Projectile projectile) {
+    projectiles.push_back(projectile);
 }
 
 void ProjectileManager::fireProjectile(std::string bulletType) {
     for (const auto projectileType : projectiles) {
-        if (projectileType->UID.compare(bulletType) == 0) {
-            Projectile newProjectile = new Projectile();
+        if (projectileType.UID.compare(bulletType) == 0) {
+            Projectile* newProjectile = new Projectile(projectileType);
             newProjectile->setMotion(m_CameraManager.getPosition(), m_CameraManager.getCameraForward());
             std::cout << "projectile position: " << glm::to_string(m_CameraManager.getPosition()) << " direction: " << glm::to_string(m_CameraManager.getCameraForward()) << std::endl;
             projectileRegistry.push_back(newProjectile);
@@ -25,28 +25,33 @@ void ProjectileManager::integrateGlobal(float duration) {
         projectile->integrate(duration);
         std::cout << "duration: " << duration << std::endl;
         projectile->currentLifetime += duration;
-        std::cout << "current lifetime: " << i->currentLifetime << std::endl;
+        std::cout << "current lifetime: " << projectile->currentLifetime << std::endl;
         checkLifetimes();
     }
 }
 
 void ProjectileManager::checkLifetimes() {
-    for (auto i = projectileRegistry.begin(); i != projectileRegistry.end(); i++) {
-        if (i->currentLifetime >= i->maxLifetime) {
+    for (auto i = projectileRegistry.begin(); i != projectileRegistry.end();) {
+        if ((*i)->currentLifetime >= (*i)->maxLifetime) {
+            std::cout << "erased with duration: " << (*i)->currentLifetime << std::endl;
             i = projectileRegistry.erase(i);
+        } else {
+            ++i;
         }
     }
 }
 
 void ProjectileManager::drawProjectiles(ShaderProgram* shader) {
     shader->use();
-    for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
-        if (i->objectModel != NULL) i->projectileModel->Draw(*shader, AssetType::Mesh);
+    for (const auto& projectile : projectileRegistry) {
+        if (projectile->objectModel != NULL) {
+            projectile->objectModel->Draw(*shader, AssetType::Mesh);
+        }
     }
 }
 
-std::vector<Projectile>::iterator ProjectileManager::clearResource(std::vector<Projectile>::iterator p) {
-        return ProjectileRegistry.erase(p);
+std::vector<Projectile*>::iterator ProjectileManager::clearResource(std::vector<Projectile*>::iterator p) {
+        return projectileRegistry.erase(p);
 }
 
 // have to assign pointer values at runtime, thus the lambda

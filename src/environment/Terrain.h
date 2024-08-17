@@ -32,7 +32,6 @@ class Terrain {
                 void generateCollisionHeightMap();
                 float getHeightAt(float x, float z);
                 void generateTriangles(const std::vector<glm::vec3>& vertices);                
-                void calculateTriangleMinMax(Triangle* triangle);
                 void debugPrintHeightmapSection(int startX, int startZ, int width, int height);
                 void debugRayIntersection(const Ray& ray, const Triangle& triangle, bool intersects, float distance);
         };

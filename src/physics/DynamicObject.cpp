@@ -109,7 +109,7 @@ void DynamicObject::update(float duration) {
         return;
     }
     if (!isAwake) {
-        if (forceApplied && !checkSleepCondition) {
+        if (forceApplied) {
             isAwake = true;
             sleepTimer = 0.0f;
             integrate(duration);
@@ -142,7 +142,7 @@ void DynamicObject::integrate(float duration) {
         rotate(deltaAngularPosition);
         updateIitw();
         updateModelMatrix();
-        this->boundingVolume->update(*this);
+        this->boundingVolume->update(this);
         forceAcc = glm::vec3(0.0f);
         worldTorqueAcc = glm::vec3(0.0f);
         localTorqueAcc = glm::vec3(0.0f);

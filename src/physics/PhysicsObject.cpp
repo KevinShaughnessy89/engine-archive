@@ -53,7 +53,6 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string mo
        }
     setInitialPosition(position); // set to initial position
     updateModelMatrix();
-    boundingVolume->update(*this); // update after model matrix is properly initialized
     }
 }
 

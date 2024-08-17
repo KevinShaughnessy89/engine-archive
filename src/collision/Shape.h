@@ -26,7 +26,7 @@ namespace std {
 class Shape {
     public:
         virtual ~Shape() = default;
-        virtual void update(PhysicsObject& obj) = 0;
+        virtual void update(PhysicsObject* obj) = 0;
         virtual CollisionResult* collideWith(const Shape& other) const = 0;
         virtual CollisionResult* collideWithPlane(const Plane& sphere) const = 0;
         virtual CollisionResult* collideWithAABB(const OBB& obb) const = 0;

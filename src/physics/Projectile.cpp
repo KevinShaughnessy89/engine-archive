@@ -11,7 +11,6 @@ Projectile::Projectile(std::string UID, std::string modelFilePath, glm::vec3 pos
                         : PhysicsObject(UID, position, modelFilePath, Shape::Type::Projectile) {
     this->force = force;
     this->position = position;
-    this->projectileModel = nullptr;
     maxLifetime = 2.0f;
     currentLifetime = 0.0f;
 }
@@ -20,12 +19,14 @@ Projectile::Projectile(const Projectile& other) : PhysicsObject(other) {
     this->m_ray = other.m_ray;
     this->bulletID = bulletCount++; // only increment bullet count for copies
     this->force = other.force;
+    this->maxLifetime = other.maxLifetime;
+    this->currentLifetime = other.currentLifetime;
 }
 
 void Projectile::setMotion(glm::vec3 origin, glm::vec3 direction) {
     // create ray
     m_ray.origin = origin;
-    m_ray.direction = direction;
+    m_ray.direction = glm::normalize(direction);
     this->position = origin;
 }
 

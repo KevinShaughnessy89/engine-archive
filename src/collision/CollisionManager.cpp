@@ -164,20 +164,16 @@ void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
 }
 
 void CollisionManager::checkProjectileCollisions() {
-    for (auto i = m_ProjectileManager.ProjectileRegistry.begin(); i != m_ProjectileManager.ProjectileRegistry.end();) {
-        bool collisionDetected = false;
+    for (auto i = m_ProjectileManager.projectileRegistry.begin(); i != m_ProjectileManager.projectileRegistry.end();) {
         for (auto object : m_PhysicsManager.DynamicObjectRegistry) {
-            CollisionResult* result = ((*i).m_ray.intersectRay(*object->getBoundingVolume()));
+            object->boundingVolume->update(object);
+            CollisionResult* result = object->boundingVolume->intersectRay((*i)->m_ray);
             if (result->collided) {
                 std::cout << "HIT" << std::endl;
-                m_PhysicsManager.applyProjectileForce(result->intersectionPoint, (*i).m_ray.direction, (*i).force, object);
-                i = m_ProjectileManager.ProjectileRegistry.erase(i);
-                collisionDetected = true;
-                break;
+                m_PhysicsManager.applyProjectileForce(result->intersectionPoint, (*i)->m_ray.direction, (*i)->force, object);
             }
-        }
-        if (!collisionDetected) {
-            i++;
+
+            i = m_ProjectileManager.clearResource(i);
         }
     }
 }

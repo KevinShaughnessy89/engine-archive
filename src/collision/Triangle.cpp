@@ -2,6 +2,39 @@
 #include "ContactResolver.h"
 #include "Ray.h"
 
+int Triangle::triangleIndex = 0;
+
+Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC) :
+    vertices {vertexA, vertexB, vertexC}, adjacentTriangles {nullptr, nullptr, nullptr} {
+
+    this->normal = glm::normalize(glm::cross( vertexC - vertexA, vertexB - vertexA));
+    calculateTriangleMinMax();
+    index = triangleIndex++;
+}
+
+void Triangle::update(PhysicsObject* obj) {
+    
+}
+
+void Triangle::calculateTriangleMinMax() {
+    glm::vec3 minPoint = vertices[0];
+    glm::vec3 maxPoint = vertices[0];
+
+    for (int i = 1; i < 3; ++i) {
+        // Update min point
+        minPoint.x = std::min(minPoint.x, vertices[i].x);
+        minPoint.y = std::min(minPoint.y, vertices[i].y);
+        minPoint.z = std::min(minPoint.z, vertices[i].z);
+        // Update max point
+        maxPoint.x = std::max(maxPoint.x, vertices[i].x);
+        maxPoint.y = std::max(maxPoint.y, vertices[i].y);
+        maxPoint.z = std::max(maxPoint.z, vertices[i].z);
+    }
+        // Set triangle min/max
+        this->min = minPoint;
+        this->max = maxPoint;
+}
+
 // Möller–Trumbore algorithm
 CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     const float EPSILON = 0.0000001f;
@@ -59,6 +92,7 @@ CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     bool outsideU = (u < 0.0f || u > 1.0f);
     if (outsideU) {
         std::cout << "Intersection failed: u out of bounds (u = " << u << ")" << std::endl;
+        return result;
     }
 
     q = glm::cross(s, edge1);
@@ -67,6 +101,7 @@ CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     bool outsideV = (v < 0.0f - EDGE_EPSILON || u + v > 1.0f + EDGE_EPSILON);
     if (outsideV) {
         std::cout << "Intersection failed: v out of bounds (v = " << v << ", u + v = " << u + v << ")" << std::endl;
+        return result;
     }
 
     t = f * glm::dot(edge2, q);
@@ -205,11 +240,6 @@ CollisionResult* Triangle::collideWithSphere(const glm::vec3& sphereCenter, floa
     // std::cout << "vertex 1:" <<  glm::to_string(vertices[0]) << std::endl;
     // std::cout << "vertex 2:" <<  glm::to_string(vertices[1]) << std::endl;
     // std::cout << "vertex 3:" <<  glm::to_string(vertices[2]) << std::endl;
-
-    // Calculate the face normal
-    glm::vec3 edge1 = vertices[1] - vertices[0];
-    glm::vec3 edge2 = vertices[2] - vertices[0];
-    glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
 
     // std::cout << "edge1: " << glm::to_string(edge1) << std::endl;
     // std::cout << "edge2: " << glm::to_string(edge2) << std::endl;

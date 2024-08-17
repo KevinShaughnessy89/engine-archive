@@ -9,11 +9,15 @@ class Triangle : public Shape {
         int index;
         glm::vec3 vertices[3];
         glm::vec3 normal;
-        float min[2];
-        float max[2];
+        glm::vec3 min;
+        glm::vec3 max;
         Triangle* adjacentTriangles[3];
+        static int triangleIndex;
 
-        void update(PhysicsObject& obj) override {};
+        Triangle() = default;
+        Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC);
+        void update(PhysicsObject* obj) override;
+        void calculateTriangleMinMax();
         CollisionResult* collideWith(const Shape& other) const override {}
         CollisionResult* collideWithPlane(const Plane& sphere) const override {}
         CollisionResult* collideWithAABB(const OBB& obb) const override {}

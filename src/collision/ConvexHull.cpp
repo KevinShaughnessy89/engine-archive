@@ -3,14 +3,12 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Triangle.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include <deque>
-
-size_t Face::nextID = 0;
-size_t HullVertex::nextID = 0;
 
 ConvexHull::ConvexHull(PhysicsObject& obj) {
     generateQuickHull(obj);
@@ -34,16 +32,15 @@ void ConvexHull::generateQuickHull(PhysicsObject& obj) {
     const auto& hullIndices = hull.getIndexBuffer();
 
     for (size_t i = 0; i < hullVertices.size(); i++) {
-        auto vertex = std::make_shared<HullVertex>(glm::vec3(hullVertices[i].x, hullVertices[i].y, hullVertices[i].z), nullptr);
+        glm::vec3 vertex = glm::vec3(hullVertices[i].x, hullVertices[i].y, hullVertices[i].z);
         this->vertices.push_back(vertex);
     }
 
-      for (const auto& index : hullIndices) {
+    for (const auto& index : hullIndices) {
         this->indices.push_back(index);
     }
-    std::cout << "Created :" << this->indices.size() / 3 << " faces." << std::endl;
-    std::cout << "vertices.size() :" << this->vertices.size() << std::endl;
-    
+
+    postProcessing();
     buildMeshComponents();
 
 }
@@ -51,185 +48,118 @@ void ConvexHull::generateQuickHull(PhysicsObject& obj) {
 bool ConvexHull::buildMeshComponents() {
     assert(indices.size() % 3 == 0);
 
-    // Pre-allocate edges
-    m_edges.reserve(indices.size());
-
     for (int i = 0; i < indices.size(); i += 3) {
         
-        auto face = std::make_shared<Face>(
-            vertices[indices[i]]->position,
-            vertices[indices[i+1]]->position,
-            vertices[indices[i+2]]->position
+        Triangle* face = new Triangle(
+            vertices[indices[i]],
+            vertices[indices[i+1]],
+            vertices[indices[i+2]]
         );
+        initialFaces.push_back(face);
+    }
 
-        std::array<std::shared_ptr<Edge>, 3> faceEdges;
+    currentFaces = initialFaces;
 
-        for (int j = 0; j < 3; ++j) {
-            int startIdx = indices[i + j];
-            int endIdx = indices[i + (j + 1) % 3];
+    // for (const auto& triangle : initialFaces) {
+    //     std::cout << "triangle " << triangle->index << std::endl;
+    //     std::cout << "min:" <<  glm::to_string(triangle->min) << std::endl;
+    //     std::cout << "max:" <<  glm::to_string(triangle->max) << std::endl;
+    // }
 
-            // Find existing edge or create a new one
-            auto edgeIt = std::find_if(m_edges.begin(), m_edges.end(),
-                [this, startIdx, endIdx](const std::shared_ptr<Edge>& e) {
-                    return (e->start->position == vertices[startIdx]->position && e->end->position == vertices[endIdx]->position) ||
-                           (e->start->position == vertices[endIdx]->position && e->end->position == vertices[startIdx]->position);
-                });
-
-            if (edgeIt == m_edges.end()) {
-                // Create new edge
-                auto newEdge = std::make_shared<Edge>(vertices[startIdx], vertices[endIdx]);
-                m_edges.push_back(newEdge);
-                faceEdges[j] = newEdge;
-
-                vertices[startIdx]->edge = newEdge;
-                vertices[endIdx]->edge = newEdge;
-            } else {
-                faceEdges[j] = *edgeIt;
-            }
-        }
-
-        face->edge = faceEdges[0];
-        assert(face != nullptr);
-        m_faces.push_back(face);
-
-        // Set up face and winged edge pointers
-        for (int j = 0; j < 3; ++j) {
-            std::shared_ptr<Edge> current = faceEdges[j];
-            std::shared_ptr<Edge> next = faceEdges[(j + 1) % 3];
-            std::shared_ptr<Edge> prev = faceEdges[(j + 2) % 3];
-
-            bool isEdgeForward = (current->end == next->start || current->end == next->end);
-            if (isEdgeForward) {
-                if (!current->left) {
-                    current->left = face;
-                    current->leftCW = prev;
-                    current->leftCCW = next;
-                } else {
-                    current->right = face;
-                    current->rightCW = next;
-                    current->rightCCW = prev;
-                }
-            } else {
-                if (!current->right) {
-                    current->right = face;
-                    current->rightCW = prev;
-                    current->rightCCW = next;
-                } else {
-                    current->left = face;
-                    current->leftCW = next;
-                    current->leftCCW = prev;
-                }
-            }
-        }
-    }   
-      
     return true;
 }
 
 void ConvexHull::postProcessing() {
+    float threshold = 0.1f;
 
+    weldVerticesAndUpdateIndices(vertices, indices, threshold);
 }
 
-void ConvexHull::mergeCoplanarFaces() {
+void ConvexHull::weldVerticesAndUpdateIndices(std::vector<glm::vec3>& vertices, std::vector<size_t>& indices, float threshold) {
+    
+    for (size_t i = 0; i < vertices.size(); ++i) {
+        for (size_t j = i + 1; j < vertices.size(); ) {
+            if (glm::distance(vertices[i], vertices[j]) <= threshold) {
+                // Weld vertex j to vertex i
+                
+                // Update all indices that referred to j
+                for (size_t& index : indices) {
+                    if (index == j) {
+                        index = i;
+                    } else if (index > j) {
+                        // Decrement indices that come after j, as we're about to remove j
+                        --index;
+                    }
+                }
+                
+                // Remove vertex j
+                vertices.erase(vertices.begin() + j);
+                
+                // Don't increment j, as we've removed an element and the next one has shifted into its place
+            } else {
+                ++j;
+            }
+        }
+    }
+    
+    // Remove degenerate triangles
+    for (size_t i = 0; i < indices.size(); i += 3) {
+        if (indices[i] == indices[i+1] || indices[i+1] == indices[i+2] || indices[i+2] == indices[i]) {
+            indices.erase(indices.begin() + i, indices.begin() + i + 3);
+            i -= 3;  // Adjust for the removed triangle
+        }
+    }
 }
-
 
 std::vector<int> ConvexHull::getFurthestVertices(const glm::vec3& positon) const {}
 
-
-glm::vec3 ConvexHull::calculateNormal(const glm::vec3 a, const glm::vec3 b, const glm::vec3 c) const {
-    glm::vec3 edge1 = b - a;
-    glm::vec3 edge2 = c - a;
-    glm::vec3 normal = glm::cross(edge1, edge2);
-    normal = glm::normalize(normal);
-
-    glm::vec3 centerToFace = (a + b + c) / 3.0f - currentCenter;
-    if (glm::dot(normal, centerToFace) < 0) {
-        normal = -normal;
-    }
-
-    return normal;
-}
-
-using FaceInfo = std::pair<std::shared_ptr<Face>, glm::vec3>;
 CollisionResult* ConvexHull::intersectRay(const Ray& ray) const {
+
     CollisionResult* result = new CollisionResult();
-    result->collided = false;
-    std::vector<FaceInfo> candidates;
     // std::cout << "testing ray against convex hull" << std::endl;
-    for (const auto& face : m_faces) {
-        // std::cout << "testing face with vertex: " << glm::to_string(face->vertices[0]) << std::endl;
-        glm::vec3 normal = face->plane->normal;
-        float d = -glm::dot(normal, face->vertices[0]);
-        float denom = glm::dot(normal, ray.direction);
-        if (std::abs(denom) > 1e-6f) { // Not parallel
-            float t = -(glm::dot(normal, ray.origin) + d) / denom;
-            if (t >= Config::EPSILON) { // In front of ray origin
-                // std::cout << "found candidate face" << std::endl;
-                glm::vec3 intersectionPoint = ray.origin + t * ray.direction;
-                candidates.push_back(std::make_pair(face, intersectionPoint));
+    for (const auto& face : currentFaces) {
+        result = ray.intersectAABB(face->min, face->max);
+        if (result->collided) {
+            std::cout << "found a broad phase collision with ray and triangle" << std::endl;
+            result = face->intersectRay(ray);
+            if (result->collided) {
+                std::cout << "found ray intersection" << std::endl;
+                return result;
+            } else {
+                std::cout << "failed narrow phase" << std::endl;
             }
+        } else {
+            std::cout << "failed broad phase" << std::endl;
         }
     }
-        float nearestDistance = std::numeric_limits<float>::max();
-        // Now check if point is inside face boundaries
-        for (const auto& candidate : candidates) {
-            std::shared_ptr<Face> face = candidate.first;
-            glm::vec3 intersectionPoint = candidate.second;
-            float distanceSq = glm::length2(intersectionPoint - ray.origin);
-            if (isPointInsideFace(intersectionPoint, face)) {
-                if (distanceSq < nearestDistance) {
-                    nearestDistance = distanceSq;
-                    result->collided = true;
-                    result->intersectionPoint = intersectionPoint;
-                    result->normal = face->plane->normal;
-                    break;
-                }
-            } else {
-                // std::cout << "not inside this face" << std::endl;
-            }
-        }
 
     return result;  
 }
 
 glm::vec3 ConvexHull::calculateIntersectionNormal(const glm::vec3& point) const {
-    for (const auto& face : m_faces) {
-        if (isPointInsideFace(point, face)) {
-            return face->plane->normal;
+    for (const auto& face : currentFaces) {
+        if (face->isPointInTriangle(point)) {
+            return face->normal;
         }
     }
 }
 
-bool ConvexHull::isPointInsideFace(const glm::vec3& P, const std::shared_ptr<Face> face) const {
-    static int i = 0;
-    i++;
-    // barycentric coordinates
-    glm::vec3 A = face->vertices[0];
-    glm::vec3 B = face->vertices[1];
-    glm::vec3 C = face->vertices[2];
-
-    glm::vec3 BminusA = B - A;
-    glm::vec3 CminusA = C - A;
-    glm::vec3 PminusA = P - A;
-
-    float d00 = glm::dot(BminusA, BminusA);
-    float d01 = glm::dot(CminusA, BminusA);
-    float d11 = glm::dot(CminusA, CminusA);
-    float d20 = glm::dot(PminusA, BminusA);
-    float d21 = glm::dot(PminusA, CminusA);
+void ConvexHull::update(PhysicsObject* obj) {
     
-    float denom = d00 * d11 - d01 * d01;
-    assert(denom != 0);
+    currentFaces.clear();
+    currentFaces.reserve(initialFaces.size());
 
-    float v = (d11 * d20 - d01 * d21) / denom;
-    float w = (d00 * d21 - d01 * d20) / denom;
-    float u = 1.0f - v - w;
+    for (int j = 0; j < initialFaces.size(); j++) {
+        Triangle* newFace = new Triangle();
+        currentFaces.push_back(newFace);
+        
+        for (int i = 0; i < 3; i++) {
+            currentFaces[j]->vertices[i] = glm::vec3( obj->translationMatrix * glm::vec4(initialFaces[j]->vertices[i], 1.0f));
+        }
 
-    return u > 0.0f && v > 0.0f && w > 0.0f;
+        currentFaces[j]->calculateTriangleMinMax();
+    }
 }
-
-void ConvexHull::update(PhysicsObject& obj) {}
 
 CollisionResult* ConvexHull::collideWith(const Shape& other) const {
     // return other.collidWithConvexHull(*this);
@@ -246,10 +176,10 @@ CollisionResult* ConvexHull::collideWithPlane(const Plane& plane) const {
     const glm::vec3* closestPoint = nullptr;
 
     for (const auto& vertex : vertices) {
-        float distance = glm::dot(plane.normal, vertex->position) - plane.offset;
+        float distance = glm::dot(plane.normal, vertex) - plane.offset;
         if (std::abs(distance) < Config::EPSILON) {
             result->collided = true;
-            result->intersectionPoint = vertex->position;
+            result->intersectionPoint = vertex;
             result->normal = plane.normal;
             return result;
         }
@@ -261,7 +191,7 @@ CollisionResult* ConvexHull::collideWithPlane(const Plane& plane) const {
         // Keep track of the closest point to the plane
         if (std::abs(distance) < std::abs(closestDistance)) {
             closestDistance = distance;
-            closestPoint = &vertex->position;
+            closestPoint = &vertex;
         }
         if (hasPositive && hasNegative) {
             // Hull intersects the plane
@@ -278,10 +208,10 @@ CollisionResult* ConvexHull::collideWithAABB(const OBB& obb) const {
     CollisionResult* result = new CollisionResult();
 
     for (const auto& vertex : vertices) {
-        if (obb.containsPoint(vertex->position)) {
+        if (obb.containsPoint(vertex)) {
             result->collided = true;
-            result->intersectionPoint = vertex->position;
-            result->normal = obb.calculateIntersectionNormal(vertex->position);
+            result->intersectionPoint = vertex;
+            result->normal = obb.calculateIntersectionNormal(vertex);
             return result;
         }
     }
@@ -294,9 +224,9 @@ void ConvexHull::populateContactManifold(const Shape& other, ContactManifold& ma
 }
 
 void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
-    for (const auto& face : m_faces) {
+    for (const auto& face : currentFaces) {
         // might need to negate the dot product here
-        if (std::abs(glm::dot(result->normal, face->plane->normal)) > 0.707f) { // exclude faces that are more than 45 degrees away from parallel with contact normal
+        if (std::abs(glm::dot(result->normal, face->normal)) > 0.707f) { // exclude currentFaces that are more than 45 degrees away from parallel with contact normal
             glm::vec3 vertices[3] = {face->vertices[0], face->vertices[1], face->vertices[2]};
             for (int i = 0; i < 3; i++) {
                 float distance = glm::dot(plane.normal, vertices[i]) - plane.offset;
@@ -313,10 +243,10 @@ void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactMan
 
 void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     // 1. Check vertex-face contacts
-    for (const auto& face : m_faces) {
+    for (const auto& face : currentFaces) {
         glm::vec3 vertices[3] = {face->vertices[0], face->vertices[1], face->vertices[2]};
         for (int i = 0; i < 3; i++) {
-            if (std::abs(glm::dot(result->normal, face->plane->normal)) > 0.707f) {
+            if (std::abs(glm::dot(result->normal, face->normal)) > 0.707f) {
                 const auto& vertex = vertices[i];
                 if (obb.containsPoint(vertex)) {
                     contactResolver.addContactPoint(manifold, vertex, obb.calculateIntersectionNormal(vertex), 
@@ -338,10 +268,10 @@ void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold
     //     }
     // }
     // 3. Check face-face contacts
-    for (const auto& face : m_faces) {
+    for (const auto& face : currentFaces) {
         glm::vec3 point;
         if (faceAABBIntersection(face, obb, point)) {
-            contactResolver.addContactPoint(manifold, point, face->plane->normal, getFacePenetrationDepth(point, face), this, &obb);
+            contactResolver.addContactPoint(manifold, point, face->normal, getFacePenetrationDepth(point, face), this, &obb);
         }
     }
 }
@@ -385,6 +315,8 @@ void ConvexHull::calculateCenter(PhysicsObject& obj) {
         (max[2] + min[2]) / 2.0f
     );
     currentCenter = initialCenter;
+    this->max = glm::vec3(max[0], max[1], max[2]);
+    this->min = glm::vec3(min[0], min[1], min[2]);
 }
 
 bool ConvexHull::edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, const glm::vec3& p3, const glm::vec3& p4, glm::vec3& intersectionPoint) const {
@@ -414,14 +346,14 @@ bool ConvexHull::edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, 
     return false;
 }
 
-bool ConvexHull::faceAABBIntersection(const std::shared_ptr<Face> face, const OBB& obb, glm::vec3& intersectionPoint) const {
+bool ConvexHull::faceAABBIntersection(Triangle* face, const OBB& obb, glm::vec3& intersectionPoint) const {
     // Get face vertices
     glm::vec3 v0 = face->vertices[0];
     glm::vec3 v1 = face->vertices[1];
     glm::vec3 v2 = face->vertices[2];
 
     // Face plane equation: dot(n, X) + d = 0
-    glm::vec3 n = face->plane->normal;
+    glm::vec3 n = face->normal;
     float d = -glm::dot(n, v0);
 
     // Project OBB onto face normal - radius of obb projection on plane
@@ -480,10 +412,10 @@ glm::vec3 ConvexHull::closestPointOnLineSegment(const glm::vec3& point, const gl
     return lineStart + t * line;
 }
 
-float ConvexHull::getFacePenetrationDepth(const glm::vec3& point, const std::shared_ptr<Face> face) const {
-    // dot(n,X) + d = 0 -> for face dot(face->plane->normal, face->vertices[0]) + d = 0
-    float d = glm::dot(face->plane->normal, face->vertices[0]);
-    float separation = glm::dot(face->plane->normal, point) - d;
+float ConvexHull::getFacePenetrationDepth(const glm::vec3& point, Triangle* face) const {
+    // dot(n,X) + d = 0 -> for face dot(face->normal, face->vertices[0]) + d = 0
+    float d = glm::dot(face->normal, face->vertices[0]);
+    float separation = glm::dot(face->normal, point) - d;
     return std::abs(std::min(0.0f, separation));
 }
 
@@ -505,18 +437,18 @@ void ConvexHull::render(const ShaderProgram* shader, AssetType assetType) {
     // glGenVertexArrays(1, &VAONormals);
     // glGenBuffers(1, &VBONormals);
 
-    std::vector<glm::vec3> currentFaces;
+    std::vector<glm::vec3> renderFaces;
 
-    for (const auto& face : m_faces) {
-        currentFaces.push_back(face->vertices[0]);
-        currentFaces.push_back(face->vertices[1]);
-        currentFaces.push_back(face->vertices[2]);
+    for (const auto& face : initialFaces) {
+        renderFaces.push_back(face->vertices[0]);
+        renderFaces.push_back(face->vertices[1]);
+        renderFaces.push_back(face->vertices[2]);
     }
 
     glBindVertexArray(VAOFaces);
     glBindBuffer(GL_ARRAY_BUFFER, VBOFaces);
     
-    glBufferData(GL_ARRAY_BUFFER, currentFaces.size()*sizeof(glm::vec3), currentFaces.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, renderFaces.size()*sizeof(glm::vec3), renderFaces.data(), GL_STATIC_DRAW);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);    
     
@@ -524,12 +456,12 @@ void ConvexHull::render(const ShaderProgram* shader, AssetType assetType) {
     // //     for (const auto& face : m_openFaces) {
     // //     glm::vec3 startLine = (face->vertices[0]] + face->vertices[1]] + face->vertices[2]]) * 0.333f;
     // //     currentNormals.push_back(startLine);
-    // //     currentNormals.push_back(face->plane->normal * 5.0f);
+    // //     currentNormals.push_back(face->normal * 5.0f);
     // // }
-    // for (const auto& face : m_faces) {
+    // for (const auto& face : currentFaces) {
     //     glm::vec3 startLine = (face->vertices[0] + face->vertices[1] + face->vertices[2]) * 0.333f;
     //     currentNormals.push_back(startLine);
-    //     currentNormals.push_back(face->plane->normal * 5.0f);
+    //     currentNormals.push_back(face->normal * 5.0f);
     // }
 
     // glBindVertexArray(VAONormals);
@@ -541,7 +473,7 @@ void ConvexHull::render(const ShaderProgram* shader, AssetType assetType) {
 
     glBindVertexArray(VAOFaces);
     glBindBuffer(GL_ARRAY_BUFFER, VBOFaces);
-    glDrawArrays(GL_TRIANGLES, 0, currentFaces.size());
+    glDrawArrays(GL_TRIANGLES, 0, renderFaces.size());
 
     // glBindVertexArray(VAONormals);
     // glBindBuffer(GL_ARRAY_BUFFER, VBONormals);
@@ -552,7 +484,7 @@ void ConvexHull::render(const ShaderProgram* shader, AssetType assetType) {
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    //     std::cout << "Rendering " << initialFaceRender.size() << " faces:" << std::endl;
+    //     std::cout << "Rendering " << initialFaceRender.size() << " currentFaces:" << std::endl;
     // for (size_t i = 0; i < initialFaceRender.size(); ++i) {
     //     const std::shared_ptr<Face> face = initialFaceRender[i];
     //     std::cout << "Face " << i << ": "
@@ -562,13 +494,9 @@ void ConvexHull::render(const ShaderProgram* shader, AssetType assetType) {
     //               << std::endl;
         
     //     std::cout << "   Normal: "
-    //               << "(" << face->plane->normal.x << ", " << face->plane->normal.y << ", " << face->plane->normal.z << ")"
+    //               << "(" << face->normal.x << ", " << face->normal.y << ", " << face->normal.z << ")"
     //               << std::endl;
     // }
     // std::cout << std::endl;  // Add an extra line for readability between frames
 
-}
-
-void Face::createFacePlane(glm::vec3 a, glm::vec3 b, glm::vec3 c) {
-    plane = std::make_shared<Plane>(a, b, c);
 }

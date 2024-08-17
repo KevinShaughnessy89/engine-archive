@@ -16,7 +16,7 @@ class Plane : public Shape {
         
         Plane();
         Plane(glm::vec3 pointA, glm::vec3 pointB, glm::vec3 pointC);
-        void update(PhysicsObject& ob) override {} // planes don't move right now.
+        void update(PhysicsObject* obj) override {} // planes don't move right now.
         CollisionResult* collideWith(const Shape& other) const override;
         CollisionResult* collideWithPlane(const Plane& other) const override;
         CollisionResult* collideWithAABB(const OBB& obb) const override;

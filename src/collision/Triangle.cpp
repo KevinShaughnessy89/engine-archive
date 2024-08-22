@@ -1,15 +1,31 @@
 #include "Triangle.h"
 #include "ContactResolver.h"
 #include "Ray.h"
+#include "ConvexHull.h"
 
 int Triangle::triangleIndex = 0;
 
-Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC) :
-    vertices {vertexA, vertexB, vertexC}, adjacentTriangles {nullptr, nullptr, nullptr} {
+Triangle::Triangle(
+    const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC,
+    int indexA, int indexB, int indexC) :
+        vertices {vertexA, vertexB, vertexC}, adjacentTriangles {nullptr, nullptr, nullptr},
+        vertexIndices {indexA, indexB, indexC} {
 
-    this->normal = glm::normalize(glm::cross( vertexC - vertexA, vertexB - vertexA));
+    calculateNormal();
     calculateTriangleMinMax();
     index = triangleIndex++;
+}
+
+Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC) :
+    vertices {vertexA, vertexB, vertexC} {
+    
+    calculateNormal();
+    calculateTriangleMinMax();
+    index = triangleIndex++;
+    }
+
+void Triangle::calculateNormal() {
+    this->normal = glm::normalize(glm::cross( vertices[1] - vertices[0], vertices[2] - vertices[0]));
 }
 
 void Triangle::update(PhysicsObject* obj) {
@@ -36,7 +52,7 @@ void Triangle::calculateTriangleMinMax() {
 }
 
 // Möller–Trumbore algorithm
-CollisionResult* Triangle::intersectRay(const Ray& ray) const {
+CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     const float EPSILON = 0.0000001f;
     const float EDGE_EPSILON = 0.01f;
     glm::vec3 edge1, edge2, h, s, q;
@@ -46,7 +62,7 @@ CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     // Check for ray-edge alignment
     for (int i = 0; i < 3; ++i) {
         glm::vec3 edge = vertices[(i+1)%3] - vertices[i];
-        glm::vec3 cross_product = glm::cross(ray.direction, edge);
+        glm::vec3 cross_product = glm::cross(ray->direction, edge);
         if (glm::length(cross_product) < EPSILON) {
             std::cout << "Ray aligned with edge " << i << std::endl;
             // Handle edge alignment case
@@ -62,7 +78,7 @@ CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     edge1 = vertices[1] - vertices[0];
     edge2 = vertices[2] - vertices[0];
 
-    h = glm::cross(ray.direction, edge2);
+    h = glm::cross(ray->direction, edge2);
     a = glm::dot(edge1, h);
 
     if (std::abs(a) < EPSILON) {
@@ -86,7 +102,7 @@ CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     }
 
     f = 1.0f / a;
-    s = ray.origin - vertices[0];
+    s = ray->origin - vertices[0];
     u = f * glm::dot(s, h);
 
     bool outsideU = (u < 0.0f || u > 1.0f);
@@ -96,7 +112,7 @@ CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     }
 
     q = glm::cross(s, edge1);
-    v = f * glm::dot(ray.direction, q);
+    v = f * glm::dot(ray->direction, q);
 
     bool outsideV = (v < 0.0f - EDGE_EPSILON || u + v > 1.0f + EDGE_EPSILON);
     if (outsideV) {
@@ -108,7 +124,7 @@ CollisionResult* Triangle::intersectRay(const Ray& ray) const {
 
     if (t > EPSILON) {
         result->collided = true;
-        result->intersectionPoint = ray.origin + ray.direction * t;
+        result->intersectionPoint = ray->origin + ray->direction * t;
         return result;
     } else {
             std::cout << "Intersection failed: t too small (t = " << t << ")" << std::endl;
@@ -135,14 +151,14 @@ CollisionResult* Triangle::intersectRay(const Ray& ray) const {
     return result;
 }
 
-CollisionResult* Triangle::intersectRayStraightDown(const Ray& ray) const {
+CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
     const float EPSILON = 0.0000001f;
     const float EDGE_EPSILON = 0.01f;
     CollisionResult* result = new CollisionResult();
 
     // Check if ray origin is very close to any vertex
     for (int i = 0; i < 3; ++i) {
-        if (glm::length(ray.origin - vertices[i]) < EPSILON) {
+        if (glm::length(ray->origin - vertices[i]) < EPSILON) {
             // std::cout << "Ray origin very close to vertex " << i << std::endl;
             result->collided = true;
             result->intersectionPoint = vertices[i];
@@ -153,12 +169,12 @@ CollisionResult* Triangle::intersectRayStraightDown(const Ray& ray) const {
     return intersectRay(ray);
 }
 
-bool Triangle::checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, float epsilon) const {
+bool Triangle::checkVertexIntersection(const Ray* ray, const glm::vec3& vertex, float epsilon) const {
     // Calculate the vector from ray origin to vertex
-    glm::vec3 v = vertex - ray.origin;
+    glm::vec3 v = vertex - ray->origin;
     
     // Project this vector onto the ray direction
-    float t = glm::dot(v, ray.direction);
+    float t = glm::dot(v, ray->direction);
     
     // If t is negative, the vertex is behind the ray origin
     if (t < 0) {
@@ -166,7 +182,7 @@ bool Triangle::checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, 
         return false;
     }
     // Calculate the closest point on the ray to the vertex
-    glm::vec3 closestPoint = ray.origin + t * ray.direction;
+    glm::vec3 closestPoint = ray->origin + t * ray->direction;
     
     // Check if this point is close enough to the vertex
     bool distanceCheck = glm::distance(closestPoint, vertex) < epsilon;
@@ -177,15 +193,15 @@ bool Triangle::checkVertexIntersection(const Ray& ray, const glm::vec3& vertex, 
     }
 }
 
-bool Triangle::checkEdgeIntersection(const Ray& ray, const glm::vec3& v1, const glm::vec3& v2, float epsilon) const {
+bool Triangle::checkEdgeIntersection(const Ray* ray, const glm::vec3& v1, const glm::vec3& v2, float epsilon) const {
     // Calculate edge vector
     glm::vec3 edge = v2 - v1;
     
     // Calculate vector from ray origin to first vertex
-    glm::vec3 w0 = ray.origin - v1;
+    glm::vec3 w0 = ray->origin - v1;
     
     // Calculate cross products
-    glm::vec3 a = glm::cross(ray.direction, edge);
+    glm::vec3 a = glm::cross(ray->direction, edge);
     glm::vec3 b = glm::cross(w0, edge);
     
     // Calculate parameters
@@ -209,14 +225,14 @@ bool Triangle::checkEdgeIntersection(const Ray& ray, const glm::vec3& v1, const 
     }
 }
 
-float Triangle::getDistanceAlongNormal(const Ray& ray) const {
+float Triangle::getDistanceAlongNormal(const Ray* ray) const {
 
     glm::vec3 edge1 = vertices[1] - vertices[0];
     glm::vec3 edge2 = vertices[2] - vertices[0];
 
     glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
 
-    float normalDotProduct = glm::dot(normal, ray.direction);
+    float normalDotProduct = glm::dot(normal, ray->direction);
     
     // ensure distance is always measured from the ray origin along the ray direction
     if (normalDotProduct > 0) {
@@ -225,9 +241,13 @@ float Triangle::getDistanceAlongNormal(const Ray& ray) const {
 
     float d = -glm::dot(normal, vertices[0]);
     
-    float relativeDistance = glm::dot(ray.origin, normal) + d;
+    float relativeDistance = glm::dot(ray->origin, normal) + d;
     
     return relativeDistance;
+}
+
+CollisionResult* Triangle::collideWith(const Shape* other) const {
+    return other->collideWithTriangle(this);
 }
 
 CollisionResult* Triangle::collideWithSphere(const glm::vec3& sphereCenter, float sphereRadius) const {
@@ -423,4 +443,16 @@ glm::vec3 Triangle::barycentricToWorld(const glm::vec3& barycentric) const{
     return this->vertices[0] * barycentric.x +
             this->vertices[1] * barycentric.y +
             this->vertices[2] * barycentric.z;
+}
+
+void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+
+    // glm::vec3 position;
+    // glm::vec3 normal;
+    // float penetrationDepth;
+    // float frictionCoefficient;
+    // FeatureID idBodyA;
+    // FeatureID idBodyB;
+
+
 }

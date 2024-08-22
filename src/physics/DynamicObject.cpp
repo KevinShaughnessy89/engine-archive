@@ -1,5 +1,6 @@
 #include "DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "PhysicsPropertiesCalculator.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ConvexHull.h"
 
@@ -18,15 +19,15 @@ void DynamicObject::initFieldsDefault() {
     this->worldTorqueAcc = glm::vec3(0.0f);
     this->linearDamping = 0.6f;
     this->angularDamping = 0.6f;
-    this->assetType = Type::DynamicObject; 
+    this->assetType = ObjectType::DynamicObject; 
 }
 
 DynamicObject::DynamicObject() : PhysicsObject() {
     initFieldsDefault();
 }
 
-DynamicObject::DynamicObject(std::string UID, std::string filePath, glm::vec3 position, Shape::Type boundingVolume) 
-        : PhysicsObject(UID, position, filePath, boundingVolume) {
+DynamicObject::DynamicObject(std::string UID, std::string filePath, glm::vec3 position, VolumeType narrowBoundingVolume) 
+        : PhysicsObject(UID, position, filePath, narrowBoundingVolume) {
     initFieldsDefault();
     setPropertiesCalcBV();
     PhysicsProperties properties = getBaseProperties();
@@ -68,7 +69,7 @@ void DynamicObject::addForce(const glm::vec3& force) {
 
 // if rotation gets wonky I just changed the COM to centroid from position
 void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) {
-        glm::vec3 contactNormal = this->boundingVolume->calculateIntersectionNormal(worldPoint);
+        glm::vec3 contactNormal = this->narrowBoundingVolume->calculateIntersectionNormal(worldPoint);
         float normalForceMagnitude = glm::dot(glm::normalize(worldForce), contactNormal) * glm::length(worldForce);
         glm::vec3 normalForce = normalForceMagnitude * contactNormal;
         glm::vec3 tangentialForce = worldForce - normalForce;
@@ -142,7 +143,6 @@ void DynamicObject::integrate(float duration) {
         rotate(deltaAngularPosition);
         updateIitw();
         updateModelMatrix();
-        this->boundingVolume->update(this);
         forceAcc = glm::vec3(0.0f);
         worldTorqueAcc = glm::vec3(0.0f);
         localTorqueAcc = glm::vec3(0.0f);
@@ -164,17 +164,17 @@ glm::mat3 DynamicObject::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
 
 void DynamicObject::setPropertiesCalcBV() {
     std::cerr << "setPropertiesCalcBV start" << std::endl;
-    std::cerr << "volumeType: " << static_cast<int>(this->volumeType) << std::endl;
-    std::cerr << "boundingVolume address: " << this->boundingVolume << std::endl;
-    if (this->volumeType != Shape::Type::OBB && this->volumeType != Shape::Type::ConvexHull) {
-        std::cerr << "Error: Invalid volumeType" << std::endl;
+    std::cerr << "narrowVolumeType: " << static_cast<int>(this->narrowVolumeType) << std::endl;
+    std::cerr << "narrowBoundingVolume address: " << this->narrowBoundingVolume << std::endl;
+    if (this->narrowVolumeType != VolumeType::OBB && this->narrowVolumeType != VolumeType::ConvexHull) {
+        std::cerr << "Error: Invalid narrowVolumeType" << std::endl;
     }
-    switch (this->volumeType) {
-        case Shape::Type::OBB:
-            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<OBB>(static_cast<OBB*>(boundingVolume));
+    switch (this->narrowVolumeType) {
+        case VolumeType::OBB:
+            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<OBB>(static_cast<OBB*>(narrowBoundingVolume));
             break;
-        case Shape::Type::ConvexHull:
-            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<ConvexHull>(static_cast<ConvexHull*>(boundingVolume));
+        case VolumeType::ConvexHull:
+            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<ConvexHull>(static_cast<ConvexHull*>(narrowBoundingVolume));
             break;
     }
     std::cerr << "physicsPropertiesCalculator address: " << physicsPropertiesCalculator << std::endl;

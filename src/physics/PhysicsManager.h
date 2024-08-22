@@ -4,11 +4,15 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 #include "ObjectForceRegistry.h"
 #include "GravityForceGenerator.h"
-#include "ProjectileForceGenerator.hpp"
+
+class ProjectileForceGenerator;
+class ObjectForceRegistry;
 class PhysicsObject;
 class ShaderProgram;
 class Camera;
 class StaticObject;
+class Shape;
+class DynamicObject;
 
 class PhysicsManager{ 
 

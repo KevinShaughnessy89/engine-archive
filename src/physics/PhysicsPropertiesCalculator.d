@@ -4,10 +4,10 @@
  /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
  /home/kevinshaughnessy89/engine/src/physics/DynamicObject.h \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h \
- /home/kevinshaughnessy89/engine/src/collision/Shape.h \
- /home/kevinshaughnessy89/engine/src/collision/CollisionEnums.h \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h \
  /home/kevinshaughnessy89/engine/src/collision/ConvexHull.h \
+ /home/kevinshaughnessy89/engine/src/collision/Shape.h \
+ /home/kevinshaughnessy89/engine/src/collision/CollisionEnums.h \
  /home/kevinshaughnessy89/engine/src/collision/QuickHull/QuickHull.hpp \
  /home/kevinshaughnessy89/engine/src/collision/QuickHull/Structs/Vector3.hpp \
  /home/kevinshaughnessy89/engine/src/collision/QuickHull/Structs/Plane.hpp \
@@ -31,10 +31,10 @@
 /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
 /home/kevinshaughnessy89/engine/src/physics/DynamicObject.h:
 /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h:
-/home/kevinshaughnessy89/engine/src/collision/Shape.h:
-/home/kevinshaughnessy89/engine/src/collision/CollisionEnums.h:
 /home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h:
 /home/kevinshaughnessy89/engine/src/collision/ConvexHull.h:
+/home/kevinshaughnessy89/engine/src/collision/Shape.h:
+/home/kevinshaughnessy89/engine/src/collision/CollisionEnums.h:
 /home/kevinshaughnessy89/engine/src/collision/QuickHull/QuickHull.hpp:
 /home/kevinshaughnessy89/engine/src/collision/QuickHull/Structs/Vector3.hpp:
 /home/kevinshaughnessy89/engine/src/collision/QuickHull/Structs/Plane.hpp:

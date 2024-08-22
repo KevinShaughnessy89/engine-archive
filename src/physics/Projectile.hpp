@@ -3,6 +3,7 @@
 
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 
 class Model;
 

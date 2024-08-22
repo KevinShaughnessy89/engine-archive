@@ -17,7 +17,6 @@
  /home/kevinshaughnessy89/engine/src/KeyHandling.h \
  /home/kevinshaughnessy89/engine/src/MouseObserver.h \
  /home/kevinshaughnessy89/engine/src/rendering/ResourceManager.h \
- /home/kevinshaughnessy89/engine/src/collision/Shape.h \
  /home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp \
  /home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h \
@@ -27,9 +26,6 @@
  /home/kevinshaughnessy89/engine/src/physics/ObjectForceRegistry.h \
  /home/kevinshaughnessy89/engine/src/physics/GravityForceGenerator.h \
  /home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h \
- /home/kevinshaughnessy89/engine/src/physics/DynamicObject.h \
- /home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h \
- /home/kevinshaughnessy89/engine/src/physics/ProjectileForceGenerator.hpp \
  /home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp \
  /home/kevinshaughnessy89/engine/src/collision/ContactResolver.h \
  /home/kevinshaughnessy89/engine/src/MouseHandling.h \
@@ -51,7 +47,6 @@
 /home/kevinshaughnessy89/engine/src/KeyHandling.h:
 /home/kevinshaughnessy89/engine/src/MouseObserver.h:
 /home/kevinshaughnessy89/engine/src/rendering/ResourceManager.h:
-/home/kevinshaughnessy89/engine/src/collision/Shape.h:
 /home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp:
 /home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp:
 /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h:
@@ -61,9 +56,6 @@
 /home/kevinshaughnessy89/engine/src/physics/ObjectForceRegistry.h:
 /home/kevinshaughnessy89/engine/src/physics/GravityForceGenerator.h:
 /home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h:
-/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h:
-/home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h:
-/home/kevinshaughnessy89/engine/src/physics/ProjectileForceGenerator.hpp:
 /home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp:
 /home/kevinshaughnessy89/engine/src/collision/ContactResolver.h:
 /home/kevinshaughnessy89/engine/src/MouseHandling.h:

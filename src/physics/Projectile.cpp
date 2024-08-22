@@ -8,7 +8,7 @@ int Projectile::bulletCount = 0;
 // these constructor can be rethought more deliberately
 Projectile::Projectile(std::string UID, std::string modelFilePath, glm::vec3 position, int staticFlag, float inverseMass, 
                         float force) 
-                        : PhysicsObject(UID, position, modelFilePath, Shape::Type::Projectile) {
+                        : PhysicsObject(UID, position, modelFilePath, VolumeType::OBB) {
     this->force = force;
     this->position = position;
     maxLifetime = 2.0f;

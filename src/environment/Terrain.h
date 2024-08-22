@@ -33,7 +33,7 @@ class Terrain {
                 float getHeightAt(float x, float z);
                 void generateTriangles(const std::vector<glm::vec3>& vertices);                
                 void debugPrintHeightmapSection(int startX, int startZ, int width, int height);
-                void debugRayIntersection(const Ray& ray, const Triangle& triangle, bool intersects, float distance);
+                void debugRayIntersection(const Ray* ray, const Triangle* triangle, bool intersects, float distance);
         };
 
         int HEIGHTMAP_RESOLUTION = 1024;
@@ -66,7 +66,7 @@ class Terrain {
         void laplacianSmooth(int iterations, float lambda);
         float getTerrainHeight(const glm::vec3& worldPosition, const Triangle* triangle);
         glm::vec3 getBarycentricCoordinates(const glm::vec3& cameraPosition, const Triangle* triangle) ;
-        float interpolateHeight(const Triangle& triangle, const glm::vec3& barycentric) const;
+        float interpolateHeight(const Triangle* triangle, const glm::vec3& barycentric) const;
         float lerp(float a, float b, float t);
         float perlin2D(float x, float z);
         float bicubicInterpolateHelper(float p[4][4], float x, float y) const;

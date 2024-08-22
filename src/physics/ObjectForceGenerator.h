@@ -2,7 +2,8 @@
 #define _OBJECTFORCEGENERATOR
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
+
+class DynamicObject;
 
 class ObjectForceGenerator {
     public:

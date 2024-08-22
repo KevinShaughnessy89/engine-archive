@@ -5,8 +5,16 @@
 
 namespace Config {
 // Use JSON to set up configuration data (implement soon)
-        extern const std::string VertexPath;
-        extern const std::string FragmentPath;
+        extern const std::string modelVertexPath;
+        extern const std::string modelFragmentPath;
+        extern const std::string lightVertexPath;
+        extern const std::string lightFragmentPath;
+        extern const std::string terrainVertexPath;
+        extern const std::string terrainFragmentPath;
+        extern const std::string skyVertexPath;
+        extern const std::string skyFragmentPath;
+        extern const std::string particleVertexPath;
+        extern const std::string particleFragmentPath;
         extern const std::string ObjectPath;
         extern const std::string ProjectilePath;
         extern const std::string LightPath;
@@ -15,6 +23,7 @@ namespace Config {
         extern const int SCREEN_WIDTH;
         extern const int SCREEN_HEIGHT;
         extern const int SCREEN_FPS;
+        extern const float GRAVITY;
         extern const float EPSILON;
         extern const float SLEEP_THRESHOLD;
         extern const float FORCE_EPSILON;

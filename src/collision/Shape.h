@@ -8,10 +8,12 @@ class Plane;
 class OBB;
 class PhysicsObject;
 class Ray;
+class ConvexHull;
 struct ContactManifold;
 struct CollisionResult;
 class ContactResolver;
 class ShaderProgram;
+class Triangle;
 
 namespace std {
     template<>
@@ -22,18 +24,19 @@ namespace std {
     };
 }
 
-
 class Shape {
     public:
         virtual ~Shape() = default;
         virtual void update(PhysicsObject* obj) = 0;
-        virtual CollisionResult* collideWith(const Shape& other) const = 0;
-        virtual CollisionResult* collideWithPlane(const Plane& sphere) const = 0;
-        virtual CollisionResult* collideWithAABB(const OBB& obb) const = 0;
-        virtual CollisionResult* intersectRay(const Ray& ray) const = 0;
-        virtual void populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
-        virtual void populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
-        virtual void populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
+        virtual CollisionResult* collideWith(const Shape* other) const = 0;
+        virtual CollisionResult* collideWithPlane(const Plane* plane) const = 0;
+        virtual CollisionResult* collideWithAABB(const OBB* obb) const = 0;
+        virtual CollisionResult* collideWithTriangle(const Triangle* triangle) const = 0;
+        virtual CollisionResult* intersectRay(const Ray* ray) const = 0;
+        virtual void populateContactManifold(const Shape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
+        virtual void populateContactManifoldWithAABB(const OBB* obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
+        virtual void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
+        virtual void populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const = 0;
         virtual glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const = 0;
         virtual FeatureID getFeatureID(const glm::vec3& pointCoordinates) const = 0;
         virtual std::vector<int> getFurthestVertices(const glm::vec3& positon) const = 0;
@@ -42,13 +45,11 @@ class Shape {
         virtual int getVertexCount() const = 0;
         virtual void render(const ShaderProgram* shader, AssetType assetType) = 0;
         static glm::vec3 closestPointOnLine(const glm::vec3& point, const glm::vec3& lineStart, const glm::vec3& lineEnd);
-        enum class Type {
-            ConvexHull,
-            OBB,
-            Plane,
-            Projectile
-        };
-        Type type;
+        static VolumeType createType(const std::string& typeStr);
+        static std::string toString(const VolumeType type);
+        virtual glm::vec3 getMin() = 0;
+        virtual glm::vec3 getMax() = 0;
+        VolumeType type;
 };
 
  #endif

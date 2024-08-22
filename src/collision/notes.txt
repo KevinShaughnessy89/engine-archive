@@ -94,7 +94,7 @@ bool ConvexHull::testFacesIntegrity(const std::vector<std::shared_ptr<Face>>& m_
             allValid = false;
         } else {
             // Check plane data
-            const Plane& plane = *(face->plane);
+            const Plane* plane = *(face->plane);
             
             // Check normal
             if (glm::any(glm::isnan(plane.normal)) || glm::any(glm::isinf(plane.normal))) {

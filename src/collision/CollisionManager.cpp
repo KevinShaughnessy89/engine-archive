@@ -55,7 +55,7 @@ bool ContactManifold::contactsStillValid(const ContactPoint& current) {
 
 void ContactManifold::update(const CollisionResult* result, ContactResolver contactResolver) {
     ContactManifold newManifold;
-    bodyA->getBoundingVolume()->populateContactManifold(*bodyB->getBoundingVolume(), newManifold, result, contactResolver);
+    bodyA->getNarrowBoundingVolume()->populateContactManifold(bodyB->getNarrowBoundingVolume(), newManifold, result, contactResolver);
     
     //  // Log newContacts after populateContactManifold
     // std::cout << "New contacts after populateContactManifold:" << std::endl;
@@ -108,7 +108,7 @@ void ContactManifold::update(const CollisionResult* result, ContactResolver cont
 // Make bounding shapes child classes from BoundingVolume. Then have a polymorphic checkCollision()
 void CollisionManager::checkCameraCollisions() {
     // for (auto i = m_PhysicsManager.ObjectRegistry.begin(); i != m_PhysicsManager.ObjectRegistry.end(); i++) {
-    //     if (isColliding(m_CameraManager.getCameraAABB(), i->boundingVolume)) {
+    //     if (isColliding(m_CameraManager.getCameraAABB(), i->narrowBoundingVolume)) {
             
     //         // need to stop motion along collision normal.
     //     }
@@ -119,7 +119,7 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
     for (auto objectA : m_PhysicsManager.DynamicObjectRegistry) {
         for (auto& objectB : m_PhysicsManager.DynamicObjectRegistry) {
             if (objectA == objectB) continue;
-            CollisionResult* result = objectA->getBoundingVolume()->collideWith(*objectB->getBoundingVolume());
+            CollisionResult* result = objectA->getBroadBoundingVolume()->collideWith(objectB->getBroadBoundingVolume());
             if (result->collided) {
                 std::cout << "found dynamic-dynamic with " << objectA->UID << " and " << objectB->UID << std::endl;
                 auto pairKey = std::make_pair(objectA->UID, objectB->UID);
@@ -130,7 +130,7 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
                     ContactManifold manifold;
                     manifold.bodyA = objectA;
                     manifold.bodyB = objectB;
-                    objectA->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result, m_ContactResolver);
+                    objectA->getNarrowBoundingVolume()->populateContactManifold(objectA->getNarrowBoundingVolume(), manifold, result, m_ContactResolver);
                     contactManifolds[pairKey] = std::move(manifold);
                 }
 
@@ -143,7 +143,7 @@ void CollisionManager::checkDynamicObjectCollisions(float duration) {
 void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
     for (auto objectA : m_PhysicsManager.StaticObjectRegistry) {
         for (auto objectB : m_PhysicsManager.DynamicObjectRegistry) {
-            CollisionResult* result = objectB->getBoundingVolume()->collideWith(*objectA->getBoundingVolume());
+            CollisionResult* result = objectB->getNarrowBoundingVolume()->collideWith(objectA->getNarrowBoundingVolume());
             if (result->collided) {
                 std::cout << "found dynamic-static with " << objectA->UID << " and " << objectB->UID << std::endl;
                 // if a contact manifold with that pair exists then operator on that otherwise create a new pair
@@ -154,7 +154,7 @@ void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
                     ContactManifold manifold;
                     manifold.bodyA = objectA;
                     manifold.bodyB = objectB;
-                    objectB->getBoundingVolume()->populateContactManifold(*objectA->getBoundingVolume(), manifold, result, m_ContactResolver);
+                    objectB->getNarrowBoundingVolume()->populateContactManifold(objectA->getNarrowBoundingVolume(), manifold, result, m_ContactResolver);
                     contactManifolds[pairKey] = std::move(manifold);
                 }
                 m_ContactResolver.resolveCollision(contactManifolds[pairKey], objectB, objectA, duration);
@@ -166,8 +166,8 @@ void CollisionManager::checkDynamicStaticObjectCollisions(float duration) {
 void CollisionManager::checkProjectileCollisions() {
     for (auto i = m_ProjectileManager.projectileRegistry.begin(); i != m_ProjectileManager.projectileRegistry.end();) {
         for (auto object : m_PhysicsManager.DynamicObjectRegistry) {
-            object->boundingVolume->update(object);
-            CollisionResult* result = object->boundingVolume->intersectRay((*i)->m_ray);
+            object->narrowBoundingVolume->update(object);
+            CollisionResult* result = object->narrowBoundingVolume->intersectRay(&(*i)->m_ray);
             if (result->collided) {
                 std::cout << "HIT" << std::endl;
                 m_PhysicsManager.applyProjectileForce(result->intersectionPoint, (*i)->m_ray.direction, (*i)->force, object);
@@ -197,7 +197,7 @@ void CollisionManager::checkCameraTerrainCollisions() {
 
         CollisionResult* result = triangle->collideWithSphere(m_CameraManager.getCameraPOS(), m_CameraManager.sphereRadius);
         if (result->collided) {
-            // std::cout << "BOOM" << std::endl;
+            std::cout << "BOOM" << std::endl;
             m_CameraManager.setTerrainHeight(m_Terrain->getTerrainHeight(m_CameraManager.getCameraPOS(), triangle));
             m_CameraManager.setCurrentTriangle(triangle);
             collisionDetected = true;
@@ -213,38 +213,71 @@ void CollisionManager::checkCameraTerrainCollisions() {
     m_CameraManager.setGroundedStatus(collisionDetected);
 }
 
-// void CollisionManager::checkCameraTerrainCollisions() {
-//     Ray& cameraRay = m_CameraManager.getCameraRay();
-//     std::vector<std::pair<Triangle, CollisionResult*>> adjacentTriangles;
-    
-//     for (int i = 0; i < m_Terrain->triangles.size(); i++) {
-//         Triangle* triangle = &m_Terrain->triangles[i];
+void CollisionManager::checkObjectTerrainCollisions() {
+    static Triangle* lastIntersectionTriangle = nullptr;
+    for (const DynamicObject* object : m_PhysicsManager.DynamicObjectRegistry) {
+        
+        glm::vec2 gridMin = glm::vec2(
+            object->broadBoundingVolume->getMin().x - 0.1f,
+            object->broadBoundingVolume->getMin().z - 0.1f
+        );
+        
+        glm::vec2 gridMax = glm::vec2(
+            object->broadBoundingVolume->getMax().x + 0.1f,
+            object->broadBoundingVolume->getMax().z + 0.1f
+        );
 
-//         CollisionResult* result = triangle->intersectRay(m_CameraManager.getCameraRay());
-//         if (result->collided) {
-//             float distanceToGround = triangle->getDistanceAlongNormal(m_CameraManager.getCameraRay());
-//             m_CameraManager.setTerrainHeight(distanceToGround);
-//         }
+        // std::cout << "GRID - min: " << glm::to_string(gridMin) << " max: " << glm::to_string(gridMax) << std::endl;
 
-//         result = triangle->sphereTriangleIntersection(m_CameraManager.getPosition(), m_CameraManager.getRadius());
-//         if (result->collided) {
-//             auto collisionTriangle = std::make_pair(triangle, result);
-//             adjacentTriangles.push_back(collisionTriangle);
-//         }
+        // std::cout << "searching " << contactTriangles.size() << " number of traingles" << std::endl;
 
-//         delete result;
-//         result = nullptr;
-//     }
-//     if (adjacentTriangles.size() > 0) {
-//         m_CameraManager.setAdjacentTriangles(adjacentTriangles);
-//     }
-// }
+        if (lastIntersectionTriangle) {
+            CollisionResult* result = lastIntersectionTriangle->collideWith(object->narrowBoundingVolume);
+            if (result->collided) {
+                std::cout << "found hull intersection" << std::endl;
+                delete result;
+                result = nullptr;
+                return;
+            } else {
+                lastIntersectionTriangle = nullptr;
+            } 
+        }
+
+        std::vector<Triangle*> contactTriangles = m_Terrain->meshGrid->getTrianglesInArea(gridMin, gridMax);
+
+        for (const auto& triangle : contactTriangles) {
+            CollisionResult* result = triangle->collideWith(object->broadBoundingVolume);
+            if (result->collided) {
+                std::cout << "found OBB intersection" << std::endl;
+                delete result;
+                result = triangle->collideWith(object->narrowBoundingVolume);
+                if (result->collided) {
+                    std::cout << "found hull intersection" << std::endl;
+                    lastIntersectionTriangle = triangle;
+                    delete result;
+                    result = nullptr;
+                    return;
+                }
+            }
+            delete result;
+            result = nullptr;
+            // std::cout << "this triangle was not a hit" << std::endl;
+        }
+    }
+}
 
 void CollisionManager::ProcessCollisions(float duration)  {
-    checkProjectileCollisions();
-    checkDynamicStaticObjectCollisions(duration);
-    checkDynamicObjectCollisions(duration);
-    checkCameraTerrainCollisions();
+    static int iteration = 0;
+    if (iteration == 3) {
+        checkProjectileCollisions();
+        checkDynamicStaticObjectCollisions(duration);
+        checkDynamicObjectCollisions(duration);
+        checkObjectTerrainCollisions();
+        checkCameraTerrainCollisions();
+        iteration = 0;  
+    } else {
+        iteration++;
+    }
 }
 
 void CollisionManager::setTerrain(Terrain* terrain) {

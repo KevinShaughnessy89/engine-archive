@@ -26,18 +26,17 @@ class Display {
         ShaderProgram* getLightShader();
         ShaderProgram* getTerrainShader();
         ShaderProgram* getSkyShader();
-        void loadModelShader(std::string vertexPath, std::string fragmentPath);
-        void loadLightShader(std::string vertexPath, std::string fragmentPath);
-        void loadTerrainShader(std::string vertexPath, std::string fragmentPath);
-        void LoadSkyShader(std::string vertexPath, std::string fragmentPath);
+        ShaderProgram* getParticleShader();
+        void loadShaders();
         void useModelShader();
         void useLightShader();
         void useTerrainShader();
         void useSkyShader();
+        void useParticleShader();
         void render();
         void renderCrosshair();
         void updateViewMatrix();
-            void updateProjectionMatrix();
+        void updateProjectionMatrix();
         void setOrthographicProjection();
         void setPerspectiveProjection();
         void setDummyInverseTranspose();
@@ -46,6 +45,7 @@ class Display {
         ShaderProgram* lightShader;
         ShaderProgram* terrainShader;
         ShaderProgram* skyShader;
+        ShaderProgram* particleShader;
         glm::mat4 orthographicMatrix;
         glm::mat4 perspectiveMatrix;
 

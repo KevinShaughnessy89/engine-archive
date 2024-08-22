@@ -19,7 +19,7 @@ void ConvexHull::generateQuickHull(PhysicsObject& obj) {
         quickhull::QuickHull<float> qh;
         std::vector<quickhull::Vector3<float>> pointCloud;
 
-    for (size_t i = 0; i < obj.objectModel->meshes.size(); ++i) {
+    for (int i = 0; i < obj.objectModel->meshes.size(); ++i) {
         const auto& mesh = obj.objectModel->meshes[i];
         for (const auto& vertex : mesh.vertices) {
             pointCloud.push_back(quickhull::Vector3(vertex.position.x, vertex.position.y, vertex.position.z));
@@ -31,7 +31,7 @@ void ConvexHull::generateQuickHull(PhysicsObject& obj) {
     const auto& hullVertices = hull.getVertexBuffer();
     const auto& hullIndices = hull.getIndexBuffer();
 
-    for (size_t i = 0; i < hullVertices.size(); i++) {
+    for (int i = 0; i < hullVertices.size(); i++) {
         glm::vec3 vertex = glm::vec3(hullVertices[i].x, hullVertices[i].y, hullVertices[i].z);
         this->vertices.push_back(vertex);
     }
@@ -43,6 +43,17 @@ void ConvexHull::generateQuickHull(PhysicsObject& obj) {
     postProcessing();
     buildMeshComponents();
 
+    glm::vec3 min = glm::vec3(1000.0f);    
+    glm::vec3 max = glm::vec3(0.0f);
+    for (const auto& vertex : vertices) {
+        min = glm::min(min, vertex);
+        max = glm::max(max, vertex);
+    } 
+    std::cout << "min: " << glm::to_string(min) << std::endl;
+    std::cout << "max: " << glm::to_string(max) << std::endl;
+    // for (int i = 0; i < cornerIndices.size(); i++) {
+    //     std::cout << "corner index: " << cornerIndices[i] << std::endl;
+    // }
 }
 
 bool ConvexHull::buildMeshComponents() {
@@ -53,29 +64,95 @@ bool ConvexHull::buildMeshComponents() {
         Triangle* face = new Triangle(
             vertices[indices[i]],
             vertices[indices[i+1]],
-            vertices[indices[i+2]]
+            vertices[indices[i+2]],
+            indices[i],
+            indices[i+1],
+            indices[i+2]
         );
         initialFaces.push_back(face);
     }
-
     currentFaces = initialFaces;
 
-    // for (const auto& triangle : initialFaces) {
-    //     std::cout << "triangle " << triangle->index << std::endl;
-    //     std::cout << "min:" <<  glm::to_string(triangle->min) << std::endl;
-    //     std::cout << "max:" <<  glm::to_string(triangle->max) << std::endl;
-    // }
+    createAdjacencyList();
+
+     for (int i = 0; i < vertices.size(); ++i) {
+        if (isCornerVertex(i)) {
+            cornerIndices.push_back(i);
+        }
+    }
 
     return true;
 }
 
-void ConvexHull::postProcessing() {
-    float threshold = 0.1f;
-
-    weldVerticesAndUpdateIndices(vertices, indices, threshold);
+bool ConvexHull::isCornerVertex(int vertexIndex) {
+    float totalSolidAngle = 0.0f;
+    for (int triangleIndex : adjacencyList[vertexIndex]) {
+        float angle = calculateSolidAngle(vertexIndex, initialFaces[triangleIndex]);
+        totalSolidAngle += angle;
+        // std::cout << "  Triangle " << triangleIndex << ": Solid Angle = " << angle << std::endl;
+        if (totalSolidAngle >= 1.9f * glm::pi<float>()) {
+            return false;
+        }
+    }
+    // std::cout << "Vertex " << vertexIndex << ": Total Solid Angle = " << totalSolidAngle << std::endl;
+    return totalSolidAngle >= 0.1f * glm::pi<float>();
 }
 
-void ConvexHull::weldVerticesAndUpdateIndices(std::vector<glm::vec3>& vertices, std::vector<size_t>& indices, float threshold) {
+float ConvexHull::calculateSolidAngle(int vertexIndex, const Triangle* triangle) {
+    glm::vec3 v = vertices[vertexIndex];
+    
+    std::vector<glm::vec3> edges;
+    for (int i = 0; i < 3; ++i) {
+        if (triangle->vertexIndices[i] != vertexIndex) {
+            edges.push_back(glm::normalize(vertices[triangle->vertexIndices[i]] - v));
+        }
+    }
+    
+    if (edges.size() != 2) {
+        // std::cout << "Error: Invalid number of edges for vertex " << vertexIndex << std::endl;
+        return 0.0f;
+    }
+
+    float cosA = glm::dot(edges[0], edges[1]);
+    float cosB = glm::dot(edges[0], triangle->normal);
+    float cosC = glm::dot(edges[1], triangle->normal);
+
+    // Clamp values to avoid domain errors in acos
+    cosA = glm::clamp(cosA, -1.0f, 1.0f);
+    cosB = glm::clamp(cosB, -1.0f, 1.0f);
+    cosC = glm::clamp(cosC, -1.0f, 1.0f);
+
+    float A = std::acos(cosA);
+    float B = std::acos(cosB);
+    float C = std::acos(cosC);
+
+    float solidAngle = A + B + C - glm::pi<float>();
+
+    // std::cout << "Vertex " << vertexIndex << " - Solid Angle: " << solidAngle 
+    //           << " radians, " << glm::degrees(solidAngle) << " degrees" << std::endl;
+
+    return solidAngle;
+}
+
+
+void ConvexHull::createAdjacencyList() {
+    adjacencyList.resize(initialFaces.size(), std::vector<int>(3));
+    for (int i = 0; i < initialFaces.size(); i++) {
+        for (int j = 0; j < 3; j++) {
+            int vertexIndex = initialFaces[i]->vertexIndices[j];
+            adjacencyList[vertexIndex].push_back(i);
+        }
+    }
+}
+
+void ConvexHull::postProcessing() {
+    float threshold = 0.1f;
+    std::cout << "vertices before processing: " << vertices.size() << std::endl;
+    weldVerticesAndUpdateIndices(vertices, indices, threshold);
+    std::cout << "vertices after processing: " << vertices.size() << std::endl;
+}
+
+void ConvexHull::weldVerticesAndUpdateIndices(std::vector<glm::vec3>& vertices, std::vector<int>& indices, float threshold) {
     
     for (size_t i = 0; i < vertices.size(); ++i) {
         for (size_t j = i + 1; j < vertices.size(); ) {
@@ -83,7 +160,7 @@ void ConvexHull::weldVerticesAndUpdateIndices(std::vector<glm::vec3>& vertices, 
                 // Weld vertex j to vertex i
                 
                 // Update all indices that referred to j
-                for (size_t& index : indices) {
+                for (int& index : indices) {
                     if (index == j) {
                         index = i;
                     } else if (index > j) {
@@ -113,12 +190,12 @@ void ConvexHull::weldVerticesAndUpdateIndices(std::vector<glm::vec3>& vertices, 
 
 std::vector<int> ConvexHull::getFurthestVertices(const glm::vec3& positon) const {}
 
-CollisionResult* ConvexHull::intersectRay(const Ray& ray) const {
+CollisionResult* ConvexHull::intersectRay(const Ray* ray) const {
 
     CollisionResult* result = new CollisionResult();
     // std::cout << "testing ray against convex hull" << std::endl;
     for (const auto& face : currentFaces) {
-        result = ray.intersectAABB(face->min, face->max);
+        result = ray->intersectAABB(face->min, face->max);
         if (result->collided) {
             std::cout << "found a broad phase collision with ray and triangle" << std::endl;
             result = face->intersectRay(ray);
@@ -148,27 +225,30 @@ void ConvexHull::update(PhysicsObject* obj) {
     
     currentFaces.clear();
     currentFaces.reserve(initialFaces.size());
-
+    // std::cout << "initialFaces.size(): " << initialFaces.size() << std::endl;
     for (int j = 0; j < initialFaces.size(); j++) {
         Triangle* newFace = new Triangle();
         currentFaces.push_back(newFace);
         
         for (int i = 0; i < 3; i++) {
-            currentFaces[j]->vertices[i] = glm::vec3( obj->translationMatrix * glm::vec4(initialFaces[j]->vertices[i], 1.0f));
+            currentFaces[j]->vertices[i] = glm::vec3( obj->modelMatrix * glm::vec4(initialFaces[j]->vertices[i], 1.0f));
         }
-
+        // std::cout << "face " << j << " new position: " << glm::to_string(currentFaces[j]->vertices[0]) << std::endl;
         currentFaces[j]->calculateTriangleMinMax();
+        currentFaces[j]->calculateNormal();
     }
+
+    currentCenter = glm::vec3( obj->modelMatrix * glm::vec4(initialCenter, 1.0f));
 }
 
-CollisionResult* ConvexHull::collideWith(const Shape& other) const {
-    // return other.collidWithConvexHull(*this);
+CollisionResult* ConvexHull::collideWith(const Shape* other) const {
+    // return other->collidWithConvexHull(*this);
     CollisionResult* result = new CollisionResult();
     // Implement collision logic here
     return result;
 }
 
-CollisionResult* ConvexHull::collideWithPlane(const Plane& plane) const {
+CollisionResult* ConvexHull::collideWithPlane(const Plane* plane) const {
     CollisionResult* result = new CollisionResult();
     bool hasPositive = false;
     bool hasNegative = false;
@@ -176,11 +256,11 @@ CollisionResult* ConvexHull::collideWithPlane(const Plane& plane) const {
     const glm::vec3* closestPoint = nullptr;
 
     for (const auto& vertex : vertices) {
-        float distance = glm::dot(plane.normal, vertex) - plane.offset;
+        float distance = glm::dot(plane->normal, vertex) - plane->offset;
         if (std::abs(distance) < Config::EPSILON) {
             result->collided = true;
             result->intersectionPoint = vertex;
-            result->normal = plane.normal;
+            result->normal = plane->normal;
             return result;
         }
         if (distance > 0) {
@@ -196,61 +276,136 @@ CollisionResult* ConvexHull::collideWithPlane(const Plane& plane) const {
         if (hasPositive && hasNegative) {
             // Hull intersects the plane
             result->collided = true;
-            result->intersectionPoint = *closestPoint - plane.normal * closestDistance;
-            result->normal = plane.normal;
+            result->intersectionPoint = *closestPoint - plane->normal * closestDistance;
+            result->normal = plane->normal;
             break;
         }
     }
     return result;
 }
 
-CollisionResult* ConvexHull::collideWithAABB(const OBB& obb) const {
+CollisionResult* ConvexHull::collideWithAABB(const OBB* obb) const {
     CollisionResult* result = new CollisionResult();
 
     for (const auto& vertex : vertices) {
-        if (obb.containsPoint(vertex)) {
+        if (obb->containsPoint(vertex)) {
             result->collided = true;
             result->intersectionPoint = vertex;
-            result->normal = obb.calculateIntersectionNormal(vertex);
+            result->normal = obb->calculateIntersectionNormal(vertex);
             return result;
         }
     }
     return result;
 }
 
-void ConvexHull::populateContactManifold(const Shape& other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+CollisionResult* ConvexHull::collideWithTriangle(const Triangle* triangle) const {
+    CollisionResult* result = new CollisionResult();
+    
+    // std::cout << "Triangle min: " << triangle->min.x << ", " << triangle->min.y << ", " << triangle->min.z << std::endl;
+    // std::cout << "Triangle max: " << triangle->max.x << ", " << triangle->max.y << ", " << triangle->max.z << std::endl;
+    // std::cout << "hull position: " << glm::to_string(currentCenter) << std::endl;
+    // Function to test if there's a separating axis
+    auto test_axis = [&](const glm::vec3& axis) {
+        // std::cout << "Testing axis against hull: " << axis.x << ", " << axis.y << ", " << axis.z << std::endl;
+        float min1 = std::numeric_limits<float>::max(), max1 = -std::numeric_limits<float>::max();
+        float min2 = std::numeric_limits<float>::max(), max2 = -std::numeric_limits<float>::max();
+
+        // Project hull onto axis
+        for (const auto& face : currentFaces) {
+            for (int i = 0; i < 3; i++) {
+                float proj = glm::dot(face->vertices[i], axis);
+                // std::cout << "Hull point projection: " << proj << std::endl;
+                min1 = glm::min(min1, proj);
+                max1 = glm::max(max1, proj);
+            }
+        }
+        // std::cout << "Hull projection range: " << min1 << " to " << max1 << std::endl;
+
+        // Project triangle onto axis
+        for (const auto& vertex : {triangle->vertices[0], triangle->vertices[1], triangle->vertices[2]}) {
+            float proj = glm::dot(vertex, axis);
+            // std::cout << "Triangle vertex projection: " << proj << std::endl;
+            min2 = glm::min(min2, proj);
+            max2 = glm::max(max2, proj);
+        }
+        // std::cout << "Triangle projection range: " << min2 << " to " << max2 << std::endl;
+
+        // Check for overlap
+        return !(max1 < min2 || max2 < min1);
+    };
+
+    // Test face normals of the hull
+    for (const auto& face : currentFaces) {
+        // std::cout << "Testing hull face normal: " << face->normal.x << ", " << face->normal.y << ", " << face->normal.z << std::endl;
+        if (!test_axis(face->normal)) {
+            // std::cout << "found a non-intersecting seperating axis on face normal" << std::endl;
+            return result;
+        }
+    }
+
+    // Test normal of the triangle
+    // std::cout << "Testing triangle normal: " << triangle->normal.x << ", " << triangle->normal.y << ", " << triangle->normal.z << std::endl;
+    if (!test_axis(triangle->normal)) {
+        // std::cout << "found a non-intersecting seperating axis on triangle normal" << std::endl;
+        return result;
+    }
+
+    // Test cross product of edges
+    for (const auto& face : currentFaces) {
+        for (int i = 0; i < 3; i++) {
+            glm::vec3 edge1 = face->vertices[(i + 1) % 3] - face->vertices[i];
+            // std::cout << "Hull edge: " << edge1.x << ", " << edge1.y << ", " << edge1.z << std::endl;
+            for (const auto& edge2 : {triangle->vertices[1] - triangle->vertices[0], triangle->vertices[2] - triangle->vertices[1], triangle->vertices[0] - triangle->vertices[2]}) {
+                // std::cout << "Triangle edge: " << edge2.x << ", " << edge2.y << ", " << edge2.z << std::endl;
+                glm::vec3 axis = glm::cross(edge1, edge2);
+                // std::cout << "Cross product axis: " << axis.x << ", " << axis.y << ", " << axis.z << std::endl;
+                if (glm::length2(axis) > 0.0001f && !test_axis(glm::normalize(axis))) {
+                    // std::cout << "found a non-intersecting seperating axis on edges" << std::endl;
+                    return result;
+                }
+            }
+        }
+    }
+
+    // No separating axis found, shapes intersect
+    // std::cout << "No separating axis found. Shapes intersect." << std::endl;
+    result->collided = true;
+    return result;
+}
+
+void ConvexHull::populateContactManifold(const Shape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     // return this.populateContactManifoldWithConvexHull(*this);
     // Implement contact manifold population logic here
 }
 
-void ConvexHull::populateContactManifoldWithPlane(const Plane& plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     for (const auto& face : currentFaces) {
         // might need to negate the dot product here
         if (std::abs(glm::dot(result->normal, face->normal)) > 0.707f) { // exclude currentFaces that are more than 45 degrees away from parallel with contact normal
             glm::vec3 vertices[3] = {face->vertices[0], face->vertices[1], face->vertices[2]};
             for (int i = 0; i < 3; i++) {
-                float distance = glm::dot(plane.normal, vertices[i]) - plane.offset;
+                float distance = glm::dot(plane->normal, vertices[i]) - plane->offset;
                 if (distance < Config::EPSILON && distance > -Config::EPSILON) {
-                    contactResolver.addContactPoint(manifold, vertices[i], plane.normal, 0.0f, this, &plane);
+                    contactResolver.addContactPoint(manifold, vertices[i], plane->normal, 0.0f, this, plane);
                 }
                 if (distance < Config::EPSILON) {
-                    contactResolver.addContactPoint(manifold, vertices[i], plane.normal, -distance, this, &plane); // this should make penetrationDepth positive
+                    contactResolver.addContactPoint(manifold, vertices[i], plane->normal, -distance, this, plane); // this should make penetrationDepth positive
                 }
             }
         }
     }
 }
 
-void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithAABB(const OBB* obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     // 1. Check vertex-face contacts
     for (const auto& face : currentFaces) {
         glm::vec3 vertices[3] = {face->vertices[0], face->vertices[1], face->vertices[2]};
         for (int i = 0; i < 3; i++) {
             if (std::abs(glm::dot(result->normal, face->normal)) > 0.707f) {
                 const auto& vertex = vertices[i];
-                if (obb.containsPoint(vertex)) {
-                    contactResolver.addContactPoint(manifold, vertex, obb.calculateIntersectionNormal(vertex), 
-                                    getPointPenetrationDepth(obb, vertex, result->normal), this, &obb);
+                if (obb->containsPoint(vertex)) {
+                    contactResolver.addContactPoint(manifold, vertex, obb->calculateIntersectionNormal(vertex), 
+                                    getPointPenetrationDepth(obb, vertex, result->normal), this, obb);
                 }
             }
         }
@@ -259,8 +414,8 @@ void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold
     // for (const auto& edge : m_edges) {
     //     for (const auto& obbEdge : OBB::edgeIndices) {
     //         glm::vec3 point;
-    //         glm::vec3 obbCorner1 = obb.currentCorners[obbEdge.first];
-    //         glm::vec3 obbCorner2 = obb.currentCorners[obbEdge.second];
+    //         glm::vec3 obbCorner1 = obb->currentCorners[obbEdge.first];
+    //         glm::vec3 obbCorner2 = obb->currentCorners[obbEdge.second];
     //         if (edgeEdgeIntersection(edge.first, edge.second, obbCorner1, obbCorner2, point)) {
     //             contactResolver.addContactPoint(manifold, point, calculateEdgeEdgeNormal(edge.first, edge.second, obbCorner1, obbCorner2), 
     //                             calculateEdgeEdgePenetrationDepth(point, edge.first, edge.second, obbCorner1, obbCorner2), this, &obb);
@@ -271,15 +426,25 @@ void ConvexHull::populateContactManifoldWithAABB(const OBB& obb, ContactManifold
     for (const auto& face : currentFaces) {
         glm::vec3 point;
         if (faceAABBIntersection(face, obb, point)) {
-            contactResolver.addContactPoint(manifold, point, face->normal, getFacePenetrationDepth(point, face), this, &obb);
+            contactResolver.addContactPoint(manifold, point, face->normal, getFacePenetrationDepth(point, face), this, obb);
         }
     }
 }
 
-float ConvexHull::getPointPenetrationDepth(const OBB& obb, const glm::vec3& point, const glm::vec3& collisionNormal) const {
+void ConvexHull::populateContactManifoldWithTraingle(const Triangle* triangle, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+
+    // edges
+    // vertices
+    // faces
+
+
+}
+
+
+float ConvexHull::getPointPenetrationDepth(const OBB* obb, const glm::vec3& point, const glm::vec3& collisionNormal) const {
     float min, max;
     float hullProjection = glm::dot(point, collisionNormal);
-    obb.projectAABBOntoAxis(collisionNormal, min, max);
+    obb->projectAABBOntoAxis(collisionNormal, min, max);
 
     float penetrationMax = max - hullProjection;
     float penetrationMin = hullProjection - min;
@@ -291,10 +456,10 @@ void ConvexHull::projectHullOntoAxis(const glm::vec3& axis, float& min, float& m
 
 }
 
-float ConvexHull::getHullPenetrationDepth(const glm::vec3& axis, const OBB& obb) const {
+float ConvexHull::getHullPenetrationDepth(const glm::vec3& axis, const OBB* obb) const {
     float minA = 0, maxA = 0, minB = 0, maxB = 0;
     projectHullOntoAxis(axis, minA, maxA);
-    obb.projectAABBOntoAxis(axis, minB, maxB);
+    obb->projectAABBOntoAxis(axis, minB, maxB);
 
     return std::min(maxA - minB, maxB - minA);
 }
@@ -303,12 +468,7 @@ void ConvexHull::calculateCenter(PhysicsObject& obj) {
     float* max = obj.objectModel->getMaxCoordinates();
     float* min = obj.objectModel->getMinCoordinates();
 
-    // Calculate the range for each axis
-    float rangeX = (max[0] - min[0]);
-    float rangeY = (max[1] - min[1]);
-    float rangeZ = (max[2] - min[2]);
-
-    // Calculate the center using the actual range
+    // Calculate the center
     initialCenter = glm::vec3(
         (max[0] + min[0]) / 2.0f,
         (max[1] + min[1]) / 2.0f,
@@ -346,7 +506,7 @@ bool ConvexHull::edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, 
     return false;
 }
 
-bool ConvexHull::faceAABBIntersection(Triangle* face, const OBB& obb, glm::vec3& intersectionPoint) const {
+bool ConvexHull::faceAABBIntersection(Triangle* face, const OBB* obb, glm::vec3& intersectionPoint) const {
     // Get face vertices
     glm::vec3 v0 = face->vertices[0];
     glm::vec3 v1 = face->vertices[1];
@@ -357,18 +517,18 @@ bool ConvexHull::faceAABBIntersection(Triangle* face, const OBB& obb, glm::vec3&
     float d = -glm::dot(n, v0);
 
     // Project OBB onto face normal - radius of obb projection on plane
-    float r = obb.r[0] * std::abs(n.x) +
-              obb.r[1] * std::abs(n.y) +
-              obb.r[2] * std::abs(n.z);
+    float r = obb->r[0] * std::abs(n.x) +
+              obb->r[1] * std::abs(n.y) +
+              obb->r[2] * std::abs(n.z);
 
     // Compute distance of OBB center to face plane
-    float s = glm::dot(n, obb.currentCenter) + d;
+    float s = glm::dot(n, obb->currentCenter) + d;
 
     // No intersection if OBB is too far from face plane
     if (std::abs(s) > r) return false;
 
     // Compute intersection point
-    intersectionPoint = obb.currentCenter - s * n;
+    intersectionPoint = obb->currentCenter - s * n;
 
     // Check if intersection point is inside the face
     glm::vec3 edge0 = v1 - v0;

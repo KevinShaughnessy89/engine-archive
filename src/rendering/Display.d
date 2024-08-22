@@ -20,14 +20,10 @@
  /home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp \
  /home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h \
- /home/kevinshaughnessy89/engine/src/collision/Shape.h \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h \
  /home/kevinshaughnessy89/engine/src/physics/ObjectForceRegistry.h \
  /home/kevinshaughnessy89/engine/src/physics/GravityForceGenerator.h \
  /home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h \
- /home/kevinshaughnessy89/engine/src/physics/DynamicObject.h \
- /home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h \
- /home/kevinshaughnessy89/engine/src/physics/ProjectileForceGenerator.hpp \
  /home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp \
  /home/kevinshaughnessy89/engine/src/physics/Projectile.hpp
 /home/kevinshaughnessy89/engine/src/rendering/Display.h:
@@ -50,13 +46,9 @@
 /home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp:
 /home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp:
 /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h:
-/home/kevinshaughnessy89/engine/src/collision/Shape.h:
 /home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h:
 /home/kevinshaughnessy89/engine/src/physics/ObjectForceRegistry.h:
 /home/kevinshaughnessy89/engine/src/physics/GravityForceGenerator.h:
 /home/kevinshaughnessy89/engine/src/physics/ObjectForceGenerator.h:
-/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h:
-/home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h:
-/home/kevinshaughnessy89/engine/src/physics/ProjectileForceGenerator.hpp:
 /home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp:
 /home/kevinshaughnessy89/engine/src/physics/Projectile.hpp:

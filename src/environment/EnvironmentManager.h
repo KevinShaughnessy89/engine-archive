@@ -4,22 +4,32 @@
 
 class ShaderProgram;
 class Camera;
+class ParticleSystem;
 
 class EnvironmentManager {
     public:
-        EnvironmentManager() : terrain(128.0f, 128.0f, 2.5f)  {}
-        void init(ShaderProgram* skyShader, ShaderProgram* terrainShader);
-        void draw(ShaderProgram* skyShader, ShaderProgram* terrainShader, Camera& CameraManager);
-        void renderSkyBox(ShaderProgram* shader, Camera& CameraManager);
-        void loadSkyBoxTexture(ShaderProgram* shader);
-        void initSkyBox(ShaderProgram* shader);
-        Terrain terrain;
-        GLuint skyBoxTexture;
-        static unsigned int skyboxIndices[36];
-        static float skyboxVertices[24];
-        GLuint VAO, VBO, EBO;
+        EnvironmentManager(Camera& extCameraManager);
+        ~EnvironmentManager();
+        void init(ShaderProgram* skyShader, ShaderProgram* terrainShader, ShaderProgram* particleShader);
+        void draw();
+        void update(float deltaTime);
+        void renderSkyBox();
+        void loadSkyBoxTexture();
+        void initSkyBox();
         Terrain* getTerrain();
     private:
+        Camera& m_CameraManager;
+        ParticleSystem* m_ParticleSystem;
+        Terrain terrain;
+        ShaderProgram* terrainShader;
+        ShaderProgram* skyShader;
+        ShaderProgram* particleShader;
+        GLuint skyBoxTexture;
+        GLuint VAO, VBO, EBO;
+        static unsigned int skyboxIndices[36];
+        static float skyboxVertices[24];
+
+
 };
 
 #endif

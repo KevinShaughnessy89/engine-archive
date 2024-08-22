@@ -2,16 +2,20 @@
 #define _PHYSICSBODY
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 
 class Model;
+class Shape;
 
 class PhysicsObject {
 
     public:
+        const VolumeType BROAD_PHASE_BV = VolumeType::OBB;
         PhysicsObject();
-        PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, Shape::Type boundingVolume);
-        Shape::Type volumeType;
+        PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, VolumeType narrowBoundingVolume);
+        VolumeType narrowVolumeType;
+        VolumeType broadVolumeType;
+        Shape* narrowBoundingVolume;
+        Shape* broadBoundingVolume;
         Model* objectModel;
         std::string UID;
         glm::vec3 position;
@@ -26,15 +30,11 @@ class PhysicsObject {
         bool isAwake;
         bool forceApplied;
         float sleepTimer;
-        Shape* boundingVolume;
         virtual void update(float duration) = 0;
-        void setBoundingVolume(Shape* shape) {
-            boundingVolume = shape;
-        }
-        Shape* getBoundingVolume() const {
-            return boundingVolume;
-        }
-
+        void setNarrowBoundingVolume(Shape* shape);
+        void setBroadBoundingVolume();
+        Shape* getNarrowBoundingVolume() const;
+        Shape* getBroadBoundingVolume();
         void translate(glm::vec3 translation);
         void rotate(glm::vec3 rotationAngle);
         void setInitialPosition(glm::vec3 position);
@@ -46,13 +46,13 @@ class PhysicsObject {
         bool isSleeping() { return isAwake;}
         virtual void integrate(float duration) = 0;
         
-        enum class Type {
+        enum class ObjectType {
             DynamicObject,
             StaticObject,
             Projectile,
             LightSource
         };
-        Type assetType;
+        ObjectType assetType;
 };
 
 #endif

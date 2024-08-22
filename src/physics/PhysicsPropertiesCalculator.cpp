@@ -19,7 +19,7 @@ PhysicsProperties PhysicsPropertiesCalculator<OBB>::calculateBaseProperties(Dyna
 }
 
 glm::mat3 PhysicsPropertiesCalculator<OBB>::calculateInertiaTensorLocal(DynamicObject& obj) {
-    OBB* obb = dynamic_cast<OBB*>(obj.boundingVolume);
+    OBB* obb = dynamic_cast<OBB*>(obj.narrowBoundingVolume);
     float height = obb->max[0] - obb->min[0];
     float width = obb->max[1] - obb->min[1];
     float depth = obb->max[2] - obb->min[2];
@@ -61,7 +61,7 @@ glm::mat3 PhysicsPropertiesCalculator<OBB>::calculatePrincipleAxes(DynamicObject
 }
 
 glm::vec3 PhysicsPropertiesCalculator<OBB>::calculateCentroid(DynamicObject& obj) {
-    OBB* obb = dynamic_cast<OBB*>(obj.boundingVolume);
+    OBB* obb = dynamic_cast<OBB*>(obj.narrowBoundingVolume);
     glm::vec3 centroid = glm::vec3(0.0f);
     for (int i = 0; i < 3; i++) {
         centroid[i] = (obb->max[i] + obb->min[i]) * 0.5f;
@@ -79,7 +79,7 @@ PhysicsProperties PhysicsPropertiesCalculator<ConvexHull>::calculateBaseProperti
 }
 
 glm::mat3 PhysicsPropertiesCalculator<ConvexHull>::calculateInertiaTensorLocal(DynamicObject& obj) {
-    ConvexHull* hull = dynamic_cast<ConvexHull*>(obj.boundingVolume);
+    ConvexHull* hull = dynamic_cast<ConvexHull*>(obj.narrowBoundingVolume);
     float* max = obj.objectModel->getMaxCoordinates();
     float* min = obj.objectModel->getMinCoordinates();
     float height = max[0] - min[0];
@@ -123,7 +123,7 @@ glm::mat3 PhysicsPropertiesCalculator<ConvexHull>::calculatePrincipleAxes(Dynami
 }
 
 glm::vec3 PhysicsPropertiesCalculator<ConvexHull>::calculateCentroid(DynamicObject& obj) {
-    ConvexHull* hull = dynamic_cast<ConvexHull*>(obj.boundingVolume);
+    ConvexHull* hull = dynamic_cast<ConvexHull*>(obj.narrowBoundingVolume);
     return hull->currentCenter;
 }
 

@@ -2,6 +2,7 @@
 #define _PROJECTILEFORCEGENERATOR
 
 #include "ObjectForceGenerator.h"
+class DynamicObject;
 
 class ProjectileForceGenerator : public ObjectForceGenerator {
 
@@ -16,9 +17,6 @@ class ProjectileForceGenerator : public ObjectForceGenerator {
         glm::vec3 direction;
         float force;
         glm::vec3 projectileForce;
-        void updateForce(DynamicObject* object, float duration) {
-            object->addForceAtPoint(position, projectileForce);
-        }
+        void updateForce(DynamicObject* object, float duration);        
 };
-
 #endif

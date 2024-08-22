@@ -3,6 +3,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/Projectile.hpp"
 #include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/StaticObject.h"
@@ -61,7 +62,7 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(const rapi
     gameAsset.position.x = position[0].GetFloat();
     gameAsset.position.y = position[1].GetFloat();
     gameAsset.position.z = position[2].GetFloat();
-    gameAsset.boundingVolume = getShapeTypeFromJSON(object);
+    gameAsset.narrowBoundingVolume = getShapeTypeFromJSON(object);
     objects.insert(gameAsset);
   }
   return objects;
@@ -105,7 +106,7 @@ std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(c
 
   EnvironmentAsset environmentAsset;
   environmentAsset.UID = object["UID"].GetString();
-  environmentAsset.boundingVolume = object["boundingVolume"].GetString();
+  environmentAsset.narrowBoundingVolume = object["narrowBoundingVolume"].GetString();
   environmentAsset.texturePath = object["texturePath"].GetString();
   environmentAsset.type = object["type"].GetString();
   environmentAsset.size = object["size"].GetFloat();
@@ -172,10 +173,10 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
 void ResourceManager::buildObjects(PhysicsManager& PhysicsManager) {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
         if (i->staticFlag == 0) {
-          DynamicObject* object = new DynamicObject(i->UID, i->filePath, i->position, i->boundingVolume);
+          DynamicObject* object = new DynamicObject(i->UID, i->filePath, i->position, i->narrowBoundingVolume);
           PhysicsManager.addDynamicObject(object);
         } else if (i->staticFlag == 1) {
-          StaticObject* object = new StaticObject(i->UID, i->filePath, i->position, i->boundingVolume);
+          StaticObject* object = new StaticObject(i->UID, i->filePath, i->position, i->narrowBoundingVolume);
           PhysicsManager.addStaticObject(object);
         } else std::cout << "check static flag for object " << i->UID << std::endl;
     }
@@ -238,13 +239,13 @@ void ResourceManager::getAssetRegistryInfo() {
   }
 }
 
-Shape::Type ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
-    if (doc.HasMember("boundingVolume") && doc["boundingVolume"].IsString()) {
-        std::string typeStr = doc["boundingVolume"].GetString();
+VolumeType ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
+    if (doc.HasMember("narrowBoundingVolume") && doc["narrowBoundingVolume"].IsString()) {
+        std::string typeStr = doc["narrowBoundingVolume"].GetString();
         
-        if (typeStr == "ConvexHull") return Shape::Type::ConvexHull;
-        if (typeStr == "Plane") return Shape::Type::Plane;
-        if (typeStr == "OBB") return Shape::Type::OBB;
+        if (typeStr == "ConvexHull") return Shape::createType("ConvexHull");
+        if (typeStr == "Plane") return Shape::createType("Plane");
+        if (typeStr == "OBB") return Shape::createType("OBB");
               
         throw std::runtime_error("Invalid shape type: " + typeStr);
     }

@@ -6,8 +6,6 @@
  /home/kevinshaughnessy89/engine/src/physics/Projectile.hpp \
  /home/kevinshaughnessy89/engine/src/collision/Ray.h \
  /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h \
- /home/kevinshaughnessy89/engine/src/collision/Shape.h \
- /home/kevinshaughnessy89/engine/src/collision/CollisionEnums.h \
  /home/kevinshaughnessy89/engine/src/rendering/Camera.h \
  /home/kevinshaughnessy89/engine/src/KeyObserver.h \
  /home/kevinshaughnessy89/engine/src/KeyHandling.h \
@@ -23,8 +21,6 @@
 /home/kevinshaughnessy89/engine/src/physics/Projectile.hpp:
 /home/kevinshaughnessy89/engine/src/collision/Ray.h:
 /home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h:
-/home/kevinshaughnessy89/engine/src/collision/Shape.h:
-/home/kevinshaughnessy89/engine/src/collision/CollisionEnums.h:
 /home/kevinshaughnessy89/engine/src/rendering/Camera.h:
 /home/kevinshaughnessy89/engine/src/KeyObserver.h:
 /home/kevinshaughnessy89/engine/src/KeyHandling.h:

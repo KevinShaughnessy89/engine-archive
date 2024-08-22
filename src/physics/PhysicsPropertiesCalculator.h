@@ -20,7 +20,7 @@ private:
     BoundingVolumeType* bv;
 
 public:
-    PhysicsPropertiesCalculator(BoundingVolumeType* boundingVolume) : bv(boundingVolume) {}
+    PhysicsPropertiesCalculator(BoundingVolumeType* narrowBoundingVolume) : bv(narrowBoundingVolume) {}
     PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
 };
 
@@ -29,7 +29,7 @@ class PhysicsPropertiesCalculator<OBB> : public PhysicsPropertiesCalculatorBase 
 private:
     OBB* bv;
 public:
-    PhysicsPropertiesCalculator(OBB* boundingVolume) : bv(boundingVolume) {}
+    PhysicsPropertiesCalculator(OBB* narrowBoundingVolume) : bv(narrowBoundingVolume) {}
 
     PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
     glm::mat3 calculateInertiaTensorLocal(DynamicObject& obj);
@@ -43,7 +43,7 @@ class PhysicsPropertiesCalculator<ConvexHull> : public PhysicsPropertiesCalculat
     private:
         ConvexHull* bv;
     public:
-        PhysicsPropertiesCalculator(ConvexHull* boundingVolume) : bv(boundingVolume) {}
+        PhysicsPropertiesCalculator(ConvexHull* narrowBoundingVolume) : bv(narrowBoundingVolume) {}
         PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
         glm::mat3 calculateInertiaTensorLocal(DynamicObject& obj);
         glm::mat3 calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor);

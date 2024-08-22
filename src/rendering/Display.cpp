@@ -18,20 +18,12 @@ Display::Display(LightManager& extLightManager, PhysicsManager& extPhysicsManage
     perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
 }
 
-void Display::loadModelShader(std::string vertexPath, std::string fragmentPath) {
-  modelShader = new ShaderProgram(vertexPath, fragmentPath);
-}
-
-void Display::loadLightShader(std::string vertexPath, std::string fragmentPath) {
-  lightShader = new ShaderProgram(vertexPath, fragmentPath);
-}
-
-void Display::loadTerrainShader(std::string vertexPath, std::string fragmentPath) {
-  terrainShader = new ShaderProgram(vertexPath, fragmentPath);
-}
-
-void Display::LoadSkyShader(std::string vertexPath, std::string fragmentPath) {
-  skyShader = new ShaderProgram(vertexPath, fragmentPath);
+void Display::loadShaders() {
+  modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);
+  lightShader = new ShaderProgram(Config::lightVertexPath, Config::lightFragmentPath);
+  terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath);
+  skyShader = new ShaderProgram(Config::skyVertexPath, Config::skyFragmentPath);
+  particleShader = new ShaderProgram(Config::particleVertexPath, Config::particleFragmentPath);
 }
 
 ShaderProgram* Display::getSkyShader() {
@@ -50,6 +42,10 @@ ShaderProgram* Display::getTerrainShader() {
   return terrainShader;
 }
 
+ShaderProgram* Display::getParticleShader() {
+  return particleShader;
+}
+
 void Display::useModelShader() {
   modelShader->use();
 }
@@ -66,6 +62,9 @@ void Display::useSkyShader() {
   skyShader->use();
 }
 
+void Display::useParticleShader() {
+  particleShader->use();
+}
 
 void Display::setDummyInverseTranspose() {
   modelShader->setMat3("inverseTranspose", glm::mat3(1.0f));
@@ -149,13 +148,13 @@ void Display::render() {
     updateViewMatrix();
     // Before rendering lights
     useLightShader();
-    lightShader->setMat4("view", m_CameraManager.getViewMatrix());
+    // lightShader->setMat4("view", m_CameraManager.getViewMatrix());
     lightShader->setVec3("viewPos", m_CameraManager.getCameraForward());
     m_LightManager.Draw(lightShader);
     
     // Before rendering physics objects
     useModelShader();
-    modelShader->setMat4("view", m_CameraManager.getViewMatrix());
+    // modelShader->setMat4("view", m_CameraManager.getViewMatrix());
     modelShader->setVec3("viewPos", m_CameraManager.getCameraForward());
     m_PhysicsManager.drawObjects(modelShader);
     
@@ -165,9 +164,7 @@ void Display::render() {
     
     // Before rendering environment
     useTerrainShader();
-    terrainShader->setMat4("view", m_CameraManager.getViewMatrix());
-    terrainShader->setVec3("viewPos", m_CameraManager.getCameraForward());
-    m_EnvironmentManager.draw(skyShader, terrainShader, m_CameraManager);
+    m_EnvironmentManager.draw();
   
     // Before rendering crosshair
     useModelShader();
@@ -192,6 +189,10 @@ void Display::updateViewMatrix() {
     // Update view matrix for sky shader
     skyShader->use();
     skyShader->setMat4("view", viewMatrix);
+
+    // Update view matrix for particle shader
+    particleShader->use();
+    particleShader->setMat4("view", viewMatrix);
 }
 
 void Display::updateProjectionMatrix() {

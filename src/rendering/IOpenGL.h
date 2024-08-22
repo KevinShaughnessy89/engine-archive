@@ -94,4 +94,11 @@ struct PhysicsProperties {
 //     return 0;
 // }
 
+enum class VolumeType {
+    ConvexHull,
+    OBB,
+    Plane,
+    Sphere
+};
+
 #endif

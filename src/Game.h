@@ -49,7 +49,7 @@ class Game {
             m_ResourceManager(Config::ObjectPath, Config::ProjectilePath, Config::LightPath, 
                                 Config::CameraPath, Config::EnvironmentPath),
             m_InputHandler(m_KeyHandler, m_MouseHandler),
-            m_EnvironmentManager() {}
+            m_EnvironmentManager(m_CameraManager) {}
         bool initGL(int argc, char **argv);
         void run();
         void update(float duration);

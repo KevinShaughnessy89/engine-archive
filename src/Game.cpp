@@ -39,22 +39,7 @@ bool Game::initGL(int argc, char **argv) {
     glEnable(GL_DEBUG_OUTPUT);
     std:: cout << glGetString(GL_VERSION) << std:: endl;
     // DISPLAY
-    m_DisplayManager.loadModelShader(
-        "/home/kevinshaughnessy89/engine/src/rendering/shaders/modelShader.vx", 
-        "/home/kevinshaughnessy89/engine/src/rendering/shaders/modelShader.fg"
-    );
-    m_DisplayManager.loadLightShader(
-        "/home/kevinshaughnessy89/engine/src/rendering/shaders/lightShader.vx", 
-        "/home/kevinshaughnessy89/engine/src/rendering/shaders/lightShader.fg"
-    );
-    m_DisplayManager.loadTerrainShader(
-    "/home/kevinshaughnessy89/engine/src/rendering/shaders/terrainShader.vx", 
-    "/home/kevinshaughnessy89/engine/src/rendering/shaders/terrainShader.fg"
-    );
-    m_DisplayManager.LoadSkyShader(
-    "/home/kevinshaughnessy89/engine/src/rendering/shaders/skybox.vx", 
-    "/home/kevinshaughnessy89/engine/src/rendering/shaders/skybox.fg"
-    );
+    m_DisplayManager.loadShaders();
     // EVENT HANDLING
     m_KeyHandler.addObserver(&m_CameraManager);
     m_MouseHandler.addObserver(&m_ProjectileManager);
@@ -63,7 +48,9 @@ bool Game::initGL(int argc, char **argv) {
     m_ResourceManager.buildObjects(m_PhysicsManager);
     m_ResourceManager.buildProjectiles(m_ProjectileManager);
     m_ResourceManager.buildLightSources(m_LightManager);
-    m_EnvironmentManager.init(m_DisplayManager.getSkyShader(), m_DisplayManager.getTerrainShader());
+    m_EnvironmentManager.init(
+        m_DisplayManager.getSkyShader(), m_DisplayManager.getTerrainShader(), m_DisplayManager.getParticleShader()
+    );
     m_ResourceManager.setCameraValues(m_CameraManager);
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     m_LightManager.initUBOs();
@@ -89,6 +76,7 @@ void Game::update(float deltaTime) {
     m_KeyHandler.processContinousInput(deltaTime);
     m_ProjectileManager.setLastFrameTime(deltaTime);
     m_ContactResolver.updateAverageTime(deltaTime);
+    m_EnvironmentManager.update(deltaTime);
     m_CameraManager.Update(deltaTime);
 }
 

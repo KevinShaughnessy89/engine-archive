@@ -3,7 +3,6 @@
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 #include "/home/kevinshaughnessy89/engine/src/Config.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 
 class EnvironmentManager;
 class Model;
@@ -22,7 +21,7 @@ struct ObjectAsset {
     float initialAcceleration;
     int staticFlag;
     glm::vec4 position;
-    Shape::Type boundingVolume;
+    VolumeType narrowBoundingVolume;
 
     ObjectAsset() {
         UID, filePath = "";
@@ -42,7 +41,7 @@ struct ObjectAsset {
 
 struct EnvironmentAsset {
     std::string UID;
-    std::string boundingVolume;
+    std::string narrowBoundingVolume;
     std::string texturePath;
     std::string type;
     float size;
@@ -51,12 +50,12 @@ struct EnvironmentAsset {
     float zOffset;
 
     EnvironmentAsset() {
-        UID, boundingVolume = "";
+        UID, narrowBoundingVolume = "";
     }
     bool operator==(const EnvironmentAsset& T) const {
         return (
             this->UID == T.UID &&
-            this->boundingVolume == T.boundingVolume
+            this->narrowBoundingVolume == T.narrowBoundingVolume
         ); 
     }
 
@@ -174,7 +173,7 @@ class ResourceManager {
         std::unordered_set<ProjectileAsset> parseProjectilesFromJSON(const rapidjson::Document& doc);
         std::unordered_set<LightAsset> parseLightSourcesFromJSON(const rapidjson::Document& doc);
         std::unordered_set<EnvironmentAsset> parseEnvironmentFromJSON(const rapidjson::Document& doc);
-        Shape::Type getShapeTypeFromJSON(const rapidjson::Value& doc);
+        VolumeType getShapeTypeFromJSON(const rapidjson::Value& doc);
    
     private:
         rapidjson::Document object;

@@ -63,6 +63,7 @@ class CollisionManager {
         void checkDynamicObjectCollisions(float duration);
         void checkDynamicStaticObjectCollisions(float duration);
         void checkCameraCollisions();
+        void checkObjectTerrainCollisions();
         void checkCameraTerrainCollisions();
         void setTerrain(Terrain* terrain);
     private:

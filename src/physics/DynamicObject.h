@@ -3,6 +3,7 @@
 
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsPropertiesCalculator.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 
 class DynamicObject : public PhysicsObject {
     private:
@@ -10,7 +11,7 @@ class DynamicObject : public PhysicsObject {
     
     public:
         DynamicObject();
-        DynamicObject(std::string UID, std::string filePath, glm::vec3 position, Shape::Type boundingVolume);  
+        DynamicObject(std::string UID, std::string filePath, glm::vec3 position, VolumeType narrowBoundingVolume);  
         void initFieldsDefault();      
         glm::vec3 angularPosition;
         glm::vec3 velocity;

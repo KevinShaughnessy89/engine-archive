@@ -1,8 +1,11 @@
 #include "PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
+#include "GravityForceGenerator.h"
+#include "ProjectileForceGenerator.hpp"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 #include "PhysicsObject.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "StaticObject.h"
 #include "DynamicObject.h"
 
@@ -61,7 +64,7 @@ void PhysicsManager::drawObjects(ShaderProgram* shader) {
         shader->setMat4("model", object->modelMatrix);
         shader->setMat3("inverseTranspose", calculateInverseTranspose(object->modelMatrix));
         object->objectModel->Draw(*shader, AssetType::Mesh);
-        //object->boundingVolume->render(shader, AssetType::Mesh);
+        object->narrowBoundingVolume->render(shader, AssetType::Mesh);
     }
     for (auto& object : StaticObjectRegistry) {
         if (object->objectModel == NULL) return;
@@ -76,7 +79,7 @@ void PhysicsManager::applyForceOnObject( DynamicObject* object, ObjectForceGener
 }
 
 void PhysicsManager::runPhysics(float duration) {
-    //applyGravity();
+    applyGravity();
     ObjectForceRegistry.updateForces(duration);
     integrateGlobal(duration);
 }

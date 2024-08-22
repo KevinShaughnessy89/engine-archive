@@ -1,46 +1,75 @@
 #include "EnvironmentManager.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
+#include "/home/kevinshaughnessy89/engine/src/environment/ParticleSystem.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 
-void EnvironmentManager::draw(ShaderProgram* skyShader, ShaderProgram* terrainShader, Camera& CameraManager) {
-    terrainShader->use();
-    terrain.render(terrainShader);
-    skyShader->use();
-    renderSkyBox(skyShader, CameraManager);
+EnvironmentManager::EnvironmentManager(Camera& extCameraManager) : 
+    terrain(128.0f, 128.0f, 2.5f), 
+    m_CameraManager(extCameraManager) {
+
+    m_ParticleSystem = new ParticleSystem();
 }
 
-void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainShader) {
+EnvironmentManager::~EnvironmentManager() {
+    delete m_ParticleSystem;
+    m_ParticleSystem = nullptr;
+}
+
+void EnvironmentManager::draw() {
+
+    terrainShader->use();
+    terrainShader->setVec3("viewPos", m_CameraManager.getCameraForward());
+    terrain.render(terrainShader);
     skyShader->use();
-    initSkyBox(skyShader);
+    renderSkyBox();
+    particleShader->use();
+    m_ParticleSystem->draw(m_CameraManager.cameraPosition, m_CameraManager.cameraForward, m_CameraManager.cameraUp);
+}
+
+void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainShader, ShaderProgram* particleShader) {
+    
+    this->skyShader = skyShader;
+    this->terrainShader = terrainShader;
+    this->particleShader = particleShader;
+
+    skyShader->use();
+    initSkyBox();
     terrainShader->use();
     terrain.init("/home/kevinshaughnessy89/engine/assets/terrain/grass.jpg");
+    particleShader->use();
+    m_ParticleSystem->initGL();
+}
+
+void EnvironmentManager::update(float deltaTime) {
+    m_ParticleSystem->update(deltaTime);
 }
 
 Terrain* EnvironmentManager::getTerrain() {
     return &terrain;
 }
 
-void EnvironmentManager::initSkyBox(ShaderProgram* shader) {
+void EnvironmentManager::initSkyBox() {
+    
+    skyShader->use();
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+    glGenBuffers(1, &EBO);
 
-        glGenVertexArrays(1, &VAO);
-        glGenBuffers(1, &VBO);
-        glGenBuffers(1, &EBO);
+    glBindVertexArray(VAO);
 
-        glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), skyboxVertices, GL_STATIC_DRAW);
 
-        glBindBuffer(GL_ARRAY_BUFFER, VBO);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), skyboxVertices, GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(skyboxIndices), skyboxIndices, GL_STATIC_DRAW);
 
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(skyboxIndices), skyboxIndices, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
 
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-        glEnableVertexAttribArray(0);
-
-        loadSkyBoxTexture(shader);
+    loadSkyBoxTexture();
 }
 
-void EnvironmentManager::loadSkyBoxTexture(ShaderProgram* shader) {
+void EnvironmentManager::loadSkyBoxTexture() {
     
     std::vector<std::string> faces {
         "/home/kevinshaughnessy89/engine/assets/skybox/Clear/vz_clear_right.png",
@@ -93,15 +122,15 @@ void EnvironmentManager::loadSkyBoxTexture(ShaderProgram* shader) {
 
 }
 
-void EnvironmentManager::renderSkyBox(ShaderProgram* shader, Camera& CameraManager) {
-    shader->use();
-    glm::mat4 cameraViewMatrix = CameraManager.getViewMatrix();
+void EnvironmentManager::renderSkyBox() {
+    skyShader->use();
+    glm::mat4 cameraViewMatrix = m_CameraManager.getViewMatrix();
     glDepthFunc(GL_LEQUAL);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_CUBE_MAP, skyBoxTexture);
-    shader->setInt("skyBoxTexture", 0);
-    shader->setMat4("model", glm::mat4(1.0f));
-    shader->setMat4("view", glm::mat4(glm::mat3(cameraViewMatrix)));
+    skyShader->setInt("skyBoxTexture", 0);
+    skyShader->setMat4("model", glm::mat4(1.0f));
+    skyShader->setMat4("view", glm::mat4(glm::mat3(cameraViewMatrix)));
     GLint activeUnit;
     glGetIntegerv(GL_ACTIVE_TEXTURE, &activeUnit);
     glBindVertexArray(VAO);
@@ -111,7 +140,7 @@ void EnvironmentManager::renderSkyBox(ShaderProgram* shader, Camera& CameraManag
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glDepthFunc(GL_LESS);
     // re-set view matrix
-    shader->setMat4("view", cameraViewMatrix);
+    skyShader->setMat4("view", cameraViewMatrix);
     glGetError();
 }
 

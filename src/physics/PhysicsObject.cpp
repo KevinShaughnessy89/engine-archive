@@ -3,6 +3,7 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ConvexHull.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 
 
 PhysicsObject::PhysicsObject() {
@@ -12,8 +13,7 @@ PhysicsObject::PhysicsObject() {
     translationMatrix = glm::mat4(1.0f);
     rotationMatrix = glm::mat3(1.0f);
     modelMatrix = glm::mat4(1.0f);
-    boundingVolume = nullptr;
-    Shape::Type volumeType;
+    narrowBoundingVolume = nullptr;
     objectModel = nullptr;
     principleAxes = glm::mat3(1.0f);
     centroid = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -24,7 +24,7 @@ PhysicsObject::PhysicsObject() {
     sleepTimer = 0.0f;
 }
 
-PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, Shape::Type bv)
+PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, VolumeType narrowBoundingVolume)
 : PhysicsObject() {
     this->UID = UID;
     this->position = position;
@@ -32,25 +32,25 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string mo
         objectModel = nullptr;
     } else {
         objectModel = new Model(modelFilePath);
-        switch (bv) {
-            case Shape::Type::ConvexHull:
-                setBoundingVolume(new ConvexHull(*this));
-                this->volumeType = Shape::Type::ConvexHull;
+        switch (narrowBoundingVolume) {
+            case VolumeType::ConvexHull:
+                setNarrowBoundingVolume(new ConvexHull(*this));
                 break;
-            case Shape::Type::OBB:
-                setBoundingVolume(new OBB(*this));
-                this->volumeType = Shape::Type::OBB;
+            case VolumeType::OBB:
+                setNarrowBoundingVolume(new OBB(*this));
                 break;
-            case Shape::Type::Plane:
-                setBoundingVolume(new Plane(
+            case VolumeType::Plane:
+                setNarrowBoundingVolume(new Plane(
                         glm::vec3(position.x, 0.0f, position.z),          // Point on the plane
                         glm::vec3(position.x + 1.0f, 0.0f, position.z),   // Another point on the X-axis
                         glm::vec3(position.x, 0.0f, position.z + 1.0f)    // A third point towards the Z-axis
                     ));
-                this->volumeType = Shape::Type::Plane;
             default:
                 std::cout << "invalid volume type" << std::endl;
        }
+    setBroadBoundingVolume();
+    this->narrowVolumeType = narrowBoundingVolume;
+    this->broadVolumeType = BROAD_PHASE_BV;
     setInitialPosition(position); // set to initial position
     updateModelMatrix();
     }
@@ -108,6 +108,9 @@ void PhysicsObject::updateModelMatrix() {
     modelMatrix[0][3] = 0.0f;
     modelMatrix[1][3] = 0.0f; 
     modelMatrix[2][3] = 0.0f;
+
+    broadBoundingVolume->update(this);
+    narrowBoundingVolume->update(this);
 }
 
 void PhysicsObject::createRotationMatrix(const glm::mat3& principleAxes) {
@@ -118,4 +121,21 @@ void PhysicsObject::createRotationMatrix(const glm::mat3& principleAxes) {
         principleAxes[2][0], principleAxes[2][1], principleAxes[2][2], 0.0f,
         0.0f,               0.0f,               0.0f,               1.0f
     );
+}
+
+void PhysicsObject::setNarrowBoundingVolume(Shape* shape) {
+    narrowBoundingVolume = shape;
+}
+
+Shape* PhysicsObject::getNarrowBoundingVolume() const {
+    return narrowBoundingVolume;
+}
+
+void PhysicsObject::setBroadBoundingVolume() {
+    broadBoundingVolume = new OBB(*this);
+    std::cout << "set broad BV" << std::endl;
+}
+
+Shape* PhysicsObject::getBroadBoundingVolume() {
+    return broadBoundingVolume;
 }

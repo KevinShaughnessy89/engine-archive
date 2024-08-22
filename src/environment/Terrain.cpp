@@ -412,9 +412,9 @@ Terrain::Grid::Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std:
     //         for (const auto& triangle : grid[x][z].triangles) {
     //             i++;
     //             std::cout << "triangle " << i << std::endl;
-    //             std::cout << "vertex 1:" <<  glm::to_string(triangle.vertices[0]) << std::endl;
-    //             std::cout << "vertex 2:" <<  glm::to_string(triangle.vertices[1]) << std::endl;
-    //             std::cout << "vertex 3:" <<  glm::to_string(triangle.vertices[2]) << std::endl;
+    //             std::cout << "vertex 1:" <<  glm::to_string(triangle->vertices[0]) << std::endl;
+    //             std::cout << "vertex 2:" <<  glm::to_string(triangle->vertices[1]) << std::endl;
+    //             std::cout << "vertex 3:" <<  glm::to_string(triangle->vertices[2]) << std::endl;
     //         }
     //     }
     // }
@@ -503,9 +503,9 @@ void Terrain::Grid::insertTriangle(Triangle* triangle) {
     for (int x = minGridX; x <= maxGridX; ++x) {
         for (int z = minGridZ; z <= maxGridZ; ++z) {
             // std::cout << "inserted triangle:" << std::endl;
-            // std::cout << "vertex 1:" <<  glm::to_string(triangle.vertices[0]) << std::endl;
-            // std::cout << "vertex 2:" <<  glm::to_string(triangle.vertices[1]) << std::endl;
-            // std::cout << "vertex 3:" <<  glm::to_string(triangle.vertices[2]) << std::endl;
+            // std::cout << "vertex 1:" <<  glm::to_string(triangle->vertices[0]) << std::endl;
+            // std::cout << "vertex 2:" <<  glm::to_string(triangle->vertices[1]) << std::endl;
+            // std::cout << "vertex 3:" <<  glm::to_string(triangle->vertices[2]) << std::endl;
 
             grid[x][z].triangles.push_back(triangle);
         }
@@ -553,7 +553,7 @@ float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const Triangle* 
         glm::vec3 barycentric = getBarycentricCoordinates(worldPosition, currentTriangle);
         
         if (currentTriangle->isPointInTriangleBarycentric(barycentric)) {
-            return interpolateHeight(*currentTriangle, barycentric);
+            return interpolateHeight(currentTriangle, barycentric);
         }
 
 
@@ -570,10 +570,10 @@ float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const Triangle* 
     return std::numeric_limits<float>::lowest();
 }
 
-float Terrain::interpolateHeight(const Triangle& triangle, const glm::vec3& barycentric) const {
-    float height = barycentric.x * triangle.vertices[0].y +
-            barycentric.y * triangle.vertices[1].y +
-            barycentric.z * triangle.vertices[2].y;
+float Terrain::interpolateHeight(const Triangle* triangle, const glm::vec3& barycentric) const {
+    float height = barycentric.x * triangle->vertices[0].y +
+            barycentric.y * triangle->vertices[1].y +
+            barycentric.z * triangle->vertices[2].y;
     // std::cout << "interpolated height: " << height << std::endl;
     return height;
 }
@@ -600,29 +600,4 @@ glm::vec3 Terrain::getBarycentricCoordinates(const glm::vec3& cameraPosition, co
     glm::vec3 barycentricCoordinates = glm::vec3(u, v, w);
 
     return barycentricCoordinates;
-}
-
-void Terrain::Grid::debugPrintHeightmapSection(int startX, int startZ, int width, int height) {
-    std::cout << "Heightmap section from (" << startX << ", " << startZ << ") to ("
-              << startX + width - 1 << ", " << startZ + height - 1 << "):" << std::endl;
-    for (int z = startZ; z < startZ + height && z < cameraHeightMap.size(); ++z) {
-        for (int x = startX; x < startX + width && x < cameraHeightMap[z].size(); ++x) {
-            std::cout << std::setw(8) << std::fixed << std::setprecision(2) << cameraHeightMap[z][x] << " ";
-        }
-        std::cout << std::endl;
-    }
-}
-
-void Terrain::Grid::debugRayIntersection(const Ray& ray, const Triangle& triangle, bool intersects, float distance) {
-    std::cout << "Ray origin: " << glm::to_string(ray.origin) << std::endl;
-    std::cout << "Ray direction: " << glm::to_string(ray.direction) << std::endl;
-    std::cout << "Triangle vertices: " << std::endl;
-    std::cout << "  " << glm::to_string(triangle.vertices[0]) << std::endl;
-    std::cout << "  " << glm::to_string(triangle.vertices[1]) << std::endl;
-    std::cout << "  " << glm::to_string(triangle.vertices[2]) << std::endl;
-    std::cout << "Intersects: " << (intersects ? "Yes" : "No") << std::endl;
-    if (intersects) {
-        std::cout << "Distance: " << distance << std::endl;
-    }
-    std::cout << std::endl;
 }

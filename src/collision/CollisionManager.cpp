@@ -234,7 +234,7 @@ void CollisionManager::checkObjectTerrainCollisions() {
         if (lastIntersectionTriangle) {
             CollisionResult* result = lastIntersectionTriangle->collideWith(object->narrowBoundingVolume);
             if (result->collided) {
-                std::cout << "found hull intersection" << std::endl;
+                // std::cout << "found hull intersection" << std::endl;
                 delete result;
                 result = nullptr;
                 return;
@@ -248,11 +248,11 @@ void CollisionManager::checkObjectTerrainCollisions() {
         for (const auto& triangle : contactTriangles) {
             CollisionResult* result = triangle->collideWith(object->broadBoundingVolume);
             if (result->collided) {
-                std::cout << "found OBB intersection" << std::endl;
+                // std::cout << "found OBB intersection" << std::endl;
                 delete result;
                 result = triangle->collideWith(object->narrowBoundingVolume);
                 if (result->collided) {
-                    std::cout << "found hull intersection" << std::endl;
+                    // std::cout << "found hull intersection" << std::endl;
                     lastIntersectionTriangle = triangle;
                     delete result;
                     result = nullptr;

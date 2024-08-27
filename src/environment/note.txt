@@ -1,61 +1,189 @@
+#include "ParticleSystem.h"
+#include <glm/gtc/random.hpp>
 
-float Terrain::getCameraHeight(float cameraX, float cameraZ) {
-    float fracX = cameraX / scale - floor(cameraX / scale);
-    float fracZ = cameraZ / scale - floor(cameraZ / scale);
+ParticleSystem::ParticleSystem() {
 
-    int x1 = static_cast<int>(floor(cameraX / scale));
-    int z1 = static_cast<int>(floor(cameraZ / scale));
-    int x2 = x1 + 1;
-    int z2 = z1 + 1;
-
-    // Clamp to heightmap bounds
-    x1 = std::clamp(x1, 0, static_cast<int>(width) - 1);
-    z1 = std::clamp(z1, 0, static_cast<int>(height) - 1);
-    x2 = std::clamp(x2, 0, static_cast<int>(width) - 1);
-    z2 = std::clamp(z2, 0, static_cast<int>(height) - 1);
-
-    // Bilinear interpolation
-    float h11 = heightMap[x1][z1];
-    float h21 = heightMap[x2][z1];
-    float h12 = heightMap[x1][z2];
-    float h22 = heightMap[x2][z2];
-
-    float h1 = h11 * (1 - fracX) + h21 * fracX; // interpolate between z1(x1) and z1(x2)
-    float h2 = h12 * (1 - fracX) + h22 * fracX; // interpolate between z2(x1) and z2(c2)
-    float cameraHeight = h1 * (1 - fracZ) + h2 * fracZ;
-
-    std::cout << "fracX: " << fracX << ", fracZ: " << fracZ << std::endl;
-    std::cout << "Camera pos: (" << cameraX << ", " << cameraZ << ")" << std::endl;
-    std::cout << "Grid coords: (" << x1 << ", " << z1 << ") to (" << x2 << ", " << z2 << ")" << std::endl;
-    std::cout << "Heights: " << h11 << ", " << h21 << ", " << h12 << ", " << h22 << std::endl;
-    std::cout << "Interpolated height: " << cameraHeight << std::endl;
-
-
-    return cameraHeight; // interpolate for z between z0 and z1;
-
+    maxParticles = 20;
+    minLifetime = 1.5f;
+    maxLifetime = 3.0f;
+    minSize = 5.0f;
+    maxSize = 20.0f;
+    inverseMass = 1 / 1000000;
+    accMin = 0.1f;
+    accMax = 0.2f;
+    startColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+    endColor = glm::vec4(1.0f, 1.0f, 1.0f, 0.0f);
+    gravity = glm::vec3(0.0f, Config::GRAVITY, 0.0f);
+    terminalVelocity = 0.1f;
 }
 
+void ParticleSystem::initGL() {
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
 
-    glm::vec2 minPoint(triangle.vertices[0].x, triangle.vertices[0].z);
-            glm::vec2 maxPoint(triangle.vertices[0].x, triangle.vertices[0].z);
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+
+    glBufferData(GL_ARRAY_BUFFER, maxParticles * sizeof(Particle), NULL, GL_DYNAMIC_DRAW);
+
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*)offsetof(Particle, position));
+
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*)offsetof(Particle, color));
+
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*)offsetof(Particle, size));
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+}
+
+void ParticleSystem::draw(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp) {
+    emit(cameraPosition, cameraFront, cameraUp, 5);
+    render();
+    // debugOutput();
+}
+
+Particle ParticleSystem::createParticle(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp) {
+    Particle p;
+
+    // Generate a random position relative to the camera
+    float radius = 50.0f; // Adjust this value to change the spawn area size
+    float height = 1.0f; // Height above the camera
+
+    // Generate random angles
+    float theta = glm::radians(glm::linearRand(0.0f, 360.0f));
+    float phi = glm::radians(glm::linearRand(0.0f, 360.0f));
+
+    // Calculate offset from camera
+    glm::vec3 offset(
+        radius * sin(phi) * cos(theta),
+        height,
+        radius * sin(phi) * sin(theta)
+    );
+
+    // Transform offset to world space
+    glm::vec3 right = glm::normalize(glm::cross(cameraFront, cameraUp));
+    glm::mat3 cameraSpace(right, cameraUp, -cameraFront);
+    offset = cameraSpace * offset;
+
+    // Set particle position
+    p.position = cameraPosition + offset;
+
+    // Set initial velocity (e.g., falling downwards for rain)
+    p.velocity = glm::vec3(0.0f, -0.1f, 0.0f); // Gravity-like fall
+
+    // Randomize other properties
+    p.color = glm::vec4(1.0f); // White color
+    p.lifetime = glm::linearRand(minLifetime, maxLifetime);
+    p.size = glm::linearRand(minSize, maxSize);
+    float randomY = -glm::linearRand(accMin, accMax);
+    p.acceleration = glm::vec3(0.0f, randomY, 0.0f);
+
+    return p;
+}
+
+void ParticleSystem::emit(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp, unsigned int count) {
+    for (unsigned int i = 0; i < count && particles.size() < maxParticles; ++i) {
+        particles.push_back(createParticle(cameraPosition, cameraFront, cameraUp));
+    }
+}
+
+void ParticleSystem::update(float deltaTime) {
+    int i = 0;
+    deltaTime *= 0.1;
+    for (auto it = particles.begin(); it != particles.end();) {
+        Particle& p = *it;
+
+        p.acceleration += gravity * inverseMass;
         
- // Check other vertices
-            for (int i = 1; i < 3; ++i) {
-                // Update min point
-                minPoint.x = std::min(minPoint.x, triangle.vertices[i].x);
-                minPoint.y = std::min(minPoint.y, triangle.vertices[i].z);
+        if (p.acceleration.y < terminalVelocity) {
+            p.velocity += p.acceleration * deltaTime;
+            // std::cout << "particle " << i << " velocity: " << glm::to_string(p.velocity) << std::endl;
+        }
 
-                // Update max point
-                maxPoint.x = std::max(maxPoint.x, triangle.vertices[i].x);
-                maxPoint.y = std::max(maxPoint.y, triangle.vertices[i].z);
-            }
-            
-            triangle.max[0] = maxPoint.x;
-            triangle.max[1] = maxPoint.y;
-            triangle.min[0] = minPoint.x;
-            triangle.min[1] = minPoint.y;
-            if (triangle.max[0] >
-             0 - Config::EPSILON && triangle.max[1] > 0 - Config::EPSILON && triangle.min[0] > 0 - Config::EPSILON 
-            && triangle.min[1] > 0 - Config::EPSILON) {
-                insertTriangle(triangle);  
-            }
+        p.position += p.velocity * deltaTime;
+
+        p.lifetime -= deltaTime;
+
+        if (p.lifetime > 0) {
+            float colorRatio = p.lifetime / maxLifetime;
+            p.color = glm::mix(endColor, startColor, colorRatio);
+
+        } else {
+            it = particles.erase(it);
+        }
+    }
+}
+
+void ParticleSystem::render() {
+
+    // Bind VAO
+    glBindVertexArray(VAO);
+
+    // Update VBO with current particle data
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, particles.size() * sizeof(Particle), particles.data());
+
+    glEnable(GL_PROGRAM_POINT_SIZE);
+    glEnable(GL_PROGRAM_POINT_SIZE);
+    // Enable blending for transparency
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    // Draw particles
+    glDrawArrays(GL_POINTS, 0, particles.size());
+
+    // Clean up
+    glDisable(GL_BLEND);
+    glDisable(GL_PROGRAM_POINT_SIZE);
+    glBindVertexArray(0);
+    glUseProgram(0);
+}
+
+void ParticleSystem::setParticleLifetime(float minLifetime, float maxLifetime) {
+    this->minLifetime = minLifetime;
+    this->maxLifetime = maxLifetime;
+}
+
+void ParticleSystem::setParticleSize(float minSize, float maxSize) {
+    this->minSize = minSize;
+    this->maxSize = maxSize;
+}
+void ParticleSystem::setParticleColor(const glm::vec4& startColor, const glm::vec4& endColor) {
+    this->startColor = startColor;
+    this->endColor = endColor;
+}
+
+void ParticleSystem::debugOutput() const {
+    std::cout << "-------- ParticleSystem Debug Output --------\n";
+    std::cout << "Number of particles: " << particles.size() << " / " << maxParticles << "\n";
+    std::cout << "Lifetime range: " << minLifetime << " - " << maxLifetime << "\n";
+    std::cout << "Size range: " << minSize << " - " << maxSize << "\n";
+    std::cout << "Start color: " << glm::to_string(startColor) << "\n";
+    std::cout << "End color: " << glm::to_string(endColor) << "\n";
+    std::cout << "Gravity: " << glm::to_string(gravity) << "\n";
+    std::cout << "VAO: " << VAO << ", VBO: " << VBO << "\n";
+
+    if (!particles.empty()) {
+        const Particle& firstParticle = particles.front();
+        const Particle& lastParticle = particles.back();
+
+        std::cout << "First particle:\n";
+        std::cout << "  Position: " << glm::to_string(firstParticle.position) << "\n";
+        std::cout << "  Velocity: " << glm::to_string(firstParticle.velocity) << "\n";
+        std::cout << "  Color: " << glm::to_string(firstParticle.color) << "\n";
+        std::cout << "  Size: " << firstParticle.size << "\n";
+        std::cout << "  Lifetime: " << firstParticle.lifetime << "\n";
+
+        std::cout << "Last particle:\n";
+        std::cout << "  Position: " << glm::to_string(lastParticle.position) << "\n";
+        std::cout << "  Velocity: " << glm::to_string(lastParticle.velocity) << "\n";
+        std::cout << "  Color: " << glm::to_string(lastParticle.color) << "\n";
+        std::cout << "  Size: " << lastParticle.size << "\n";
+        std::cout << "  Lifetime: " << lastParticle.lifetime << "\n";
+    }
+
+    std::cout << "----------------------------------------------\n\n";
+}

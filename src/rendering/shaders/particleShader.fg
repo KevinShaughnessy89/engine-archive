@@ -1,9 +1,13 @@
 #version 420 core
 
+in vec2 vxTextureCoords;
 in vec4 particleColor;
+
 out vec4 FragColor;
 
-void main() {
+uniform sampler2D rainTexture;
 
-    FragColor = particleColor;
+void main()
+{
+    FragColor = texture(rainTexture, vxTextureCoords) * particleColor;
 }

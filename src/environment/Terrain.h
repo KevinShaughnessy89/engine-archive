@@ -35,7 +35,9 @@ class Terrain {
                 void debugPrintHeightmapSection(int startX, int startZ, int width, int height);
                 void debugRayIntersection(const Ray* ray, const Triangle* triangle, bool intersects, float distance);
         };
-
+        
+        Terrain(float width, float height, float scale);
+        ~Terrain() = default;
         int HEIGHTMAP_RESOLUTION = 1024;
         static const int PERM_SIZE = 256;
         std::array<int, PERM_SIZE * 2> perm;
@@ -58,8 +60,6 @@ class Terrain {
         float minHeight;
         float maxHeight;
         int resolution = 1;
-        Terrain(float width, float height, float scale);
-            ~Terrain() = default;
         void generateHeightMap();
         void generateMesh();
         float smoothstep(float t);

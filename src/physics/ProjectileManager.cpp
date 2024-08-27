@@ -13,8 +13,8 @@ void ProjectileManager::fireProjectile(std::string bulletType) {
     for (const auto projectileType : projectiles) {
         if (projectileType.UID.compare(bulletType) == 0) {
             Projectile* newProjectile = new Projectile(projectileType);
-            newProjectile->setMotion(m_CameraManager.getPosition(), m_CameraManager.getCameraForward());
-            std::cout << "projectile position: " << glm::to_string(m_CameraManager.getPosition()) << " direction: " << glm::to_string(m_CameraManager.getCameraForward()) << std::endl;
+            newProjectile->setMotion(m_CameraManager.getCameraPosition(), m_CameraManager.getCameraForward());
+            std::cout << "projectile position: " << glm::to_string(m_CameraManager.getCameraPosition()) << " direction: " << glm::to_string(m_CameraManager.getCameraForward()) << std::endl;
             projectileRegistry.push_back(newProjectile);
         }
     }

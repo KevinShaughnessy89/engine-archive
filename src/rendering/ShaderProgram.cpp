@@ -1,6 +1,8 @@
 #include "ShaderProgram.h"
 
-ShaderProgram::ShaderProgram(std::string vertexPath,std::string fragmentPath, std::string geometryPath)
+ShaderProgram::ShaderProgram(std::string vertexPath,std::string fragmentPath, std::string geometryPath) : 
+	modelMatrix(glm::mat4(1.0f)), viewMatrix(glm::mat4(1.0f)), projectionMatrix(glm::mat4(1.0f)), translationMatrix(glm::mat4(1.0f)),
+	rotationMatrix(glm::mat3(1.0f))
 {
 	// 1. retrieve the vertex/fragment source code from filePath
 	std::string vertexCode;
@@ -150,6 +152,26 @@ void ShaderProgram::setMat4(const std::string &name, const glm::mat4 &mat)
 	glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
 }
 
+glm::mat4 ShaderProgram::getBillboardMatrix() {
+
+	// glm::mat3 rotationMatrix = glm::mat3(viewMatrix);
+	// glm::mat3 inverseRotationMatrix = glm::inverse(rotationMatrix);
+	// glm::mat4 billboardMatrix = glm::mat4(inverseRotationMatrix);
+	// billboardMatrix[3] = viewMatrix[3];
+
+	// return billboardMatrix;
+	// glm::mat4 billboardMatrix = glm::mat4(1.0f);
+	// billboardMatrix[3] = viewMatrix[3];
+
+	// return billboardMatrix;
+    
+    return glm::mat4(
+        1.0f, 0.0f, 0.0f, viewMatrix[0][3],
+        0.0f, 1.0f, 0.0f, viewMatrix[1][3],
+        0.0f, 0.0f, 1.0f, viewMatrix[2][3],
+        viewMatrix[3][0], viewMatrix[3][1], viewMatrix[3][2], 1.0f
+    );
+}
 
 void ShaderProgram::checkCompileErrors(GLuint shader, std::string type)
 {
@@ -174,3 +196,4 @@ void ShaderProgram::checkCompileErrors(GLuint shader, std::string type)
 		}
 	}
 }
+

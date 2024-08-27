@@ -18,12 +18,12 @@ EnvironmentManager::~EnvironmentManager() {
 void EnvironmentManager::draw() {
 
     terrainShader->use();
-    terrainShader->setVec3("viewPos", m_CameraManager.getCameraForward());
     terrain.render(terrainShader);
     skyShader->use();
     renderSkyBox();
     particleShader->use();
-    m_ParticleSystem->draw(m_CameraManager.cameraPosition, m_CameraManager.cameraForward, m_CameraManager.cameraUp);
+    particleShader->setVec3("cameraPosition", m_CameraManager.getCameraPosition());
+    m_ParticleSystem->render(particleShader);
 }
 
 void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainShader, ShaderProgram* particleShader) {
@@ -41,7 +41,8 @@ void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainSh
 }
 
 void EnvironmentManager::update(float deltaTime) {
-    m_ParticleSystem->update(deltaTime);
+    particleShader->use();
+    m_ParticleSystem->update(deltaTime, m_CameraManager.cameraPosition, m_CameraManager.cameraForward, m_CameraManager.cameraUp);
 }
 
 Terrain* EnvironmentManager::getTerrain() {
@@ -72,12 +73,12 @@ void EnvironmentManager::initSkyBox() {
 void EnvironmentManager::loadSkyBoxTexture() {
     
     std::vector<std::string> faces {
-        "/home/kevinshaughnessy89/engine/assets/skybox/Clear/vz_clear_right.png",
-        "/home/kevinshaughnessy89/engine/assets/skybox/Clear/vz_clear_left.png",
-        "/home/kevinshaughnessy89/engine/assets/skybox/Clear/vz_clear_up.png",
-        "/home/kevinshaughnessy89/engine/assets/skybox/Clear/vz_clear_down.png",
-        "/home/kevinshaughnessy89/engine/assets/skybox/Clear/vz_clear_front.png",
-        "/home/kevinshaughnessy89/engine/assets/skybox/Clear/vz_clear_back.png",
+        "/home/kevinshaughnessy89/engine/assets/skybox/Gray/vz_gray_right.png",
+        "/home/kevinshaughnessy89/engine/assets/skybox/Gray/vz_gray_left.png",
+        "/home/kevinshaughnessy89/engine/assets/skybox/Gray/vz_gray_up.png",
+        "/home/kevinshaughnessy89/engine/assets/skybox/Gray/vz_gray_down.png",
+        "/home/kevinshaughnessy89/engine/assets/skybox/Gray/vz_gray_front.png",
+        "/home/kevinshaughnessy89/engine/assets/skybox/Gray/vz_gray_back.png",
     };
     
      GLenum faceText[6] = {

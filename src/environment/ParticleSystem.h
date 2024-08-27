@@ -16,9 +16,9 @@ public:
     ~ParticleSystem() = default;
 
     void initGL();
-    void update(float deltaTime);
-    void render();
-    void draw(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp);
+    void loadTexture(const char* texturePath);
+    void update(float deltaTime, const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp);
+    void render(ShaderProgram* particleShader);
 
     void emit(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp, unsigned int count);
     void setParticleLifetime(float minLifetime, float maxLifetime);
@@ -33,8 +33,11 @@ private:
     float minLifetime, maxLifetime;
     float minSize, maxSize;
     glm::vec4 startColor, endColor;
+    float terminalVelocity;
 
-    GLuint VAO, VBO;
+    GLuint instancedVBO;
+    GLuint quadVAO, quadVBO, quadEBO;
+    GLuint textureID;
 
     Particle createParticle(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp);
 };

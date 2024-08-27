@@ -81,7 +81,7 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         float sphereRadius;
         Ray& getCameraRay() {return cameraRay;}
         void setDirection(float x, float y, float z);
-        glm::vec3 getPosition() const { return cameraPosition; }
+        glm::vec3 getCameraPosition() const { return cameraPosition; }
         glm::vec3 getcameraTarget() { return cameraTarget; }
         void setCameraFront(float x, float y, float z);
         float getRadius() { return sphereRadius; }

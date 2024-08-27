@@ -163,7 +163,6 @@ void Display::render() {
     m_ProjectileManager.drawProjectiles(modelShader);
     
     // Before rendering environment
-    useTerrainShader();
     m_EnvironmentManager.draw();
   
     // Before rendering crosshair
@@ -190,7 +189,7 @@ void Display::updateViewMatrix() {
     skyShader->use();
     skyShader->setMat4("view", viewMatrix);
 
-    // Update view matrix for particle shader
+    // Update view matrix for particle shader for conversion to billboard matrix
     particleShader->use();
     particleShader->setMat4("view", viewMatrix);
 }
@@ -211,4 +210,7 @@ void Display::updateProjectionMatrix() {
     // Update projection matrix for sky shader
     skyShader->use();
     skyShader->setMat4("projection", perspectiveMatrix);
+
+    particleShader->use();
+    particleShader->setMat4("projection", perspectiveMatrix);
 }

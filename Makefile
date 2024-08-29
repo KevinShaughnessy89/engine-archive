@@ -22,7 +22,8 @@ $(srcPath)Game.cpp $(srcPath)Config.cpp $(srcPath)InputHandler.cpp $(envPath)Ter
 $(envPath)EnvironmentManager.cpp $(physicsPath)StaticObject.cpp $(physicsPath)DynamicObject.cpp $(collisionPath)Shape.cpp \
 $(collisionPath)Plane.cpp $(physicsPath)PhysicsPropertiesCalculator.cpp $(collisionPath)ContactResolver.cpp \
 $(physicsPath)ObjectForceGenerator.cpp \ $(physicsPath)ProjectileForceGenerator.cpp \
-$(collisionPath)ConvexHull.cpp $(chPath)QuickHull.cpp $(collisionPath)Triangle.cpp $(envPath)ParticleSystem.cpp
+$(collisionPath)ConvexHull.cpp $(chPath)QuickHull.cpp $(collisionPath)Triangle.cpp $(envPath)ParticleSystem.cpp \
+$(envPath)ChunkManager.cpp
 
 # Generate object file list
 OBJS = $(patsubst %.cpp,%.o,$(filter %.cpp,$(SOURCES)))

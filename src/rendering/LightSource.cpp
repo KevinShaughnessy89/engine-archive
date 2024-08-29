@@ -28,7 +28,6 @@ LightSource::LightSource(std::string UID, std::string modelFilePath, int type, g
         this->SpotLightStruct = SpotLight(this->position, this->constant, this->linear, this->quadratic, this->direction, this->ambient, 
                this->diffuse, this->specular, this->cutOff, this->outerCutOff);
     }
-    std::cout << "created light source" << std::endl;
 }
 
 DirectionalLight LightSource::createDirectionalStruct() {

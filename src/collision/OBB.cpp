@@ -90,17 +90,12 @@ OBB::OBB() {
 //   |/   |/
 //   0----1
 OBB::OBB(PhysicsObject& obj) : OBB() {
-    std::cout << "Constructing OBB for object: " << obj.UID << std::endl;
 
     // this function creates memory leaks
     if (obj.objectModel != NULL) {
-        std::cout << "Object model found. Calculating OBB..." << std::endl;
         float* max = obj.objectModel->getMaxCoordinates();
         float* min = obj.objectModel->getMinCoordinates();
         
-        std::cout << "Max coordinates: (" << max[0] << ", " << max[1] << ", " << max[2] << ")" << std::endl;
-        std::cout << "Min coordinates: (" << min[0] << ", " << min[1] << ", " << min[2] << ")" << std::endl;
-
         this->min = glm::vec3(min[0], min[1], min[2]);
         this->max = glm::vec3(max[0], max[1], max[2]);
 
@@ -109,7 +104,6 @@ OBB::OBB(PhysicsObject& obj) : OBB() {
         float rangeY = (max[1] - min[1]);
         float rangeZ = (max[2] - min[2]);
 
-        std::cout << "Ranges: X=" << rangeX << ", Y=" << rangeY << ", Z=" << rangeZ << std::endl;
 
         // Calculate the center using the actual range
         glm::vec3 initialCenter = glm::vec3(
@@ -118,19 +112,15 @@ OBB::OBB(PhysicsObject& obj) : OBB() {
             (max[2] + min[2]) / 2.0f
         );
 
-        std::cout << "Initial center: " << glm::to_string(initialCenter) << std::endl;
-
         // Calculate half-width extents using the range
         this->r[0] = rangeX / 2.0f;
         this->r[1] = rangeY / 2.0f;
         this->r[2] = rangeZ / 2.0f;
 
-        std::cout << "Half-width extents: (" << r[0] << ", " << r[1] << ", " << r[2] << ")" << std::endl;
 
         this->currentCenter = initialCenter;
         this->initialCenter = initialCenter;
 
-        std::cout << "Calculating initial corners..." << std::endl;
         initialCorners[0] = glm::vec3(-r[0], -r[1], -r[2]);
         initialCorners[1] = glm::vec3( r[0], -r[1], -r[2]);
         initialCorners[2] = glm::vec3(-r[0],  r[1], -r[2]);
@@ -139,18 +129,13 @@ OBB::OBB(PhysicsObject& obj) : OBB() {
         initialCorners[5] = glm::vec3( r[0], -r[1],  r[2]);
         initialCorners[6] = glm::vec3(-r[0],  r[1],  r[2]);
         initialCorners[7] = glm::vec3( r[0],  r[1],  r[2]);
-
-        for (int i = 0; i < 8; i++) {
-            std::cout << "Corner " << i << ": " << glm::to_string(initialCorners[i]) << std::endl;
-        }
     } else {
         std::cout << "Warning: Object model is NULL. OBB not fully initialized." << std::endl;
     }
 
     currentCorners = initialCorners;
-
-    std::cout << "OBB construction completed." << std::endl;
 }
+
 glm::vec3 OBB::getOppositeEdgeCenter(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& normal) const {
 
     int index1 = -1, index2 = -1;

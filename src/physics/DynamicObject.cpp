@@ -163,9 +163,6 @@ glm::mat3 DynamicObject::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
 }
 
 void DynamicObject::setPropertiesCalcBV() {
-    std::cerr << "setPropertiesCalcBV start" << std::endl;
-    std::cerr << "narrowVolumeType: " << static_cast<int>(this->narrowVolumeType) << std::endl;
-    std::cerr << "narrowBoundingVolume address: " << this->narrowBoundingVolume << std::endl;
     if (this->narrowVolumeType != VolumeType::OBB && this->narrowVolumeType != VolumeType::ConvexHull) {
         std::cerr << "Error: Invalid narrowVolumeType" << std::endl;
     }
@@ -177,23 +174,16 @@ void DynamicObject::setPropertiesCalcBV() {
             physicsPropertiesCalculator = new PhysicsPropertiesCalculator<ConvexHull>(static_cast<ConvexHull*>(narrowBoundingVolume));
             break;
     }
-    std::cerr << "physicsPropertiesCalculator address: " << physicsPropertiesCalculator << std::endl;
-    std::cerr << "setPropertiesCalcBV end" << std::endl;
 }
 
 PhysicsProperties DynamicObject::getBaseProperties() {
-    std::cerr << "getBaseProperties start" << std::endl;
-    std::cerr << "physicsPropertiesCalculator address: " << physicsPropertiesCalculator << std::endl;
-    std::cerr << "this address: " << this << std::endl;
-    
+
     if (physicsPropertiesCalculator == nullptr) {
         std::cerr << "Error: physicsPropertiesCalculator is null" << std::endl;
         throw std::runtime_error("physicsPropertiesCalculator is null");
     }
 
-    std::cerr << "Calling calculateBaseProperties" << std::endl;
     auto result = physicsPropertiesCalculator->calculateBaseProperties(*this);
-    std::cerr << "getBaseProperties end" << std::endl;
     return result;
 }
 

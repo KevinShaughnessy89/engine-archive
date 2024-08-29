@@ -5,10 +5,12 @@
 class ShaderProgram;
 class Camera;
 class ParticleSystem;
+class ChunkManager;
+class CollisionManager;
 
 class EnvironmentManager {
     public:
-        EnvironmentManager(Camera& extCameraManager);
+        EnvironmentManager(Camera& extCameraManager, CollisionManager& extCollisionManager);
         ~EnvironmentManager();
         void init(ShaderProgram* skyShader, ShaderProgram* terrainShader, ShaderProgram* particleShader);
         void draw();
@@ -16,11 +18,12 @@ class EnvironmentManager {
         void renderSkyBox();
         void loadSkyBoxTexture();
         void initSkyBox();
-        Terrain* getTerrain();
+        Terrain* getTerrain(const glm::vec3& cameraPosition);
     private:
         Camera& m_CameraManager;
+        CollisionManager& m_CollisionManager;
         ParticleSystem* m_ParticleSystem;
-        Terrain terrain;
+        ChunkManager* m_ChunkManager;
         ShaderProgram* terrainShader;
         ShaderProgram* skyShader;
         ShaderProgram* particleShader;

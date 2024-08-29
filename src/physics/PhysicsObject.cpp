@@ -133,7 +133,6 @@ Shape* PhysicsObject::getNarrowBoundingVolume() const {
 
 void PhysicsObject::setBroadBoundingVolume() {
     broadBoundingVolume = new OBB(*this);
-    std::cout << "set broad BV" << std::endl;
 }
 
 Shape* PhysicsObject::getBroadBoundingVolume() {

@@ -48,14 +48,14 @@ bool Game::initGL(int argc, char **argv) {
     m_ResourceManager.buildObjects(m_PhysicsManager);
     m_ResourceManager.buildProjectiles(m_ProjectileManager);
     m_ResourceManager.buildLightSources(m_LightManager);
+    m_ResourceManager.setCameraValues(m_CameraManager);
     m_EnvironmentManager.init(
         m_DisplayManager.getSkyShader(), m_DisplayManager.getTerrainShader(), m_DisplayManager.getParticleShader()
     );
-    m_ResourceManager.setCameraValues(m_CameraManager);
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     m_LightManager.initUBOs();
-    m_CameraManager.setTerrain(m_EnvironmentManager.getTerrain());
-    m_CollisionManager.setTerrain(m_EnvironmentManager.getTerrain());
+    m_CameraManager.setTerrain(m_EnvironmentManager.getTerrain(m_CameraManager.getCameraPosition()));
+    m_CollisionManager.setTerrain(m_EnvironmentManager.getTerrain(m_CameraManager.getCameraPosition()));
     m_DisplayManager.updateProjectionMatrix();
     // WINDOW AND CALLBACKS
     

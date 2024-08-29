@@ -2,37 +2,38 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
 
-    Terrain::Terrain(float width, float height, float scale) : width(width), height(height), scale(scale) {
+uint8_t Terrain::perm[Terrain::PERM_SIZE];
+uint32_t Terrain::seed = 0;
+
+Terrain::Terrain(int minX, int maxX, int minZ, int maxZ, float scale) : minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ),
+                    scale(scale) {
+    width = maxX - minX;
+    depth = maxZ - minZ;
     float maxHeight = -std::numeric_limits<float>::max();
     float minHeight = std::numeric_limits<float>::max();
-    initPermutationTable();
 }
 
 const float gridSpacing = 32.0f;  // Should match the value in perlin2D
 
 
 void Terrain::initPermutationTable() {
-    // Initialize with values 0-255
-    std::iota(perm.begin(), perm.begin() + PERM_SIZE, 0);
-    
-    // Shuffle the first 256 elements
-    std::random_device rd;
-    std::mt19937 g(rd());
-    std::shuffle(perm.begin(), perm.begin() + PERM_SIZE, g);
-    
-    // Duplicate the array
-    std::copy_n(perm.begin(), PERM_SIZE, perm.begin() + PERM_SIZE);
+    std::mt19937 gen(seed);
+    std::uniform_int_distribution<> dis(0, PERM_SIZE - 1);
+    for (int i = 0; i < PERM_SIZE; i++) {
+        perm[i] = static_cast<uint8_t>(dis(gen));
+    }
 }
+
 
 float Terrain::octavePerlin2D(float x, float z, int octaves, float persistence, float lacunarity) {
 
     float total = 0.0f;
-    float frequency = 1.1f; // good for a small range around 1
+    float frequency = 0.1f; // good for a small range around 1
     float amplitude = 10.0f;
     float maxValue = 0.0f;
 
     for (int i = 0; i < octaves; i++) {
-        total += (bicubicNoise(x * frequency, z * frequency) * 0.5 + 0.5f) * amplitude * scale;
+        total += (perlin2D(x * frequency, z * frequency) * 0.5 + 0.5f) * amplitude * scale;
         maxValue += amplitude;  
         amplitude *= persistence;
         frequency *= lacunarity;
@@ -45,22 +46,20 @@ void Terrain::generateHeightMap() {
     float persistence = 0.5f;
     float lacunarity = 0.5f; // best to keep below 1
     float noiseScale = 1.0f;  // Adjust this to change the "zoom" level of the noise    // Increase the size of the heightMap
-    int newWidth = width * resolution;
-    int newHeight = height * resolution;
-    heightMap.resize(newWidth, std::vector<float>(newHeight, 0.0f));
+    heightMap.resize(width, std::vector<float>(depth, 0.0f));
 
-    for (int z = 0; z < newHeight; ++z) {
-        for (int x = 0; x < newWidth; ++x) {
+    for (int z = 0; z < depth; ++z) {
+        for (int x = 0; x < width; ++x) {
             // Keep x and z as is, just divide by resolution to maintain the same overall scale
             float scaledX = static_cast<float>(x) / resolution * noiseScale;
             float scaledZ = static_cast<float>(z) / resolution * noiseScale;
 
             float noiseValue = octavePerlin2D(scaledX, scaledZ, octaves, persistence, lacunarity) * scale;
 
-            float scaledNoiseValue = noiseValue * scale;
+            // float scaledNoiseValue = noiseValue * scale;
             // std::cout << "  Scaled noise value: " << scaledNoiseValue << std::endl;
 
-            heightMap[x][z] = scaledNoiseValue;
+            heightMap[x][z] = noiseValue;
                 // std::cout << "Generating height for point (" << x << ", " << z << "):" << std::endl;
                 // std::cout << "  scaledX: " << scaledX << ", scaledZ: " << scaledZ << std::endl;
                 // std::cout << "  octaves: " << octaves << ", persistence: " << persistence << ", lacunarity: " << lacunarity << std::endl;
@@ -79,34 +78,29 @@ void Terrain::generateHeightMap() {
             }
         }
     }
+}
 
-    // Update width and height to new dimensions
-    width = newWidth;
-    height = newHeight;
+float Terrain::snapToGrid(float value) {
+    return std::round(value / GRID_RESOLUTION) * GRID_RESOLUTION;
 }
 
 void Terrain::generateMesh() {
-    float stepSize = 1.0f / triangleCount;
 
     // Generate vertices
     for (int z = 0; z < triangleCount; z++) {
         for (int x = 0; x < triangleCount; x++) {
-            float normalizedX = x * stepSize;
-            float normalizedZ = z * stepSize;
-            float posX = normalizedX * width;
-            float posZ = normalizedZ * height;
-            float posY = heightMapAt(normalizedX * (width - 1), normalizedZ * (height - 1));
+            float t_x = static_cast<float>(x) / (triangleCount - 1);
+            float t_z = static_cast<float>(z) / (triangleCount - 1);
+            float posX = minX + t_x * (maxX - minX);
+            float posZ = minZ + t_z * (maxZ - minZ);
+            float posY = heightMapAt(posX, posZ);
             glm::vec3 vertex = glm::vec3(posX, posY, posZ);
             vertices.push_back(vertex);
         }
     }
-    // for (int i = 0; i < 150; i++) {
-    //     std::cout << "last: " << glm::to_string(vertices[150 * i - 1]) << std::endl;
-    //     std::cout << "first: " << glm::to_string(vertices[150 * i]) << std::endl;
-    // }
-    //  std::cout << "size " << vertices.size() << std::endl;
-     this->meshGrid = new Grid(1, glm::vec2(0.0f, 0.0f), glm::vec2(width,height), vertices);
-    int i = 0;
+
+    this->meshGrid = new Grid(1, glm::vec2(0.0f, 0.0f), glm::vec2( static_cast<float>(width), static_cast<float>(depth)), vertices);
+    
     for (int z = 0; z < triangleCount - 1; z++) {
         if (z > 0) {
             indices.push_back(z * triangleCount); // 150 - 300
@@ -123,8 +117,19 @@ void Terrain::generateMesh() {
     }
 }
  
-float Terrain::heightMapAt(float x, float z) {
-    return heightMap[x][z];
+float Terrain::heightMapAt(float x, float z) { // input is world coordinates
+    // Normalize the world coordinates to [0, 1]
+    float normalizedX = (x - minX) / (maxX - minX);
+    float normalizedZ = (z - minZ) / (maxZ - minZ);
+    
+    // Convert normalized coordinates to height map indices
+    int heightMapX = static_cast<int>(normalizedX * (heightMap.size() - 1));
+    int heightMapZ = static_cast<int>(normalizedZ * (heightMap[0].size() - 1));
+    
+    heightMapX = std::clamp(heightMapX, 0, static_cast<int>(heightMap.size() - 1));
+    heightMapZ = std::clamp(heightMapZ, 0, static_cast<int>(heightMap[0].size() - 1));
+    
+    return heightMap[heightMapZ][heightMapX];
 }
 
 float Terrain::smoothstep(float t) {
@@ -135,93 +140,21 @@ float Terrain::lerp(float a, float b, float t) {
     return a + t * (b - a);
 }
 
+float Terrain::fade(float t) {
+    return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
 // optimized approach to producing gradients. Uses bitwise operations to create
 // psuedo random gradients without direction vectors.
-float Terrain::grad(int hash, float x, float y, float z) const {
-    int h = hash & 15;
-  
-    float grad;
-    if (h < 8) {
-        grad = x;
-    } else {
-        grad = y;
-    }
-
-    if (h & 1) grad = -grad;
-
-    if (h & 2) {
-        grad += (h < 4) ? y : x;
-    } else {
-        grad += z;
-    }
-
-    return grad;
+float Terrain::grad(int hash, float x, float z) const {
+    int h = hash & 3;
+    float u = h < 2 ? x : z;
+    float v = h < 2 ? z : x;
+    return ((h & 1) ? -u : u) + ((h & 2) ? -2.0f * v : 2.0f * v);
 }
 
-float Terrain::bicubicNoise(float x, float z) const {
-    int x0 = std::floor(x);
-    int z0 = std::floor(z);
-    float dx = x - x0;
-    float dz = z - z0;
-
-    float values[4][4];
-    for (int i = -1; i < 3; i++) {
-        for (int j = -1; j < 3; j++) {
-            int X = (x0 + i) & 255;  
-            int Z = (z0 + j) & 255;
-            int A = perm[X] + Z;
-            int B = perm[X + 1] + Z;
-            int hash = perm[B];  // You might use perm[A] or combine A and B, depending on your exact implementation
-
-            values[i+1][j+1] = grad(hash, x - (x0 + i), z - (z0 + j), 0);
-        }
-    }
-
-    return bicubicInterpolateHelper(values, dx, dz);
-}
-
-float Terrain::bicubicInterpolateHelper(float p[4][4], float x, float y) const {
-    float a0, a1, a2, a3;
-    float x2 = x * x;
-    float x3 = x2 * x;
-
-    a0 = p[1][0] - p[1][1] - p[1][2] + p[1][3];
-    a1 = p[1][1] - p[1][0] - a0;
-    a2 = p[1][2] - p[1][0];
-    a3 = p[1][0];
-
-    float c0 = a0*x3 + a1*x2 + a2*x + a3;
-
-    a0 = p[2][0] - p[2][1] - p[2][2] + p[2][3];
-    a1 = p[2][1] - p[2][0] - a0;
-    a2 = p[2][2] - p[2][0];
-    a3 = p[2][0];
-
-    float c1 = a0*x3 + a1*x2 + a2*x + a3;
-
-    a0 = p[3][0] - p[3][1] - p[3][2] + p[3][3];
-    a1 = p[3][1] - p[3][0] - a0;
-    a2 = p[3][2] - p[3][0];
-    a3 = p[3][0];
-
-    float c2 = a0*x3 + a1*x2 + a2*x + a3;
-
-    a0 = p[0][0] - p[0][1] - p[0][2] + p[0][3];
-    a1 = p[0][1] - p[0][0] - a0;
-    a2 = p[0][2] - p[0][0];
-    a3 = p[0][0];
-
-    float c3 = a0*x3 + a1*x2 + a2*x + a3;
-
-    float y2 = y * y;
-    float y3 = y2 * y;
-
-    a0 = c0 - c1 - c2 + c3;
-    a1 = c1 - c0 - a0;
-    a2 = c2 - c0;
-    a3 = c0;
-
-    return a0*y3 + a1*y2 + a2*y + a3;
+void Terrain::setSeed(uint32_t newSeed) {
+    seed = newSeed;
 }
 
 float Terrain::perlin2D(float x, float z) {
@@ -231,24 +164,20 @@ float Terrain::perlin2D(float x, float z) {
     x -= std::floor(x);
     z -= std::floor(z);
 
-    float u = smoothstep(x);
-    float w = smoothstep(z);
+    float u = fade(x);
+    float w = fade(z);
 
-    int A = perm[X] + Z;
-    int B = perm[X + 1] + Z;
+    int A  = perm[X] + Z;
+    int AA = perm[A];
+    int AB = perm[A + 1];
+    int B  = perm[X + 1] + Z;
+    int BA = perm[B];
+    int BB = perm[B + 1];
 
-    float g1 = grad(perm[A & 255], x, 0, z);
-    float g2 = grad(perm[B & 255], x-1, 0, z);
-    float g3 = grad(perm[(A+1) & 255], x, 0, z-1);
-    float g4 = grad(perm[(B+1) & 255], x-1, 0, z-1);
-
-
-    float l1 = lerp(g1, g2, u);
-    float l2 = lerp(g3, g4, u);
-
-    float result = lerp(l1, l2, w);
-
-    return result;
+    return lerp(w, lerp(u, grad(perm[AA], x, z),
+                            grad(perm[BA], x-1, z)),
+                    lerp(u, grad(perm[AB], x, z-1),
+                            grad(perm[BB], x-1, z-1)));
 }
 
 float cubicInterpolate(float p0, float p1, float p2, float p3, float t) {
@@ -257,42 +186,6 @@ float cubicInterpolate(float p0, float p1, float p2, float p3, float t) {
     float a2 = p2 - p0;
     float a3 = p1;
     return a0 * t * t * t + a1 * t * t + a2 * t + a3;
-}
-
-float Terrain::getWorldHeight(float x, float z) {
-    int x0 = std::floor(x);
-    int z0 = std::floor(z);
-    float dx = x - x0;
-    float dz = z - z0;
-
-    
-    //Clamp to heightmap bounds
-    x0 = std::clamp(x0, 0, static_cast<int>(width) - 4);
-    z0 = std::clamp(z0, 0, static_cast<int>(height) - 4);
-
-    float y00 = heightMapAt(x0, z0);
-    float y10 = heightMapAt(x0 + 1, z0);
-    float y20 = heightMapAt(x0 + 2, z0);
-    float y30 = heightMapAt(x0 + 3, z0);
-
-    float y01 = heightMapAt(x0, z0 + 1);
-    float y11 = heightMapAt(x0 + 1, z0 + 1);
-    float y21 = heightMapAt(x0 + 2, z0 + 1);
-    float y31 = heightMapAt(x0 + 3, z0 + 1);
-
-    float y0 = cubicInterpolate(y00, y10, y20, y30, dx);
-    float y1 = cubicInterpolate(y01, y11, y21, y31, dx);
-
-    return lerp(y0, y1, dz);  // We can use lerp here for simplicity
-}
-
-
-float Terrain::getMapHeight() {
-    return height;
-}
-
-float Terrain::getMapWidth() {
-    return width;
 }
 
 float Terrain::getScale() {
@@ -391,8 +284,6 @@ Terrain::Grid::Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std:
         numCellsZ = static_cast<int>((worldMax.y - worldMin.y) / gridSize);
         grid.resize(numCellsX, std::vector<GridCell>(numCellsZ));
         
-    std::cout << " numCellsX: " << numCellsX << " numCellsZ: " << numCellsZ << std::endl;
-
     HEIGHTMAP_RESOLUTION_CAMERA = 1;
     
     for (int x = 0; x < numCellsX; ++x) {

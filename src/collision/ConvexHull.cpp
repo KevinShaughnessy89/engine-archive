@@ -49,8 +49,7 @@ void ConvexHull::generateQuickHull(PhysicsObject& obj) {
         min = glm::min(min, vertex);
         max = glm::max(max, vertex);
     } 
-    std::cout << "min: " << glm::to_string(min) << std::endl;
-    std::cout << "max: " << glm::to_string(max) << std::endl;
+
     // for (int i = 0; i < cornerIndices.size(); i++) {
     //     std::cout << "corner index: " << cornerIndices[i] << std::endl;
     // }
@@ -147,9 +146,7 @@ void ConvexHull::createAdjacencyList() {
 
 void ConvexHull::postProcessing() {
     float threshold = 0.1f;
-    std::cout << "vertices before processing: " << vertices.size() << std::endl;
     weldVerticesAndUpdateIndices(vertices, indices, threshold);
-    std::cout << "vertices after processing: " << vertices.size() << std::endl;
 }
 
 void ConvexHull::weldVerticesAndUpdateIndices(std::vector<glm::vec3>& vertices, std::vector<int>& indices, float threshold) {

@@ -3,55 +3,64 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
 
 class Terrain;
+class ShaderProgram;
+
+// Custom hash function for std::pair>int, int>
+struct PairHash_1 {
+    std::size_t operator()(const std::pair<int, int>& p) const {
+        // Combine the hash of the first and second elements
+        auto hash1 = std::hash<int>{}(p.first);
+        auto hash2 = std::hash<int>{}(p.second);
+        return hash1 ^ (hash2 << 1);
+    }
+};
 
 class Chunk {
     public:
-        Chunk(int x, int z, int size);
+        Chunk(int minX, int minZ, int size);
         ~Chunk();
 
         void generate();
-        void render();
-
-        bool isGenerated() const;
-        glm::vec2 getPosition() const;
-
-    private:
+        void render(ShaderProgram* terrainShader);
+        bool isGenerated();
         Terrain* chunkTerrain;
-        int x;
-        int z;
+        int minX;
+        int minZ;
         int size;
-        bool isGenerated;
+        bool generated;
 };
 
 class ChunkManager {
-public:
-    ChunkManager();
-    ~ChunkManager();
+    public:
+        ChunkManager() {};
+        ~ChunkManager() = default;
 
-    void updateChunks(const glm::vec3& cameraPosition);
-    void render();
+        void update(const glm::vec3& cameraPosition, const glm::vec3& cameraForward);
+        void render(ShaderProgram* terrainShader);
+        void init(const glm::vec3& cameraPosition);
+        void lookAhead(const glm::vec3& cameraPosition, const glm::vec3& cameraForward);
+        Terrain* getCurrentTerrain(const glm::vec3& cameraPosition);
+        Terrain* changeTerrain(const glm::vec3& cameraPosition);
+        void updateCurrentGrid(const glm::vec3& cameraPosition);
+        bool checkGridFlags();
+        uint32_t hash(uint32_t x);
+    private:
+        void loadChunkAtPosition(const glm::vec3& position);
+        void unloadDistantChunks(const glm::vec3& cameraPosition);
+        bool chunkExists(const std::pair<int, int>& gridCoords);
+        std::pair<int, int> worldToGridCoords(const glm::vec3& worldPos);
+        int gridSize = 32;
+        float viewDistance = 12.0f;
+        float offset = 1.0f;
+        int currentGridX_CAMERA;
+        int currentGridZ_CAMERA;
+        Terrain* currentTerrain;
+        bool changeGridX;
+        bool changeGridZ;
+        uint32_t seed;
 
-    Chunk* getChunk(int x, int z);
-    void setNoiseSeed(int seed);
+        glm::vec2 currentGridMax;
+        glm::vec2 currentGridMin;
 
-private:
-    void loadChunk(int x, int z);
-    void unloadDistantChunks(const glm::vec3& cameraPosition);
-    std::pair<int, int> worldToChunkCoordinates(const glm::vec3& position) const;
-
-    int chunkSize;
-    int viewDistance;
-    int noiseSeed;
-
-    std::unordered_map<glm::vec2, Chunk*> chunks;
+        std::unordered_map<std::pair<int, int>, Chunk*, PairHash_1> chunkGrid;
 };
-
-// Custom hash function for glm::vec2
-namespace std {
-    template<>
-    struct hash<glm::vec2> {
-        size_t operator()(const glm::vec2& v) const {
-            return hash<int>()(v.x) ^ (hash<int>()(v.y) << 1);
-        }
-    };
-}

@@ -1,29 +1,23 @@
 #include "EnvironmentManager.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/environment/ParticleSystem.h"
+#include "/home/kevinshaughnessy89/engine/src/environment/ChunkManager.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp"
 
-EnvironmentManager::EnvironmentManager(Camera& extCameraManager) : 
-    terrain(128.0f, 128.0f, 2.5f), 
-    m_CameraManager(extCameraManager) {
+EnvironmentManager::EnvironmentManager(Camera& extCameraManager, CollisionManager& extCollisionManager) : 
+    m_CameraManager(extCameraManager),
+    m_CollisionManager(extCollisionManager) {
 
     m_ParticleSystem = new ParticleSystem();
+    m_ChunkManager = new ChunkManager();
 }
 
 EnvironmentManager::~EnvironmentManager() {
     delete m_ParticleSystem;
     m_ParticleSystem = nullptr;
-}
-
-void EnvironmentManager::draw() {
-
-    terrainShader->use();
-    terrain.render(terrainShader);
-    skyShader->use();
-    renderSkyBox();
-    particleShader->use();
-    particleShader->setVec3("cameraPosition", m_CameraManager.getCameraPosition());
-    m_ParticleSystem->render(particleShader);
+    delete m_ChunkManager;
+    m_ChunkManager = nullptr;
 }
 
 void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainShader, ShaderProgram* particleShader) {
@@ -32,10 +26,10 @@ void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainSh
     this->terrainShader = terrainShader;
     this->particleShader = particleShader;
 
+    terrainShader->use();
+    m_ChunkManager->init(m_CameraManager.getCameraPosition());
     skyShader->use();
     initSkyBox();
-    terrainShader->use();
-    terrain.init("/home/kevinshaughnessy89/engine/assets/terrain/grass.jpg");
     particleShader->use();
     m_ParticleSystem->initGL();
 }
@@ -43,10 +37,28 @@ void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainSh
 void EnvironmentManager::update(float deltaTime) {
     particleShader->use();
     m_ParticleSystem->update(deltaTime, m_CameraManager.cameraPosition, m_CameraManager.cameraForward, m_CameraManager.cameraUp);
+    // update terrain variables
+    m_ChunkManager->update(m_CameraManager.getCameraPosition(), m_CameraManager.getCameraForward());
+    // update camera on terrain switch
+    if (m_ChunkManager->checkGridFlags()) {
+        m_CollisionManager.setTerrain(m_ChunkManager->changeTerrain(m_CameraManager.getCameraPosition()));
+        m_CameraManager.setTerrain(m_ChunkManager->changeTerrain(m_CameraManager.getCameraPosition()));
+    }
 }
 
-Terrain* EnvironmentManager::getTerrain() {
-    return &terrain;
+void EnvironmentManager::draw() {
+
+    terrainShader->use();
+    m_ChunkManager->render(terrainShader);
+    skyShader->use();
+    renderSkyBox();
+    particleShader->use();
+    particleShader->setVec3("cameraPosition", m_CameraManager.getCameraPosition());
+    m_ParticleSystem->render(particleShader);
+}
+
+bool checkCameraGrid(const glm::vec3& cameraPosition) {
+
 }
 
 void EnvironmentManager::initSkyBox() {
@@ -171,3 +183,7 @@ unsigned int EnvironmentManager::skyboxIndices[] = {
         // Bottom
         1, 5, 6,   6, 2, 1
 };
+
+Terrain* EnvironmentManager::getTerrain(const glm::vec3& cameraPosition) {
+    return m_ChunkManager->getCurrentTerrain(cameraPosition);
+}

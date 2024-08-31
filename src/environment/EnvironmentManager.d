@@ -11,12 +11,14 @@
  /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h \
  /home/kevinshaughnessy89/engine/src/environment/ParticleSystem.h \
  /home/kevinshaughnessy89/engine/src/environment/ChunkManager.h \
- /home/kevinshaughnessy89/engine/src/rendering/Camera.h \
+ /home/kevinshaughnessy89/engine/src/rendering/CameraManager.h \
  /home/kevinshaughnessy89/engine/src/KeyObserver.h \
  /home/kevinshaughnessy89/engine/src/KeyHandling.h \
  /home/kevinshaughnessy89/engine/src/MouseObserver.h \
+ /home/kevinshaughnessy89/engine/src/rendering/DisplayManager.h \
  /home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp \
- /home/kevinshaughnessy89/engine/src/collision/ContactResolver.h
+ /home/kevinshaughnessy89/engine/src/collision/ContactResolver.h \
+ /home/kevinshaughnessy89/engine/src/Core.h
 /home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h:
 /home/kevinshaughnessy89/engine/src/environment/Terrain.h:
 /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
@@ -28,9 +30,11 @@
 /home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h:
 /home/kevinshaughnessy89/engine/src/environment/ParticleSystem.h:
 /home/kevinshaughnessy89/engine/src/environment/ChunkManager.h:
-/home/kevinshaughnessy89/engine/src/rendering/Camera.h:
+/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h:
 /home/kevinshaughnessy89/engine/src/KeyObserver.h:
 /home/kevinshaughnessy89/engine/src/KeyHandling.h:
 /home/kevinshaughnessy89/engine/src/MouseObserver.h:
+/home/kevinshaughnessy89/engine/src/rendering/DisplayManager.h:
 /home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp:
 /home/kevinshaughnessy89/engine/src/collision/ContactResolver.h:
+/home/kevinshaughnessy89/engine/src/Core.h:

@@ -35,13 +35,14 @@ class ChunkManager {
         ChunkManager() {};
         ~ChunkManager() = default;
 
-        void update(const glm::vec3& cameraPosition, const glm::vec3& cameraForward);
+        void update();
         void render(ShaderProgram* terrainShader);
-        void init(const glm::vec3& cameraPosition);
-        void lookAhead(const glm::vec3& cameraPosition, const glm::vec3& cameraForward);
-        Terrain* getCurrentTerrain(const glm::vec3& cameraPosition);
-        Terrain* changeTerrain(const glm::vec3& cameraPosition);
-        void updateCurrentGrid(const glm::vec3& cameraPosition);
+        void init();
+        void lookAhead();
+        Terrain* changeTerrain();
+        Terrain* getTerrainAt(const glm::vec3& position);
+        Terrain* getCurrentTerrain();
+        void updateCurrentGrid();
         bool checkGridFlags();
         uint32_t hash(uint32_t x);
     private:

@@ -5,17 +5,6 @@
 
 int Triangle::triangleIndex = 0;
 
-Triangle::Triangle(
-    const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC,
-    int indexA, int indexB, int indexC) :
-        vertices {vertexA, vertexB, vertexC}, adjacentTriangles {nullptr, nullptr, nullptr},
-        vertexIndices {indexA, indexB, indexC} {
-
-    calculateNormal();
-    calculateTriangleMinMax();
-    index = triangleIndex++;
-}
-
 Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC) :
     vertices {vertexA, vertexB, vertexC} {
     

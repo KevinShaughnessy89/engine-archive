@@ -7,6 +7,10 @@
 
 
 PhysicsObject::PhysicsObject() {
+    init();
+}
+
+void PhysicsObject::init() {
     UID = "null";
     position = glm::vec3(0.0f, 0.0f, 0.0f);
     angularPosition = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -24,35 +28,20 @@ PhysicsObject::PhysicsObject() {
     sleepTimer = 0.0f;
 }
 
-PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, VolumeType narrowBoundingVolume)
-: PhysicsObject() {
-    this->UID = UID;
-    this->position = position;
-    if ( modelFilePath.compare("null") == 0) {
-        objectModel = nullptr;
-    } else {
-        objectModel = new Model(modelFilePath);
-        switch (narrowBoundingVolume) {
-            case VolumeType::ConvexHull:
-                setNarrowBoundingVolume(new ConvexHull(*this));
-                break;
-            case VolumeType::OBB:
-                setNarrowBoundingVolume(new OBB(*this));
-                break;
-            case VolumeType::Plane:
-                setNarrowBoundingVolume(new Plane(
-                        glm::vec3(position.x, 0.0f, position.z),          // Point on the plane
-                        glm::vec3(position.x + 1.0f, 0.0f, position.z),   // Another point on the X-axis
-                        glm::vec3(position.x, 0.0f, position.z + 1.0f)    // A third point towards the Z-axis
-                    ));
-            default:
-                std::cout << "invalid volume type" << std::endl;
-       }
-    setBroadBoundingVolume();
-    this->narrowVolumeType = narrowBoundingVolume;
-    this->broadVolumeType = BROAD_PHASE_BV;
-    setInitialPosition(position); // set to initial position
-    updateModelMatrix();
+PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, VolumeType narrowBV, VolumeType broadBV) {
+    CollisionObject(narrowBV, broadBV) {
+        init();
+        this->UID = UID;
+        this->position = position;
+        if ( modelFilePath.compare("null") == 0) {
+            objectModel = nullptr;
+        } else {
+            objectModel = new Model(modelFilePath);        
+        }
+        this->narrowBV->update(*this);
+        this->broadbV->update(*this);
+        setInitialPosition(position); // set to initial position
+        updateModelMatrix();
     }
 }
 

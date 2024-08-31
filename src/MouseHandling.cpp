@@ -1,5 +1,5 @@
 #include "MouseHandling.h"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/MouseObserver.h"
 

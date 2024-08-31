@@ -17,10 +17,10 @@ public:
 
     void initGL();
     void loadTexture(const char* texturePath);
-    void update(float deltaTime, const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp);
+    void update(float deltaTime);
     void render(ShaderProgram* particleShader);
 
-    void emit(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp, unsigned int count);
+    void emit(unsigned int count);
     void setParticleLifetime(float minLifetime, float maxLifetime);
     void setParticleSize(float minSize, float maxSize);
     void setParticleColor(const glm::vec4& startColor, const glm::vec4& endColor);
@@ -39,5 +39,5 @@ private:
     GLuint quadVAO, quadVBO, quadEBO;
     GLuint textureID;
 
-    Particle createParticle(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp);
+    Particle createParticle();
 };

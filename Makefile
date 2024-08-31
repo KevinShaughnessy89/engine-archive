@@ -4,13 +4,15 @@ physicsPath := /home/kevinshaughnessy89/engine/src/physics/
 collisionPath := /home/kevinshaughnessy89/engine/src/collision/
 srcPath := /home/kevinshaughnessy89/engine/src/
 envPath := /home/kevinshaughnessy89/engine/src/environment/
+audioPath := /home/kevinshaughnessy89/engine/src/audio/
+
 chPath := /home/kevinshaughnessy89/engine/src/collision/QuickHull/
 # PCH settings
 PCH_HEADER = $(renderPath)IOpenGL.h
 PCH_OBJECT = $(PCH_HEADER).gch
 
 # SOURCES specifies which files to compile as part of the project
-SOURCES = $(srcPath)main.cpp $(renderPath)ResourceManager.cpp $(renderPath)Camera.cpp $(renderPath)Display.cpp \
+SOURCES = $(srcPath)main.cpp $(renderPath)ResourceManager.cpp $(renderPath)CameraManager.cpp $(renderPath)DisplayManager.cpp \
 $(renderPath)ShaderProgram.cpp $(renderPath)Model.cpp \
 $(renderPath)Mesh.cpp $(physicsPath)GravityForceGenerator.cpp \
 $(renderPath)stbi_define.cpp $(physicsPath)PhysicsObject.cpp $(collisionPath)OBB.cpp \
@@ -23,7 +25,11 @@ $(envPath)EnvironmentManager.cpp $(physicsPath)StaticObject.cpp $(physicsPath)Dy
 $(collisionPath)Plane.cpp $(physicsPath)PhysicsPropertiesCalculator.cpp $(collisionPath)ContactResolver.cpp \
 $(physicsPath)ObjectForceGenerator.cpp \ $(physicsPath)ProjectileForceGenerator.cpp \
 $(collisionPath)ConvexHull.cpp $(chPath)QuickHull.cpp $(collisionPath)Triangle.cpp $(envPath)ParticleSystem.cpp \
-$(envPath)ChunkManager.cpp
+$(envPath)ChunkManager.cpp $(srcPath)Core.cpp $(audioPath)AudioManager.cpp
+
+FMOD_DIR = /home/kevinshaughnessy89/engine/fmodstudioapi20223linux/api/core
+FMOD_INC = $(FMOD_DIR)/inc
+FMOD_LIB = $(FMOD_DIR)/lib/x86_64  # Adjust this for your architecture
 
 # Generate object file list
 OBJS = $(patsubst %.cpp,%.o,$(filter %.cpp,$(SOURCES)))
@@ -33,8 +39,8 @@ DEPS = $(OBJS:.o=.d)
 
 MAKEFLAGS +=
 CXX = g++
-COMPILER_FLAGS = -w -g -std=c++17 -include $(PCH_HEADER) -MMD -MP # Added -MMD and -MP for dependency generation
-LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp
+COMPILER_FLAGS = -w -g -std=c++17 -include $(PCH_HEADER) -MMD -MP -I$(FMOD_INC)
+LINKER_FLAGS = -lGLEW -lglfw -lGL -lGLU -lassimp -L$(FMOD_LIB) -lfmod -Wl,-rpath,$(FMOD_LIB)
 OBJ_NAME = engine
 
 all: $(OBJ_NAME)

@@ -1,21 +1,14 @@
 #ifndef _PHYSICSBODY
 #define _PHYSICSBODY
 
-#include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
-
 class Model;
 class Shape;
 
-class PhysicsObject {
+class PhysicsObject : public CollisionObject {
 
     public:
-        const VolumeType BROAD_PHASE_BV = VolumeType::OBB;
-        PhysicsObject();
-        PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, VolumeType narrowBoundingVolume);
-        VolumeType narrowVolumeType;
-        VolumeType broadVolumeType;
-        Shape* narrowBoundingVolume;
-        Shape* broadBoundingVolume;
+    PhysicsObject();
+        PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, VolumeType narrowBV, VolumeType broadBV);
         Model* objectModel;
         std::string UID;
         glm::vec3 position;
@@ -30,11 +23,8 @@ class PhysicsObject {
         bool isAwake;
         bool forceApplied;
         float sleepTimer;
+        void init();
         virtual void update(float duration) = 0;
-        void setNarrowBoundingVolume(Shape* shape);
-        void setBroadBoundingVolume();
-        Shape* getNarrowBoundingVolume() const;
-        Shape* getBroadBoundingVolume();
         void translate(glm::vec3 translation);
         void rotate(glm::vec3 rotationAngle);
         void setInitialPosition(glm::vec3 position);

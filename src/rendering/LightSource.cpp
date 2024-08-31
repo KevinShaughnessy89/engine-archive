@@ -1,5 +1,5 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 
 LightSource::LightSource(std::string UID, std::string modelFilePath, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 

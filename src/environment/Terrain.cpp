@@ -1,9 +1,11 @@
 #include "Terrain.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ContactResolver.h"
+#include "/home/kevinshaughnessy89/engine/src/environment/TerrainTriangles.h"
 
 uint8_t Terrain::perm[Terrain::PERM_SIZE];
 uint32_t Terrain::seed = 0;
+int Terrain::chunkSize = 0;
 
 Terrain::Terrain(int minX, int maxX, int minZ, int maxZ, float scale) : minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ),
                     scale(scale) {
@@ -46,49 +48,36 @@ void Terrain::generateHeightMap() {
     float persistence = 0.5f;
     float lacunarity = 0.5f; // best to keep below 1
     float noiseScale = 1.0f;  // Adjust this to change the "zoom" level of the noise    // Increase the size of the heightMap
-    heightMap.resize(width, std::vector<float>(depth, 0.0f));
+    heightMap.resize(width + 1, std::vector<float>(depth + 1, 0.0f));
 
-    for (int z = 0; z < depth; ++z) {
-        for (int x = 0; x < width; ++x) {
+    for (int localZ = 0; localZ <= depth; ++localZ) {
+        for (int localX = 0; localX <= width; ++localX) {
             // Keep x and z as is, just divide by resolution to maintain the same overall scale
-            float scaledX = static_cast<float>(x) / resolution * noiseScale;
-            float scaledZ = static_cast<float>(z) / resolution * noiseScale;
+            float worldX = (minX + localX) / resolution * noiseScale;
+            float worldZ = (minZ + localZ) / resolution * noiseScale;
 
-            float noiseValue = octavePerlin2D(scaledX, scaledZ, octaves, persistence, lacunarity) * scale;
+            float noiseValue = octavePerlin2D(worldX, worldZ, octaves, persistence, lacunarity) * scale;
 
-            // float scaledNoiseValue = noiseValue * scale;
-            // std::cout << "  Scaled noise value: " << scaledNoiseValue << std::endl;
+            heightMap[localX][localZ] = noiseValue;
 
-            heightMap[x][z] = noiseValue;
-                // std::cout << "Generating height for point (" << x << ", " << z << "):" << std::endl;
-                // std::cout << "  scaledX: " << scaledX << ", scaledZ: " << scaledZ << std::endl;
-                // std::cout << "  octaves: " << octaves << ", persistence: " << persistence << ", lacunarity: " << lacunarity << std::endl;
-                // std::cout << "  scale: " << scale << std::endl;
-                // std::cout << "  Raw noise value: " << noiseValue << std::endl;
-                // std::cout << "  Final height value: " << heightMap[x][z] << std::endl;
-
-            // std::cout << "  Final height value: " << heightMap[x][z] << std::endl;
-            // std::cout << std::endl;  // Add a blank line for readability between points
-            // std::cout << "height: " << heightMap[x][z] << std::endl;
-            if (heightMap[x][z] > maxHeight) {
-                maxHeight = heightMap[x][z];
+            if (heightMap[localX][localZ] > maxHeight) {
+                maxHeight = heightMap[localX][localZ];
             }
-            if (heightMap[x][z] < minHeight) {
-                minHeight = heightMap[x][z];
+            if (heightMap[localX][localZ] < minHeight) {
+                minHeight = heightMap[localX][localZ];
             }
         }
     }
 }
 
 float Terrain::snapToGrid(float value) {
-    return std::round(value / GRID_RESOLUTION) * GRID_RESOLUTION;
+    return std::round(value / resolution) * resolution;
 }
 
 void Terrain::generateMesh() {
 
-    // Generate vertices
-    for (int z = 0; z < triangleCount; z++) {
-        for (int x = 0; x < triangleCount; x++) {
+    for (int z = 0; z <= triangleCount; z++) {
+        for (int x = 0; x <= triangleCount; x++) {
             float t_x = static_cast<float>(x) / (triangleCount - 1);
             float t_z = static_cast<float>(z) / (triangleCount - 1);
             float posX = minX + t_x * (maxX - minX);
@@ -101,11 +90,11 @@ void Terrain::generateMesh() {
 
     this->meshGrid = new Grid(1, glm::vec2(0.0f, 0.0f), glm::vec2( static_cast<float>(width), static_cast<float>(depth)), vertices);
     
-    for (int z = 0; z < triangleCount - 1; z++) {
+    for (int z = 0; z <= triangleCount - 1; z++) {
         if (z > 0) {
             indices.push_back(z * triangleCount); // 150 - 300
         }
-        for (int x = 0; x < triangleCount; x++) {
+        for (int x = 0; x <= triangleCount; x++) {
             indices.push_back((z * triangleCount + x));
             indices.push_back(((z + 1) * triangleCount + x)); 
         }
@@ -294,21 +283,6 @@ Terrain::Grid::Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std:
     }
 
     generateTriangles(vertices);
-
-    // for (int x = 0; x < numCellsX; x++) {
-    //     for (int z = 0; z < numCellsZ; z++) {
-    //         int i = 0;
-    //         std::cout << "for grid (" << x << ", " << z << ") triangles:" << grid[x][z].triangles.size() << std::endl;
-    //         std::cout << "minCoord: " << grid[x][z].minCoord.x << " " << grid[x][z].minCoord.y << " maxCoord: " << grid[x][z].maxCoord.x <<  " " << grid[x][z].maxCoord.y << std::endl;
-    //         for (const auto& triangle : grid[x][z].triangles) {
-    //             i++;
-    //             std::cout << "triangle " << i << std::endl;
-    //             std::cout << "vertex 1:" <<  glm::to_string(triangle->vertices[0]) << std::endl;
-    //             std::cout << "vertex 2:" <<  glm::to_string(triangle->vertices[1]) << std::endl;
-    //             std::cout << "vertex 3:" <<  glm::to_string(triangle->vertices[2]) << std::endl;
-    //         }
-    //     }
-    // }
 }
 
 void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
@@ -319,7 +293,7 @@ void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
     for (int z = 0; z < trianglesPerGrid - 1; z++) {
         for (int x = 0; x < trianglesPerGrid - 1; x++) {
             // First triangle of the quad
-            Triangle* triangle1 = new Triangle(
+            TerrainTriangle* triangle1 = new Triangle(
                  vertices[z * trianglesPerGrid + x],
                  vertices[z * trianglesPerGrid + (x + 1)],
                  vertices[(z + 1) * trianglesPerGrid + x]
@@ -327,7 +301,7 @@ void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
             insertTriangle(triangle1);
             triangleGrid[z * 2][x] = triangle1;
             // Second triangle of the quad
-            Triangle* triangle2 = new Triangle(
+            TerrainTriangle* triangle2 = new Triangle(
                  vertices[z * trianglesPerGrid + (x + 1)],
                  vertices[(z + 1) * trianglesPerGrid + (x + 1)],
                  vertices[(z + 1) * trianglesPerGrid + x]
@@ -341,12 +315,10 @@ void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
     for (int z = 0; z < (trianglesPerGrid - 1) * 2; z++) {
         for (int x = 0; x < trianglesPerGrid - 1; x++) {
             
-            Triangle* currentTriangle = triangleGrid[z][x];
-            // std::cout << "current triangle: " << currentTriangle->index << std::endl;
+            TerrainTriangle* currentTriangle = triangleGrid[z][x];
             // Connect to the triangle sharing the hypotenuse (always exists)
             currentTriangle->adjacentTriangles[0] = triangleGrid[z ^ 1][x];
             if (currentTriangle->adjacentTriangles[0]) {
-                // std::cout << "triangle sharing hypotenuse: " << currentTriangle->adjacentTriangles[0]->index << std::endl;
             }
             // Connect to the triangle on the right (if it exists)
             if (x < trianglesPerGrid - 2) {
@@ -355,12 +327,10 @@ void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
             }
 
             int zAdjacent = (z % 2 == 0) ? z + 2 : z - 2;
-            // std::cout << "zAdjacent for z = " << z << " x = " << x << " - " << zAdjacent << std::endl;
         
             // Connect to the triangle above/below (if it exists)
             if (zAdjacent >= 0 && zAdjacent < (trianglesPerGrid - 1) * 2) {
                 currentTriangle->adjacentTriangles[2] = triangleGrid[zAdjacent][x];
-                // std::cout << "triangle above/below: " << currentTriangle->adjacentTriangles[2]->index << std::endl;
             }
             else {
                 currentTriangle->adjacentTriangles[2] = nullptr;
@@ -372,11 +342,8 @@ void Terrain::Grid::generateTriangles(const std::vector<glm::vec3>& vertices) {
     triangleGrid.clear();
 }
 
-void Terrain::Grid::insertTriangle(Triangle* triangle) {
-            //    std::cout << "triangle " << triangle->index << std::endl;
-            //     std::cout << "vertex 1:" <<  glm::to_string(triangle->vertices[0]) << std::endl;
-            //     std::cout << "vertex 2:" <<  glm::to_string(triangle->vertices[1]) << std::endl;
-            //     std::cout << "vertex 3:" <<  glm::to_string(triangle->vertices[2]) << std::endl;
+void Terrain::Grid::insertTriangle(TerrainTriangle* triangle) {
+
     // Convert world coordinates to grid indices
     int minGridX = static_cast<int>((triangle->min.x - worldMin.x) / gridSize);
     int minGridZ = static_cast<int>((triangle->min.z - worldMin.y) / gridSize);
@@ -388,24 +355,18 @@ void Terrain::Grid::insertTriangle(Triangle* triangle) {
     minGridZ = std::max(0, std::min(minGridZ, numCellsZ - 1));
     maxGridX = std::max(0, std::min(maxGridX, numCellsX - 1));
     maxGridZ = std::max(0, std::min(maxGridZ, numCellsZ - 1));
-    // std::cout << "minX: " << minGridX << ", minZ: " << minGridZ << ", maxX: " << maxGridX << ", maxZ: " << maxGridZ << std::endl;
 
     // Insert triangle into grid cells
     for (int x = minGridX; x <= maxGridX; ++x) {
         for (int z = minGridZ; z <= maxGridZ; ++z) {
-            // std::cout << "inserted triangle:" << std::endl;
-            // std::cout << "vertex 1:" <<  glm::to_string(triangle->vertices[0]) << std::endl;
-            // std::cout << "vertex 2:" <<  glm::to_string(triangle->vertices[1]) << std::endl;
-            // std::cout << "vertex 3:" <<  glm::to_string(triangle->vertices[2]) << std::endl;
-
             grid[x][z].triangles.push_back(triangle);
         }
     }    
 }
 
-std::vector<Triangle*> Terrain::Grid::getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax) {
-    std::vector<Triangle*> result;
-    std::unordered_set<Triangle*> uniqueTriangles;
+std::vector<TerrainTriangle*> Terrain::Grid::getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax) {
+    std::vector<TerrainTriangle*> result;
+    std::unordered_set<TerrainTriangle*> uniqueTriangles;
 
     // Convert world coordinates to grid indices and clamp to grid bounds
     int minGridX = std::max(0, std::min(static_cast<int>((worldMin.x - this->worldMin.x) / gridSize), numCellsX - 1));
@@ -430,26 +391,26 @@ std::vector<Triangle*> Terrain::Grid::getTrianglesInArea(const glm::vec2& worldM
     return result;
 }
 
-float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const Triangle* startTriangle) {
-    std::queue<const Triangle*> triangleQueue;
-    std::unordered_set<const Triangle*> visitedTriangles;
+float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const TerrainTriangle* startTriangle) {
+    std::queue<const TerrainTriangle*> triangleQueue;
+    std::unordered_set<const TerrainTriangle*> visitedTriangles;
     
     triangleQueue.push(startTriangle);
     visitedTriangles.insert(startTriangle);
 
     while (!triangleQueue.empty()) {
-        const Triangle* currentTriangle = triangleQueue.front();
+        const TerrainTriangle* currentTriangle = triangleQueue.front();
         triangleQueue.pop();
 
         glm::vec3 barycentric = getBarycentricCoordinates(worldPosition, currentTriangle);
         
-        if (currentTriangle->isPointInTriangleBarycentric(barycentric)) {
+        if (currentTriangle->getNarrowBV()->isPointInTriangleBarycentric(barycentric)) {
             return interpolateHeight(currentTriangle, barycentric);
         }
 
 
         for (int i = 0; i < 3; ++i) {
-            const Triangle* adjacent = currentTriangle->adjacentTriangles[i];
+            const TerrainTriangle* adjacent = currentTriangle->adjacentTriangles[i];
             if (adjacent && visitedTriangles.find(adjacent) == visitedTriangles.end()) {
                 triangleQueue.push(adjacent);
                 visitedTriangles.insert(adjacent);
@@ -461,7 +422,8 @@ float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const Triangle* 
     return std::numeric_limits<float>::lowest();
 }
 
-float Terrain::interpolateHeight(const Triangle* triangle, const glm::vec3& barycentric) const {
+float Terrain::interpolateHeight(const TerrainTriangle* terrainTriangle, const glm::vec3& barycentric) const {
+    Triangle* triangle = terrainTriangle->getNarrowBV();
     float height = barycentric.x * triangle->vertices[0].y +
             barycentric.y * triangle->vertices[1].y +
             barycentric.z * triangle->vertices[2].y;

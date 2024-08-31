@@ -1,23 +1,24 @@
 #include "ResourceManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsObject.h"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/Projectile.hpp"
 #include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/StaticObject.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
-#include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
+#include "/home/kevinshaughnessy89/engine/src/Core.h"
 #include "Model.h"
+#include "/home/kevinshaughnessy89/engine/src/Config.h"
 
-ResourceManager::ResourceManager(std::string objectPath, std::string projectilePath, std::string lightPath,
-                                 std::string cameraPath, std::string environmentPath) {
-  loadJSONFromFile(objectPath, object);
-  loadJSONFromFile(projectilePath, projectile);
-  loadJSONFromFile(lightPath, light);
-  loadJSONFromFile(cameraPath, camera);
+
+ResourceManager::ResourceManager() {
+  loadJSONFromFile(Config::ObjectPath, object);
+  loadJSONFromFile(Config::ProjectilePath, projectile);
+  loadJSONFromFile(Config::LightPath, light);
+  loadJSONFromFile(Config::CameraPath, camera);
   // loadJSONFromFile(environmentPath, environment);
   this->ObjectRegistry = parseObjectsFromJSON(object);
   this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
@@ -170,31 +171,31 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
 }
 
 // PhysicsManager should be responsible for lifetime management of these pointers
-void ResourceManager::buildObjects(PhysicsManager& PhysicsManager) {
+void ResourceManager::buildObjects() {
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
         if (i->staticFlag == 0) {
           DynamicObject* object = new DynamicObject(i->UID, i->filePath, i->position, i->narrowBoundingVolume);
-          PhysicsManager.addDynamicObject(object);
+          Physics.addDynamicObject(object);
         } else if (i->staticFlag == 1) {
           StaticObject* object = new StaticObject(i->UID, i->filePath, i->position, i->narrowBoundingVolume);
-          PhysicsManager.addStaticObject(object);
+          Physics.addStaticObject(object);
         } else std::cout << "check static flag for object " << i->UID << std::endl;
     }
 }
 
 
-void ResourceManager::buildProjectiles(ProjectileManager& ProjectileManager) {
+void ResourceManager::buildProjectiles() {
     for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
             Projectile projectile(i->UID, i->filePath, i->position, i->staticFlag, i->inverseMass, i->force);
-            ProjectileManager.addProjectile(projectile);
+            Projectiles.addProjectile(projectile);
     }
 } 
 
-void ResourceManager::buildLightSources(LightManager& LightManager) {
+void ResourceManager::buildLightSources() {
   for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
     LightSource* light = new LightSource(i->UID, i->filePath, i->type, i->position, i->direction, i->ambient, i->diffuse, i->specular, i->constant, i->linear,
                       i->quadratic, i->cutOff, i->outerCutOff);
-    LightManager.addLightSource(light);
+    Light.addLightSource(light);
   }
 }
 
@@ -207,7 +208,7 @@ void ResourceManager::buildLightSources(LightManager& LightManager) {
 //   }
 // }
 
-void ResourceManager::setCameraValues(Camera& CameraManager) {
+void ResourceManager::setCameraValues() {
   const rapidjson::Value& valueArray = camera;
 
   for (rapidjson::SizeType i = 0; i < valueArray.Size(); i++) {
@@ -217,11 +218,11 @@ void ResourceManager::setCameraValues(Camera& CameraManager) {
       continue;
     }
 
-    CameraManager.setMaxYawRate(object["maxYaw"].GetFloat());
-    CameraManager.setMaxPitchRate(object["maxPitch"].GetFloat());
+    Camera.setMaxYawRate(object["maxYaw"].GetFloat());
+    Camera.setMaxPitchRate(object["maxPitch"].GetFloat());
     const rapidjson::Value& cameraPosition = object["cameraPosition"];
-    CameraManager.setCameraPOS(cameraPosition[0].GetFloat(), cameraPosition[1].GetFloat(), cameraPosition[2].GetFloat());
-    CameraManager.setCameraSpeed(object["cameraSpeed"].GetFloat());
+    Camera.setCameraPOS(cameraPosition[0].GetFloat(), cameraPosition[1].GetFloat(), cameraPosition[2].GetFloat());
+    Camera.setCameraSpeed(object["cameraSpeed"].GetFloat());
   }
 }
 

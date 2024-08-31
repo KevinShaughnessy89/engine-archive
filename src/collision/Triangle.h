@@ -9,17 +9,12 @@ class Triangle : public Shape {
     public:
         int index;
         glm::vec3 vertices[3];
-        int vertexIndices[3];
         glm::vec3 normal;
         glm::vec3 min;
         glm::vec3 max;
-        Triangle* adjacentTriangles[3];
         static int triangleIndex;
 
         Triangle() = default;
-        Triangle(
-            const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC,
-            int indexA, int indexB, int indexC);
         Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC);
         void update(PhysicsObject* obj) override;
         void calculateTriangleMinMax();

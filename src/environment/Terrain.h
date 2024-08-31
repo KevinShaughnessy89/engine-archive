@@ -8,15 +8,16 @@
 #include <queue>
 
 class ShaderProgram;
+class TerrainTriangles;
 
-class Terrain {
+class Terrain : public CollisionObject {
     public:
         class Grid {
             public:
                 struct GridCell {
                     glm::vec2 minCoord;
                     glm::vec2 maxCoord;
-                    std::vector<Triangle*> triangles;
+                    std::vector<TerrainTriangles*> triangles;
                 };
                 
                 std::vector<std::vector<GridCell>> grid;
@@ -27,8 +28,8 @@ class Terrain {
                 int numCellsX, numCellsZ;
 
                 Grid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std::vector<glm::vec3> vertices);
-                void insertTriangle(Triangle* triangle);
-                std::vector<Triangle*> getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax);
+                void insertTriangle(TerrainTriangle* triangle);
+                std::vector<TerrainTriangle*> getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax);
                 void generateCollisionHeightMap();
                 float getHeightAt(float x, float z);
                 void generateTriangles(const std::vector<glm::vec3>& vertices);                
@@ -80,6 +81,8 @@ class Terrain {
         static void initPermutationTable();
         float grad(int hash, float x, float z) const;
         static void setSeed(uint32_t newSeed);
+        static int chunkSize;
+        static void setChunkSize(int newChunkSize) { chunkSize = newChunkSize; }
 };
 
 #endif

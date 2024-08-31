@@ -1,6 +1,8 @@
 #include "ParticleSystem.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include <glm/gtc/random.hpp>
+#include "/home/kevinshaughnessy89/engine/src/Core.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
 
 ParticleSystem::ParticleSystem() {
 
@@ -100,7 +102,7 @@ void ParticleSystem::loadTexture(const char* texturePath) {
     glBindVertexArray(0);
 }
 
-Particle ParticleSystem::createParticle(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp) {
+Particle ParticleSystem::createParticle() {
     Particle p;
 
     // Generate a random position relative to the camera
@@ -119,11 +121,11 @@ Particle ParticleSystem::createParticle(const glm::vec3& cameraPosition, const g
     );
 
     // Transform offset to world space
-    glm::vec3 right = glm::normalize(glm::cross(cameraFront, cameraUp));
-    glm::mat3 cameraSpace(right, cameraUp, -cameraFront);
+    glm::vec3 right = glm::normalize(glm::cross(Camera.getCameraForward(), Camera.getCameraUp()));
+    glm::mat3 cameraSpace(right, Camera.getCameraUp(), -Camera.getCameraForward());
     offset = cameraSpace * offset;
     // Set particle position
-    p.position = cameraPosition + offset;
+    p.position = Camera.getCameraPosition() + offset;
     // Set a very small downward velocity
     p.velocity = glm::vec3(
         glm::linearRand(0.5f, 1.0f),
@@ -138,13 +140,13 @@ Particle ParticleSystem::createParticle(const glm::vec3& cameraPosition, const g
     return p;
 }
 
-void ParticleSystem::emit(const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp, unsigned int count) {
+void ParticleSystem::emit(unsigned int count) {
     for (unsigned int i = 0; i < count && particles.size() < maxParticles; ++i) {
-        particles.push_back(createParticle(cameraPosition, cameraFront, cameraUp));
+        particles.push_back(createParticle());
     }
 }
 
-void ParticleSystem::update(float deltaTime, const glm::vec3& cameraPosition, const glm::vec3& cameraFront, const glm::vec3& cameraUp) {
+void ParticleSystem::update(float deltaTime) {
 
     for (auto it = particles.begin(); it != particles.end();) {
         Particle& p = *it;
@@ -163,7 +165,7 @@ void ParticleSystem::update(float deltaTime, const glm::vec3& cameraPosition, co
         }
     }
 
-     emit(cameraPosition, cameraFront, cameraUp, 10);
+     emit(10);
 }
 
 void ParticleSystem::render(ShaderProgram* particleShader) {
@@ -176,6 +178,7 @@ void ParticleSystem::render(ShaderProgram* particleShader) {
     glBufferSubData(GL_ARRAY_BUFFER, 0, particles.size() * sizeof(Particle), particles.data());
     glBindTexture(GL_TEXTURE_2D, textureID);
     particleShader->setInt("rainTexture", 0);
+    particleShader->setVec3("cameraPosition", Camera.getCameraPosition());
     // Enable blending for transparency
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

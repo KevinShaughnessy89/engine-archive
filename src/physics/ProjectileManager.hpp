@@ -14,7 +14,9 @@ class ProjectileManager : public MouseObserver {
     
 std::unordered_map<int, std::function<void()>> projectileKeyBindings;
     public:
-        ProjectileManager(Camera& extCameraManager) : m_CameraManager(extCameraManager) { setProjectileKeyBindings("bullet1"); }
+        ProjectileManager() {
+             setProjectileKeyBindings("bullet1"); 
+        }
         std::vector<Projectile*> projectileRegistry;
         void addProjectile(Projectile projectile);
         void fireProjectile(std::string bulletType);
@@ -29,7 +31,6 @@ std::unordered_map<int, std::function<void()>> projectileKeyBindings;
         void setLastFrameTime(float duration) { lastFrameTime = duration; }
 
     private:
-        Camera& m_CameraManager;
         std::vector<Projectile> projectiles; // holds distinct projectile types
         float lastFrameTime = 0;
 };

@@ -1,5 +1,22 @@
 #include "Game.h"
 #include "Config.h"
+#include "Core.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/DisplayManager.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/ResourceManager.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/environment/EnvironmentManager.h"
+#include "/home/kevinshaughnessy89/engine/src/KeyHandling.h"
+#include "/home/kevinshaughnessy89/engine/src/MouseHandling.h"
+#include "/home/kevinshaughnessy89/engine/src/InputHandler.h"
+#include "/home/kevinshaughnessy89/engine/src/audio/AudioManager.h"
+
+Game::Game() {
+    systemCore = new Core();
+}
 
 bool Game::initGL(int argc, char **argv) {
     if (!glfwInit()) {
@@ -37,32 +54,35 @@ bool Game::initGL(int argc, char **argv) {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_DEBUG_OUTPUT);
-    std:: cout << glGetString(GL_VERSION) << std:: endl;
+    std::cout << glGetString(GL_VERSION) << std:: endl;
+    // Initialize core system
+    systemCore->init();
+    std::cout << glCheckError() << std::endl;
+    // AUDIO
+    Audio.init();
     // DISPLAY
-    m_DisplayManager.loadShaders();
+    Display.loadShaders();
     // EVENT HANDLING
-    m_KeyHandler.addObserver(&m_CameraManager);
-    m_MouseHandler.addObserver(&m_ProjectileManager);
-    m_MouseHandler.addObserver(&m_CameraManager);
+    Keyboard.addObserver(&Camera);
+    Mouse.addObserver(&Projectiles);
+    Mouse.addObserver(&Camera);
     // ASSET MANAGEMENT
-    m_ResourceManager.buildObjects(m_PhysicsManager);
-    m_ResourceManager.buildProjectiles(m_ProjectileManager);
-    m_ResourceManager.buildLightSources(m_LightManager);
-    m_ResourceManager.setCameraValues(m_CameraManager);
-    m_EnvironmentManager.init(
-        m_DisplayManager.getSkyShader(), m_DisplayManager.getTerrainShader(), m_DisplayManager.getParticleShader()
-    );
+    Resource.buildObjects();
+    Resource.buildProjectiles();
+    Resource.buildLightSources();
+    Resource.setCameraValues();
+    Environment.init();
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
-    m_LightManager.initUBOs();
-    m_CameraManager.setTerrain(m_EnvironmentManager.getTerrain(m_CameraManager.getCameraPosition()));
-    m_CollisionManager.setTerrain(m_EnvironmentManager.getTerrain(m_CameraManager.getCameraPosition()));
-    m_DisplayManager.updateProjectionMatrix();
+    Light.initUBOs();
+    // Camera.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
+    // Collision.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
+    Display.updateProjectionMatrix();
     // WINDOW AND CALLBACKS
     
-    glfwSetWindowUserPointer(window, &m_InputHandler);
-    glfwSetKeyCallback(window, InputHandler::keyboard_callback_);
-    glfwSetCursorPosCallback(window, InputHandler::mouseCursor_callback_);
-    glfwSetMouseButtonCallback(window, InputHandler::mouseButton_callback_);
+    glfwSetWindowUserPointer(window, &Input);
+    glfwSetKeyCallback(window, Input.keyboard_callback_);
+    glfwSetCursorPosCallback(window, Input.mouseCursor_callback_);
+    glfwSetMouseButtonCallback(window, Input.mouseButton_callback_);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     return true;
 }
@@ -70,14 +90,15 @@ bool Game::initGL(int argc, char **argv) {
 void Game::update(float deltaTime) {
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    m_CollisionManager.ProcessCollisions(deltaTime); // maybe run before integration
-    m_PhysicsManager.runPhysics(deltaTime); 
-    m_ProjectileManager.integrateGlobal(deltaTime);
-    m_KeyHandler.processContinousInput(deltaTime);
-    m_ProjectileManager.setLastFrameTime(deltaTime);
-    m_ContactResolver.updateAverageTime(deltaTime);
-    m_EnvironmentManager.update(deltaTime);
-    m_CameraManager.Update(deltaTime);
+    Core::Audio().update();
+    Collision.ProcessCollisions(deltaTime); // maybe run before integration
+    Physics.runPhysics(deltaTime); 
+    Projectiles.integrateGlobal(deltaTime);
+    Keyboard.processContinousInput(deltaTime);
+    Projectiles.setLastFrameTime(deltaTime);
+    Core::Contact().updateAverageTime(deltaTime);
+    Environment.update(deltaTime);
+    Camera.Update(deltaTime);
 }
 
 using Clock = std::chrono::high_resolution_clock;
@@ -88,7 +109,7 @@ void Game::run() {
         float deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
         update(deltaTime);
-        m_DisplayManager.render();
+        Display.render();
         //glCheckError();
         glfwSwapBuffers(window);
         glfwPollEvents();

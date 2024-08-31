@@ -1,6 +1,8 @@
 #include "ChunkManager.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/environment/Terrain.h"
+#include "/home/kevinshaughnessy89/engine/src/Core.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
 
 Chunk::Chunk(int minX, int minZ, int size) : minX(minX), minZ(minZ), size(size), generated(false) {}
 
@@ -27,11 +29,13 @@ void ChunkManager::render(ShaderProgram* terrainShader) {
     }
 }
 
-void ChunkManager::init(const glm::vec3& cameraPosition) {
+void ChunkManager::init() {
 
+    glm::vec3 cameraPosition = Camera.getCameraPosition();
     seed = hash(static_cast<uint32_t>(cameraPosition.x) ^ (static_cast<uint32_t>(cameraPosition.z) << 16));
     Terrain::setSeed(seed);
     Terrain::initPermutationTable();
+    Terrain::setChunkSize(gridSize);
     // Calculate the grid coordinates of the chunk the camera is in
     float baseX = std::floor(cameraPosition.x / gridSize) * gridSize;
     float baseZ = std::floor(cameraPosition.z / gridSize) * gridSize;
@@ -47,35 +51,35 @@ void ChunkManager::init(const glm::vec3& cameraPosition) {
             loadChunkAtPosition(chunkPosition);
         }
     }
-
+    currentTerrain = getTerrainAt(cameraPosition);
     currentGridX_CAMERA = baseX;
     currentGridZ_CAMERA = baseZ;
 
     std::cout << "Initial four chunks loaded." << std::endl;
 }
 
-void ChunkManager::update(const glm::vec3& cameraPosition, const glm::vec3& cameraForward) {
+void ChunkManager::update() {
 
     // Handle case where player moves far enough that a new chunk must be created.
-    lookAhead(cameraPosition, cameraForward);
-    updateCurrentGrid(cameraPosition);
+    lookAhead();
+    updateCurrentGrid();
     // delete distant chunks
 
 }
 
-void ChunkManager::lookAhead(const glm::vec3& cameraPosition, const glm::vec3& cameraForward) {
+void ChunkManager::lookAhead() {
     const float fanAngle = glm::radians(90.0f); // 90 degree fan
     const int numRays = 5; // Number of rays to cast in the fan
 
     for (int i = 0; i < numRays; ++i) {
         float angle = -fanAngle / 2 + (fanAngle / (numRays - 1)) * i;
-        glm::vec3 rayDirection = glm::rotate(cameraForward, angle, glm::vec3(0, 1, 0));
+        glm::vec3 rayDirection = glm::rotate(Camera.getCameraForward(), angle, glm::vec3(0, 1, 0));
         
-        glm::vec3 endPoint = cameraPosition + rayDirection * viewDistance;
+        glm::vec3 endPoint = Camera.getCameraPosition() + rayDirection * viewDistance;
         
         // Check and load chunks along the ray
         for (float t = 0; t <= 1.0f; t += 0.25f) {
-            glm::vec3 checkPoint = glm::mix(cameraPosition, endPoint, t);
+            glm::vec3 checkPoint = glm::mix(Camera.getCameraPosition(), endPoint, t);
             loadChunkAtPosition(checkPoint);
         }
     }
@@ -95,14 +99,14 @@ bool ChunkManager::chunkExists(const std::pair<int, int>& gridCoords) {
     return chunkGrid.find(gridCoords) != chunkGrid.end();
 }
 
-Terrain* ChunkManager::changeTerrain(const glm::vec3& cameraPosition) {
+Terrain* ChunkManager::changeTerrain() {
     changeGridX = false;
     changeGridZ = false;
-    return getCurrentTerrain(cameraPosition);
+    currentTerrain = getTerrainAt(Camera.getCameraPosition());
 }
 
-Terrain* ChunkManager::getCurrentTerrain(const glm::vec3& cameraPosition) {
-    auto gridCoords = worldToGridCoords(cameraPosition);
+Terrain* ChunkManager::getTerrainAt(const glm::vec3& position) {
+    auto gridCoords = worldToGridCoords(position);
     auto it = chunkGrid.find(gridCoords);
     return (it != chunkGrid.end()) ? it->second->chunkTerrain : nullptr;
 }
@@ -113,9 +117,9 @@ std::pair<int, int> ChunkManager::worldToGridCoords(const glm::vec3& worldPos) {
     return {gridX, gridZ};  
 }
 
-void ChunkManager::updateCurrentGrid(const glm::vec3& cameraPosition) {
+void ChunkManager::updateCurrentGrid() {
     // convert world coordinates to grid coordinates
-    auto gridCoords = worldToGridCoords(cameraPosition);
+    auto gridCoords = worldToGridCoords(Camera.getCameraPosition());
     // check if grid coordinates correspond to current grid coordinates
     if (gridCoords.first != currentGridX_CAMERA || gridCoords.second != currentGridZ_CAMERA) {
         currentGridX_CAMERA = gridCoords.first;
@@ -137,4 +141,8 @@ uint32_t ChunkManager::hash(uint32_t x) {
     x *= 0xc2b2ae35;
     x ^= x >> 16;
     return x;
+}
+
+Terrain* ChunkManager::getCurrentTerrain() {
+    return currentTerrain;
 }

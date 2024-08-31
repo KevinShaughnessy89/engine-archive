@@ -2,6 +2,7 @@
 #define _KEYHANDLING
 
 #include "/home/kevinshaughnessy89/engine/src/rendering/IOpenGL.h"
+
 class KeyObserver;
 
 class KeyHandling {

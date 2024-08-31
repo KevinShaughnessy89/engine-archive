@@ -3,7 +3,7 @@
 
 class PhysicsManager;
 class ProjectileManager;
-class Camera;
+class CameraManager;
 class EnvironmentManager;
 class ContactResolver;
 struct ContactPoint;
@@ -26,7 +26,7 @@ class ContactManifold {
         ContactManifold();
         std::vector<ContactPoint*> contacts;
         int numContacts = 0;
-        const int maxContacts = 4;
+        int maxContacts = 4;
         PhysicsObject* bodyA;
         PhysicsObject* bodyB;
 
@@ -51,13 +51,7 @@ namespace std {
 class CollisionManager {
 
     public:
-        CollisionManager(PhysicsManager& extPhysicsManager, ProjectileManager& extProjectileManager, Camera& extCameraManager,
-                        EnvironmentManager& extEnvironmentManager, ContactResolver& extContactResolver) :
-        m_PhysicsManager(extPhysicsManager), 
-        m_CameraManager(extCameraManager), 
-        m_ProjectileManager(extProjectileManager),
-        m_EnvironmentManager(extEnvironmentManager),
-        m_ContactResolver(extContactResolver) {}
+        CollisionManager() {}
         void ProcessCollisions(float duration);
         void checkProjectileCollisions();
         void checkDynamicObjectCollisions(float duration);
@@ -65,15 +59,8 @@ class CollisionManager {
         void checkCameraCollisions();
         void checkObjectTerrainCollisions();
         void checkCameraTerrainCollisions();
-        void setTerrain(Terrain* terrain);
     private:
-        ContactResolver& m_ContactResolver;
         std::unordered_map<std::pair<std::string,std::string>, ContactManifold, PairHash> contactManifolds;
-        Camera& m_CameraManager;
-        PhysicsManager& m_PhysicsManager;
-        ProjectileManager& m_ProjectileManager;
-        EnvironmentManager& m_EnvironmentManager;
-        Terrain* m_Terrain;
 };
 
 #endif

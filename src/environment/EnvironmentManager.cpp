@@ -2,32 +2,28 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/environment/ParticleSystem.h"
 #include "/home/kevinshaughnessy89/engine/src/environment/ChunkManager.h"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/DisplayManager.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/CollisionManager.hpp"
+#include "/home/kevinshaughnessy89/engine/src/Core.h"
 
-EnvironmentManager::EnvironmentManager(Camera& extCameraManager, CollisionManager& extCollisionManager) : 
-    m_CameraManager(extCameraManager),
-    m_CollisionManager(extCollisionManager) {
-
+EnvironmentManager::EnvironmentManager() {
     m_ParticleSystem = new ParticleSystem();
-    m_ChunkManager = new ChunkManager();
 }
 
 EnvironmentManager::~EnvironmentManager() {
     delete m_ParticleSystem;
     m_ParticleSystem = nullptr;
-    delete m_ChunkManager;
-    m_ChunkManager = nullptr;
 }
 
-void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainShader, ShaderProgram* particleShader) {
+void EnvironmentManager::init() {
     
-    this->skyShader = skyShader;
-    this->terrainShader = terrainShader;
-    this->particleShader = particleShader;
+    this->skyShader = Display.getSkyShader();
+    this->terrainShader = Display.getTerrainShader();
+    this->particleShader = Display.getParticleShader();
 
     terrainShader->use();
-    m_ChunkManager->init(m_CameraManager.getCameraPosition());
+    Chunks.init();
     skyShader->use();
     initSkyBox();
     particleShader->use();
@@ -36,29 +32,23 @@ void EnvironmentManager::init(ShaderProgram* skyShader, ShaderProgram* terrainSh
 
 void EnvironmentManager::update(float deltaTime) {
     particleShader->use();
-    m_ParticleSystem->update(deltaTime, m_CameraManager.cameraPosition, m_CameraManager.cameraForward, m_CameraManager.cameraUp);
+    m_ParticleSystem->update(deltaTime);
     // update terrain variables
-    m_ChunkManager->update(m_CameraManager.getCameraPosition(), m_CameraManager.getCameraForward());
+    Chunks.update();
     // update camera on terrain switch
-    if (m_ChunkManager->checkGridFlags()) {
-        m_CollisionManager.setTerrain(m_ChunkManager->changeTerrain(m_CameraManager.getCameraPosition()));
-        m_CameraManager.setTerrain(m_ChunkManager->changeTerrain(m_CameraManager.getCameraPosition()));
+    if (Chunks.checkGridFlags()) {
+
     }
 }
 
 void EnvironmentManager::draw() {
 
     terrainShader->use();
-    m_ChunkManager->render(terrainShader);
+    Chunks.render(terrainShader);
     skyShader->use();
     renderSkyBox();
     particleShader->use();
-    particleShader->setVec3("cameraPosition", m_CameraManager.getCameraPosition());
     m_ParticleSystem->render(particleShader);
-}
-
-bool checkCameraGrid(const glm::vec3& cameraPosition) {
-
 }
 
 void EnvironmentManager::initSkyBox() {
@@ -137,7 +127,7 @@ void EnvironmentManager::loadSkyBoxTexture() {
 
 void EnvironmentManager::renderSkyBox() {
     skyShader->use();
-    glm::mat4 cameraViewMatrix = m_CameraManager.getViewMatrix();
+    glm::mat4 cameraViewMatrix = Camera.getViewMatrix();
     glDepthFunc(GL_LEQUAL);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_CUBE_MAP, skyBoxTexture);
@@ -183,7 +173,3 @@ unsigned int EnvironmentManager::skyboxIndices[] = {
         // Bottom
         1, 5, 6,   6, 2, 1
 };
-
-Terrain* EnvironmentManager::getTerrain(const glm::vec3& cameraPosition) {
-    return m_ChunkManager->getCurrentTerrain(cameraPosition);
-}

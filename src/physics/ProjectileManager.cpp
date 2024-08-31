@@ -1,9 +1,10 @@
 #include "ProjectileManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/rendering/Camera.h"
+#include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/ShaderProgram.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Ray.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightSource.hpp"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
+#include "/home/kevinshaughnessy89/engine/src/Core.h"
 
 void ProjectileManager::addProjectile(Projectile projectile) {
     projectiles.push_back(projectile);
@@ -13,8 +14,8 @@ void ProjectileManager::fireProjectile(std::string bulletType) {
     for (const auto projectileType : projectiles) {
         if (projectileType.UID.compare(bulletType) == 0) {
             Projectile* newProjectile = new Projectile(projectileType);
-            newProjectile->setMotion(m_CameraManager.getCameraPosition(), m_CameraManager.getCameraForward());
-            std::cout << "projectile position: " << glm::to_string(m_CameraManager.getCameraPosition()) << " direction: " << glm::to_string(m_CameraManager.getCameraForward()) << std::endl;
+            newProjectile->setMotion(Camera.getCameraPosition(), Camera.getCameraForward());
+            std::cout << "projectile position: " << glm::to_string(Camera.getCameraPosition()) << " direction: " << glm::to_string(Camera.getCameraForward()) << std::endl;
             projectileRegistry.push_back(newProjectile);
         }
     }

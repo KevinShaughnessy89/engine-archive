@@ -21,6 +21,11 @@ bool Chunk::isGenerated() {
     return generated;
 }
 
+std::vector<TerrainTriangle*> Chunk::getChunkTerrainTriangles() {
+    std::vector<TerrainTriangle*> result = chunkTerrain->getGridTriangles();
+    return result;
+}
+
 void ChunkManager::render(ShaderProgram* terrainShader) {
     for (auto it = chunkGrid.begin(); it != chunkGrid.end(); it++) {
         if ((*it).second->isGenerated()) {
@@ -64,7 +69,16 @@ void ChunkManager::update() {
     lookAhead();
     updateCurrentGrid();
     // delete distant chunks
+}
 
+std::pair<glm::vec3, glm::vec3> ChunkManager::calculateWorldBounds() {
+    glm::vec3 worldMin = glm::vec3(std::numeric_limits<float>::max());
+    glm::vec3 worldMax = glm::vec3(-std::numeric_limits<float>::max());
+    for (const auto& [location, chunk] : chunkGrid) {
+        auto worldMinMax = gridToWorldCoords(location);
+        worldMin = glm::min(worldMinMax.first, worldMin);
+        worldMax = glm::max(worldMinMax.second, worldMax);
+    }
 }
 
 void ChunkManager::lookAhead() {
@@ -117,6 +131,21 @@ std::pair<int, int> ChunkManager::worldToGridCoords(const glm::vec3& worldPos) {
     return {gridX, gridZ};  
 }
 
+std::pair<glm::vec3, glm::vec3> ChunkManager::gridToWorldCoords(std::pair<int, int> gridCoords) {
+    glm::vec3 gridMin = glm::vec3(
+        gridCoords.first * gridSize,
+        100,
+        gridCoords.second * gridSize
+    );
+    glm::vec3 gridMax = glm::vec3(
+        gridCoords.first * gridSize + gridSize,
+        100,
+        gridCoords.second * gridSize + gridSize
+    );
+
+    return std::make_pair(gridMin, gridMax);
+}
+
 void ChunkManager::updateCurrentGrid() {
     // convert world coordinates to grid coordinates
     auto gridCoords = worldToGridCoords(Camera.getCameraPosition());
@@ -146,3 +175,13 @@ uint32_t ChunkManager::hash(uint32_t x) {
 Terrain* ChunkManager::getCurrentTerrain() {
     return currentTerrain;
 }
+
+std::vector<TerrainTriangle*> ChunkManager::getWorldTriangles() {
+    std::vector<TerrainTriangle*> result;
+    for (const auto& [location, chunk] : chunkGrid) {
+        std::vector<TerrainTriangle*> chunkTriangles = chunk->getChunkTerrainTriangles();
+        result.insert(result.end(), chunkTriangles.begin(), chunkTriangles.end());
+    }
+    return result;
+}
+

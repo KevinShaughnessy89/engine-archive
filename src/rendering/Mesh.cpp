@@ -42,31 +42,10 @@ void Mesh::setupMesh() {
 // render the mesh
 void Mesh::Draw(ShaderProgram &shader, AssetType assetType)  {
     shader.use();
+
     // bind appropriate textures
-    unsigned int diffuseNr  = 1;
-    unsigned int specularNr = 1;
-    unsigned int normalNr   = 1;
-    unsigned int heightNr   = 1;
-    for(unsigned int i = 0; i < textures.size(); i++)
-    {
-        glActiveTexture(GL_TEXTURE0 + i); // active proper texture unit before binding
-        // retrieve texture number (the N in diffuse_textureN)
-        std::string number;
-        std::string name = textures[i].type;
-        if(name == "texture_diffuse")
-            number = std::to_string(diffuseNr++);
-        else if(name == "texture_specular")
-            number = std::to_string(specularNr++); // transfer unsigned int to string
-        else if(name == "texture_normal")
-            number = std::to_string(normalNr++); // transfer unsigned int to string
-            else if(name == "texture_height")
-            number = std::to_string(heightNr++); // transfer unsigned int to string
-        name = "material." + name + number;
-        // now set the sampler to the correct texture unit
-        glUniform1i(glGetUniformLocation(shader.ID, name.c_str()), i);
-        glUniform1f(glGetUniformLocation(shader.ID, "material.shininess"), 20.0);
-        // and finally bind the texture
-        glBindTexture(GL_TEXTURE_2D, textures[i].id);
+    for(unsigned int i = 0; i < textures.size(); i++) {
+        texture[i].bindTexture(shader, i);
     }
     
     // draw mesh

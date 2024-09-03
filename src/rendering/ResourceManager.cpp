@@ -3,7 +3,7 @@
 #include "/home/kevinshaughnessy89/engine/src/physics/PhysicsManager.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/ProjectileManager.hpp"
 #include "/home/kevinshaughnessy89/engine/src/rendering/LightManager.hpp"
-#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionShape.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/Projectile.hpp"
 #include "/home/kevinshaughnessy89/engine/src/physics/DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/physics/StaticObject.h"
@@ -244,9 +244,9 @@ VolumeType ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
     if (doc.HasMember("narrowBoundingVolume") && doc["narrowBoundingVolume"].IsString()) {
         std::string typeStr = doc["narrowBoundingVolume"].GetString();
         
-        if (typeStr == "ConvexHull") return Shape::createType("ConvexHull");
-        if (typeStr == "Plane") return Shape::createType("Plane");
-        if (typeStr == "OBB") return Shape::createType("OBB");
+        if (typeStr == "ConvexHull") return CollisionShape::createType("ConvexHull");
+        if (typeStr == "Plane") return CollisionShape::createType("Plane");
+        if (typeStr == "OBB") return CollisionShape::createType("OBB");
               
         throw std::runtime_error("Invalid shape type: " + typeStr);
     }

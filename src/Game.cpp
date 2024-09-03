@@ -72,6 +72,7 @@ bool Game::initGL(int argc, char **argv) {
     Resource.buildLightSources();
     Resource.setCameraValues();
     Environment.init();
+    Texture.init();
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     Light.initUBOs();
     // Camera.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));

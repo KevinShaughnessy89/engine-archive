@@ -1,6 +1,6 @@
 #include "DynamicObject.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionShape.h"
 #include "PhysicsPropertiesCalculator.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ConvexHull.h"
 

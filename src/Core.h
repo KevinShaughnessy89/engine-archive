@@ -15,6 +15,7 @@ class KeyHandling;
 class DisplayManager;
 class CameraManager;
 class EventManager;
+class TextureManager;
 
 class Core {
 
@@ -25,7 +26,7 @@ class Core {
         Core& operator=(Core&&) = delete;
 
         void init();
-
+    static TextureManager& Texture();
     static AudioManager& Audio();
     static CollisionManager& Collision();
     static EnvironmentManager& Environment();

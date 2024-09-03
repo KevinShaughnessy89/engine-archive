@@ -2,7 +2,7 @@
 #define _PHYSICSBODY
 
 class Model;
-class Shape;
+class CollisionShape;
 
 class PhysicsObject : public CollisionObject {
 
@@ -23,7 +23,7 @@ class PhysicsObject : public CollisionObject {
         bool isAwake;
         bool forceApplied;
         float sleepTimer;
-        void init();
+        void initPhysicsObject();
         virtual void update(float duration) = 0;
         void translate(glm::vec3 translation);
         void rotate(glm::vec3 rotationAngle);

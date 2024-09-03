@@ -1,5 +1,5 @@
 #include "StaticObject.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionShape.h"
 
 StaticObject::StaticObject() : PhysicsObject() {
         this->assetType = ObjectType::StaticObject;

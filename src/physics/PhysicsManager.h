@@ -11,7 +11,7 @@ class PhysicsObject;
 class ShaderProgram;
 class Camera;
 class StaticObject;
-class Shape;
+class CollisionShape;
 class DynamicObject;
 
 class PhysicsManager{ 

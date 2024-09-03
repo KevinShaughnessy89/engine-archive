@@ -31,6 +31,12 @@ MouseHandling& Mouse = Core::Mouse();
 InputHandler& Input = Core::Input();
 DisplayManager& Display = Core::Display();
 AudioManager& Audio = Core::Audio();
+TextureManager& Texture = Core::Texture();
+
+TextureManager& Core::Texture() {
+    static TextureManager instance;
+    return instance;
+}
 
 AudioManager& Core::Audio() {
     static AudioManager instance;

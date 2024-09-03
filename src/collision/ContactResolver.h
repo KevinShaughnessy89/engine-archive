@@ -6,7 +6,7 @@
 class PhysicsObject;
 class DynamicObject;
 class StaticObject;
-class Shape;
+class CollisionShape;
 enum class FeatureID;
 class ContactManifold;
 
@@ -47,7 +47,7 @@ class ContactResolver {
         void updateAverageTime(float duration);
         float calculateContactWeight(ContactPoint* contact, float duration);
         void addContactPoint(ContactManifold& manifold, const glm::vec3& position, const glm::vec3& normal, float penetrationDepth,
-                                const Shape* boundingVolumeA, const Shape* boundingVolumeB);
+                                const CollisionShape* boundingVolumeA, const CollisionShape* boundingVolumeB);
         void resolveCollision(const ContactManifold& manifold, DynamicObject* obj1, DynamicObject* obj2, const float duration);
         void resolveCollision(const ContactManifold& manifold, DynamicObject* dynamObj, const StaticObject* staticObject, float duration);
         void resolveCollision(const ContactManifold& manifold, const StaticObject* staticObject, DynamicObject* dynamObj, float duration);

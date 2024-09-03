@@ -4,13 +4,13 @@ void OctTree::insert(CollisionObject* object) {
     insertRecursive(root.get(), object, 0);
 }
 
-    std::vector<CollisionObject*> query(const AABB& area) const {
+std::vector<CollisionObject*> query(const AABB& area) const {
         std::vector<CollisionObject*> result;
         queryRecursive(root.get(), area, result);
         return result;
     }
 
-void OctTree::insertRecursive(Node* node, CollisionObject* object, int depth) {
+    void OctTree::insertRecursive(Node* node, CollisionObject* object, int depth) {
     if (!node->boundary.intersects(object->getBoundingBox())) {
         return;
     }

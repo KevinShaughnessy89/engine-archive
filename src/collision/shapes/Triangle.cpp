@@ -1,0 +1,214 @@
+#include "Triangle.h"
+#include "ContactResolver.h"
+#include "Ray.h"
+#include "ConvexHull.h"
+
+int Triangle::triangleIndex = 0;
+
+Triangle(const glm::vec3 vertexA, const glm::vec3 vertexB, const glm::vec3 vertexC) : 
+    Triangle(vertexA, vertexB, vertexC) {}
+
+
+// Möller–Trumbore algorithm
+CollisionResult* Triangle::intersectRay(const Ray* ray) const {
+    const float EPSILON = 0.0000001f;
+    const float EDGE_EPSILON = 0.01f;
+    glm::vec3 edge1, edge2, h, s, q;
+    float a, f, u, v, t;
+    CollisionResult* result = new CollisionResult();
+
+    // Check for ray-edge alignment
+    for (int i = 0; i < 3; ++i) {
+        glm::vec3 edge = vertices[(i+1)%3] - vertices[i];
+        glm::vec3 cross_product = glm::cross(ray->direction, edge);
+        if (glm::length(cross_product) < EPSILON) {
+            std::cout << "Ray aligned with edge " << i << std::endl;
+            // Handle edge alignment case
+            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+                result->collided = true;
+                // Calculate intersection point
+                // (implementation left as an exercise)
+                return result;
+            }
+        }
+    }
+
+    edge1 = vertices[1] - vertices[0];
+    edge2 = vertices[2] - vertices[0];
+
+    h = glm::cross(ray->direction, edge2);
+    a = glm::dot(edge1, h);
+
+    if (std::abs(a) < EPSILON) {
+        // Ray is parallel to triangle, check vertices and edges
+                std::cout << "Ray is parallel to triangle, checking edges..." << std::endl;
+        for (int i = 0; i < 3; ++i) {
+            if (checkVertexIntersection(ray, vertices[i], EPSILON)) {
+                result->collided = true;
+                result->intersectionPoint = vertices[i];
+                return result;
+            }
+            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+                result->collided = true;
+                // Calculate exact intersection point on edge
+                // (implementation left as an exercise)
+                return result;
+            }
+        }
+                std::cout << "No edge intersection found for parallel ray" << std::endl;
+        return result;
+    }
+
+    f = 1.0f / a;
+    s = ray->origin - vertices[0];
+    u = f * glm::dot(s, h);
+
+    bool outsideU = (u < 0.0f || u > 1.0f);
+    if (outsideU) {
+        std::cout << "Intersection failed: u out of bounds (u = " << u << ")" << std::endl;
+        return result;
+    }
+
+    q = glm::cross(s, edge1);
+    v = f * glm::dot(ray->direction, q);
+
+    bool outsideV = (v < 0.0f - EDGE_EPSILON || u + v > 1.0f + EDGE_EPSILON);
+    if (outsideV) {
+        std::cout << "Intersection failed: v out of bounds (v = " << v << ", u + v = " << u + v << ")" << std::endl;
+        return result;
+    }
+
+    t = f * glm::dot(edge2, q);
+
+    if (t > EPSILON) {
+        result->collided = true;
+        result->intersectionPoint = ray->origin + ray->direction * t;
+        return result;
+    } else {
+            std::cout << "Intersection failed: t too small (t = " << t << ")" << std::endl;
+    }
+
+    // If we haven't found an intersection yet, check vertices and edges
+    if (outsideU && outsideV) {
+        for (int i = 0; i < 3; ++i) {
+            std::cout << "no intersection yet, testing vertices and edges..." << std::endl;
+            if (checkVertexIntersection(ray, vertices[i], EPSILON)) {
+                result->collided = true;
+                result->intersectionPoint = vertices[i];
+                return result;
+            }
+            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+                result->collided = true;
+                // Calculate exact intersection point on edge
+                // (implementation left as an exercise)
+                return result;
+            }
+        }
+    }
+
+    return result;
+}
+
+CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
+    const float EPSILON = 0.0000001f;
+    const float EDGE_EPSILON = 0.01f;
+    CollisionResult* result = new CollisionResult();
+
+    // Check if ray origin is very close to any vertex
+    for (int i = 0; i < 3; ++i) {
+        if (glm::length(ray->origin - vertices[i]) < EPSILON) {
+            // std::cout << "Ray origin very close to vertex " << i << std::endl;
+            result->collided = true;
+            result->intersectionPoint = vertices[i];
+            return result;
+        }
+    }
+
+    return intersectRay(ray);
+}
+
+
+CollisionResult* Triangle::collideWith(const CollisionShape* other) const {
+    return other->collideWithTriangle(this);
+}
+
+CollisionResult* Triangle::collideWithSphere(const glm::vec3& sphereCenter, float sphereRadius) const {
+    CollisionResult* result = new CollisionResult();
+    
+    // std::cout << "sphereCenter: " << glm::to_string(sphereCenter) << std::endl;
+    // std::cout << "sphereRadius: " << sphereRadius << std::endl;
+
+    // std::cout << "triangle " << std::endl;
+    // std::cout << "vertex 1:" <<  glm::to_string(vertices[0]) << std::endl;
+    // std::cout << "vertex 2:" <<  glm::to_string(vertices[1]) << std::endl;
+    // std::cout << "vertex 3:" <<  glm::to_string(vertices[2]) << std::endl;
+
+    // std::cout << "edge1: " << glm::to_string(edge1) << std::endl;
+    // std::cout << "edge2: " << glm::to_string(edge2) << std::endl;
+    // std::cout << "normal: " << glm::to_string(normal) << std::endl;
+
+    // Find the closest point on the triangle to the sphere center
+    glm::vec3 closestPoint = findClosestPointOnTriangle(sphereCenter);
+    // std::cout << "closestPoint: " << glm::to_string(closestPoint) << std::endl;
+
+    // Calculate the vector from the closest point to the sphere center
+    glm::vec3 diff = sphereCenter - closestPoint;
+    float distanceSquared = glm::dot(diff, diff);
+
+    // std::cout << "diff: " << glm::to_string(diff) << std::endl;
+    // std::cout << "distanceSquared: " << distanceSquared << std::endl;
+
+    // Check for collision
+    if (distanceSquared <= sphereRadius * sphereRadius) {
+        result->collided = true;
+        result->intersectionPoint = closestPoint;
+
+        // std::cout << "Collision detected" << std::endl;
+        // std::cout << "intersectionPoint: " << glm::to_string(result->intersectionPoint) << std::endl;
+
+        // Calculate penetration depth
+        float distance = std::sqrt(distanceSquared);
+        result->penetrationDepth = sphereRadius - distance;
+
+        // std::cout << "distance: " << distance << std::endl;
+        // std::cout << "penetrationDepth: " << result->penetrationDepth << std::endl;
+
+        // Calculate normal
+        if (distance > 0) {
+            result->normal = diff / distance; // Normalize the diff vector
+        } else {
+            // If the sphere center is exactly on the triangle, use the triangle normal
+            result->normal = normal;
+        }
+
+        // std::cout << "result->normal: " << glm::to_string(result->normal) << std::endl;
+
+        // Determine if it's a face, edge, or vertex collision
+        // if (isPointOnTriangleFace(closestPoint)) {
+        //     std::cout << "Intersection with face" << std::endl;
+        // } else if (isPointOnTriangleEdge(closestPoint)) {
+        //     std::cout << "Intersection with edge" << std::endl;
+        // } else {
+        //     std::cout << "Intersection with vertex" << std::endl;
+        // }
+    } else {
+        // std::cout << "No collision detected" << std::endl;
+    }
+
+    // std::cout << "result->collided: " << (result->collided ? "true" : "false") << std::endl;
+
+    return result;
+}
+
+
+void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+
+    // glm::vec3 position;
+    // glm::vec3 normal;
+    // float penetrationDepth;
+    // float frictionCoefficient;
+    // FeatureID idBodyA;
+    // FeatureID idBodyB;
+
+
+}

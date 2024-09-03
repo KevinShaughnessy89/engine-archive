@@ -3,21 +3,20 @@
 #include "/home/kevinshaughnessy89/engine/src/collision/OBB.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/Plane.h"
 #include "/home/kevinshaughnessy89/engine/src/collision/ConvexHull.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionShape.h"
 
 
 PhysicsObject::PhysicsObject() {
     init();
 }
 
-void PhysicsObject::init() {
+void PhysicsObject::initPhysicsObject() {
     UID = "null";
     position = glm::vec3(0.0f, 0.0f, 0.0f);
     angularPosition = glm::vec3(0.0f, 0.0f, 0.0f);
     translationMatrix = glm::mat4(1.0f);
     rotationMatrix = glm::mat3(1.0f);
     modelMatrix = glm::mat4(1.0f);
-    narrowBoundingVolume = nullptr;
     objectModel = nullptr;
     principleAxes = glm::mat3(1.0f);
     centroid = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -30,18 +29,17 @@ void PhysicsObject::init() {
 
 PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, VolumeType narrowBV, VolumeType broadBV) {
     CollisionObject(narrowBV, broadBV) {
-        init();
+        initPhysicsObject();
         this->UID = UID;
         this->position = position;
         if ( modelFilePath.compare("null") == 0) {
             objectModel = nullptr;
         } else {
-            objectModel = new Model(modelFilePath);        
+            objectModel = new Model(modelFilePath);      
         }
-        this->narrowBV->update(*this);
-        this->broadbV->update(*this);
         setInitialPosition(position); // set to initial position
         updateModelMatrix();
+        initCollisionObject(objectModel);
     }
 }
 
@@ -98,8 +96,7 @@ void PhysicsObject::updateModelMatrix() {
     modelMatrix[1][3] = 0.0f; 
     modelMatrix[2][3] = 0.0f;
 
-    broadBoundingVolume->update(this);
-    narrowBoundingVolume->update(this);
+    updateCollisionObject(*this);
 }
 
 void PhysicsObject::createRotationMatrix(const glm::mat3& principleAxes) {
@@ -110,20 +107,4 @@ void PhysicsObject::createRotationMatrix(const glm::mat3& principleAxes) {
         principleAxes[2][0], principleAxes[2][1], principleAxes[2][2], 0.0f,
         0.0f,               0.0f,               0.0f,               1.0f
     );
-}
-
-void PhysicsObject::setNarrowBoundingVolume(Shape* shape) {
-    narrowBoundingVolume = shape;
-}
-
-Shape* PhysicsObject::getNarrowBoundingVolume() const {
-    return narrowBoundingVolume;
-}
-
-void PhysicsObject::setBroadBoundingVolume() {
-    broadBoundingVolume = new OBB(*this);
-}
-
-Shape* PhysicsObject::getBroadBoundingVolume() {
-    return broadBoundingVolume;
 }

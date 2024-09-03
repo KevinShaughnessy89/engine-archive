@@ -5,7 +5,7 @@
 #include "/home/kevinshaughnessy89/engine/src/rendering/CameraManager.h"
 #include "/home/kevinshaughnessy89/engine/src/rendering/Model.h"
 #include "PhysicsObject.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionShape.h"
 #include "StaticObject.h"
 #include "DynamicObject.h"
 

@@ -104,7 +104,7 @@ ContactPoint::ContactPoint() {
 }
 
 void ContactResolver::addContactPoint(ContactManifold& manifold, const glm::vec3& position, const glm::vec3& normal, float penetrationDepth,
-                     const Shape* boundingVolumeA, const Shape* boundingVolumeB) {
+                     const CollisionShape* boundingVolumeA, const CollisionShape* boundingVolumeB) {
     if (manifold.numContacts < manifold.maxContacts) {
         ContactPoint* contact = new ContactPoint;
         contact->position = position;

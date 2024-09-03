@@ -2,6 +2,7 @@
 #define _MESH
 
 #include "IOpenGL.h"
+#include "Texture.h"
 
 class ShaderProgram;
 
@@ -20,12 +21,6 @@ struct Vertex {
     float m_Weights[MAX_BONE_INFLUENCE];
 };
 
-struct Texture {
-    GLint id;
-    std::string type;
-    std::string path;
-};
-
 class Mesh {
     public:
         std::vector<Vertex> vertices;
@@ -33,7 +28,7 @@ class Mesh {
         std::vector<Texture> textures;
         AssetType type;
 
-        Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures);
+        Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures);
 
         void Draw(ShaderProgram &shader, AssetType type);
     

@@ -23,6 +23,7 @@ class Chunk {
         void generate();
         void render(ShaderProgram* terrainShader);
         bool isGenerated();
+        std::vector<TerrainTriangle*> getChunkTerrainTriangles();
         Terrain* chunkTerrain;
         int minX;
         int minZ;
@@ -34,7 +35,7 @@ class ChunkManager {
     public:
         ChunkManager() {};
         ~ChunkManager() = default;
-
+        AABB* worldBounds;
         void update();
         void render(ShaderProgram* terrainShader);
         void init();
@@ -44,12 +45,15 @@ class ChunkManager {
         Terrain* getCurrentTerrain();
         void updateCurrentGrid();
         bool checkGridFlags();
+        std::vector<TerrainTriangle*> getWorldTriangles();
+        std::pair<glm::vec3, glm::vec3> calculateWorldBounds();
         uint32_t hash(uint32_t x);
     private:
         void loadChunkAtPosition(const glm::vec3& position);
         void unloadDistantChunks(const glm::vec3& cameraPosition);
         bool chunkExists(const std::pair<int, int>& gridCoords);
         std::pair<int, int> worldToGridCoords(const glm::vec3& worldPos);
+
         int gridSize = 32;
         float viewDistance = 12.0f;
         float offset = 1.0f;

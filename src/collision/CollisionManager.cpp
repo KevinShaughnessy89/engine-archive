@@ -13,83 +13,45 @@
 #include "/home/kevinshaughnessy89/engine/src/EventManager.h"
 
 
-bool ContactManifold::operator==(const ContactManifold& other) const {
-    return bodyA->UID == other.bodyA->UID && bodyB->UID == other.bodyB->UID;
-}
 
-ContactManifold& ContactManifold::operator=(ContactManifold&& other) noexcept {
-    if (this != &other) {
-        // Move each member
-        contacts = std::move(other.contacts);
-        numContacts = other.numContacts;
-        // maxContacts is const, so we don't move it
-        bodyA = other.bodyA;
-        bodyB = other.bodyB;
-
-        // Reset the moved-from object
-        other.contacts.clear();
-        other.numContacts = 0;
-        other.bodyA = nullptr;
-        other.bodyB = nullptr;
-    }
-    return *this;
-}
-
-std::size_t ContactManifold::hash() const {
-    std::size_t h1 = std::hash<std::string>{}(bodyA->UID);
-    std::size_t h2 = std::hash<std::string>{}(bodyB->UID);
-    return h1 ^ (h2 << 1);
-}
-
-ContactManifold::ContactManifold() {
-    numContacts = 0;
-    maxContacts = 4;
-    bodyA = nullptr;
-    bodyB = nullptr;
-    contacts.resize(maxContacts);
-}
-
-bool ContactManifold::contactsStillValid(const ContactPoint& current) {
-    for (const auto& contact : contacts) {
-        if (*contact == current) return true;
-    }
-    return false;
-}
-
-void ContactManifold::update(const CollisionResult* result, ContactResolver contactResolver) {
-    ContactManifold newManifold;
-
-    if (bodyA != nullptr && bodyB != nullptr) {
-      bodyA->getNarrowBoundingVolume()->populateContactManifold(bodyB->getNarrowBoundingVolume(), newManifold, result, contactResolver);
-    }
+void CollisionManager::initOctTree() {
     
-    contacts.erase(std::remove_if(contacts.begin(), contacts.end(),
-        [&newContacts = newManifold.contacts, &numContacts = this->numContacts](ContactPoint* oldContact) {
-            auto it = std::find_if(newContacts.begin(), newContacts.end(),
-                [&oldContact](const ContactPoint* newContact) {
-                    return *oldContact == *newContact;
-                });
-            if (it != newContacts.end()) {
-                // Update existing contact
-                oldContact->position = (*it)->position;
-                oldContact->normal = (*it)->normal;
-                oldContact->penetrationDepth = (*it)->penetrationDepth;
-                oldContact->numFrames++;
-                // Mark this new contact as processed
-                newContacts.erase(it);
-                return false; // Keep this contact
-            }
-            numContacts--;
-            return true; // Remove this contact
-        }), contacts.end());
-
-    // Add remaining new contacts
-    for (const auto& newContact : newManifold.contacts) {
-        if (numContacts < maxContacts) {
-            contacts.push_back(newContact);
-            numContacts++;
-        }
+    // Create OctTree root AABB
+    auto worldMinMax = Chunks.calculateWorldBounds();
+    glm::vec3 worldMin = worldMinMax.first;
+    glm::vec3 worldMax = worldMinMax.second;
+    glm::vec3 worldBounds = glm::vec3(
+        (worldMax.x + worldMin.x) / 2,
+        // get the max height,
+        (worldMax.z + worldMin.z) / 2
+    );
+    glm::vec3 halfExtents = glm::vec3(
+        (worldMax.x - worldMin.x) / 2,
+        // get the max height,
+        (worldMax.z - worldMin.z) / 2
+    )
+    AABB rootAABB(worldBounds, halfExtents);
+    octTree = new Octree(rootAABB);
+    
+    // Initialize OctTree
+    // Insert all Dynamic Objects
+    for (const auto& object : Physics.DynamicObjectRegistry) {
+        octTree->insert(object);
     }
+    // Insert all Static Objects
+    for (const auto& object : Physics.StaticObjectRegistry) {
+        octTree->insert(object);
+    }
+    // Insert all Terrain Objects
+    std::vector<TerrainTriangle*> terrainTriangles = Chunks.getWorldTriangles();
+    for (const auto& triangle : terrainTriangles) {
+        octTree->insert(triangle)
+    }
+
+}
+
+void CollisionManager::checkCollision() {
+
 }
 
 void CollisionManager::checkDynamicObjectCollisions(float duration) {

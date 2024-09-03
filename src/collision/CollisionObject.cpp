@@ -1,37 +1,39 @@
 #include "CollisionObject.h"
-#include "/home/kevinshaughnessy89/engine/src/collision/Shape.h"
+#include "/home/kevinshaughnessy89/engine/src/collision/CollisionShape.h"
 
-CollisionObject::CollisionObject(VolumeType narrowBV, VolumeType broadBV) : narrowBV(narrowBV), broadBV(broadBV) {
-    switch (narrowBV) {
-        case VolumeType::ConvexHull:
-            setNarrowBV(new ConvexHull());
+CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(collisionType) {
+    switch (collisionType) {
+        case CollisionType::ConvexHull:
+            this->boundingVolume = new ConvexHull();
             break;
-        case VolumeType::OBB:
-            setNarrowBV(new OBB());
+        case CollisionType::OBB:
+            this->boundingVolume = new OBB();
             break;
-        case VolumeType::Plane:
-            setNarrowBV(new Plane(
-                    glm::vec3(position.x, 0.0f, position.z),          // Point on the plane
-                    glm::vec3(position.x + 1.0f, 0.0f, position.z),   // Another point on the X-axis
-                    glm::vec3(position.x, 0.0f, position.z + 1.0f)    // A third point towards the Z-axis
-                ));
+        case CollisionType::AABB:
+            this->boundingVolume = new AABB();
+            break;
+        case CollisionType::Sphere:
+            this->boundingVolume = new Sphere();
+            break;
+        case CollisionType::TerrainTriangle:
+            this->boundingVolume = new TerrainTriangle();
+            break;
         default:
-            std::cout << "invalid narrow volume type" << std::endl;
+            std::cout << "invalid bounding volume type" << std::endl;
     }
-    switch (broadBV) {
-    case VolumeType::ConvexHull:
-        setBroadBV(new ConvexHull());
-        break;
-    case VolumeType::OBB:
-        setBroadBV(new OBB());
-        break;
-    case VolumeType::Plane:
-        setBroadBV(new Plane(
-                glm::vec3(position.x, 0.0f, position.z),          // Point on the plane
-                glm::vec3(position.x + 1.0f, 0.0f, position.z),   // Another point on the X-axis
-                glm::vec3(position.x, 0.0f, position.z + 1.0f)    // A third point towards the Z-axis
-            ));
-    default:
-        std::cout << "invalid broad volume type" << std::endl;
-    }
+
+}
+
+void CollisionObject::initCollisionObject(Model* objectModel) {
+    boundingVolume->defineBoundingVolume(objectModel);
+    boundingSphere->defineBoundingVolume(objectModel);
+    boundingBox->defineBoundingVolume(objectModel);
+    partitionVolume->defineBoundingVolume(objectModel);
+}
+
+void CollisionObject::updateCollisionObject(PhysicsObject& obj) {
+    boundingVolume->update(obj);
+    boundingSphere->update(obj);
+    boundingBox->update(obj);
+    partitionVolume->update(obj);
 }

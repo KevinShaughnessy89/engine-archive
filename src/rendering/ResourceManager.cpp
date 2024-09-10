@@ -1,0 +1,254 @@
+#include "ResourceManager.h"
+#include "physics/PhysicsObject.h"
+#include "physics/PhysicsManager.h"
+#include "physics/ProjectileManager.hpp"
+#include "rendering/LightManager.hpp"
+#include "collision/shapes/CollisionShape.h"
+#include "physics/Projectile.hpp"
+#include "physics/DynamicObject.h"
+#include "physics/StaticObject.h"
+#include "rendering/LightSource.hpp"
+#include "rendering/CameraManager.h"
+#include "core/Core.h"
+#include "rendering/Model.h"
+#include "core/Config.h"
+
+
+ResourceManager::ResourceManager() {
+  loadJSONFromFile(Config::ObjectPath, object);
+  loadJSONFromFile(Config::ProjectilePath, projectile);
+  loadJSONFromFile(Config::LightPath, light);
+  loadJSONFromFile(Config::CameraPath, camera);
+  // loadJSONFromFile(environmentPath, environment);
+  this->ObjectRegistry = parseObjectsFromJSON(object);
+  this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
+  this->LightSourceRegistry = parseLightSourcesFromJSON(light);
+  // this->EnvironmentRegistry = parseEnvironmentFromJSON(environment);
+}
+
+bool ResourceManager::loadJSONFromFile(const std::string& filename, rapidjson::Document& doc) {
+  std::ifstream file(filename);
+  if (!file.is_open()) {
+    std::cerr << "Error: Could not open file " << filename << std::endl;
+    return false;
+  }
+
+  std::string content;
+  std::string line;
+  while (std::getline(file, line)) {
+    content.append(line + "\n");
+  }
+  file.close();
+
+  doc.Parse(content.c_str(), content.length());
+  return doc.IsObject() || doc.IsArray();
+}
+
+std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(const rapidjson::Document& doc) {
+  std::unordered_set<ObjectAsset> objects;
+  const rapidjson::Value& objectsArray = doc;
+
+  for (rapidjson::SizeType i = 0; i < objectsArray.Size(); i++) {
+    const rapidjson::Value& object = objectsArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+    }
+    ObjectAsset gameAsset;
+    gameAsset.UID = object["UID"].GetString();
+    gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.inverseMass = object["inverseMass"].GetFloat();
+    gameAsset.staticFlag = object["staticFlag"].GetInt();
+    const rapidjson::Value& position = object["position"];
+    gameAsset.position.x = position[0].GetFloat();
+    gameAsset.position.y = position[1].GetFloat();
+    gameAsset.position.z = position[2].GetFloat();
+    gameAsset.narrowBoundingVolume = getShapeTypeFromJSON(object);
+    objects.insert(gameAsset);
+  }
+  return objects;
+}
+
+std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(const rapidjson::Document& doc) {
+  std::unordered_set<ProjectileAsset> projectiles;
+  const rapidjson::Value& projectileArray = doc;
+
+  for (rapidjson::SizeType i = 0; i < projectileArray.Size(); i++) {
+    const rapidjson::Value& object = projectileArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+    }
+
+    ProjectileAsset gameAsset;
+    gameAsset.UID = object["UID"].GetString();
+    gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.inverseMass = object["inverseMass"].GetFloat();
+    gameAsset.force = object["force"].GetFloat();
+    gameAsset.staticFlag = object["staticFlag"].GetInt();
+    const rapidjson::Value& position = object["position"];
+    gameAsset.position.x = position[0].GetFloat();
+    gameAsset.position.y = position[1].GetFloat();
+    gameAsset.position.z = position[2].GetFloat();
+    projectiles.insert(gameAsset);
+  }
+  return projectiles;
+}
+
+std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(const rapidjson::Document& doc) {
+  std::unordered_set<EnvironmentAsset> environment;
+  const rapidjson::Value& environmentArray = doc;
+  for (rapidjson::SizeType i = 0; i < environmentArray.Size(); i++) {
+    const rapidjson::Value& object = environmentArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+  }
+
+  EnvironmentAsset environmentAsset;
+  environmentAsset.UID = object["UID"].GetString();
+  environmentAsset.narrowBoundingVolume = object["narrowBoundingVolume"].GetString();
+  environmentAsset.texturePath = object["texturePath"].GetString();
+  environmentAsset.type = object["type"].GetString();
+  environmentAsset.size = object["size"].GetFloat();
+  environmentAsset.xOffset = object["xOffset"].GetFloat();
+  environmentAsset.yOffset = object["yOffset"].GetFloat();
+  environmentAsset.zOffset = object["zOffset"].GetFloat();
+  environment.insert(environmentAsset);
+  }
+  return environment;
+}
+
+std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const rapidjson::Document& doc) {
+  std::unordered_set<LightAsset> lights;
+  const rapidjson::Value& lightArray = doc;
+
+  for (rapidjson::SizeType i = 0; i < lightArray.Size(); i++) {
+    const rapidjson::Value& object = lightArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+    }  
+
+    LightAsset gameAsset;
+    gameAsset.UID = object["UID"].GetString();
+    gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.inverseMass = object["inverseMass"].GetFloat();
+    gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
+    gameAsset.staticFlag = object["staticFlag"].GetInt();
+    const rapidjson::Value& position = object["position"];
+    gameAsset.position.x = position[0].GetFloat();
+    gameAsset.position.y = position[1].GetFloat();
+    gameAsset.position.z = position[2].GetFloat();
+    gameAsset.type = object["type"].GetInt();
+    const rapidjson::Value& direction = object["direction"];
+    gameAsset.direction.x = direction[0].GetFloat();
+    gameAsset.direction.y = direction[1].GetFloat();
+    gameAsset.direction.z = direction[2].GetFloat();
+    const rapidjson::Value& ambient = object["ambient"];
+    gameAsset.ambient.x = ambient[0].GetFloat();
+    gameAsset.ambient.y = ambient[1].GetFloat();
+    gameAsset.ambient.z = ambient[2].GetFloat();
+    const rapidjson::Value& diffuse = object["diffuse"];
+    gameAsset.diffuse.x = diffuse[0].GetFloat();
+    gameAsset.diffuse.y = diffuse[1].GetFloat();
+    gameAsset.diffuse.z = diffuse[2].GetFloat();
+    const rapidjson::Value& specular = object["specular"];
+    gameAsset.specular.x = specular[0].GetFloat();
+    gameAsset.specular.y = specular[1].GetFloat();
+    gameAsset.specular.z = specular[2].GetFloat();
+    gameAsset.constant = object["constant"].GetFloat();
+    gameAsset.linear = object["linear"].GetFloat();
+    gameAsset.quadratic = object["quadratic"].GetFloat();
+    gameAsset.constant = object["constant"].GetFloat();
+    gameAsset.cutOff = object["cutoff"].GetFloat();
+    gameAsset.outerCutOff = object["outerCutOff"].GetFloat();
+    gameAsset.filePath = object["filePath"].GetString();
+    
+    lights.insert(gameAsset);
+  }
+  return lights;
+}
+
+// PhysicsManager should be responsible for lifetime management of these pointers
+void ResourceManager::buildObjects() {
+    for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
+        if (i->staticFlag == 0) {
+          DynamicObject* object = new DynamicObject(i->UID, i->filePath, i->position, i->narrowBoundingVolume);
+          Physics.addDynamicObject(object);
+        } else if (i->staticFlag == 1) {
+          StaticObject* object = new StaticObject(i->UID, i->filePath, i->position, i->narrowBoundingVolume);
+          Physics.addStaticObject(object);
+        } else std::cout << "check static flag for object " << i->UID << std::endl;
+    }
+}
+
+
+void ResourceManager::buildProjectiles() {
+    for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
+            Projectile projectile(i->UID, i->filePath, i->position, i->staticFlag, i->inverseMass, i->force);
+            Projectiles.addProjectile(projectile);
+    }
+} 
+
+void ResourceManager::buildLightSources() {
+  for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
+    LightSource* light = new LightSource(i->UID, i->filePath, i->type, i->position, i->direction, i->ambient, i->diffuse, i->specular, i->constant, i->linear,
+                      i->quadratic, i->cutOff, i->outerCutOff);
+    Light.addLightSource(light);
+  }
+}
+
+// void ResourceManager::buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager) {
+//   for (auto i = EnvironmentRegistry.begin(); i != EnvironmentRegistry.end(); i++) {
+//       if (i->type.compare("Terrain") == 0) {
+//         Terrain groundPlane(i->texturePath.c_str(), i->size, i->xOffset, i->yOffset, i->zOffset);
+//         m_EnvironmentManager.addObject(groundPlane);
+//     }
+//   }
+// }
+
+void ResourceManager::setCameraValues() {
+  const rapidjson::Value& valueArray = camera;
+
+  for (rapidjson::SizeType i = 0; i < valueArray.Size(); i++) {
+    const rapidjson::Value& object = valueArray[i];
+    if (!object.IsObject()) {
+      std::cerr << "Error: Expected object in JSON array!" << std::endl;
+      continue;
+    }
+
+    Camera.setMaxYawRate(object["maxYaw"].GetFloat());
+    Camera.setMaxPitchRate(object["maxPitch"].GetFloat());
+    const rapidjson::Value& cameraPosition = object["cameraPosition"];
+    Camera.setCameraPOS(cameraPosition[0].GetFloat(), cameraPosition[1].GetFloat(), cameraPosition[2].GetFloat());
+    Camera.setCameraSpeed(object["cameraSpeed"].GetFloat());
+  }
+}
+
+
+void ResourceManager::getAssetRegistryInfo() {
+  std::cout << "Asset registry info: " << std::endl;
+  for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
+      std::cout << i->UID << " " << i->filePath << std::endl;
+  }
+  for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
+      std::cout << i->UID << " " << i->filePath << std::endl;
+  }
+  for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
+      std::cout << i->UID << " " << i->filePath << std::endl;
+  }
+}
+
+CollisionType ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
+    if (doc.HasMember("narrowBoundingVolume") && doc["narrowBoundingVolume"].IsString()) {
+        std::string typeStr = doc["narrowBoundingVolume"].GetString();
+        
+        if (typeStr == "ConvexHull") return CollisionShape::createType("ConvexHull");
+        if (typeStr == "Plane") return CollisionShape::createType("Plane");
+        if (typeStr == "OBB") return CollisionShape::createType("OBB");
+              
+        throw std::runtime_error("Invalid shape type: " + typeStr);
+    }
+    throw std::runtime_error("Missing or invalid 'type' field in JSON");
+}

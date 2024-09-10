@@ -1,0 +1,28 @@
+#ifndef _PROJECTILE
+#define _PROJECTILE
+
+#include "core/PrecompiledHeader.h"
+#include "collision/shapes/Ray.h"
+#include "physics/PhysicsObject.h"
+
+class Model;
+
+class Projectile : public PhysicsObject {
+
+    public:
+        static int bulletCount;
+        int bulletID;
+        Ray m_ray;
+        float force;
+        float maxLifetime;
+        float currentLifetime;
+        Projectile(std::string UID, std::string modelFilePath, glm::vec3 position, int staticFlag,
+                   float inverseMass, float force);
+        Projectile(const Projectile& other);
+        void setMotion(glm::vec3 origin, glm::vec3 direction);
+        void integrate(float duration) override;
+        glm::vec3 getPosition();
+        void update(float duration) override;
+};
+
+#endif

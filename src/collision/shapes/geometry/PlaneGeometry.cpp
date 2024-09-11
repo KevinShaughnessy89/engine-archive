@@ -1,6 +1,6 @@
-#include "PlaneGeometry.h"
-#include "rendering/Model.h"
-#include "physics/PhysicsObject.h"
+#include "PlaneGeometry.hpp"
+#include "rendering/Model.hpp"
+#include "physics/PhysicsObject.hpp"
 
 
 PlaneGeometry::PlaneGeometry(glm::vec3 pointA, glm::vec3 pointB, glm::vec3 pointC) {

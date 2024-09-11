@@ -1,22 +1,22 @@
-#include "core/PrecompiledHeader.h"
-#include "Core.h"
-#include "Config.h"
-#include "rendering/DisplayManager.h"
-#include "rendering/CameraManager.h"
-#include "rendering/ResourceManager.h"
+#include "core/PrecompiledHeader.hpp"
+#include "Core.hpp"
+#include "Config.hpp"
+#include "rendering/DisplayManager.hpp"
+#include "rendering/CameraManager.hpp"
+#include "rendering/ResourceManager.hpp"
 #include "rendering/LightManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "physics/PhysicsManager.h"
+#include "physics/PhysicsManager.hpp"
 #include "collision/CollisionManager.hpp"
-#include "environment/EnvironmentManager.h"
-#include "environment/ChunkManager.h"
-#include "core/KeyHandling.h"
-#include "core/MouseHandling.h"
-#include "core/InputHandler.h"
-#include "core/EventManager.h"
-#include "collision/ContactResolver.h"
-#include "audio/AudioManager.h"
-#include "rendering/TextureManager.h"
+#include "environment/EnvironmentManager.hpp"
+#include "environment/ChunkManager.hpp"
+#include "core/KeyHandling.hpp"
+#include "core/MouseHandling.hpp"
+#include "core/InputHandler.hpp"
+#include "core/EventManager.hpp"
+#include "collision/ContactResolver.hpp"
+#include "audio/AudioManager.hpp"
+#include "rendering/TextureManager.hpp"
 
 CameraManager& Camera = Core::Camera();
 CollisionManager& Collision = Core::Collision();
@@ -33,6 +33,7 @@ InputHandler& Input = Core::Input();
 DisplayManager& Display = Core::Display();
 AudioManager& Audio = Core::Audio();
 TextureManager& Texture = Core::Textures();
+EventManager& Event = Core::Event();
 
 TextureManager& Core::Textures() {
     static TextureManager instance;

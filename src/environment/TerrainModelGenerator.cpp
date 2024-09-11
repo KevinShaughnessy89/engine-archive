@@ -1,10 +1,10 @@
-#include "TerrainModelGenerator.h"
-#include "collision/shapes/TerrainTriangle.h"
-#include "core/Core.h"
-#include "rendering/Texture.h"
-#include "rendering/TextureManager.h"
-#include "rendering/Model.h"
-#include "rendering/AssetFilePath.h"
+#include "TerrainModelGenerator.hpp"
+#include "collision/shapes/TerrainTriangle.hpp"
+#include "core/Core.hpp"
+#include "rendering/Texture.hpp"
+#include "rendering/TextureManager.hpp"
+#include "rendering/Model.hpp"
+#include "rendering/AssetFilePath.hpp"
 
 TerrainModelGenerator::TerrainModelGenerator(
     std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount

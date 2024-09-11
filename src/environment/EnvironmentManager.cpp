@@ -1,11 +1,11 @@
-#include "EnvironmentManager.h"
-#include "rendering/ShaderProgram.h"
-#include "environment/ParticleSystem.h"
-#include "environment/ChunkManager.h"
-#include "rendering/CameraManager.h"
-#include "rendering/DisplayManager.h"
+#include "EnvironmentManager.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "environment/ParticleSystem.hpp"
+#include "environment/ChunkManager.hpp"
+#include "rendering/CameraManager.hpp"
+#include "rendering/DisplayManager.hpp"
 #include "collision/CollisionManager.hpp"
-#include "core/Core.h"
+#include "core/Core.hpp"
 
 EnvironmentManager::EnvironmentManager() {
     m_ParticleSystem = new ParticleSystem();

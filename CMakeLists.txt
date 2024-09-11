@@ -71,7 +71,7 @@ target_include_directories(The_Engine
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include/
         ${CMAKE_CURRENT_SOURCE_DIR}/src/
-        ${CMAKE_CURRENT_SOURCE_DIR}/internal/
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/
     PRIVATE
         ${FMOD_INCLUDE_DIR}
         ${STBI_INCLUDE_PATH}

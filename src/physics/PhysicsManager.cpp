@@ -1,13 +1,13 @@
-#include "PhysicsManager.h"
-#include "rendering/ShaderProgram.h"
-#include "GravityForceGenerator.h"
+#include "PhysicsManager.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "GravityForceGenerator.hpp"
 #include "ProjectileForceGenerator.hpp"
-#include "rendering/CameraManager.h"
-#include "rendering/Model.h"
-#include "PhysicsObject.h"
-#include "collision/shapes/CollisionShape.h"
-#include "StaticObject.h"
-#include "DynamicObject.h"
+#include "rendering/CameraManager.hpp"
+#include "rendering/Model.hpp"
+#include "PhysicsObject.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "StaticObject.hpp"
+#include "DynamicObject.hpp"
 
 void PhysicsManager::applyGravity() {
     for (auto& object : dynamicObjectRegistry) {

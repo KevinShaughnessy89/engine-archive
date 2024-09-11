@@ -1,12 +1,12 @@
-#include "Terrain.h"
-#include "rendering/ShaderProgram.h"
-#include "collision/ContactResolver.h"
-#include "collision/shapes/TerrainTriangle.h"
-#include "environment/TerrainGrid.h"
-#include "environment/TerrainTriangleGenerator.h"
-#include "core/Core.h"
-#include "rendering/CameraManager.h"
-#include "rendering/Model.h"
+#include "Terrain.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "collision/ContactResolver.hpp"
+#include "collision/shapes/TerrainTriangle.hpp"
+#include "environment/TerrainGrid.hpp"
+#include "environment/TerrainTriangleGenerator.hpp"
+#include "core/Core.hpp"
+#include "rendering/CameraManager.hpp"
+#include "rendering/Model.hpp"
 
 Terrain::Terrain(int minX, int maxX, int minZ, int maxZ) 
     : minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ) {

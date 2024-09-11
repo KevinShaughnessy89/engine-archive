@@ -1,7 +1,7 @@
 #include "Projectile.hpp"
-#include "collision/shapes/Ray.h"
-#include "rendering/Model.h"
-#include "collision/shapes/CollisionShape.h"
+#include "collision/shapes/Ray.hpp"
+#include "rendering/Model.hpp"
+#include "collision/shapes/CollisionShape.hpp"
 
 int Projectile::bulletCount = 0;
 

@@ -1,8 +1,8 @@
-#include "Mesh.h"
-#include "rendering/Texture.h"
-#include "rendering/ShaderProgram.h"
-#include "rendering/TextureManager.h"
-#include "core/Core.h"
+#include "Mesh.hpp"
+#include "rendering/Texture.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "rendering/TextureManager.hpp"
+#include "core/Core.hpp"
 
 
 Mesh::Mesh(bool standardLayout) :

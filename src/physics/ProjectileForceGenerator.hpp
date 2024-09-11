@@ -1,7 +1,7 @@
 #ifndef _PROJECTILEFORCEGENERATOR
 #define _PROJECTILEFORCEGENERATOR
 
-#include "ObjectForceGenerator.h"
+#include "ObjectForceGenerator.hpp"
 class DynamicObject;
 
 class ProjectileForceGenerator : public ObjectForceGenerator {

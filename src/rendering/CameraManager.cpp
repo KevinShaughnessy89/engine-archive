@@ -1,10 +1,10 @@
-#include "CameraManager.h"
-#include "collision/shapes/Triangle.h"
-#include "collision/ContactResolver.h"
-#include "ShaderProgram.h"
-#include "core/KeyHandling.h"
-#include "environment/Terrain.h"
-#include "core/EventManager.h"
+#include "CameraManager.hpp"
+#include "collision/shapes/Triangle.hpp"
+#include "collision/ContactResolver.hpp"
+#include "ShaderProgram.hpp"
+#include "core/KeyHandling.hpp"
+#include "environment/Terrain.hpp"
+#include "core/EventManager.hpp"
 
 const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
 const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);

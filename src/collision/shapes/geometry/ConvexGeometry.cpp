@@ -1,7 +1,7 @@
-#include "ConvexGeometry.h"
-#include "rendering/Model.h"
-#include "physics/PhysicsObject.h"
-#include "collision/shapes/Triangle.h"
+#include "ConvexGeometry.hpp"
+#include "rendering/Model.hpp"
+#include "physics/PhysicsObject.hpp"
+#include "collision/shapes/Triangle.hpp"
 
 ConvexGeometry::ConvexGeometry() {
     

@@ -1,6 +1,6 @@
-#include "Model.h"
-#include "ShaderProgram.h"
-#include "collision/shapes/TerrainTriangle.h"
+#include "Model.hpp"
+#include "ShaderProgram.hpp"
+#include "collision/shapes/TerrainTriangle.hpp"
 
 
 Model::Model(std::string const &path, bool standardLayout) {

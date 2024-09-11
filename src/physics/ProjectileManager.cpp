@@ -1,10 +1,10 @@
 #include "ProjectileManager.hpp"
-#include "rendering/CameraManager.h"
-#include "rendering/ShaderProgram.h"
-#include "collision/shapes/Ray.h"
+#include "rendering/CameraManager.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "collision/shapes/Ray.hpp"
 #include "rendering/LightSource.hpp"
-#include "rendering/Model.h"
-#include "core/Core.h"
+#include "rendering/Model.hpp"
+#include "core/Core.hpp"
 
 void ProjectileManager::addProjectile(Projectile projectile) {
     projectiles.push_back(projectile);

@@ -1,5 +1,5 @@
-#include "StaticObject.h"
-#include "collision/shapes/CollisionShape.h"
+#include "StaticObject.hpp"
+#include "collision/shapes/CollisionShape.hpp"
 
 StaticObject::StaticObject() : PhysicsObject() {
 }

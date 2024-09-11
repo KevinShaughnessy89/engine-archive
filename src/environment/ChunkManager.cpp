@@ -1,9 +1,9 @@
-#include "ChunkManager.h"
-#include "rendering/ShaderProgram.h"
-#include "environment/Terrain.h"
-#include "collision/shapes/TerrainTriangle.h"
-#include "core/Core.h"
-#include "rendering/CameraManager.h"
+#include "ChunkManager.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "environment/Terrain.hpp"
+#include "collision/shapes/TerrainTriangle.hpp"
+#include "core/Core.hpp"
+#include "rendering/CameraManager.hpp"
 
 Chunk::Chunk(int minX, int minZ, int size) : minX(minX), minZ(minZ), size(size), generated(false) {}
 

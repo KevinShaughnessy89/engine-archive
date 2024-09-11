@@ -1,4 +1,4 @@
-#include "TerrainGrid.h"
+#include "TerrainGrid.hpp"
 
 TerrainGrid::TerrainGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, 
                          std::vector<TerrainTriangle*>& triangles) :

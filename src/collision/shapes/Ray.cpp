@@ -1,7 +1,7 @@
-#include "Ray.h"
-#include "OBB.h"
-#include "collision/shapes/CollisionShape.h"
-#include "collision/ContactResolver.h"
+#include "Ray.hpp"
+#include "OBB.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "collision/ContactResolver.hpp"
 
 CollisionResult* Ray::intersectRay(const CollisionShape* other) const {
     return other->intersectRay(this);

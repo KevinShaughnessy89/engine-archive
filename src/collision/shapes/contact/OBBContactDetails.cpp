@@ -1,4 +1,4 @@
-#include "OBBContactDetails.h"
+#include "OBBContactDetails.hpp"
 
 glm::vec3 OBBContactDetails::calculateIntersectionNormal(const glm::vec3& intersectionPoint) const {
  

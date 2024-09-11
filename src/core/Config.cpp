@@ -1,4 +1,4 @@
-#include "Config.h"
+#include "Config.hpp"
 
 
 const std::string Config::modelVertexPath = "rendering/shaders/modelShader.vx";

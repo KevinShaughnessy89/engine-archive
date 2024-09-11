@@ -1,6 +1,6 @@
-#include "GeometryObject.h"
-#include "rendering/Model.h"
-#include "physics/PhysicsObject.h"
+#include "GeometryObject.hpp"
+#include "rendering/Model.hpp"
+#include "physics/PhysicsObject.hpp"
 
 glm::vec3 GeometryObject::closestPointOnLine(const glm::vec3& point, const glm::vec3& lineStart, const glm::vec3& lineEnd) const {
     glm::vec3 line = lineEnd - lineStart;

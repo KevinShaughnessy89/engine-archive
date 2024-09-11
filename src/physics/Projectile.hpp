@@ -1,9 +1,9 @@
 #ifndef _PROJECTILE
 #define _PROJECTILE
 
-#include "core/PrecompiledHeader.h"
-#include "collision/shapes/Ray.h"
-#include "physics/PhysicsObject.h"
+#include "core/PrecompiledHeader.hpp"
+#include "collision/shapes/Ray.hpp"
+#include "physics/PhysicsObject.hpp"
 
 class Model;
 

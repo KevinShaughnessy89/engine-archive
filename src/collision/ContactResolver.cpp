@@ -1,10 +1,10 @@
-#include "ContactResolver.h"
-#include "physics/DynamicObject.h"
-#include "physics/StaticObject.h"
-#include "collision/shapes/OBB.h"
+#include "ContactResolver.hpp"
+#include "physics/DynamicObject.hpp"
+#include "physics/StaticObject.hpp"
+#include "collision/shapes/OBB.hpp"
 #include "collision/CollisionManager.hpp"
-#include "collision/ContactManifold.h"
-#include "collision/shapes/contact/ContactDetails.h"
+#include "collision/ContactManifold.hpp"
+#include "collision/shapes/contact/ContactDetails.hpp"
 
 
 ContactResolver::ContactResolver() {

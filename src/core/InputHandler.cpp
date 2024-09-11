@@ -1,6 +1,6 @@
-#include "core/InputHandler.h"
-#include "core/KeyHandling.h"
-#include "core/MouseHandling.h"
+#include "core/InputHandler.hpp"
+#include "core/KeyHandling.hpp"
+#include "core/MouseHandling.hpp"
 
 InputHandler::InputHandler() {
     m_KeyHandler = new KeyHandling();

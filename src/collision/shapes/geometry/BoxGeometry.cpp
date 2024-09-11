@@ -1,6 +1,6 @@
-#include "BoxGeometry.h"
-#include "rendering/Model.h"
-#include "physics/PhysicsObject.h"
+#include "BoxGeometry.hpp"
+#include "rendering/Model.hpp"
+#include "physics/PhysicsObject.hpp"
 
 BoxGeometry::BoxGeometry() {
     initialCorners.resize(8);

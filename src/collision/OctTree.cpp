@@ -1,4 +1,4 @@
-#include "OctTree.h"
+#include "OctTree.hpp"
 
 void OctTree::insert(const CollisionObject* object) {
     insertRecursive(root.get(), object, 0);

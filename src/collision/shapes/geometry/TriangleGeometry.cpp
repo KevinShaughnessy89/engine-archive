@@ -1,7 +1,7 @@
-#include "TriangleGeometry.h"
-#include "rendering/Model.h"
-#include "physics/PhysicsObject.h"
-#include "collision/shapes/Ray.h"
+#include "TriangleGeometry.hpp"
+#include "rendering/Model.hpp"
+#include "physics/PhysicsObject.hpp"
+#include "collision/shapes/Ray.hpp"
 
 TriangleGeometry::TriangleGeometry(
     const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC,

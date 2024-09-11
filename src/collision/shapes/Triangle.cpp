@@ -1,13 +1,13 @@
-#include "collision/shapes/Sphere.h"
-#include "collision/shapes/Triangle.h"
-#include "collision/shapes/OBB.h"
-#include "collision/shapes/CollisionAABB.h"
-#include "collision/shapes/ConvexHull.h"
-#include "collision/shapes/Plane.h"
-#include "collision/ContactResolver.h"
-#include "collision/shapes/Ray.h"
-#include "rendering/ShaderProgram.h"
-#include "collision/shapes/contact/TriangleContactDetails.h"
+#include "collision/shapes/Sphere.hpp"
+#include "collision/shapes/Triangle.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/CollisionAABB.hpp"
+#include "collision/shapes/ConvexHull.hpp"
+#include "collision/shapes/Plane.hpp"
+#include "collision/ContactResolver.hpp"
+#include "collision/shapes/Ray.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "collision/shapes/contact/TriangleContactDetails.hpp"
 
 int Triangle::triangleIndex = 0;
 

@@ -1,6 +1,6 @@
-#include "TerrainTriangle.h"
-#include "rendering/Texture.h"
-#include "rendering/Model.h"
+#include "TerrainTriangle.hpp"
+#include "rendering/Texture.hpp"
+#include "rendering/Model.hpp"
 
 TerrainTriangle::TerrainTriangle() : CollisionObject(CollisionType::TerrainTriangle) {
 

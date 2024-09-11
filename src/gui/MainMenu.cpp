@@ -1,4 +1,4 @@
-#include "MainMenu.h"
+#include "MainMenu.hpp"
 
 MainMenu::init(GLFWwindow* window) 
     : m_window(window), m_startGame(false), m_exitGame(false) {

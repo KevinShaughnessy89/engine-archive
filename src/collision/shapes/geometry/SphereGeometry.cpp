@@ -1,6 +1,6 @@
-#include "SphereGeometry.h"
-#include "rendering/Model.h"
-#include "physics/PhysicsObject.h"
+#include "SphereGeometry.hpp"
+#include "rendering/Model.hpp"
+#include "physics/PhysicsObject.hpp"
 
 void SphereGeometry::defineBoundingVolume(Model* objectModel) {
 

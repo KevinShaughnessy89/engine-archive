@@ -1,5 +1,5 @@
-#include "AABBContactDetails.h"
-#include "collision/shapes/CollisionAABB.h"
+#include "AABBContactDetails.hpp"
+#include "collision/shapes/CollisionAABB.hpp"
 
 glm::vec3 AABBContactDetails::calculateIntersectionNormal(const glm::vec3& intersectionPoint) const {
     if (aabb->currentCorners.size() != 8) {

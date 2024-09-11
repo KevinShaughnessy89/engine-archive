@@ -1,11 +1,11 @@
-#include "CollisionObject.h"
-#include "collision/shapes/CollisionShape.h"
-#include "collision/shapes/CollisionAABB.h"
-#include "collision/shapes/OBB.h"
-#include "collision/shapes/Sphere.h"
-#include "collision/shapes/TerrainTriangle.h"
+#include "CollisionObject.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "collision/shapes/CollisionAABB.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/Sphere.hpp"
+#include "collision/shapes/TerrainTriangle.hpp"
 #include "collision/CollisionManager.hpp"
-#include "rendering/Model.h"
+#include "rendering/Model.hpp"
 
 CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(collisionType) {
     switch (collisionType) {

@@ -1,8 +1,8 @@
-#include "DynamicObject.h"
-#include "collision/shapes/OBB.h"
-#include "collision/shapes/CollisionShape.h"
-#include "PhysicsPropertiesCalculator.h"
-#include "collision/shapes/ConvexHull.h"
+#include "DynamicObject.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "PhysicsPropertiesCalculator.hpp"
+#include "collision/shapes/ConvexHull.hpp"
 
 void DynamicObject::initFieldsDefault() {
     this->inverseMass = 1.0f;

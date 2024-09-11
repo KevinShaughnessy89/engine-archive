@@ -1,6 +1,6 @@
-#include "PhysicsObject.h"
-#include "rendering/Model.h"
-#include "collision/shapes/CollisionShape.h"
+#include "PhysicsObject.hpp"
+#include "rendering/Model.hpp"
+#include "collision/shapes/CollisionShape.hpp"
 
 PhysicsObject::PhysicsObject() {
     initPhysicsObject();

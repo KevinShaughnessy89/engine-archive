@@ -1,7 +1,7 @@
 #include "rendering/LightSource.hpp"
-#include "rendering/CameraManager.h"
-#include "rendering/ShaderProgram.h"
-#include "collision/shapes/CollisionShape.h"
+#include "rendering/CameraManager.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "collision/shapes/CollisionShape.hpp"
 
 LightSource::LightSource(std::string UID, std::string modelFilePath, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 
                          glm::vec3 diffuse, glm::vec3 specular, float constant, float linear, float quadratic,

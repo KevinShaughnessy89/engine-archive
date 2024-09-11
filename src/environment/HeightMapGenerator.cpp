@@ -1,4 +1,4 @@
-#include "HeightMapGenerator.h"
+#include "HeightMapGenerator.hpp"
 
 uint8_t HeightMapGenerator::perm[HeightMapGenerator::PERM_SIZE];
 

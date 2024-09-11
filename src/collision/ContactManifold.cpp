@@ -1,4 +1,4 @@
-#include "ContactManifold.h"
+#include "ContactManifold.hpp"
 
 bool ContactManifold::operator==(const ContactManifold& other) const {
     return bodyA->UID == other.bodyA->UID && bodyB->UID == other.bodyB->UID;

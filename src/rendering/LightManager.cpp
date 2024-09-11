@@ -1,8 +1,8 @@
 #include "rendering/LightManager.hpp"
-#include "physics/PhysicsObject.h"
-#include "rendering/ShaderProgram.h"
+#include "physics/PhysicsObject.hpp"
+#include "rendering/ShaderProgram.hpp"
 #include "rendering/LightSource.hpp"
-#include "rendering/Model.h"
+#include "rendering/Model.hpp"
 #include "LightSource.hpp"
 
 

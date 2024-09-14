@@ -1,0 +1,15 @@
+#pragma once
+
+class AABB;
+struct CollisionResult;
+
+class AABBContactDetails {
+    public:
+        AABBContactDetails() {}
+        static glm::vec3 calculateContactNormal(const AABB* aabb, const glm::vec3& intersectionPoint);
+        static float calculatePenetrationDepth(const CollisionResult* collisionData);
+        static glm::vec3 getOppositeEdgeCenter(const std::vector<glm::vec3>& points, const glm::vec3& normal);
+        static std::vector<int> getFurthestVertices(const glm::vec3& position);
+        static glm::vec3 getVertexAtIndex(int index);
+        // FeatureID getFeatureID(const glm::vec3& point);
+};

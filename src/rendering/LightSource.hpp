@@ -1,7 +1,7 @@
 #ifndef _LIGHTSOURCE
 #define _LIGHTSOURCE
-#include "core/PrecompiledHeader.h"
-#include "physics/PhysicsObject.h"
+#include "core/PrecompiledHeader.hpp"
+#include "physics/PhysicsObject.hpp"
 
 class ShaderProgram;
 
@@ -52,6 +52,7 @@ struct SpotLight {
 class LightSource : public PhysicsObject {
 
     public:
+        Model* objectModel;
         int type;
         glm::vec3 position;
         glm::vec3 direction;
@@ -63,7 +64,7 @@ class LightSource : public PhysicsObject {
         glm::vec3 ambient;
         glm::vec3 diffuse;
         glm::vec3 specular; 
-        LightSource(std::string UID, std::string modelFilePath, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 
+        LightSource(std::string UID, Model* model, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 
                          glm::vec3 diffuse, glm::vec3 specular, float constant, float linear, float quadratic,
                          float cutOff, float outerCutOff);
         void setDirectionalShaders(ShaderProgram* shader);

@@ -1,5 +1,5 @@
-#include "Texture.h"
-#include "rendering/ShaderProgram.h"
+#include "Texture.hpp"
+#include "rendering/ShaderProgram.hpp"
 
 void Texture::loadTexture(const char* texturePath, std::string uniform) {
     

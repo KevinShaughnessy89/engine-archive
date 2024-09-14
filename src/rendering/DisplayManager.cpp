@@ -1,13 +1,13 @@
-#include "DisplayManager.h"
-#include "rendering/CameraManager.h"
-#include "ShaderProgram.h"
-#include "Model.h"
-#include "environment/EnvironmentManager.h"
+#include "DisplayManager.hpp"
+#include "rendering/CameraManager.hpp"
+#include "ShaderProgram.hpp"
+#include "Model.hpp"
+#include "environment/EnvironmentManager.hpp"
 #include "rendering/LightManager.hpp"
-#include "physics/PhysicsManager.h"
+#include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "core/Config.h"
-#include "core/Core.h"
+#include "core/Config.hpp"
+#include "core/Core.hpp"
 
 DisplayManager::DisplayManager() {
   orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f, (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);

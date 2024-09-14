@@ -1,10 +1,9 @@
-#include "ContactResolver.h"
-#include "physics/DynamicObject.h"
-#include "physics/StaticObject.h"
-#include "collision/shapes/OBB.h"
+#include "ContactResolver.hpp"
+#include "physics/DynamicObject.hpp"
+#include "physics/StaticObject.hpp"
+#include "collision/shapes/OBB.hpp"
 #include "collision/CollisionManager.hpp"
-#include "collision/ContactManifold.h"
-#include "collision/shapes/contact/ContactDetails.h"
+#include "collision/ContactManifold.hpp"
 
 
 ContactResolver::ContactResolver() {
@@ -133,13 +132,13 @@ glm::vec3 ContactResolver::calculateMomentArm(const ContactManifold& manifold, D
 
 glm::vec3 ContactResolver::calculateSingleContactMomentArm(const ContactManifold& manifold, DynamicObject* object) {
     const auto& contact = manifold.contacts[0];
-    std::vector<int> furthestVertices = object->getBV()->Calculator().getFurthestVertices(contact->position);
+    std::vector<int> furthestVertices = object->getBoundingVolume()->getFurthestVertices(contact->position);
     float knockOverFactor = 1.50f;
     float maxScore =  0.0f;
     int chosenCorner = 0;  // Default to first corner if no better option found
     if (furthestVertices.size() > 1) {
         for (int cornerIndex : furthestVertices) {
-            glm::vec3 cornerVector = object->getBV()->Calculator().getVertexAtIndex(cornerIndex) - contact->position;
+            glm::vec3 cornerVector = object->getBoundingVolume()->getVertexAtIndex(cornerIndex) - contact->position;
             float alignment = glm::dot(glm::normalize(cornerVector), glm::normalize(object->velocity));
             float length = glm::length(cornerVector);
             float cornerScore = alignment * length;
@@ -150,7 +149,7 @@ glm::vec3 ContactResolver::calculateSingleContactMomentArm(const ContactManifold
         }
     }
 
-    return (object->getBV()->Calculator().getVertexAtIndex(chosenCorner) - contact->position) * knockOverFactor;
+    return (object->getBoundingVolume()->getVertexAtIndex(chosenCorner) - contact->position) * knockOverFactor;
 }
 
 glm::vec3 ContactResolver::calculateTwoContactMomentArm(const ContactManifold& manifold, DynamicObject* object) {
@@ -158,7 +157,7 @@ glm::vec3 ContactResolver::calculateTwoContactMomentArm(const ContactManifold& m
     const auto& contact2 = manifold.contacts[1];
 
     glm::vec3 averageNormal = glm::normalize(contact1->normal + contact2->normal);
-    glm::vec3 oppositeEdgeCenter = object->getBV()->Calculator().getOppositeEdgeCenter({contact1->position, contact2->position}, averageNormal);
+    glm::vec3 oppositeEdgeCenter = object->getBoundingVolume()->getOppositeEdgeCenter({contact1->position, contact2->position}, averageNormal);
     glm::vec3 contactEdgeCenter = (contact1->position + contact2->position) / 2.0f;
     glm::vec3 momentArm = oppositeEdgeCenter - contactEdgeCenter;
     if (glm::dot(momentArm, averageNormal) < 0) {
@@ -177,13 +176,13 @@ glm::vec3 ContactResolver::calculateThreeContactMomentArm(const ContactManifold&
     glm::vec3 centerOfContactTriangle = (contact1->position + contact2->position + contact3->position) / 3.0f;
 
     // Find the corner of the object furthest from the center of the contact triangle
-    std::vector<int> furthestVertices = object->getBV()->Calculator().getFurthestVertices(centerOfContactTriangle);
+    std::vector<int> furthestVertices = object->getBoundingVolume()->getFurthestVertices(centerOfContactTriangle);
     
     float maxScore =  0.0f;
     int chosenCorner = 0;  // Default to first corner if no better option found
 
     for (int cornerIndex : furthestVertices) {
-        glm::vec3 cornerVector = object->getBV()->Calculator().getVertexAtIndex(cornerIndex) - centerOfContactTriangle;
+        glm::vec3 cornerVector = object->getBoundingVolume()->getVertexAtIndex(cornerIndex) - centerOfContactTriangle;
         float alignment = glm::dot(glm::normalize(cornerVector), glm::normalize(object->velocity));
         float length = glm::length(cornerVector);
         float cornerScore = alignment * length;
@@ -194,7 +193,7 @@ glm::vec3 ContactResolver::calculateThreeContactMomentArm(const ContactManifold&
     }
 
     glm::vec3 averageNormal = glm::normalize(contact1->normal + contact2->normal + contact3->normal);
-    glm::vec3 momentArm = object->getBV()->Calculator().getVertexAtIndex(chosenCorner) - centerOfContactTriangle;
+    glm::vec3 momentArm = object->getBoundingVolume()->getVertexAtIndex(chosenCorner) - centerOfContactTriangle;
     if (glm::dot(momentArm, averageNormal) < 0) {
         momentArm = -momentArm;
     }
@@ -207,8 +206,8 @@ glm::vec3 ContactResolver::calculateMultiContactMomentArm(const ContactManifold&
     // glm::vec3 highestVelocityCorner;
     // float maxVelocity = 0.0f;
 
-    // for (int i = 0; i < object->getBV()->Calculator().getVertexCount(); i++) {
-    //     glm::vec3 corner = object->getBV()->Calculator().ge(i);
+    // for (int i = 0; i < object->getBoundingVolume()->getVertexCount(); i++) {
+    //     glm::vec3 corner = object->getBoundingVolume()->ge(i);
     //     if (!isCornerInContact(corner, manifold)) {
     //         glm::vec3 r = corner - object->position;
     //         glm::vec3 cornerVelocity = object->velocity + glm::cross(object->angularVelocity, r);

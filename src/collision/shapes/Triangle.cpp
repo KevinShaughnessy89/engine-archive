@@ -1,25 +1,61 @@
-#include "collision/shapes/Sphere.h"
-#include "collision/shapes/Triangle.h"
-#include "collision/shapes/OBB.h"
-#include "collision/shapes/CollisionAABB.h"
-#include "collision/shapes/ConvexHull.h"
-#include "collision/shapes/Plane.h"
-#include "collision/ContactResolver.h"
-#include "collision/shapes/Ray.h"
-#include "rendering/ShaderProgram.h"
-#include "collision/shapes/contact/TriangleContactDetails.h"
+#include "collision/shapes/Sphere.hpp"
+#include "collision/shapes/Triangle.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/AABB.hpp"
+#include "collision/shapes/ConvexHull.hpp"
+#include "collision/shapes/Plane.hpp"
+#include "collision/ContactResolver.hpp"
+#include "collision/shapes/Ray.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "collision/shapes/contact/TriangleContactDetails.hpp"
+#include "collision/shapes/geometry/TriangleGeometry.hpp"
 
 int Triangle::triangleIndex = 0;
 
-Triangle::Triangle(const glm::vec3 vertexA, const glm::vec3 vertexB, const glm::vec3 vertexC) : 
-    TriangleGeometry(vertexA, vertexB, vertexC, -1, -1, -1) {}
+Triangle::Triangle(glm::vec3 vertexA, glm::vec3 vertexB, glm::vec3 vertexC)
+  : vertices( {vertexA, vertexB, vertexC} ) {}
+
 
 Triangle::Triangle(
-    const glm::vec3 vertexA, const glm::vec3 vertexB, const glm::vec3 vertexC,
-    int indexA, int indexB, int indexC
-) : TriangleGeometry(vertexA, vertexB, vertexC, indexA, indexB, indexC) {}
+    const glm::vec3& vertexA, 
+    const glm::vec3& vertexB, 
+    const glm::vec3& vertexC,
+    int indexA, 
+    int indexB, 
+    int indexC
+) : vertices{vertexA, vertexB, vertexC},
+    indices{indexA, indexB, indexC} {
+}
 
-// Möller–Trumbore algorithm
+void Triangle::defineBoundingVolume(Model* objectModel) {
+    TriangleGeometry::calculateNormal(this);
+    TriangleGeometry::calculateTriangleMinMax(this);
+}
+
+void Triangle::update(PhysicsObject* obj) {
+
+}
+
+void Triangle::render(const ShaderProgram* shader) {
+    
+}
+
+CollisionResult* Triangle::collideWith(const CollisionShape* other) const {
+    return other->collideWithTriangle(this);
+}
+
+CollisionResult* Triangle::collideWithPlane(const Plane* plane) const {
+    // Implementation
+}
+
+CollisionResult* Triangle::collideWithAABB(const AABB* aabb) const {
+    // Implementation
+}
+
+CollisionResult* Triangle::collideWithTriangle(const Triangle* triangle) const {
+    // Implementation
+}
+
 CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     const float EPSILON = 0.0000001f;
     const float EDGE_EPSILON = 0.01f;
@@ -29,12 +65,12 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
 
     // Check for ray-edge alignment
     for (int i = 0; i < 3; ++i) {
-        glm::vec3 edge = vertices[(i+1)%3] - vertices[i];
+        glm::vec3 edge = this->vertices[(i+1)%3] - vertices[i];
         glm::vec3 cross_product = glm::cross(ray->direction, edge);
         if (glm::length(cross_product) < EPSILON) {
             std::cout << "Ray aligned with edge " << i << std::endl;
             // Handle edge alignment case
-            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+            if (TriangleGeometry::checkEdgeIntersection(ray, this->vertices[i], this->vertices[(i+1)%3], EPSILON)) {
                 result->collided = true;
                 // Calculate intersection point
                 // (implementation left as an exercise)
@@ -43,8 +79,8 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
         }
     }
 
-    edge1 = vertices[1] - vertices[0];
-    edge2 = vertices[2] - vertices[0];
+    edge1 = this->vertices[1] - this->vertices[0];
+    edge2 = this->vertices[2] - this->vertices[0];
 
     h = glm::cross(ray->direction, edge2);
     a = glm::dot(edge1, h);
@@ -53,12 +89,12 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
         // Ray is parallel to triangle, check vertices and edges
                 std::cout << "Ray is parallel to triangle, checking edges..." << std::endl;
         for (int i = 0; i < 3; ++i) {
-            if (checkVertexIntersection(ray, vertices[i], EPSILON)) {
+            if (TriangleGeometry::checkVertexIntersection(ray, this->vertices[i], EPSILON)) {
                 result->collided = true;
-                result->intersectionPoint = vertices[i];
+                result->intersectionPoint = this->vertices[i];
                 return result;
             }
-            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+            if (TriangleGeometry::checkEdgeIntersection(ray, this->vertices[i], this->vertices[(i+1)%3], EPSILON)) {
                 result->collided = true;
                 // Calculate exact intersection point on edge
                 // (implementation left as an exercise)
@@ -70,7 +106,7 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     }
 
     f = 1.0f / a;
-    s = ray->origin - vertices[0];
+    s = ray->origin - this->vertices[0];
     u = f * glm::dot(s, h);
 
     bool outsideU = (u < 0.0f || u > 1.0f);
@@ -102,12 +138,12 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     if (outsideU && outsideV) {
         for (int i = 0; i < 3; ++i) {
             std::cout << "no intersection yet, testing vertices and edges..." << std::endl;
-            if (checkVertexIntersection(ray, vertices[i], EPSILON)) {
+            if (TriangleGeometry::checkVertexIntersection(ray, this->vertices[i], EPSILON)) {
                 result->collided = true;
-                result->intersectionPoint = vertices[i];
+                result->intersectionPoint = this->vertices[i];
                 return result;
             }
-            if (checkEdgeIntersection(ray, vertices[i], vertices[(i+1)%3], EPSILON)) {
+            if (TriangleGeometry::checkEdgeIntersection(ray, this->vertices[i], this->vertices[(i+1)%3], EPSILON)) {
                 result->collided = true;
                 // Calculate exact intersection point on edge
                 // (implementation left as an exercise)
@@ -126,10 +162,10 @@ CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
 
     // Check if ray origin is very close to any vertex
     for (int i = 0; i < 3; ++i) {
-        if (glm::length(ray->origin - vertices[i]) < EPSILON) {
+        if (glm::length(ray->origin - this->vertices[i]) < EPSILON) {
             // std::cout << "Ray origin very close to vertex " << i << std::endl;
             result->collided = true;
-            result->intersectionPoint = vertices[i];
+            result->intersectionPoint =this->vertices[i];
             return result;
         }
     }
@@ -137,9 +173,8 @@ CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
     return intersectRay(ray);
 }
 
-
-CollisionResult* Triangle::collideWith(const CollisionShape* other) const {
-    return other->collideWithTriangle(this);
+CollisionResult* Triangle::collideWithOBB(const OBB* obb) const {
+    // Implementation
 }
 
 CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
@@ -158,7 +193,7 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
     // std::cout << "normal: " << glm::to_string(normal) << std::endl;
 
     // Find the closest point on the triangle to the sphere center
-    glm::vec3 closestPoint = findClosestPointOnTriangle(sphere->currentCenter);
+    glm::vec3 closestPoint = TriangleGeometry::findClosestPointOnTriangle(this, sphere->currentCenter);
     // std::cout << "closestPoint: " << glm::to_string(closestPoint) << std::endl;
 
     // Calculate the vector from the closest point to the sphere center
@@ -210,19 +245,22 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
     return result;
 }
 
-
-void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
-
-    // glm::vec3 position;
-    // glm::vec3 normal;
-    // float penetrationDepth;
-    // float frictionCoefficient;
-    // FeatureID idBodyA;
-    // FeatureID idBodyB;
-
-
+CollisionResult* Triangle::collideWithConvexHull(const ConvexHull* hull) const {
+    // Implementation
 }
 
-const ContactDetails& Triangle::Calculator() const { 
-    return *calculator;
-}  
+void Triangle::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+    // Implementation
+}
+
+void Triangle::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+    // Implementation
+}
+
+void Triangle::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+    // Implementation
+}
+
+void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+    // Implementation
+}

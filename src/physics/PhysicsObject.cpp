@@ -1,6 +1,6 @@
-#include "PhysicsObject.h"
-#include "rendering/Model.h"
-#include "collision/shapes/CollisionShape.h"
+#include "PhysicsObject.hpp"
+#include "rendering/Model.hpp"
+#include "collision/shapes/CollisionShape.hpp"
 
 PhysicsObject::PhysicsObject() {
     initPhysicsObject();
@@ -23,16 +23,14 @@ void PhysicsObject::initPhysicsObject() {
     sleepTimer = 0.0f;
 }
 
-PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, CollisionType boundingVolume) :
+PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, Model* model, CollisionType boundingVolume) :
     CollisionObject(boundingVolume) {
+        // Set default fields first
         initPhysicsObject();
+        // Then overwrite with constructor values
+        this->objectModel = model;
         this->UID = UID;
         this->position = position;
-        if ( modelFilePath.compare("null") == 0) {
-            objectModel = nullptr;
-        } else {
-            objectModel = new Model(modelFilePath, true);      
-        }
         setInitialPosition(position); // set to initial position
         updateModelMatrix();
         initCollisionObject(objectModel);
@@ -91,7 +89,7 @@ void PhysicsObject::updateModelMatrix() {
     modelMatrix[1][3] = 0.0f; 
     modelMatrix[2][3] = 0.0f;
 
-    updateCollisionObject(*this);
+    updateCollisionObject(this);
 }
 
 void PhysicsObject::createRotationMatrix(const glm::mat3& principleAxes) {

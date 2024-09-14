@@ -1,7 +1,7 @@
-#include "TerrainTriangleGenerator.h"
-#include "environment/TerrainModelGenerator.h"
-#include "collision/shapes/TerrainTriangle.h"
-#include "environment/HeightMapGenerator.h"
+#include "TerrainTriangleGenerator.hpp"
+#include "environment/TerrainModelGenerator.hpp"
+#include "collision/shapes/TerrainTriangle.hpp"
+#include "environment/HeightMapGenerator.hpp"
 
 TerrainTriangleGenerator::TerrainTriangleGenerator() {
     vertices.resize(triangleCount * triangleCount);

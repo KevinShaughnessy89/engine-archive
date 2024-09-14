@@ -1,12 +1,12 @@
 #include "rendering/LightSource.hpp"
-#include "rendering/CameraManager.h"
-#include "rendering/ShaderProgram.h"
-#include "collision/shapes/CollisionShape.h"
+#include "rendering/CameraManager.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "collision/shapes/CollisionShape.hpp"
 
-LightSource::LightSource(std::string UID, std::string modelFilePath, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 
+LightSource::LightSource(std::string UID, Model* model, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 
                          glm::vec3 diffuse, glm::vec3 specular, float constant, float linear, float quadratic,
                          float cutOff, float outerCutOff)
-                        : PhysicsObject(UID, position, modelFilePath, CollisionType::OBB) {
+                        : PhysicsObject(UID, position, model, CollisionType::OBB) {
     this->position = position;
     this->direction = direction;
     this->ambient = ambient;

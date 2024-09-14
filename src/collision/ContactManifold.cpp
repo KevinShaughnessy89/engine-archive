@@ -1,4 +1,9 @@
-#include "ContactManifold.h"
+#include "ContactManifold.hpp"
+#include "ContactResolver.hpp"
+#include "physics/PhysicsObject.hpp"
+#include "collision/CollisionObject.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+
 
 bool ContactManifold::operator==(const ContactManifold& other) const {
     return bodyA->UID == other.bodyA->UID && bodyB->UID == other.bodyB->UID;
@@ -47,7 +52,7 @@ void ContactManifold::update(const CollisionResult* result, ContactResolver cont
     ContactManifold newManifold;
 
     if (bodyA != nullptr && bodyB != nullptr) {
-      bodyA->getNarrowBoundingVolume()->populateContactManifold(bodyB->getNarrowBoundingVolume(), newManifold, result, contactResolver);
+      bodyA->getBoundingVolume()->populateContactManifold(bodyB->getBoundingVolume(), newManifold, result, contactResolver);
     }
     
     contacts.erase(std::remove_if(contacts.begin(), contacts.end(),

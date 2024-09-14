@@ -1,8 +1,8 @@
-#include "DynamicObject.h"
-#include "collision/shapes/OBB.h"
-#include "collision/shapes/CollisionShape.h"
-#include "PhysicsPropertiesCalculator.h"
-#include "collision/shapes/ConvexHull.h"
+#include "DynamicObject.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "PhysicsPropertiesCalculator.hpp"
+#include "collision/shapes/ConvexHull.hpp"
 
 void DynamicObject::initFieldsDefault() {
     this->inverseMass = 1.0f;
@@ -25,8 +25,8 @@ DynamicObject::DynamicObject() : PhysicsObject() {
     initFieldsDefault();
 }
 
-DynamicObject::DynamicObject(std::string UID, std::string filePath, glm::vec3 position, CollisionType boundingVolume) 
-        : PhysicsObject(UID, position, filePath, boundingVolume) {
+DynamicObject::DynamicObject(std::string UID, Model* objectModel, glm::vec3 position, CollisionType boundingVolume) 
+        : PhysicsObject(UID, position, objectModel, boundingVolume) {
     initFieldsDefault();
     setPropertiesCalcBV();
     PhysicsProperties properties = getBaseProperties();
@@ -68,7 +68,7 @@ void DynamicObject::addForce(const glm::vec3& force) {
 
 // if rotation gets wonky I just changed the COM to centroid from position
 void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) {
-        glm::vec3 contactNormal = this->getBV()->calculateIntersectionNormal(worldPoint);
+        glm::vec3 contactNormal = this->getBoundingVolume()->calculateContactNormal(worldPoint);
         float normalForceMagnitude = glm::dot(glm::normalize(worldForce), contactNormal) * glm::length(worldForce);
         glm::vec3 normalForce = normalForceMagnitude * contactNormal;
         glm::vec3 tangentialForce = worldForce - normalForce;
@@ -167,10 +167,10 @@ void DynamicObject::setPropertiesCalcBV() {
     }
     switch (this->getCollisionType()) {
         case CollisionType::OBB:
-            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<OBB>(static_cast<OBB*>(getBV()));
+            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<OBB>(static_cast<OBB*>(getBoundingVolume()));
             break;
         case CollisionType::ConvexHull:
-            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<ConvexHull>(static_cast<ConvexHull*>(getBV()));
+            physicsPropertiesCalculator = new PhysicsPropertiesCalculator<ConvexHull>(static_cast<ConvexHull*>(getBoundingVolume()));
             break;
     }
 }

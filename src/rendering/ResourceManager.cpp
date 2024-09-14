@@ -1,17 +1,17 @@
-#include "ResourceManager.h"
-#include "physics/PhysicsObject.h"
-#include "physics/PhysicsManager.h"
+#include "ResourceManager.hpp"
+#include "physics/PhysicsObject.hpp"
+#include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "rendering/LightManager.hpp"
-#include "collision/shapes/CollisionShape.h"
+#include "collision/shapes/CollisionShape.hpp"
 #include "physics/Projectile.hpp"
-#include "physics/DynamicObject.h"
-#include "physics/StaticObject.h"
+#include "physics/DynamicObject.hpp"
+#include "physics/StaticObject.hpp"
 #include "rendering/LightSource.hpp"
-#include "rendering/CameraManager.h"
-#include "core/Core.h"
-#include "rendering/Model.h"
-#include "core/Config.h"
+#include "rendering/CameraManager.hpp"
+#include "core/Core.hpp"
+#include "rendering/Model.hpp"
+#include "core/Config.hpp"
 
 
 ResourceManager::ResourceManager() {
@@ -57,13 +57,14 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(const rapi
     ObjectAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
     gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.shaderType = object["shaderType"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
     gameAsset.staticFlag = object["staticFlag"].GetInt();
     const rapidjson::Value& position = object["position"];
     gameAsset.position.x = position[0].GetFloat();
     gameAsset.position.y = position[1].GetFloat();
     gameAsset.position.z = position[2].GetFloat();
-    gameAsset.narrowBoundingVolume = getShapeTypeFromJSON(object);
+    gameAsset.boundingVolume = getShapeTypeFromJSON(object);
     objects.insert(gameAsset);
   }
   return objects;
@@ -83,6 +84,7 @@ std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(co
     ProjectileAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
     gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.shaderType = object["shaderType"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
     gameAsset.force = object["force"].GetFloat();
     gameAsset.staticFlag = object["staticFlag"].GetInt();
@@ -105,16 +107,17 @@ std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(c
       continue;
   }
 
-  EnvironmentAsset environmentAsset;
-  environmentAsset.UID = object["UID"].GetString();
-  environmentAsset.narrowBoundingVolume = object["narrowBoundingVolume"].GetString();
-  environmentAsset.texturePath = object["texturePath"].GetString();
-  environmentAsset.type = object["type"].GetString();
-  environmentAsset.size = object["size"].GetFloat();
-  environmentAsset.xOffset = object["xOffset"].GetFloat();
-  environmentAsset.yOffset = object["yOffset"].GetFloat();
-  environmentAsset.zOffset = object["zOffset"].GetFloat();
-  environment.insert(environmentAsset);
+  EnvironmentAsset gameAsset;
+  gameAsset.UID = object["UID"].GetString();
+  gameAsset.boundingVolume = object["boundingVolume"].GetString();
+  gameAsset.texturePath = object["texturePath"].GetString();
+  gameAsset.type = object["type"].GetString();
+  gameAsset.shaderType = object["shaderType"].GetString();
+  gameAsset.size = object["size"].GetFloat();
+  gameAsset.xOffset = object["xOffset"].GetFloat();
+  gameAsset.yOffset = object["yOffset"].GetFloat();
+  gameAsset.zOffset = object["zOffset"].GetFloat();
+  environment.insert(gameAsset);
   }
   return environment;
 }
@@ -133,6 +136,7 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
     LightAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
     gameAsset.filePath = object["filePath"].GetString();
+    gameAsset.shaderType = object["shaderType"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
     gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
     gameAsset.staticFlag = object["staticFlag"].GetInt();
@@ -172,30 +176,65 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
 
 // PhysicsManager should be responsible for lifetime management of these pointers
 void ResourceManager::buildObjects() {
-    for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
-        if (i->staticFlag == 0) {
-          DynamicObject* object = new DynamicObject(i->UID, i->filePath, i->position, i->narrowBoundingVolume);
-          Physics.addDynamicObject(object);
-        } else if (i->staticFlag == 1) {
-          StaticObject* object = new StaticObject(i->UID, i->filePath, i->position, i->narrowBoundingVolume);
-          Physics.addStaticObject(object);
-        } else std::cout << "check static flag for object " << i->UID << std::endl;
+
+    for (const auto& object : ObjectRegistry) {    
+      
+        Model** model = new Model*(nullptr);
+
+        if (object.filePath.compare("null") != 0) {
+            *model = new Model(object.filePath, object.shaderType, true);
+        }
+        
+      switch (object.staticFlag) {
+          case 0: {
+              DynamicObject* objectInst = new DynamicObject(object.UID, *model, object.position, object.boundingVolume);
+              Physics.addDynamicObject(objectInst);
+              // Remember to delete objectInst when done
+              break;
+          }
+          case 1: {
+              StaticObject* objectInst = new StaticObject(object.UID, *model, object.position, object.boundingVolume);
+              Physics.addStaticObject(objectInst);
+              // Remember to delete objectInst when done
+              break;
+          }
+          default:
+              std::cout << "check static flag for object " << object.UID << std::endl;
+              break;
+      }
+
+      delete model;
     }
 }
 
 
 void ResourceManager::buildProjectiles() {
-    for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
-            Projectile projectile(i->UID, i->filePath, i->position, i->staticFlag, i->inverseMass, i->force);
-            Projectiles.addProjectile(projectile);
+    for (const auto& projectile : ProjectileRegistry) {
+        Model* model = nullptr;
+
+        if (projectile.filePath.compare("null") != 0) {
+            *model = new Model(projectile.filePath, projectile.shaderType, true);
+        }
+        
+        Projectile projectileInst(projectile.UID, model, projectile.position, projectile.staticFlag, projectile.inverseMass, projectile.force);
+        Projectiles.addProjectile(projectileInst);
+
+        delete model;
     }
 } 
 
 void ResourceManager::buildLightSources() {
-  for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
-    LightSource* light = new LightSource(i->UID, i->filePath, i->type, i->position, i->direction, i->ambient, i->diffuse, i->specular, i->constant, i->linear,
-                      i->quadratic, i->cutOff, i->outerCutOff);
-    Light.addLightSource(light);
+  for (const auto& light : LightSourceRegistry) {
+    Model* model = nullptr;
+
+    if (light.filePath.compare("null") != 0) {
+        model = new Model(light.filePath, light.shaderType, true);
+    }
+
+    LightSource* lightInst = new LightSource(light.UID, model, light.type, light.position, light.direction, light.ambient, light.diffuse, light.specular, light.constant, light.linear,
+                      light.quadratic, light.cutOff, light.outerCutOff);
+    Light.addLightSource(lightInst);
+  
   }
 }
 
@@ -241,8 +280,8 @@ void ResourceManager::getAssetRegistryInfo() {
 }
 
 CollisionType ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
-    if (doc.HasMember("narrowBoundingVolume") && doc["narrowBoundingVolume"].IsString()) {
-        std::string typeStr = doc["narrowBoundingVolume"].GetString();
+    if (doc.HasMember("boundingVolume") && doc["boundingVolume"].IsString()) {
+        std::string typeStr = doc["boundingVolume"].GetString();
         
         if (typeStr == "ConvexHull") return CollisionShape::createType("ConvexHull");
         if (typeStr == "Plane") return CollisionShape::createType("Plane");

@@ -1,7 +1,7 @@
-#include "core/KeyHandling.h"
-#include "rendering/CameraManager.h"
+#include "core/KeyHandling.hpp"
+#include "rendering/CameraManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "core/KeyObserver.h"
+#include "core/KeyObserver.hpp"
 
 void KeyHandling::addObserver(KeyObserver* observer) {
     observers.push_back(observer);

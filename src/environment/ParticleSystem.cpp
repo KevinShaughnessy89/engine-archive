@@ -1,8 +1,8 @@
-#include "ParticleSystem.h"
-#include "rendering/ShaderProgram.h"
+#include "ParticleSystem.hpp"
+#include "rendering/ShaderProgram.hpp"
 #include <glm/gtc/random.hpp>
-#include "core/Core.h"
-#include "rendering/CameraManager.h"
+#include "core/Core.hpp"
+#include "rendering/CameraManager.hpp"
 
 ParticleSystem::ParticleSystem() {
 

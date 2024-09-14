@@ -1,30 +1,30 @@
 #include "CollisionManager.hpp"
-#include "collision/shapes/OBB.h"
-#include "collision/shapes/CollisionAABB.h"
-#include "collision/shapes/Sphere.h"
-#include "collision/shapes/ConvexHull.h"
-#include "collision/shapes/TerrainTriangle.h"
-#include "collision/shapes/Ray.h"
-#include "collision/OctTree.h"
-#include "collision/shapes/CollisionShape.h"
-#include "physics/PhysicsManager.h"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/AABB.hpp"
+#include "collision/shapes/Sphere.hpp"
+#include "collision/shapes/ConvexHull.hpp"
+#include "collision/shapes/TerrainTriangle.hpp"
+#include "collision/shapes/Ray.hpp"
+#include "collision/OctTree.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "rendering/CameraManager.h"
-#include "physics/StaticObject.h"
-#include "physics/DynamicObject.h"
-#include "environment/EnvironmentManager.h"
-#include "environment/ChunkManager.h"
-#include "environment/Terrain.h"
-#include "environment/TerrainGrid.h"
-#include "core/Core.h"
-#include "core/EventManager.h"
-#include "collision/ContactResolver.h"
+#include "rendering/CameraManager.hpp"
+#include "physics/StaticObject.hpp"
+#include "physics/DynamicObject.hpp"
+#include "environment/EnvironmentManager.hpp"
+#include "environment/ChunkManager.hpp"
+#include "environment/Terrain.hpp"
+#include "environment/TerrainGrid.hpp"
+#include "core/Core.hpp"
+#include "core/EventManager.hpp"
+#include "collision/ContactResolver.hpp"
 
 
 
 void CollisionManager::initOctTree() {
     
-    // Create OctTree root CollisionAABB
+    // Create OctTree root AABB
     auto worldMinMax = Chunks.calculateWorldBounds();
     glm::vec3 worldMin = worldMinMax.first;
     glm::vec3 worldMax = worldMinMax.second;
@@ -39,21 +39,21 @@ void CollisionManager::initOctTree() {
         (worldMax.z - worldMin.z) / 2
     );
 
-    CollisionAABB* rootAABB = new CollisionAABB(worldBounds, halfExtents);
+    AABB* rootAABB = new AABB(worldBounds, halfExtents);
     this->octTree = new OctTree(rootAABB);
     
     // Initialize OctTree
     // Insert all Dynamic Objects
-    for (const auto& object : Physics.dynamicObjectRegistry) {
+    for (auto& object : Physics.dynamicObjectRegistry) {
         octTree->insert(object);
     }
     // Insert all Static Objects
-    for (const auto& object : Physics.staticObjectRegistry) {
+    for (auto& object : Physics.staticObjectRegistry) {
         octTree->insert(object);
     }
     // Insert all Terrain Objects
     std::vector<TerrainTriangle*> terrainTriangles = Chunks.getWorldTriangles();
-    for (const auto* triangle : terrainTriangles) {
+    for (auto* triangle : terrainTriangles) {
         octTree->insert(triangle);
     }
 
@@ -85,8 +85,6 @@ std::vector<CollisionPair> CollisionManager::checkIntersections() {
     // use vector pool
     previousFrameCollisions.clear();
 
-    
-
     for (auto* node : currentNodes) {
         std::vector<CollisionObject*> thisNodesObjects = node->getObjects();
         // later implement a collision matrix and test performance against this
@@ -107,8 +105,8 @@ std::vector<CollisionPair> CollisionManager::checkIntersections() {
 
 void CollisionManager::checkProjectileCollisions() {
     for (auto i = Projectiles.projectileRegistry.begin(); i != Projectiles.projectileRegistry.end();) {
-        for (auto object : Physics.DynamicObjectRegistry) {
-            CollisionResult* result = object->getBV()->intersectRay(&(*i)->m_ray);
+        for (auto object : Physics.dynamicObjectRegistry) {
+            CollisionResult* result = object->getBoundingVolume()->intersectRay(&(*i)->m_ray);
             if (result->collided) {
                 std::cout << "HIT" << std::endl;
                 Physics.applyProjectileForce(result->intersectionPoint, (*i)->m_ray.direction, (*i)->force, object);
@@ -137,7 +135,7 @@ void CollisionManager::checkCameraTerrainCollisions() {
     bool collisionDetected = false;
     for (const auto& triangle : contactTriangles) {
 
-        CollisionResult* result = triangle->collideWithSphere(cameraPosition, Camera.sphereRadius);
+        CollisionResult* result = triangle->collideWithSphere(Camera.getSphere());
         if (result->collided) {
             Camera.setTerrainHeight(currentTerrain->getTerrainHeight(cameraPosition, triangle));
             collisionDetected = true;

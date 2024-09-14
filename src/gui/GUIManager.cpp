@@ -1,5 +1,6 @@
-#include "GUIManager.h"
+#include "GUIManager.hpp"
+#include "MainMenu.hpp"
 
-GUIManager::init(GLFWwindow* window) {
-    mainMenu->init(window);
+void GUIManager::init(GLFWwindow* window) {
+
 }

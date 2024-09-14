@@ -1,6 +1,7 @@
-#include "HeightMapGenerator.h"
+#include "HeightMapGenerator.hpp"
 
 uint8_t HeightMapGenerator::perm[HeightMapGenerator::PERM_SIZE];
+uint32_t HeightMapGenerator::seed = 0;
 
 HeightMapGenerator::HeightMapGenerator() {
     float maxHeight = -std::numeric_limits<float>::max();

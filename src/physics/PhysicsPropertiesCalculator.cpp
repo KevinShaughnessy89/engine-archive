@@ -1,8 +1,8 @@
-#include "PhysicsPropertiesCalculator.h"
-#include "physics/DynamicObject.h"
-#include "collision/shapes/ConvexHull.h"
-#include "collision/shapes/OBB.h"
-#include "rendering/Model.h"
+#include "PhysicsPropertiesCalculator.hpp"
+#include "physics/DynamicObject.hpp"
+#include "collision/shapes/ConvexHull.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "rendering/Model.hpp"
 
 
 template<typename BoundingCollisionType>

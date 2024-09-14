@@ -12,7 +12,7 @@ class Terrain;
 class CollisionObject;
 class OctTree;
 // struct OctTree::Node;
-class CollisionAABB;
+class AABB;
 class CollisionResult;
 
 enum class CollisionLevel{ 

@@ -1,8 +1,8 @@
-#include "Mesh.h"
-#include "rendering/Texture.h"
-#include "rendering/ShaderProgram.h"
-#include "rendering/TextureManager.h"
-#include "core/Core.h"
+#include "Mesh.hpp"
+#include "rendering/Texture.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "rendering/TextureManager.hpp"
+#include "core/Core.hpp"
 
 
 Mesh::Mesh(bool standardLayout) :
@@ -76,14 +76,13 @@ void Mesh::setQuad(ShaderProgram* shader) {
     addIndices(quadIndices);
 
     standardLayout = false;
-    setupMesh(shader);
+    setupMesh();
     meshSetup = true;
 }
 
-void Mesh::setupMesh(ShaderProgram* shader) {
+void Mesh::setupMesh() {
     cleanUp();
 
-    this->shader = shader;
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
     

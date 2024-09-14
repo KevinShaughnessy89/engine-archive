@@ -1,7 +1,7 @@
-#include "TextureManager.h"
-#include "rendering/AssetFilePath.h"
+#include "TextureManager.hpp"
+#include "rendering/AssetFilePath.hpp"
 #include <filesystem>
-#include "Texture.h"
+#include "Texture.hpp"
 
 void TextureManager::init() {
 

@@ -1,4 +1,4 @@
-#include "ShaderProgram.h"
+#include "ShaderProgram.hpp"
 
 ShaderProgram::ShaderProgram(std::string vertexPath,std::string fragmentPath, std::string geometryPath) : 
 	modelMatrix(glm::mat4(1.0f)), viewMatrix(glm::mat4(1.0f)), projectionMatrix(glm::mat4(1.0f)), translationMatrix(glm::mat4(1.0f)),

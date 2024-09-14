@@ -1,8 +1,8 @@
 #ifndef _PROJECTILEMANAGER
 #define _PROJECTILEMANAGER
 
-#include "core/PrecompiledHeader.h"
-#include "core/MouseObserver.h"
+#include "core/PrecompiledHeader.hpp"
+#include "core/MouseObserver.hpp"
 #include "Projectile.hpp"
 
 class Projectile;

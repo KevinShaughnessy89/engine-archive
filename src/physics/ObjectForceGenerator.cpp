@@ -1,2 +1,2 @@
-#include "physics/DynamicObject.h"
-#include "ObjectForceGenerator.h"
+#include "physics/DynamicObject.hpp"
+#include "ObjectForceGenerator.hpp"

@@ -1,7 +1,7 @@
-#include "ObjectForceRegistry.h"
-#include "physics/DynamicObject.h"
-#include "physics/ObjectForceGenerator.h"
-#include "physics/PhysicsObject.h"
+#include "ObjectForceRegistry.hpp"
+#include "physics/DynamicObject.hpp"
+#include "physics/ObjectForceGenerator.hpp"
+#include "physics/PhysicsObject.hpp"
 
 void ObjectForceRegistry::applyForceOnObject( DynamicObject* obj, ObjectForceGenerator* fg ) {
     ObjectForceRegistration temp {obj,fg};

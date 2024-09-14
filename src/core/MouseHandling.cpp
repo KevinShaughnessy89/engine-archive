@@ -1,7 +1,7 @@
-#include "core/MouseHandling.h"
-#include "rendering/CameraManager.h"
+#include "core/MouseHandling.hpp"
+#include "rendering/CameraManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "MouseObserver.h"
+#include "MouseObserver.hpp"
 
 void MouseHandling::addObserver(MouseObserver* observer) {
     observers.push_back(observer);

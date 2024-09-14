@@ -1,10 +1,18 @@
-#include "Model.h"
-#include "ShaderProgram.h"
-#include "collision/shapes/TerrainTriangle.h"
+#include "Model.hpp"
+#include "ShaderProgram.hpp"
+#include "collision/shapes/TerrainTriangle.hpp"
+#include "core/Core.hpp"
+#include "rendering/DisplayManager.hpp"
 
+Model::Model(std::string modelPath, std::string shaderType,  bool standardLayout) {
+    this->modelPath = modelPath;
+    this->shaderType = shaderType;
+    this->standardLayout = standardLayout;
+    loadModel();
+}
 
-Model::Model(std::string const &path, bool standardLayout) {
-    loadModel(path);
+Model::Model(TerrainTriangle* triangle) {
+    loadModel(triangle);
 }
 
 void Model::Draw() {
@@ -47,14 +55,15 @@ void Model::loadModel(TerrainTriangle * triangle) {
         indices.push_back(triangle->terrainVertices[i].index);
         }
     mesh.addIndices(indices);
+    mesh.setShader(Display.getTerrainShader());
     meshes.push_back(mesh);
 
 }
 
-void Model::loadModel(std::string const &path) {
+void Model::loadModel() {
     // read file via ASSIMP
     Assimp::Importer importer;
-    const aiScene* scene = importer.ReadFile(path.c_str(), aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
+    const aiScene* scene = importer.ReadFile(modelPath.c_str(), aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
     // check for errors
     if(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) // if is Not Zero
     {
@@ -62,7 +71,7 @@ void Model::loadModel(std::string const &path) {
         return;
     }
     // retrieve the directory path of the filepath
-    this->directory = path.substr(0, path.find_last_of('/'));
+    this->directory = modelPath.substr(0, modelPath.find_last_of('/'));
 
     // process ASSIMP's root node recursively
     processNode(scene->mRootNode, scene);
@@ -183,7 +192,43 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene) {
     textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
     
     // return a mesh object created from the extracted mesh data
-    return Mesh(vertices, indices, textures, true);
+     return createMesh(vertices, indices, textures);
+}
+
+constexpr uint64_t hash(std::string_view str) {
+    uint64_t hash = 5381;
+    for (char c : str) {
+        hash = ((hash << 5) + hash) + c;
+    }
+    return hash;
+}
+
+Mesh Model::createMesh(
+        std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
+        std::vector<Texture*> textures) {
+            
+            Mesh mesh(vertices, indices, textures, true);
+
+            switch (hash(shaderType)) {
+                case hash("model"):
+                    mesh.setShader(Display.getModelShader());
+                    break;
+                case hash("light"):
+                    mesh.setShader(Display.getLightShader());
+                    break;
+                case hash("terrain"):
+                    mesh.setShader(Display.getTerrainShader());
+                    break;
+                case hash("sky"):
+                    mesh.setShader(Display.getSkyShader());
+                    break;
+                case hash("particle"):
+                    mesh.setShader(Display.getParticleShader());
+                    break;
+            }
+            
+            mesh.setupMesh();
+            return mesh;
 }
 
     // checks all material textures of a given type and loads the textures if they're not loaded yet.

@@ -8,16 +8,14 @@
 Model::Model(std::string modelPath, std::string shaderType)
     :   modelPath(modelPath), shaderType(shaderType),
         modelMatrix(glm::mat4), inverseTranspose(glm::mat3),
-        modelID(Model::getNextID()), uniformManager(new UniformManager()) 
+        modelID(Model::getNextID())
 {
     loadModel();
 }
 
-void Model::Draw() 
+void Model::render() 
 {
     for (auto& mesh : meshes) {
-        Uniform.setUniform(Display.getModelShader(), "model", modelMatrix, modelID);
-        Uniform.setUniform(Display.getModelShader()), "inverseTranspose", calculateInverseTranspose();
         mesh.render(); 
     }
 }
@@ -326,10 +324,6 @@ glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh>& meshes) {
 size_t Model::getNextID() {
     static int id = 1;
     return id++;
-}
-
-void registerUniforms() {
-    Uniform.setUniform
 }
 
 glm::mat3 Model::calculateInverseTranspose() {

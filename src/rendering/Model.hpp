@@ -24,9 +24,8 @@ public:
     Model() {}
     Model(std::string path, std::string shaderType);
     ~Model() {}
-    void Draw();
+    void render();
     void loadModel();
-    void registerUniforms();
     void calculateInverseTranspose();
     float* getMaxCoordinates();
     float* getMinCoordinates();

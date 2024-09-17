@@ -1,15 +1,24 @@
 #include "Model.hpp"
 #include "ShaderProgram.hpp"
-#include "collision/shapes/TerrainTriangle.hpp"
+#include "environment/TerrainTriangle.hpp"
+#include "core/Core.hpp"
+#include "rendering/DisplayManager.hpp"
+#include "rendering/UniformManager.hpp"
 
-
-Model::Model(std::string const &path, bool standardLayout) {
-    loadModel(path);
+Model::Model(std::string modelPath, std::string shaderType)
+    :   modelPath(modelPath), shaderType(shaderType),
+        modelMatrix(glm::mat4), inverseTranspose(glm::mat3),
+        modelID(Model::getNextID()), uniformManager(new UniformManager()) 
+{
+    loadModel();
 }
 
-void Model::Draw() {
+void Model::Draw() 
+{
     for (auto& mesh : meshes) {
-        mesh.render();
+        Uniform.setUniform(Display.getModelShader(), "model", modelMatrix, modelID);
+        Uniform.setUniform(Display.getModelShader()), "inverseTranspose", calculateInverseTranspose();
+        mesh.render(); 
     }
 }
 
@@ -33,28 +42,10 @@ float* Model::getMinCoordinates() {
     return temp;
 }
 
-void Model::loadModel(TerrainTriangle * triangle) {
-    Mesh mesh(true);
-    std::vector<unsigned int> indices;
-    for (int i = 0; i < 3; i++) {
-        mesh.addVertex(
-            glm::vec4(triangle->terrainVertices[i].position, 1.0f),
-            triangle->terrainVertices[i].smoothNormal,
-            triangle->terrainVertices[i].textureUV,
-            triangle->terrainVertices[i].tangent,
-            triangle->terrainVertices[i].bitangent
-        );
-        indices.push_back(triangle->terrainVertices[i].index);
-        }
-    mesh.addIndices(indices);
-    meshes.push_back(mesh);
-
-}
-
-void Model::loadModel(std::string const &path) {
+void Model::loadModel() {
     // read file via ASSIMP
     Assimp::Importer importer;
-    const aiScene* scene = importer.ReadFile(path.c_str(), aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
+    const aiScene* scene = importer.ReadFile(modelPath.c_str(), aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
     // check for errors
     if(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) // if is Not Zero
     {
@@ -62,7 +53,7 @@ void Model::loadModel(std::string const &path) {
         return;
     }
     // retrieve the directory path of the filepath
-    this->directory = path.substr(0, path.find_last_of('/'));
+    this->directory = modelPath.substr(0, modelPath.find_last_of('/'));
 
     // process ASSIMP's root node recursively
     processNode(scene->mRootNode, scene);
@@ -183,7 +174,44 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene) {
     textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
     
     // return a mesh object created from the extracted mesh data
-    return Mesh(vertices, indices, textures, true);
+     return createMesh(vertices, indices, textures);
+}
+
+constexpr uint64_t hash(std::string_view str) {
+    uint64_t hash = 5381;
+    for (char c : str) {
+        hash = ((hash << 5) + hash) + c;
+    }
+    return hash;
+}
+
+Mesh Model::createMesh(
+        std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
+        std::vector<Texture*> textures) {
+            
+            ShaderProgram* shader;
+
+            switch (hash(shaderType)) {
+                case hash("model"):
+                    shader = Display.getModelShader();
+                    break;
+                case hash("light"):
+                    shader = Display.getLightShader();
+                    break;
+                case hash("terrain"):
+                    shader = Display.getTerrainShader();
+                    break;
+                case hash("sky"):
+                    shader = Display.getSkyShader();
+                    break;
+                case hash("particle"):
+                    shader = Display.getParticleShader();
+                    break;
+            }
+            
+            Mesh mesh(vertices, indices, textures, shader);
+
+            return mesh;
 }
 
     // checks all material textures of a given type and loads the textures if they're not loaded yet.
@@ -208,7 +236,7 @@ std::vector<Texture*> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType
         if(!skip) 
         {   // if texture hasn't been loaded already, load it
             Texture* texture = new Texture;
-            texture->loadTexture(str.C_Str());
+            texture->loadTexture2D(str.C_Str());
             texture->type = typeName;
             texture->path = str.C_Str();
             textures.push_back(texture);
@@ -293,4 +321,30 @@ glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh>& meshes) {
     }
 
     return output;
+}
+
+size_t Model::getNextID() {
+    static int id = 1;
+    return id++;
+}
+
+void registerUniforms() {
+    Uniform.setUniform
+}
+
+glm::mat3 Model::calculateInverseTranspose() {
+    glm::mat3 mat3Model = glm::mat3(modelMatrix);
+
+    float determinant = glm::determinant(mat3Model);
+
+    if (std::abs(determinant) < 1e-6) {
+        std::cerr << "Error: Determinant is zero, matrix is not invertible! (calculateInverseTranspose() on object " << std::endl;
+        glm::mat3 identityMatrix = glm::mat3(1.0f);
+        return identityMatrix;
+    }
+
+    glm::mat3 inverseMat = glm::inverse(mat3Model);
+    glm::mat3 inverseTranspose = glm::transpose(inverseMat);
+
+    return inverseTranspose;
 }

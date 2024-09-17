@@ -7,7 +7,6 @@ class PhysicsObject;
 class DynamicObject;
 class StaticObject;
 class CollisionShape;
-enum class FeatureID;
 class ContactManifold;
 
 struct CollisionResult {
@@ -51,7 +50,7 @@ class ContactResolver {
         void resolveCollision(const ContactManifold& manifold, DynamicObject* obj1, DynamicObject* obj2, const float duration);
         void resolveCollision(const ContactManifold& manifold, DynamicObject* dynamObj, const StaticObject* staticObject, float duration);
         void resolveCollision(const ContactManifold& manifold, const StaticObject* staticObject, DynamicObject* dynamObj, float duration);
-        FeatureID* getAABBFeatureID(const glm::vec3& pointCoordinates);
+        // FeatureID* getAABBFeatureID(const glm::vec3& pointCoordinates);
         glm::vec3 calculateMomentArm(const ContactManifold& manifold, DynamicObject* object);
         glm::vec3 calculateSingleContactMomentArm(const ContactManifold& manifold, DynamicObject* object);
         glm::vec3 calculateTwoContactMomentArm(const ContactManifold& manifold, DynamicObject* object);

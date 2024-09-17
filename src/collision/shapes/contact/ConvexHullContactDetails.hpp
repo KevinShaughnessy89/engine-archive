@@ -1,41 +1,30 @@
 #pragma once
-#include "ContactDetails.hpp"
 
-class ConvexHullContactDetails : public ContactDetails {
-public:
-    const ConvexHull* hull;
-    ConvexHullContactDetails(const ConvexHull* hull) : hull(hull) {}
-    glm::vec3 calculateIntersectionNormal(const glm::vec3& intersectionPoint) const override {}
-    float calculatePenetrationDepth(const CollisionResult* collisionData) const override {}
-    glm::vec3 getOppositeEdgeCenter(const std::vector<glm::vec3>& points, const glm::vec3& normal) const override {}
-    std::vector<int> getFurthestVertices(const glm::vec3& position) const override {}
-    glm::vec3 getVertexAtIndex(int index) const override {}
-    FeatureID getFeatureID(const glm::vec3& point) const override {}
+class ConvexHull;
+class OBB;
+class AABB;
+class ConvexHull;
+struct CollisionResult;
+class Triangle;
+
+class ConvexHullContactDetails {
+    public:
+        ConvexHullContactDetails() {}
+        static glm::vec3 calculateContactNormal(ConvexHull* hull, const glm::vec3& intersectionPoint);
+        static float calculatePenetrationDepth(ConvexHull* hull, const CollisionResult* collisionData);
+        static glm::vec3 getOppositeEdgeCenter(ConvexHull* hull, const std::vector<glm::vec3>& points, const glm::vec3& normal);
+        static std::vector<int> getFurthestVertices(ConvexHull* hull, const glm::vec3& position);
+        static glm::vec3 getVertexAtIndex(ConvexHull* hull, int index);
+        // static FeatureID getFeatureID(ConvexHull* hull, const glm::vec3& point);
+        static bool faceAABBIntersection(const Triangle* face, const AABB* aabb);
+        static bool edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, const glm::vec3& p3, const glm::vec3& p4, glm::vec3& intersectionPoint);
+        static float getPointPenetrationDepth(const ConvexHull* hull, const OBB* obb, const glm::vec3& point, const glm::vec3& collisionNormal);
+        static float calculatePenetrationDepthOBB(const ConvexHull* hull, const OBB* obb);
+        static float calculatePenetrationAlongAxisOBB(const ConvexHull* hull, const OBB* obb, const glm::vec3& axis);
+        static float calculatePenetrationDepthAABB(const ConvexHull* hull, const AABB* aabb);
+        static float calculatePenetrationAlongAxisAABB(const ConvexHull* hull, const AABB* aabb, const glm::vec3& axis);
+        static float calculateEdgeEdgePenetrationDepth(const glm::vec3& intersectionPoint,
+                                                const glm::vec3& edge1Start, const glm::vec3& edge1End,
+                                                const glm::vec3& edge2Start, const glm::vec3& edge2End);
 };
 
-// float ConvexHull::calculateEdgeEdgePenetrationDepth(const glm::vec3& intersectionPoint,
-//                                         const glm::vec3& edge1Start, const glm::vec3& edge1End,
-//                                         const glm::vec3& edge2Start, const glm::vec3& edge2End) const {
-//     float dist1 = glm::distance(intersectionPoint, closestPointOnLineSegment(intersectionPoint, edge1Start, edge1End));
-//     float dist2 = glm::distance(intersectionPoint, closestPointOnLineSegment(intersectionPoint, edge2Start, edge2End));
-//     return std::min(dist1, dist2);
-// }
-
-// float ConvexHull::getHullPenetrationDepth(const glm::vec3& axis, const OBB* obb) const {
-//     float minA = 0, maxA = 0, minB = 0, maxB = 0;
-//     projectHullOntoAxis(axis, minA, maxA);
-//     obb->projectAABBOntoAxis(axis, minB, maxB);
-
-//     return std::min(maxA - minB, maxB - minA);
-// }
-
-// float ConvexHull::getPointPenetrationDepth(const OBB* obb, const glm::vec3& point, const glm::vec3& collisionNormal) const {
-//     float min, max;
-//     float hullProjection = glm::dot(point, collisionNormal);
-//     obb->projectAABBOntoAxis(collisionNormal, min, max);
-
-//     float penetrationMax = max - hullProjection;
-//     float penetrationMin = hullProjection - min;
-
-//     return std::max({0.0f, penetrationMax, penetrationMin});
-// }

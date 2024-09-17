@@ -2,40 +2,36 @@
 
 #include "core/PrecompiledHeader.hpp"
 
+class Event;
+
 class Subscription {
     public:
+
+        void* instance;
+        void (*rawCallback_)(void*, const Event&, void*);
+        void* memberFunctionPtr;
+        std::type_index typeIndex;
+
         template<class T>
         Subscription(void* instance, 
                     void (*rawCallback)(void*, const Event&, void*),
                     void* memberFunctionPtr)
-            : instance_(instance),
+            : instance(instance),
             rawCallback_(rawCallback),
-            typeIndex_(std::type_index(typeid(T))),
-            memberFunctionPtr_(memberFunctionPtr) {}
+            typeIndex(std::type_index(typeid(T))),
+            memberFunctionPtr(memberFunctionPtr) {}
 
 
-        void invoke(const Event& event) const {
-            rawCallback_(instance_, event, memberFunctionPtr_);
-        }
+        void invoke(const Event& event) const;
 
         bool operator==(const Subscription& other) const {
-            return instance_ == other.instance_ && 
-                memberFunctionPtr_ == other.memberFunctionPtr_ &&
-                typeIndex_ == other.typeIndex_;
+            return instance == other.instance && 
+                memberFunctionPtr == other.memberFunctionPtr &&
+                typeIndex == other.typeIndex;
         }
 
 
-        void* getInstance() const { return instance_; }
-        void* getMemberFunctionPtr() const { return memberFunctionPtr_; }
-        std::type_index getTypeIndex() const { return typeIndex_; }
-
-        void* instance_;
-        void (*rawCallback_)(void*, const Event&, void);
-        void* memberFunctionPtr_;
-        std::type_index typeIndex_;
-
-    private:
-        void* instance_;
-        void (*rawCallback_)(void*, const Event&, void*);
-        void* memberFunctionPtr_;
-        std::type_index typeIndex_;};
+        void* getInstance() const { return instance; }
+        void* getMemberFunctionPtr() const { return memberFunctionPtr; }
+        std::type_index getTypeIndex() const { return typeIndex; }
+};

@@ -41,35 +41,15 @@ void PhysicsManager::integrateGlobal(float duration) {
     }   
 }
 
-glm::mat3 PhysicsManager::calculateInverseTranspose(glm::mat4 modelMatrix) {
-    glm::mat3 mat3Model = glm::mat3(modelMatrix);
-
-    float determinant = glm::determinant(mat3Model);
-
-    if (std::abs(determinant) < 1e-6) {
-        std::cerr << "Error: Determinant is zero, matrix is not invertible! (calculateInverseTranspose() on object " << std::endl;
-        glm::mat3 identityMatrix = glm::mat3(1.0f);
-        return identityMatrix;
-    }
-
-    glm::mat3 inverseMat = glm::inverse(mat3Model);
-    glm::mat3 inverseTranspose = glm::transpose(inverseMat);
-    return inverseTranspose;
-}
-
 void PhysicsManager::drawObjects(ShaderProgram* shader) {
     shader->use();
-    for (auto& object : dynamicObjectRegistry) {
+    for (const auto& object : dynamicObjectRegistry) {
         if (object->objectModel == NULL) return;
-        shader->setMat4("model", object->modelMatrix);
-        shader->setMat3("inverseTranspose", calculateInverseTranspose(object->modelMatrix));
-        object->objectModel->Draw();
+            object->objectModel->Draw();
     }
-    for (auto& object : staticObjectRegistry) {
+    for (const auto& object : staticObjectRegistry) {
         if (object->objectModel == NULL) return;
-        shader->setMat4("model", object->modelMatrix);
-        shader->setMat3("inverseTranspose", calculateInverseTranspose(object->modelMatrix));
-        object->objectModel->Draw();
+            object->objectModel->Draw();
     }
 }
 

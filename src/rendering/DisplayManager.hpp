@@ -3,6 +3,8 @@
 
 #include "core/PrecompiledHeader.hpp"
 class ShaderProgram;
+class UniformManager;
+class Mesh;
 
 class DisplayManager {
 
@@ -13,11 +15,15 @@ class DisplayManager {
             delete lightShader;
             delete terrainShader;
         }
+        UniformManager* uniformManager;
+        Mesh* crosshairMesh;
+        void loadUniformManager();
         ShaderProgram* getModelShader();
         ShaderProgram* getLightShader();
         ShaderProgram* getTerrainShader();
         ShaderProgram* getSkyShader();
         ShaderProgram* getParticleShader();
+        void createCrosshairMesh();
         void loadShaders();
         void useModelShader();
         void useLightShader();
@@ -39,6 +45,7 @@ class DisplayManager {
         ShaderProgram* particleShader;
         glm::mat4 orthographicMatrix;
         glm::mat4 perspectiveMatrix;
+        glm::mat4 getPerspectiveMatrix() { return perspectiveMatrix; }
 };
 
 #endif

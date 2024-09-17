@@ -16,6 +16,7 @@ class DisplayManager;
 class CameraManager;
 class EventManager;
 class TextureManager;
+class UniformManager;
 
 class Core {
 
@@ -41,24 +42,8 @@ class Core {
     static MouseHandling& Mouse();
     static KeyHandling& Keyboard();
     static DisplayManager& Display();
-    static EventManager& Event();
-
-    private:
-        // static AudioManager* m_AudioManager;
-        // static CollisionManager* m_CollisionManager; 
-        // static EnvironmentManager* m_EnvironmentManager; 
-        // static ChunkManager* m_ChunkManager; 
-        // static PhysicsManager* m_PhysicsManager;
-        // static ProjectileManager* m_ProjectileManager;
-        // static LightManager* m_LightManager;
-        // static ResourceManager* m_ResourceManager;
-        // static CameraManager* m_CameraManager;
-        // static ContactResolver* m_ContactResolver;
-        // static KeyHandling* m_KeyHandler;
-        // static MouseHandling* m_MouseHandler;
-        // static InputHandler* m_InputHandler;
-        // static DisplayManager* m_DisplayManager;
-        // static EventManager* m_EventManager;
+    static EventManager& Events();
+    static UniformManager Uniform();
 };
 
 extern CameraManager& Camera;
@@ -76,4 +61,5 @@ extern InputHandler& Input;
 extern DisplayManager& Display;
 extern AudioManager& Audio;
 extern TextureManager& Textures;
-extern EventManager& Event;
+extern EventManager& Events;
+extern UniformManager& Uniform;

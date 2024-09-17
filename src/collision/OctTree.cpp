@@ -1,40 +1,42 @@
 #include "OctTree.hpp"
+#include "collision/shapes/AABB.hpp"
+#include "collision/CollisionObject.hpp"
 
-void OctTree::insert(const CollisionObject* object) {
-    insertRecursive(root.get(), object, 0);
+void OctTree::insert(CollisionObject* object) {
+    insertRecursive(root, object, 0);
 }
 
-std::vector<CollisionObject*> query(const CollisionAABB& area) const {
+std::vector<CollisionObject*> OctTree::query(const AABB* area) const {
         std::vector<CollisionObject*> result;
-        queryRecursive(root.get(), area, result);
+        queryRecursive(root, area, result);
         return result;
     }
 
-std::vector<Node*> getNodes() {
+std::vector<OctTree::Node*> OctTree::getNodes() {
 
     std::vector<Node*> result;
 
-    getNodesRecursive(this, result);
+    getNodesRecursive(this->root, result);
 
     return result;
 }
 
-void getNodeRecursive(Node* node, std::vector<Node*>& result) {
+void OctTree::getNodesRecursive(Node* node, std::vector<Node*>& result) {
     
-    if (node->objects.size() == 0 && children[0] == nullptr) {
+    if (node->objects.size() == 0 && node->children[0] == nullptr) {
         return;
     }
 
-    results.push_back(this);
+    result.push_back(node);
     
     for (int i = 0; i < 8; i++) {
-        getNodeRecursive(node->children[i], result);
+        getNodesRecursive(node->children[i], result);
     }
 
 }
 
-void OctTree::insertRecursive(Node* node, const CollisionObject* object, int depth) {
-    if (!node->boundary.intersects(object->getBoundingBox())) {
+void OctTree::insertRecursive(Node* node, CollisionObject* object, int depth) {
+    if (!node->boundary->collideWith(object->getPartitionVolume())) {
         return;
     }
 
@@ -48,25 +50,27 @@ void OctTree::insertRecursive(Node* node, const CollisionObject* object, int dep
     }
 
     for (int i = 0; i < 8; ++i) {
-        insertRecursive(node->children[i].get(), object, depth + 1);
+        insertRecursive(node->children[i], object, depth + 1);
     }
 }
 
 void OctTree::subdivide(Node* node) {
-    glm::vec3 quarterSize = node->boundary.halfExtents * 0.5f;
+    glm::vec3 quarterSize = node->boundary->halfExtents * 0.5f;
     for (int i = 0; i < 8; ++i) {
-        glm::vec3 newCenter = node->boundary.center;
+        glm::vec3 newCenter = node->boundary->currentCenter;
         newCenter.x += ((i & 1) ? quarterSize.x : -quarterSize.x);
         newCenter.y += ((i & 2) ? quarterSize.y : -quarterSize.y);
         newCenter.z += ((i & 4) ? quarterSize.z : -quarterSize.z);
         
-        node->children[i] = new Node(CollisionAABB(newCenter, quarterSize));
+        AABB* newAABB = new AABB(newCenter, quarterSize);
+        Node* newChild = new Node(newAABB);
+        node->children[i] = newChild;
     }
 
     // Redistribute existing objects to children
-    for (CollisionObjectObject* obj : node->objects) {
+    for (CollisionObject* obj : node->objects) {
         for (int i = 0; i < 8; ++i) {
-            if (node->children[i]->boundary.intersects(obj->getBoundingBox())) {
+            if (node->children[i]->boundary->collideWith(obj->getPartitionVolume())) {
                 node->children[i]->objects.push_back(obj);
             }
         }
@@ -74,20 +78,20 @@ void OctTree::subdivide(Node* node) {
     node->objects.clear();
 }
 
-void OctTree::queryRecursive(const Node* node, const CollisionAABB& area, std::vector<CollisionObject*>& result) const {
-    if (!node->boundary.intersects(area)) {
+void OctTree::queryRecursive(const Node* node, const AABB* area, std::vector<CollisionObject*>& result) const {
+    if (!node->boundary->collideWith(area)) {
         return;
     }
 
-    for (Object* obj : node->objects) {
-        if (area.intersects(obj->getBoundingBox())) {
+    for (const auto& obj : node->objects) {
+        if (area->collideWith(obj->getPartitionVolume())) {
             result.push_back(obj);
         }
     }
 
     for (int i = 0; i < 8; ++i) {
         if (node->children[i]) {
-            queryRecursive(node->children[i].get(), area, result);
+            queryRecursive(node->children[i], area, result);
         }
     }
 }

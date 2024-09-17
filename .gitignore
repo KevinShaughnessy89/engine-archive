@@ -11,6 +11,7 @@
 /external/*
 /assets/*
 /build/*
+/CMakeFiles/*
 
 # Libraries
 *.lib
@@ -31,3 +32,10 @@
 *.d
 engine
 .gitignore
+.ninja_deps
+.ninja_log
+CMakeCache.txt
+CMakeLists.txt
+Makefile
+build.ninja
+

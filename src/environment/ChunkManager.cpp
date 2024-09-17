@@ -1,20 +1,20 @@
 #include "ChunkManager.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "environment/Terrain.hpp"
-#include "collision/shapes/TerrainTriangle.hpp"
+#include "environment/TerrainTriangle.hpp"
 #include "core/Core.hpp"
 #include "rendering/CameraManager.hpp"
 
 Chunk::Chunk(int minX, int minZ, int size) : minX(minX), minZ(minZ), size(size), generated(false) {}
 
-void Chunk::generate() {
-    chunkTerrain = new Terrain(minX, minX + size, minZ, minZ + size);
+void Chunk::generate(uint32_t seed) {
+    chunkTerrain = new Terrain(minX, minX + size, minZ, minZ + size, seed);
     std::cout << "creating chunk minX: " << minX << " maxX: " << minX + size << " minZ: " << minZ << " maxZ: " << minZ + size << std::endl;
     generated = true;
 }
 
-void Chunk::render(ShaderProgram* terrainShader) {
-    chunkTerrain->render(terrainShader);
+void Chunk::render() {
+    chunkTerrain->render();
 }
 
 bool Chunk::isGenerated() {
@@ -26,10 +26,24 @@ std::vector<TerrainTriangle*> Chunk::getChunkTerrainTriangles() {
     return result;
 }
 
-void ChunkManager::render(ShaderProgram* terrainShader) {
+uint32_t ChunkManager::hash(uint32_t x) {
+    x ^= x >> 16;
+    x *= 0x85ebca6b;
+    x ^= x >> 13;
+    x *= 0xc2b2ae35;
+    x ^= x >> 16;
+    return x;
+}
+
+uint32_t ChunkManager::generateSeed() {
+    glm::vec3 cameraPosition = Camera.getCameraPosition();
+    this->currentSeed = hash(static_cast<uint32_t>(cameraPosition.x) ^ (static_cast<uint32_t>(cameraPosition.z) << 16));
+}
+
+void ChunkManager::render() {
     for (auto it = chunkGrid.begin(); it != chunkGrid.end(); it++) {
         if ((*it).second->isGenerated()) {
-            (*it).second->render(terrainShader);
+            (*it).second->render();
         }
     }
 }
@@ -97,8 +111,11 @@ void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
 
     auto gridCoords = worldToGridCoords(position);
     if (!chunkExists({gridCoords.first, gridCoords.second})) {
+
         Chunk* newChunk = new Chunk(position.x, position.z, gridSize);
-        newChunk->generate();
+
+        newChunk->generate(currentSeed);
+        
         chunkGrid[{gridCoords.first, gridCoords.second}] = newChunk;
     }
 }

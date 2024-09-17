@@ -11,11 +11,12 @@ enum class CollisionType : int;
 struct ObjectAsset {
     std::string UID;
     std::string filePath;
+    std::string shaderType;
     float inverseMass;
     float initialAcceleration;
     int staticFlag;
     glm::vec4 position;
-    CollisionType narrowBoundingVolume;
+    CollisionType boundingVolume;
 
     ObjectAsset() {
         UID, filePath = "";
@@ -35,8 +36,9 @@ struct ObjectAsset {
 
 struct EnvironmentAsset {
     std::string UID;
-    std::string narrowBoundingVolume;
+    std::string boundingVolume;
     std::string texturePath;
+    std::string shaderType;
     std::string type;
     float size;
     float xOffset;
@@ -44,12 +46,12 @@ struct EnvironmentAsset {
     float zOffset;
 
     EnvironmentAsset() {
-        UID, narrowBoundingVolume = "";
+        UID, boundingVolume = "";
     }
     bool operator==(const EnvironmentAsset& T) const {
         return (
             this->UID == T.UID &&
-            this->narrowBoundingVolume == T.narrowBoundingVolume
+            this->boundingVolume == T.boundingVolume
         ); 
     }
 
@@ -61,6 +63,7 @@ struct EnvironmentAsset {
 struct ProjectileAsset {
     std::string UID;
     std::string filePath;
+    std::string shaderType;
     float inverseMass;
     float force;
     int staticFlag;
@@ -85,6 +88,7 @@ struct ProjectileAsset {
 struct LightAsset {
     std::string UID;
     std::string filePath;
+    std::string shaderType;
     float inverseMass;
     float initialAcceleration;
     int staticFlag;

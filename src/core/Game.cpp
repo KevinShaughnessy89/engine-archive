@@ -106,6 +106,7 @@ void Game::update(float deltaTime) {
 void Game::run() {
     float lastFrameTime = 0.0f;
     while (!glfwWindowShouldClose(window)) {
+        std::cout << "running...";
         float currentTime = glfwGetTime();
         float deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;

@@ -14,6 +14,9 @@ int LightManager::numSpotLights = 0;
 LightManager::LightManager() {}
 
 void LightManager::addLightSource(LightSource* light) {
+
+    bool q = light->objectModel == nullptr;
+    std::cout << "light nullptr:" << q << std::endl;
     if (light->type == 0) DirectionalStructRegistry.push_back(light->DirectionalLightStruct);
     else if (light->type == 1) PointStructRegistry.push_back(light->PointLightStruct);
     else if (light->type == 2) SpotStructRegistry.push_back(light->SpotLightStruct);
@@ -97,11 +100,11 @@ void LightManager::updateUBOs() {
 }
 
 void LightManager::Draw(ShaderProgram* shader) {
-    for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
-        shader->setMat4("model", (*i)->modelMatrix);
-        if ((*i)->objectModel != nullptr) {
-            // Use light shader for rendering light sources
-            (*i)->objectModel->Draw();
+    for (const auto& light : LightSourceRegistry) {
+        shader->use();
+        shader->setMat4("model", light->modelMatrix);
+        if (light->objectModel != nullptr) {
+            light->objectModel->Draw();
         }
     }
 }

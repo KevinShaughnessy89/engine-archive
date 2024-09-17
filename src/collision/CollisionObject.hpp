@@ -5,9 +5,10 @@
 class Model;
 class CollisionShape;
 class PhysicsObject;
-class CollisionAABB;
+class AABB;
 class Sphere;
 class OBB;
+class ConvexHull;
 class CollisionShape;
 enum class CollisionType : int;
 enum class CollisionLevel : int;
@@ -17,19 +18,19 @@ class CollisionObject {
     public:
         CollisionObject();
         CollisionObject(CollisionType collisionType);
-        void updateCollisionObject(PhysicsObject& obj);
+        void updateCollisionObject(PhysicsObject* obj);
 
         CollisionShape* boundingVolume;
         Sphere* boundingSphere;
         OBB* boundingBox;
-        CollisionAABB* partitionVolume;
+        AABB* partitionVolume;
         CollisionType collisionType;
 
         void initCollisionObject(Model* objectModel);
-        CollisionShape* getBV() { return boundingVolume; }
+        CollisionShape* getBoundingVolume() { return boundingVolume; }
         Sphere* getBoundingSphere() { return boundingSphere; }
         OBB* getBoundingBox() { return boundingBox; }
-        CollisionAABB* getPartitionVolume() { return partitionVolume; }
+        AABB* getPartitionVolume() { return partitionVolume; }
         CollisionType getCollisionType() { return collisionType; }
         CollisionShape* getShape(CollisionLevel level);
 };

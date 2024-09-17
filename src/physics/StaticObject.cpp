@@ -4,8 +4,8 @@
 StaticObject::StaticObject() : PhysicsObject() {
 }
 
-StaticObject::StaticObject(std::string UID, std::string modelFilePath, glm::vec3 position, CollisionType boundingVolume) : 
-        PhysicsObject(UID, position, modelFilePath, boundingVolume) {}
+StaticObject::StaticObject(std::string UID, Model* model, glm::vec3 position, CollisionType boundingVolume) : 
+        PhysicsObject(UID, position, model, boundingVolume) {}
 
 void StaticObject::integrate(float duration) {
         return;

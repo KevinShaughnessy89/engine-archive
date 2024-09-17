@@ -1,4 +1,5 @@
 #pragma once
+
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -12,18 +13,19 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include "core/Config.hpp"
-#include "stbi/stb_image.hpp"
+#include "stbi/stb_image.h"
 #include "assimp/Importer.hpp"
 #include <iomanip>
-#include "assimp/scene.hpp"
-#include "assimp/postprocess.hpp"
-#include "assimp/mesh.hpp"
+#include "assimp/scene.h"
+#include "assimp/postprocess.h"
+#include "assimp/mesh.h"
 #include <rapidjson/document.h>
 #include <algorithm>
 #include <numeric>
 #include <limits>
 #include <cstddef>
 #include <set>
+#include <random>
 #include <unordered_set>
 #include <functional>
 #include <typeindex>
@@ -35,6 +37,7 @@
 #include <string>
 #include <vector>
 #include <cstring>
+#include <variant>
 #include <fstream>
 #include <sstream>
 #include <utility>

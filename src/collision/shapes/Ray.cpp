@@ -1,5 +1,5 @@
 #include "Ray.hpp"
-#include "OBB.hpp"
+#include "collision/shapes/OBB.hpp"
 #include "collision/shapes/CollisionShape.hpp"
 #include "collision/ContactResolver.hpp"
 
@@ -23,8 +23,8 @@ CollisionResult* Ray::intersectAABB(const glm::vec3& min, const glm::vec3& max) 
 
     std::cout << "Ray origin: " << glm::to_string(origin) << std::endl;
     std::cout << "Ray direction: " << glm::to_string(direction) << std::endl;
-    std::cout << "CollisionAABB min: " << glm::to_string(min) << std::endl;
-    std::cout << "CollisionAABB max: " << glm::to_string(max) << std::endl;
+    std::cout << "AABB min: " << glm::to_string(min) << std::endl;
+    std::cout << "AABB max: " << glm::to_string(max) << std::endl;
     std::cout << "t_near: " << t_near << ", t_far: " << t_far << std::endl;
 
 

@@ -1,0 +1,28 @@
+#include "AABBGeometry.hpp"
+#include "collision/shapes/AABB.hpp"
+
+std::array<glm::vec3, 8> AABBGeometry::getAABBCorners(const AABB* aabb) {
+    std::array<glm::vec3, 8> corners;
+    for(int i = 0; i < 8; ++i) {
+        corners[i] = glm::vec3(
+            aabb->currentCenter.x + ((i & 4) ? aabb->halfExtents.x : -aabb->halfExtents.x),
+            aabb->currentCenter.y + ((i & 2) ? aabb->halfExtents.y : -aabb->halfExtents.y),
+            aabb->currentCenter.z + ((i & 1) ? aabb->halfExtents.z : -aabb->halfExtents.z)
+        );
+    }
+    return corners;
+}
+
+void AABBGeometry::projectAABBOntoAxis(const AABB* aabb, const glm::vec3& axis, float& min, float& max) {
+    std::array<glm::vec3, 8> cornerVectors = getAABBCorners(aabb);
+    for (const auto& corner : cornerVectors) {
+        min = std::min(min, glm::dot(corner, axis));
+        max = std::max(max, glm::dot(corner, axis));
+    }
+}
+
+bool AABBGeometry::containsPoint(const AABB* aabb, const glm::vec3& point) {
+    return (point.x >= aabb->min[0] && point.x <= aabb->max[0] &&
+            point.y >= aabb->min[1] && point.y <= aabb->max[1] &&
+            point.z >= aabb->min[2] && point.z <= aabb->max[2]);
+}

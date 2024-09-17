@@ -1,11 +1,19 @@
 #include "CollisionObject.hpp"
 #include "collision/shapes/CollisionShape.hpp"
-#include "collision/shapes/CollisionAABB.hpp"
+#include "collision/shapes/AABB.hpp"
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Sphere.hpp"
-#include "collision/shapes/TerrainTriangle.hpp"
+#include "collision/shapes/Plane.hpp"
+#include "collision/shapes/ConvexHull.hpp"
+#include "environment/TerrainTriangle.hpp"
 #include "collision/CollisionManager.hpp"
 #include "rendering/Model.hpp"
+
+CollisionObject::CollisionObject() {
+    this->boundingVolume = nullptr;
+    this->boundingBox = new OBB();
+    this->boundingSphere = new Sphere();
+}
 
 CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(collisionType) {
     switch (collisionType) {
@@ -16,7 +24,7 @@ CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(co
             this->boundingVolume = new OBB();
             break;
         case CollisionType::AABB:
-            this->boundingVolume = new CollisionAABB();
+            this->boundingVolume = new AABB();
             break;
         case CollisionType::Sphere:
             this->boundingVolume = new Sphere();
@@ -27,19 +35,31 @@ CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(co
         default:
             std::cout << "invalid bounding volume type" << std::endl;
     }
-
+    this->boundingSphere = new Sphere();
+    this->boundingBox = new OBB();
+    this->partitionVolume = new AABB();
 }
 
 void CollisionObject::initCollisionObject(Model* objectModel) {
-    boundingVolume->defineBoundingVolume(objectModel);
-    boundingSphere->defineBoundingVolume(objectModel);
-    boundingBox->defineBoundingVolume(objectModel);
-    partitionVolume->defineBoundingVolume(objectModel);
+    if (objectModel != nullptr) {
+        boundingVolume->defineBoundingVolume(objectModel);
+        boundingSphere->defineBoundingVolume(objectModel);
+        boundingBox->defineBoundingVolume(objectModel);
+        partitionVolume->defineBoundingVolume(objectModel);
+    }
 }
 
-void CollisionObject::updateCollisionObject(PhysicsObject& obj) {
-    boundingVolume->update(obj);
-    boundingSphere->update(obj);
-    boundingBox->update(obj);
-    partitionVolume->update(obj);
+void CollisionObject::updateCollisionObject(PhysicsObject* obj) {
+    if (obj != nullptr) {
+        boundingVolume->update(obj);
+        boundingSphere->update(obj);
+        boundingBox->update(obj);
+        partitionVolume->update(obj);
+    }
+}
+
+CollisionShape* CollisionObject::getShape(CollisionLevel level) {
+    if (level == CollisionLevel::ONE) return boundingSphere;
+    if (level == CollisionLevel::TWO) return boundingBox;
+    if (level == CollisionLevel::THREE) return boundingVolume;
 }

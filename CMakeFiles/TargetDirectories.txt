@@ -1,0 +1,3 @@
+/home/kevinshaughnessy89/engine/CMakeFiles/engine.dir
+/home/kevinshaughnessy89/engine/CMakeFiles/edit_cache.dir
+/home/kevinshaughnessy89/engine/CMakeFiles/rebuild_cache.dir

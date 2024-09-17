@@ -1,13 +1,15 @@
 #pragma once
-#include "ContactDetails.hpp"
 
-class SphereContactDetails : public ContactDetails {
-public:
-    const Sphere* sphere;
-    SphereContactDetails(const Sphere* sphere) : sphere(sphere) {}
-    glm::vec3 calculateIntersectionNormal(const glm::vec3& intersectionPoint) const override;    float calculatePenetrationDepth(const CollisionResult* collisionData) const override {}
-    glm::vec3 getOppositeEdgeCenter(const std::vector<glm::vec3>& points, const glm::vec3& normal) const override {}
-    std::vector<int> getFurthestVertices(const glm::vec3& position) const override {}
-    glm::vec3 getVertexAtIndex(int index) const override {}
-    FeatureID getFeatureID(const glm::vec3& point) const override {}
+class Sphere;
+
+class SphereContactDetails {
+
+    public:
+        SphereContactDetails() {}
+        glm::vec3 calculateContactNormal(const glm::vec3& intersectionPoint);    
+        float calculatePenetrationDepth(const CollisionResult* collisionData);
+        glm::vec3 getOppositeEdgeCenter(const std::vector<glm::vec3>& points, const glm::vec3& normal);
+        std::vector<int> getFurthestVertices(const glm::vec3& position);
+        glm::vec3 getVertexAtIndex(int index);
+        // FeatureID getFeatureID(const glm::vec3& point);
 };

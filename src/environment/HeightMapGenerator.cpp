@@ -1,6 +1,7 @@
 #include "HeightMapGenerator.hpp"
 
 uint8_t HeightMapGenerator::perm[HeightMapGenerator::PERM_SIZE];
+uint32_t HeightMapGenerator::seed = 0;
 
 HeightMapGenerator::HeightMapGenerator() {
     float maxHeight = -std::numeric_limits<float>::max();
@@ -12,6 +13,7 @@ void HeightMapGenerator::generate(int minX, int maxX, int minZ, int maxZ, uint32
     this->minX = minX;
     this->maxZ = maxZ;
     this->minZ = minZ;
+    this->scale = 1;
     width = maxX - minX;
     depth = maxZ - minZ;
     initPermutationTable(seed);

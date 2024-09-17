@@ -21,8 +21,8 @@ class Chunk {
         Chunk(int minX, int minZ, int size);
         ~Chunk();
 
-        void generate();
-        void render(ShaderProgram* terrainShader);
+        void generate(uint32_t seed);
+        void render();
         bool isGenerated();
         std::vector<TerrainTriangle*> getChunkTerrainTriangles();
         Terrain* chunkTerrain;
@@ -34,16 +34,19 @@ class Chunk {
 
 class ChunkManager {
     public:
-        ChunkManager() {};
+        ChunkManager() {}
         ~ChunkManager() = default;
+        uint32_t currentSeed;
         void update();
-        void render(ShaderProgram* terrainShader);
+        void render();
         void init();
         void lookAhead();
+        uint32_t generateSeed();
         Terrain* changeTerrain();
         Terrain* getTerrainAt(const glm::vec3& position);
         Terrain* getCurrentTerrain();
         void updateCurrentGrid();
+        uint32_t hash(uint32_t x);
         bool checkGridFlags();
         std::vector<TerrainTriangle*> getWorldTriangles();
         std::pair<glm::vec3, glm::vec3> calculateWorldBounds();

@@ -1,21 +1,21 @@
 #include "Config.hpp"
 
 
-const std::string Config::modelVertexPath = "rendering/shaders/modelShader.vx";
-const std::string Config::modelFragmentPath = "rendering/shaders/modelShader.fg";
-const std::string Config::lightVertexPath = "rendering/shaders/lightShader.vx";
-const std::string Config::lightFragmentPath = "rendering/shaders/lightShader.fg";
-const std::string Config::terrainVertexPath = "rendering/shaders/terrainShader.vx";
-const std::string Config::terrainFragmentPath = "rendering/shaders/terrainShader.fg";
-const std::string Config::skyVertexPath = "rendering/shaders/skyShader.vx";
-const std::string Config::skyFragmentPath = "rendering/shaders/skyShader.fg";
-const std::string Config::particleVertexPath = "rendering/shaders/particleShader.vx";
-const std::string Config::particleFragmentPath = "rendering/shaders/particleShader.fg";
-const std::string Config::ObjectPath = "/home/kevinshaughnessy89/engine/assets/objects.json";
-const std::string Config::ProjectilePath = "/home/kevinshaughnessy89/engine/assets/projectiles.json";
-const std::string Config::LightPath = "/home/kevinshaughnessy89/engine/assets/lights.json";
-const std::string Config::CameraPath = "/home/kevinshaughnessy89/engine/assets/camera.json";
-const std::string Config::EnvironmentPath = "/home/kevinshaughnessy89/engine/assets/environment.json";
+const std::string Config::modelVertexPath = "src/rendering/shaders/modelShader.vx";
+const std::string Config::modelFragmentPath = "src/rendering/shaders/modelShader.fg";
+const std::string Config::lightVertexPath = "src/rendering/shaders/lightShader.vx";
+const std::string Config::lightFragmentPath = "src/rendering/shaders/lightShader.fg";
+const std::string Config::terrainVertexPath = "src/rendering/shaders/terrainShader.vx";
+const std::string Config::terrainFragmentPath = "src/rendering/shaders/terrainShader.fg";
+const std::string Config::skyVertexPath = "src/rendering/shaders/skyShader.vx";
+const std::string Config::skyFragmentPath = "src/rendering/shaders/skyShader.fg";
+const std::string Config::particleVertexPath = "src/rendering/shaders/particleShader.vx";
+const std::string Config::particleFragmentPath = "src/rendering/shaders/particleShader.fg";
+const std::string Config::ObjectPath = "assets/objects.json";
+const std::string Config::ProjectilePath = "assets/projectiles.json";
+const std::string Config::LightPath = "assets/lights.json";
+const std::string Config::CameraPath = "assets/camera.json";
+const std::string Config::EnvironmentPath = "assets/environment.json";
 const int Config::SCREEN_WIDTH = 640;
 const int Config::SCREEN_HEIGHT = 480;
 const int Config::SCREEN_FPS = 60;

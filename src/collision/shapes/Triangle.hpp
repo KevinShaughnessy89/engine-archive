@@ -2,6 +2,8 @@
 
 #include "CollisionShape.hpp"
 #include "collision/shapes/geometry/TriangleGeometry.hpp"
+#include "collision/shapes/contact/TriangleContactDetails.hpp"
+
 
 struct CollisionResult;
 class ConvexHull;
@@ -10,35 +12,48 @@ class Ray;
 class OBB;
 class ContactManifold;
 class ShaderProgram;
-class TriangleContactDetails; 
 
-class Triangle : public CollisionShape, public TriangleGeometry {
+class Triangle : public CollisionShape {
     public:
         static int triangleIndex;
-
+        glm::vec3 vertices[3];
+        int indices[3];
+        glm::vec3 normal;
+        
         Triangle() {}
-        Triangle(const glm::vec3 vertexA, const glm::vec3 vertexB, const glm::vec3 vertexC);
         Triangle(
-            const glm::vec3 vertexA, const glm::vec3 vertexB, const glm::vec3 vertexC,
-            int indexA, int indexB, int indexC
+            const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC
         );
+        Triangle(
+            const glm::vec3& vertexA, 
+            const glm::vec3& vertexB, 
+            const glm::vec3& vertexC,
+            int indexA, 
+            int indexB, 
+            int indexC
+        );
+        void defineBoundingVolume(Model* objectModel) override;
+        void update(PhysicsObject* obj) override;
+        void render(const ShaderProgram* shader) override;
+
         CollisionResult* collideWith(const CollisionShape* other) const override;
-        CollisionResult* collideWithPlane(const Plane* plane) const override {}
-        CollisionResult* collideWithAABB(const CollisionAABB* aabb) const override {}
-        CollisionResult* collideWithOBB(const OBB* obb) const {}
-        CollisionResult* collideWithConvexHull(const ConvexHull* hull) const {}
-        CollisionResult* collideWithSphere(const Sphere* sphere) const;
+        CollisionResult* collideWithPlane(const Plane* plane) const override;
+        CollisionResult* collideWithAABB(const AABB* other) const override;
+        CollisionResult* collideWithTriangle(const Triangle* triangle) const override;
         CollisionResult* intersectRay(const Ray* ray) const override;
         CollisionResult* intersectRayStraightDown(const Ray* ray) const;
-        CollisionResult* collideWithTriangle(const Triangle* triangle) const override {}
-        void populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
-        void populateContactManifoldWithAABB(const CollisionAABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
-        void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
-        void populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
-        CollisionResult* collideWithSphere(const glm::vec3& sphereCenter, float sphereRadius) const;
-        glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override {}
-        void render(const ShaderProgram* shader) override {}
+        CollisionResult* collideWithOBB(const OBB* obb) const override;
+        CollisionResult* collideWithSphere(const Sphere* sphere) const override;
+        CollisionResult* collideWithConvexHull(const ConvexHull* hull) const override;
 
-        TriangleContactDetails* calculator;
-        const ContactDetails& Calculator() const override; 
+        void populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithOBB(const OBB* obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {}
+        void populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+
+        glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const override {}
+        std::vector<int> getFurthestVertices(const glm::vec3& point) {}
+        glm::vec3 getVertexAtIndex(int index) {}
+        glm::vec3 getOppositeEdgeCenter(std::pair<glm::vec3, glm::vec3> edge, glm::vec3 normal) {}
 };

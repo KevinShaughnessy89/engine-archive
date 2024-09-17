@@ -8,10 +8,17 @@
 #include "physics/ProjectileManager.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
+#include "rendering/UniformManager.hpp"
+#include "rendering/Mesh.hpp"
+#include "rendering/Texture.hpp"
 
 DisplayManager::DisplayManager() {
   orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f, (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
   perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
+}
+
+void DisplayManager::loadUniformManager() {
+  uniformManager = new UniformManager();
 }
 
 void DisplayManager::loadShaders() {
@@ -20,6 +27,7 @@ void DisplayManager::loadShaders() {
   terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath);
   skyShader = new ShaderProgram(Config::skyVertexPath, Config::skyFragmentPath);
   particleShader = new ShaderProgram(Config::particleVertexPath, Config::particleFragmentPath);
+  createCrosshairMesh();
 }
 
 ShaderProgram* DisplayManager::getSkyShader() {
@@ -80,6 +88,19 @@ glm::mat4 DisplayManager::getShaderViewMatrix() {
     return glm::make_mat4(matrixArray);
 }
 
+void DisplayManager::createCrosshairMesh() {
+
+  std::vector<MeshVertex> crosshairVertices = {
+      // Position                           // Normal                 // TexCoords       // Tangent        // Bitangent
+      {glm::vec4(-10.0f, 0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
+      {glm::vec4(10.0f, 0.0f, 0.0f, 1.0f),  glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
+      {glm::vec4(0.0f, -10.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
+      {glm::vec4(0.0f, 10.0f, 0.0f, 1.0f),  glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)}
+  };
+
+    crosshairMesh = new Mesh(crosshairVertices, modelShader);
+}
+
 void DisplayManager::renderCrosshair() {
 
   glm::mat4 previousViewMatrix = getShaderViewMatrix();
@@ -91,38 +112,7 @@ void DisplayManager::renderCrosshair() {
   modelShader->setMat4("model", modelMatrix);
   modelShader->setMat4("view", glm::mat4(1.0));
   
-  static GLuint VAO = 0, VBO = 0;
-
-  if (VAO == 0) {
-    float crosshairVertices[] = {
-        // Positions      // Tex Coords     // Normals 
-        -10.0f,  0.0f, 0.0f,   0.0f, 0.0f,   0.0f, 1.0f, 0.0f,
-        10.0f,  0.0f, 0.0f,   0.0f, 0.0f,   0.0f, 1.0f, 0.0f,
-        0.0f, -10.0f, 0.0f,   0.0f, 0.0f,   0.0f, 1.0f, 0.0f,
-        0.0f,  10.0f, 0.0f,   0.0f, 0.0f,   0.0f, 1.0f, 0.0f
-    };
-
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-
-    glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(crosshairVertices), crosshairVertices, GL_STATIC_DRAW);
-
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(5 * sizeof(float)));
-    //printCrosshairDebugInfo(modelMatrix, perspectiveMatrix, VAO, VBO, crosshairVertices);
-  }
-
-  glBindVertexArray(VAO);
-  glBindBuffer(GL_ARRAY_BUFFER, VBO);
-  glDrawArrays(GL_LINES, 0, 4);
+  crosshairMesh->render();
 
   glEnable(GL_DEPTH_TEST);
   setPerspectiveProjection();
@@ -139,24 +129,18 @@ void DisplayManager::setPerspectiveProjection() {
   modelShader->setMat4("projection", this->perspectiveMatrix);
 }
 
-void DisplayManager::render() {    
-    setPerspectiveProjection();
-    updateViewMatrix();
-    // Before rendering lights
-    useLightShader();
-    lightShader->setVec3("viewPos", Camera.getCameraForward());
+void DisplayManager::render() {  
+    Uniform.setUniform(modelShader, "view", Camera.getViewMatrix());
+    Uniform.setUniform(modelShader, "perspective", perspectiveMatrix);
+    Uniform.setUniform(modelShader, "viewPos", Camera.getCameraForward());
+    Physics.drawObjects();
+    Projectiles.drawProjectiles();
+
+
     Light.Draw(lightShader);
     
-    // Before rendering physics objects
-    useModelShader();
-    // modelShader->setMat4("view", m_CameraManager.getViewMatrix());
-    modelShader->setVec3("viewPos", Camera.getCameraForward());
-    Physics.drawObjects(modelShader);
     
-    // Before rendering projectiles
-    useModelShader();
-    Projectiles.drawProjectiles();
-    
+
     // Before rendering environment
     Environment.draw();
   

@@ -1,12 +1,16 @@
 #ifndef _ENVIRONMENTMANAGER
 #define _ENVIRONMENTMANAGER
+
+#include "core/PrecompiledHeader.hpp"
 #include "environment/Terrain.hpp"
 
 class ShaderProgram;
 class CameraManager;
 class ParticleSystem;
 class ChunkManager;
+class Mesh;
 class CollisionManager;
+struct MeshVertex;
 
 class EnvironmentManager {
     public:
@@ -16,18 +20,13 @@ class EnvironmentManager {
         void draw();
         void update(float deltaTime);
         void renderSkyBox();
-        void loadSkyBoxTexture();
-        void initSkyBox();
+        void createSkyBoxMesh();
     private:
         ParticleSystem* m_ParticleSystem;
         ShaderProgram* terrainShader;
         ShaderProgram* skyShader;
         ShaderProgram* particleShader;
-        GLuint skyBoxTexture;
-        GLuint VAO, VBO, EBO;
-        static unsigned int skyboxIndices[36];
-        static float skyboxVertices[24];
-
+        Model* skyBoxModel;
 
 };
 

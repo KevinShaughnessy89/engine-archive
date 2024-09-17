@@ -1,7 +1,9 @@
 #include "Texture.hpp"
 #include "rendering/ShaderProgram.hpp"
 
-void Texture::loadTexture(const char* texturePath, std::string uniform) {
+Texture::Texture() {}
+
+void Texture::loadTexture2D(const char* texturePath, std::string uniform) {
     
     this->uniform = uniform;
 
@@ -25,7 +27,43 @@ void Texture::loadTexture(const char* texturePath, std::string uniform) {
         std::cout << "Failed to load texture" << std::endl;
     }
     stbi_image_free(data);
-    glBindVertexArray(0);
+    // glBindVertexArray(0);
+}
+
+void Texture::loadTextureCube(std::vector<std::string> textures, std::string uniform) {
+    GLenum faceText[6] = {
+        GL_TEXTURE_CUBE_MAP_POSITIVE_X,
+        GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
+        GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
+        GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
+        GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
+        GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
+    };
+    
+    glGenTextures(1, &textureID);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
+
+    int width, height, nrChannels;
+    for (unsigned int i = 0; i < textures.size(); i++)
+    {
+        unsigned char *data = stbi_load(textures[i].c_str(), &width, &height, &nrChannels, 0);
+        if (data)
+        {
+            GLenum internalFormat = (nrChannels == 3) ? GL_RGB8 : GL_RGBA8;
+            GLenum format = (nrChannels == 3) ? GL_RGB : GL_RGBA;
+            glTexImage2D(faceText[i], 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+            stbi_image_free(data);
+        }
+        else {
+            std::cout << "Cubemap tex failed to load at path: " << textures[i] << std::endl;
+        }
+    }
+
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 }
 
 void Texture::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {

@@ -4,14 +4,13 @@
 #include "core/PrecompiledHeader.hpp"
 #include "core/KeyObserver.hpp"
 #include "core/MouseObserver.hpp"
-#include "collision/shapes/Ray.hpp"
-
 
 class KeyHandling;
 class Terrain;
 struct Ray;
 struct CollisionResult;
 class Triangle;
+class Sphere;
 
 enum CameraMode {
     FREE,
@@ -23,6 +22,8 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
     public:
         CameraManager();
         ~CameraManager();
+        Sphere* cameraSphere;
+        Sphere* getSphere() { return cameraSphere; }
         bool wasGrounded;
         float verticalVelocity;
         float terminalVelocity;

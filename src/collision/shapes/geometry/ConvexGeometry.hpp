@@ -1,35 +1,53 @@
 #pragma once
 
 #include "collision/QuickHull/QuickHull.hpp"
+#include "collision/shapes/geometry/GeometryObject.hpp"
 
 class Model;
 class PhysicsObject;
 class Triangle;
+class ConvexHull;
+
+struct Vector3Hash {
+
+    std::size_t operator()(const glm::vec3& v) const {
+        std::size_t h1 = std::hash<float>()(v.x);
+        std::size_t h2 = std::hash<float>()(v.y);
+        std::size_t h3 = std::hash<float>()(v.z);
+        return h1 ^ (h2 << 1) ^ (h3 << 2);    
+    }
+};
+
+namespace std {
+    template <>
+    struct hash<glm::vec3> {
+        std::size_t operator()(const glm::vec3& v) const {
+            // Use the hash function defined in MyKey
+            return Vector3Hash()(v);
+        }
+    };
+
+    inline bool operator==(const glm::vec3& v1, const glm::vec3& v2) {
+        return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
+    }
+
+}
 
 class ConvexGeometry : public GeometryObject {
 
     public:
-        std::vector<int> indices;
-        std::vector<glm::vec3> vertices;
-        std::vector<Triangle*> initialFaces;
-        std::vector<Triangle*> currentFaces;
-        glm::vec3 currentCenter;
-        glm::vec3 initialCenter;
-        glm::vec3 min;
-        glm::vec3 max;
+
         ConvexGeometry();
-        quickhull::ConvexHull<float> hull;
-        std::vector<int> cornerIndices;
-        std::vector<std::vector<int>> adjacencyList;
-        bool buildMeshComponents();
-        void createAdjacencyList();
-        void weldVerticesAndUpdateIndices(std::vector<glm::vec3>& vertices, std::vector<int>& indices, float threshold);
-        void postProcessing();
-        void defineBoundingVolume(Model* objectModel) override;
-        void calculateCenter(Model* objectModel);
-        float calculateSolidAngle(int vertexIndex, const Triangle* triangle);
-        bool isCornerVertex(int vertexIndex);
-        void update(PhysicsObject* obj) override;
-        void projectHullOntoAxis(const glm::vec3& axis, float& min, float& max) const;
-        glm::vec3 calculateEdgeEdgeNormal(const glm::vec3& edge1Start, const glm::vec3& edge1End, const glm::vec3& edge2Start, const glm::vec3& edge2End) const;
+        static void buildHull(ConvexHull* hull);
+        static bool buildMeshComponents(ConvexHull* hull);
+        static void createAdjacencyList(ConvexHull* hull);
+        static void weldVerticesAndUpdateIndices(ConvexHull* hull, float threshold);
+        static void postProcessing(ConvexHull* hull);
+        static void calculateCenter(ConvexHull* hull, Model* objectModel);
+        static float calculateSolidAngle(const ConvexHull* hull, int vertexIndex, const Triangle* triangle);
+        static bool isCornerVertex(const ConvexHull* hull, int vertexIndex);
+        static void projectHullOntoAxis(const ConvexHull* hull, const glm::vec3& axis, float& min, float& max);
+        static glm::vec3 calculateEdgeEdgeNormal(const glm::vec3& edge1Start, const glm::vec3& edge1End, const glm::vec3& edge2Start, const glm::vec3& edge2End);
+        static std::vector<glm::vec3> getEdges(const ConvexHull* hull);
+        static glm::vec3 findNormalAtPoint(const ConvexHull* hull, const glm::vec3& point);
 };

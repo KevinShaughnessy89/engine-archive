@@ -3,36 +3,45 @@
 
 #include "collision/shapes/CollisionShape.hpp"
 #include "collision/shapes/geometry/PlaneGeometry.hpp"
+#include "collision/shapes/contact/AABBContactDetails.hpp"
 
 class OBB;
 class Ray;
 struct ContactManifold;
 class ConvexHull;
 class ShaderProgram;
-class PlaneContactDetails;
 
-class Plane : public CollisionShape, public PlaneGeometry {
+class Plane : public CollisionShape {
     public:
-        CollisionResult* collideWith(const CollisionShape* other) const override;
-        CollisionResult* collideWithPlane(const Plane* other) const override;
-        CollisionResult* collideWithAABB(const CollisionAABB* aabb) const override;
-        CollisionResult* collideWithOBB(const OBB* obb) const {}
-        CollisionResult* collideWithTriangle(const Triangle* triangle) const override {}
-        CollisionResult* collideWithSphere(const Sphere* sphere) const {}
-        CollisionResult* intersectRay(const Ray* ray) const override;
-        void populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* resul, ContactResolver& contactResolvert) const override;
-        void populateContactManifoldWithAABB(const CollisionAABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
-        void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
-        void populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
-        glm::vec3 getPlanePlaneIntersectionPoint(const Plane* other) const;
-        float getPenetrationDepth(const glm::vec3& point, const Plane* other) const;
-        glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override {}
+        glm::vec3 normal;
+        float offset;
+        glm::vec3 pointOnPlane;
+
+        Plane() = default;
+        Plane(glm::vec3 pointA, glm::vec3 pointB, glm::vec3 pointC);
+        void defineBoundingVolume(Model* objectModel) override;
+        void update(PhysicsObject* obj) override;
         void render(const ShaderProgram* shader) override;
 
-        PlaneContactDetails* calculator;
-        const ContactDetails& Calculator() const override;
-};      
+        CollisionResult* collideWith(const CollisionShape* other) const override;
+        CollisionResult* collideWithPlane(const Plane* plane) const override;
+        CollisionResult* collideWithAABB(const AABB* other) const override;
+        CollisionResult* collideWithTriangle(const Triangle* triangle) const override;
+        CollisionResult* intersectRay(const Ray* ray) const override;
+        CollisionResult* collideWithOBB(const OBB* obb) const override;
+        CollisionResult* collideWithSphere(const Sphere* sphere) const override;
+        CollisionResult* collideWithConvexHull(const ConvexHull* hull) const override;
 
+        void populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithOBB(const OBB* obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const;
+        void populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override {}
+        void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
 
+        glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const override {}
+        std::vector<int> getFurthestVertices(const glm::vec3& point) {}
+        glm::vec3 getVertexAtIndex(int index) {}
+        glm::vec3 getOppositeEdgeCenter(std::pair<glm::vec3, glm::vec3> edge, glm::vec3 normal) {}
+};   
 
 #endif

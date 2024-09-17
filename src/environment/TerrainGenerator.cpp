@@ -1,26 +1,20 @@
-#include "TerrainTriangleGenerator.hpp"
-#include "environment/TerrainModelGenerator.hpp"
-#include "collision/shapes/TerrainTriangle.hpp"
+#include "TerrainGenerator.hpp"
+#include "environment/TerrainMeshGenerator.hpp"
+#include "environment/TerrainTriangle.hpp"
 #include "environment/HeightMapGenerator.hpp"
+#include "rendering/Mesh.hpp"
 
-TerrainTriangleGenerator::TerrainTriangleGenerator() {
-    vertices.resize(triangleCount * triangleCount);
-    stripIndices.resize(triangleCount * triangleCount);
+TerrainGenerator::TerrainGenerator(int minX, int maxX, int minZ, int maxZ, uint32_t seed) {
     heightMapGenerator = new HeightMapGenerator;
-}
-
-std::vector<TerrainTriangle*> TerrainTriangleGenerator::generate(int minX, int maxX, int minZ, int maxZ, uint32_t seed) {
     heightMapGenerator->generate(minX, maxX, minZ, maxZ, seed);
-    generateTriangleStripIndices();
+    this->minX = minX; this->maxX = maxZ; this->minZ = minZ; this->maxZ = maxZ;
+    heightMapGenerator->generate(minX, maxX, minZ, maxZ, seed);
     generateVertices();
     generateTriangles();
-    modelGenerator = new TerrainModelGenerator(triangles, vertices, triangleCount);
-    modelGenerator->createModels();
-    this->minX = minX; this->maxX = maxZ; this->minZ = minZ; this->maxZ = maxZ;
-    return triangles;
+    meshGenerator = new TerrainMeshGenerator(triangles, vertices, triangleCount);
 }
 
-void TerrainTriangleGenerator::generateVertices() {
+void TerrainGenerator::generateVertices() {
 
     for (int z = 0; z <= triangleCount; z++) {
         for (int x = 0; x <= triangleCount; x++) {
@@ -30,30 +24,13 @@ void TerrainTriangleGenerator::generateVertices() {
             float posZ = minZ + t_z * (maxZ - minZ);
             float posY = heightMapGenerator->heightMapAt(posX, posZ);
             glm::vec3 vertex = glm::vec3(posX, posY, posZ);
-            vertices.push_back(vertex);
+            std::cout << "vertex: " << glm::to_string(vertex) << std::endl;
+            vertices.emplace_back(glm::vec3(posX, posY, posZ));
         }
     }
 }
 
-void TerrainTriangleGenerator::generateTriangleStripIndices() {
-
-    for (int z = 0; z <= triangleCount - 1; z++) {
-        if (z > 0) {
-            stripIndices.push_back(z * triangleCount); // 150 - 300
-        }
-        for (int x = 0; x <= triangleCount; x++) {
-            stripIndices.push_back((z * triangleCount + x));
-            stripIndices.push_back(((z + 1) * triangleCount + x)); 
-        }
-        
-        if (z < triangleCount - 2) { // start and end of each row have their own degen triangle
-            stripIndices.push_back((z + 1) * triangleCount + (triangleCount - 1)); // 449
-
-        }
-    }
-}
-
-void TerrainTriangleGenerator::generateTriangles() {
+void TerrainGenerator::generateTriangles() {
 
     std::vector<std::vector<TerrainTriangle*>> triangleGrid((triangleCount - 1) * 2, std::vector<TerrainTriangle*>(triangleCount - 1));
 
@@ -69,6 +46,7 @@ void TerrainTriangleGenerator::generateTriangles() {
                 (z + 1) * triangleCount + x
             );
             triangles.push_back(triangle1);
+
             triangleGrid[z * 2][x] = triangle1;
             // Second triangle of the quad
             TerrainTriangle* triangle2 = new TerrainTriangle(
@@ -113,4 +91,8 @@ void TerrainTriangleGenerator::generateTriangles() {
 
     // Clean up the temporary grid
     triangleGrid.clear();
+}
+
+Mesh* TerrainGenerator::getMesh() {
+    return meshGenerator->getMesh();
 }

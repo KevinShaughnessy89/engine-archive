@@ -11,7 +11,7 @@ class DynamicObject : public PhysicsObject {
     
     public:
         DynamicObject();
-        DynamicObject(std::string UID, std::string filePath, glm::vec3 position, CollisionType narrowBoundingVolume);  
+        DynamicObject(std::string UID, Model* objectModel, glm::vec3 position, CollisionType narrowBoundingVolume);  
         void initFieldsDefault();      
         glm::vec3 angularPosition;
         glm::vec3 velocity;

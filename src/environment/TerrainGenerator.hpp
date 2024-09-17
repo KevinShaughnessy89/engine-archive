@@ -3,23 +3,25 @@
 #include "core/PrecompiledHeader.hpp"
 
 class TerrainTriangle;
-class TerrainModelGenerator;
+class TerrainMeshGenerator;
 class HeightMapGenerator;
+class Mesh;
 
-class TerrainTriangleGenerator {
+class TerrainGenerator {
 
     public:
-        TerrainTriangleGenerator();
+        TerrainGenerator(int minX, int maxX, int minZ, int maxZ, uint32_t seed);
         HeightMapGenerator* heightMapGenerator;
-        TerrainModelGenerator* modelGenerator;
+        TerrainMeshGenerator* meshGenerator;
         std::vector<TerrainTriangle*> triangles;
         std::vector<glm::vec3> vertices;
         std::vector<int> stripIndices;
-        std::vector<TerrainTriangle*> generate(int minX, int maxX, int minZ, int maxZ, uint32_t seed);
         void generateVertices();
-        void generateTriangleStripIndices();
         void generateTriangles();
-        void generateTriangleModels();
+        Mesh* getMesh();
+        std::vector<TerrainTriangle*>& getTriangles() {
+            return triangles;
+        }
         
         int triangleCount = 150;
         int minX, maxX, minZ, maxZ;

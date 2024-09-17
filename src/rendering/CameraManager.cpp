@@ -5,11 +5,12 @@
 #include "core/KeyHandling.hpp"
 #include "environment/Terrain.hpp"
 #include "core/EventManager.hpp"
+#include "collision/shapes/Ray.hpp"
+#include "collision/shapes/Sphere.hpp"
 
 const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
 const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
 const glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, 1.0f);
-
 
 void CameraManager::toggleFreelook(float deltaTime) {
 	std::cout << "TOGGLE TOGGLE" << std::endl;
@@ -99,6 +100,8 @@ CameraManager:: CameraManager() {
     verticalVelocity = 0.0f;
     sphereRadius = 2.0f;
     setCameraKeyBindings();
+
+    cameraSphere = new Sphere(cameraPosition, sphereRadius);
 }
 
 void CameraManager::Update(float deltaTime) {

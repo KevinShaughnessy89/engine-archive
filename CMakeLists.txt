@@ -13,35 +13,50 @@ cmake_policy(SET CMP0072 NEW)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
+# Set build type
+set(CMAKE_BUILD_TYPE Debug)
+
 # Add source files
 file(GLOB_RECURSE SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
+
+# Exclude the QuickHull/Tests directory
+file(GLOB_RECURSE TO_REMOVE 
+     "${CMAKE_SOURCE_DIR}/src/collision/QuickHull/*.cpp"
+)
+
+# Remove the unwanted files
+list(REMOVE_ITEM SOURCES ${TO_REMOVE})
+
+# Add specific files from the excluded directory if needed
+list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/src/collision/QuickHull/QuickHull.cpp")
+list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/stbi/stbi_define.cpp")
+
 # Set paths
-set(STBI_INCLUDE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/internal/stbi")
-set(FMOD_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/internal/fmod/api/core/" CACHE PATH "FMOD root directory")
+set(STBI_INCLUDE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/external/stbi")
+set(FMOD_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/fmod/api/core/" CACHE PATH "FMOD root directory")
 set(FMOD_INCLUDE_DIR "${FMOD_ROOT_DIR}/include/")
 set(FMOD_LIBRARY_DIR "${FMOD_ROOT_DIR}/lib/x86_64/")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/")# Create executable
 
-add_executable(The_Engine ${SOURCES})
+add_executable(engine ${SOURCES})
 
-target_precompile_headers(The_Engine 
+
+target_precompile_headers(engine 
     PRIVATE 
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/core/PrecompiledHeader.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/core/PrecompiledHeader.hpp
 )
 
 # Build optimizations
-set(CMAKE_DEPENDS_IN_PROJECT_ONLY ON)
-set_target_properties(The_Engine PROPERTIES UNITY_BUILD ON)
+set(CMAKE_DEPENDS_IN_PROJECT_ONLY OFF)
+set_target_properties(engine PROPERTIES UNITY_BUILD OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set_target_properties(The_Engine PROPERTIES COMPILE_FLAGS "-MD -MT $@ -MF ${CMAKE_CURRENT_BINARY_DIR}/$*.d")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/*.d)
-function(add_custom_dependency_tracking target)
-    add_custom_command(TARGET ${target} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E touch_nocreate ${CMAKE_CURRENT_BINARY_DIR}/${target}_deps_timestamp
-    )
-endfunction()
-add_custom_dependency_tracking(The_Engine)
+
+# Enable dependency generation
+set_target_properties(engine PROPERTIES
+  COMPILE_FLAGS "-MMD -MP"
+)
 
 find_program(CCACHE_PROGRAM ccache)
 
@@ -67,7 +82,7 @@ find_library(FMOD_LIBRARY
 )
 
 # Include directories
-target_include_directories(The_Engine
+target_include_directories(engine
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include/
         ${CMAKE_CURRENT_SOURCE_DIR}/src/
@@ -78,13 +93,12 @@ target_include_directories(The_Engine
 )
 
 # Link libraries
-target_link_libraries(The_Engine
+target_link_libraries(engine
     PRIVATE
         OpenGL::GL
         glfw
         assimp::assimp
         GLEW::GLEW
-        ${FMOD_LIBRARY}
         glm::glm
         Eigen3::Eigen
         GLEW::GLEW

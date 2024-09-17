@@ -2,34 +2,44 @@
 
 #include "collision/shapes/geometry/SphereGeometry.hpp"
 #include "collision/shapes/CollisionShape.hpp"
+#include "collision/shapes/contact/SphereContactDetails.hpp"
 
 class Plane;
 class OBB;
-class CollisionAABB;
+class AABB;
 class ConvexHull;
 class Triangle;
 class Ray;
 class ContactManifold;
-class SphereContactDetails;
 
-class Sphere : public CollisionShape, public SphereGeometry {
+class Sphere : public CollisionShape {
 
     public:
-        CollisionResult* collideWith(const CollisionShape* other) const;
-        CollisionResult* collideWithPlane(const Plane* plane) const;
-        CollisionResult* collideWithAABB(const CollisionAABB* aabb) const;
-        CollisionResult* collideWithOBB(const OBB* obb) const;
-        CollisionResult* collideWithTriangle(const Triangle* triangle) const;
-        CollisionResult* collideWithSphere(const Sphere* other) const;
-        CollisionResult* collideWithConvexHull(const ConvexHull* hull) const;
-        CollisionResult* intersectRay(const Ray* ray) const;
-        void populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const;
-        void populateContactManifoldWithAABB(const CollisionAABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const;
-        void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const;
-        void populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const;
-        glm::vec3 calculateIntersectionNormal(const glm::vec3& worldPoint) const override {}
-        void render(const ShaderProgram* shader);
+        float radius;
 
-        SphereContactDetails* calculator;
-        const ContactDetails& Calculator() const override; 
+        Sphere();
+        Sphere(glm::vec3 center, float radius);        
+        void defineBoundingVolume(Model* objectModel) override;
+        void update(PhysicsObject* obj) override;
+        void render(const ShaderProgram* shader) override;
+
+        CollisionResult* collideWith(const CollisionShape* other) const override;
+        CollisionResult* collideWithPlane(const Plane* plane) const override;
+        CollisionResult* collideWithAABB(const AABB* other) const override;
+        CollisionResult* collideWithTriangle(const Triangle* triangle) const override;
+        CollisionResult* intersectRay(const Ray* ray) const override;
+        CollisionResult* collideWithOBB(const OBB* obb) const override;
+        CollisionResult* collideWithSphere(const Sphere* sphere) const override;
+        CollisionResult* collideWithConvexHull(const ConvexHull* hull) const override;
+
+        void populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithOBB(const OBB* obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {}
+        void populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+        void populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const override;
+
+        glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const override {}
+        std::vector<int> getFurthestVertices(const glm::vec3& point) {}
+        glm::vec3 getVertexAtIndex(int index) {}
+        glm::vec3 getOppositeEdgeCenter(std::pair<glm::vec3, glm::vec3> edge, glm::vec3 normal) {}
 };

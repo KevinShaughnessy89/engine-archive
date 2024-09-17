@@ -4,37 +4,44 @@
 #include "rendering/TextureManager.hpp"
 #include "core/Core.hpp"
 
+Mesh::Mesh(std::vector<MeshVertex> vertices, ShaderProgram* shader)
+ : vertices(vertices), shader(shader) {
+    setupMesh();
+ }
 
-Mesh::Mesh(bool standardLayout) :
+Mesh::Mesh() :
     VAO(0), 
     VBO(0), 
     EBO(0), 
     meshSetup(false), 
-    standardLayout(standardLayout) {}
+    shader(nullptr) {}
 
 Mesh::Mesh(
-    std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures, bool standardLayout) {
-    this->vertices = vertices;
-    this->indices = indices;
-    this->textures = textures;
-    this->standardLayout = standardLayout;
+    std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures, ShaderProgram* shader) 
+ : vertices(vertices), indices(indices), textures(textures) {
+    setupMesh();
+ }
+
+Mesh::Mesh(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, Texture* texture, ShaderProgram* shader)
+ : vertices(vertices), indices(indices) {
+    this->textures.push_back(texture);
+    setupMesh();
 }
+
 
 Mesh::~Mesh() {
     cleanUp();
 }
 
 void Mesh::addVertex(glm::vec3 position, glm::vec3 normal, glm::vec2 texCoords, glm::vec3 tangent, glm::vec3 bitangent) {
-    MeshVertex vertex = {
+    vertices.emplace_back(
         glm::vec4(position, 1.0f), normal, texCoords, tangent, bitangent
-    };
-    vertices.push_back(vertex);
+    );
     meshSetup = false;
 }
 
 void Mesh::addIndices(const std::vector<unsigned int>& newIndices) {
     indices = newIndices;
-    indexCount = indices.size();
     meshSetup = false;
 }
 
@@ -75,15 +82,13 @@ void Mesh::setQuad(ShaderProgram* shader) {
     };
     addIndices(quadIndices);
 
-    standardLayout = false;
-    setupMesh(shader);
+    setupMesh();
     meshSetup = true;
 }
 
-void Mesh::setupMesh(ShaderProgram* shader) {
+void Mesh::setupMesh() {
     cleanUp();
 
-    this->shader = shader;
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
     
@@ -98,7 +103,6 @@ void Mesh::setupMesh(ShaderProgram* shader) {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
     }
 
-    if (standardLayout) {
         // position coords
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),(void*)0);
@@ -119,14 +123,14 @@ void Mesh::setupMesh(ShaderProgram* shader) {
         glEnableVertexAttribArray(4);
         glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, bitangent));
     
-    } else {
-        for (const auto& attrib : attributes) {
-            glEnableVertexAttribArray(attrib.index);
-            glVertexAttribPointer(
-                attrib.index, attrib.size, attrib.type, attrib.normalized, attrib.stride, attrib.pointer
-            );
-        }
-    }
+    // } else {
+    //     for (const auto& attrib : attributes) {
+    //         glEnableVertexAttribArray(attrib.index);
+    //         glVertexAttribPointer(
+    //             attrib.index, attrib.size, attrib.type, attrib.normalized, attrib.stride, attrib.pointer
+    //         );
+    //     }
+    // }
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
@@ -135,7 +139,7 @@ void Mesh::setupMesh(ShaderProgram* shader) {
 }
 
 void Mesh::render() {
-    if (meshSetup) {
+    if (meshSetup && shader != nullptr) {
 
         shader->use();
 
@@ -145,19 +149,16 @@ void Mesh::render() {
         }
         
         glBindVertexArray(VAO);
-        glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
+
+        if (indices.size() > 0) {
+            glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
+        } else {
+            glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+        }
 
         glBindVertexArray(0);
-
         glActiveTexture(GL_TEXTURE0);
 
-        glBindVertexArray(VAO);
-        if (indexCount > 0) {
-            glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, 0);
-        } else {
-            glDrawArrays(GL_TRIANGLES, 0, vertexCount);
-        }
-        glBindVertexArray(0);
     } else {
         std::cerr << "Attempting to render uninitialized mesh." << std::endl;
     }

@@ -6,8 +6,9 @@
 
 class StaticObject : public PhysicsObject {
     public:
+        Model* objectModel;
         StaticObject();
-        StaticObject(std::string UID, std::string modelFilePath, glm::vec3 position, CollisionType narrowBoundingVolume);
+        StaticObject(std::string UID, Model* model, glm::vec3 position, CollisionType narrowBoundingVolume);
         void integrate(float duration) override;
         void update(float duration) override;
 };

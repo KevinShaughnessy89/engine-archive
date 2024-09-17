@@ -20,7 +20,7 @@ std::vector<Texture*> TextureManager::loadTexturesFromDirectory(const std::strin
                 // Check if texture is already loaded
                 if (textures.find(filename) == textures.end()) {
                     Texture* texture = new Texture;
-                    texture->loadTexture(fullPath.c_str());
+                    texture->loadTexture2D(fullPath.c_str());
                     texture->name = filename;
                     textures[filename] = texture;
                     loadedTextures.push_back(texture);

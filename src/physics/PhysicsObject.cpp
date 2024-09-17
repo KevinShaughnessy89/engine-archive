@@ -12,7 +12,6 @@ void PhysicsObject::initPhysicsObject() {
     angularPosition = glm::vec3(0.0f, 0.0f, 0.0f);
     translationMatrix = glm::mat4(1.0f);
     rotationMatrix = glm::mat3(1.0f);
-    modelMatrix = glm::mat4(1.0f);
     objectModel = nullptr;
     principleAxes = glm::mat3(1.0f);
     centroid = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -23,16 +22,14 @@ void PhysicsObject::initPhysicsObject() {
     sleepTimer = 0.0f;
 }
 
-PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, CollisionType boundingVolume) :
+PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, Model* model, CollisionType boundingVolume) :
     CollisionObject(boundingVolume) {
+        // Set default fields first
         initPhysicsObject();
+        // Then overwrite with constructor values
+        this->objectModel = model;
         this->UID = UID;
         this->position = position;
-        if ( modelFilePath.compare("null") == 0) {
-            objectModel = nullptr;
-        } else {
-            objectModel = new Model(modelFilePath, true);      
-        }
         setInitialPosition(position); // set to initial position
         updateModelMatrix();
         initCollisionObject(objectModel);
@@ -72,26 +69,26 @@ void PhysicsObject::setPositionXYZ(int axis, float value) {
 
 
 void PhysicsObject::updateModelMatrix() {
-    modelMatrix[0][0] = rotationMatrix[0][0]; 
-    modelMatrix[0][1] = rotationMatrix[0][1];
-    modelMatrix[0][2] = rotationMatrix[0][2];
-    modelMatrix[1][0] = rotationMatrix[1][0];
-    modelMatrix[1][1] = rotationMatrix[1][1];
-    modelMatrix[1][2] = rotationMatrix[1][2];
-    modelMatrix[2][0] = rotationMatrix[2][0];
-    modelMatrix[2][1] = rotationMatrix[2][1];
-    modelMatrix[2][2] = rotationMatrix[2][2];
+    objectModel->modelMatrix[0][0] = rotationMatrix[0][0]; 
+    objectModel->modelMatrix[0][1] = rotationMatrix[0][1];
+    objectModel->modelMatrix[0][2] = rotationMatrix[0][2];
+    objectModel->modelMatrix[1][0] = rotationMatrix[1][0];
+    objectModel->modelMatrix[1][1] = rotationMatrix[1][1];
+    objectModel->modelMatrix[1][2] = rotationMatrix[1][2];
+    objectModel->modelMatrix[2][0] = rotationMatrix[2][0];
+    objectModel->modelMatrix[2][1] = rotationMatrix[2][1];
+    objectModel->modelMatrix[2][2] = rotationMatrix[2][2];
 
-    modelMatrix[3][0] = translationMatrix[3][0];  
-    modelMatrix[3][1] = translationMatrix[3][1];
-    modelMatrix[3][2] = translationMatrix[3][2];
-    modelMatrix[3][3] = 1.0f;  
+    objectModel->modelMatrix[3][0] = translationMatrix[3][0];  
+    objectModel->modelMatrix[3][1] = translationMatrix[3][1];
+    objectModel->modelMatrix[3][2] = translationMatrix[3][2];
+    objectModel->modelMatrix[3][3] = 1.0f;  
 
-    modelMatrix[0][3] = 0.0f;
-    modelMatrix[1][3] = 0.0f; 
-    modelMatrix[2][3] = 0.0f;
+    objectModel->modelMatrix[0][3] = 0.0f;
+    objectModel->modelMatrix[1][3] = 0.0f; 
+    objectModel->modelMatrix[2][3] = 0.0f;
 
-    updateCollisionObject(*this);
+    updateCollisionObject(this);
 }
 
 void PhysicsObject::createRotationMatrix(const glm::mat3& principleAxes) {

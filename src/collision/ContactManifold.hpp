@@ -7,6 +7,11 @@ struct PairHash {
     }
 };
 
+class PhysicsObject;
+struct CollisionResult;
+class ContactResolver;
+struct ContactPoint;
+
 class ContactManifold {
     public:
         ContactManifold();

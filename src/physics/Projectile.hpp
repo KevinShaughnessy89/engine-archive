@@ -12,11 +12,12 @@ class Projectile : public PhysicsObject {
     public:
         static int bulletCount;
         int bulletID;
+        Model* objectModel;
         Ray m_ray;
         float force;
         float maxLifetime;
         float currentLifetime;
-        Projectile(std::string UID, std::string modelFilePath, glm::vec3 position, int staticFlag,
+        Projectile(std::string UID, Model* model, glm::vec3 position, int staticFlag,
                    float inverseMass, float force);
         Projectile(const Projectile& other);
         void setMotion(glm::vec3 origin, glm::vec3 direction);

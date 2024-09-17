@@ -9,15 +9,14 @@ enum class CollisionType : int;
 class PhysicsObject : public CollisionObject {
 
     public:
-    PhysicsObject();
-        PhysicsObject(std::string UID, glm::vec3 position, std::string modelFilePath, CollisionType boundingVolume);
+        PhysicsObject();
+        PhysicsObject(std::string UID, glm::vec3 position, Model* model, CollisionType boundingVolume);
         Model* objectModel;
         std::string UID;
         glm::vec3 position;
         glm::vec3 angularPosition;
         glm::mat4 translationMatrix;
         glm::mat3 rotationMatrix;
-        glm::mat4 modelMatrix;
         glm::mat3 principleAxes;
         glm::vec3 centroid;
         float restitution;

@@ -1,6 +1,7 @@
 #include "OBBContactDetails.hpp"
+#include "collision/shapes/OBB.hpp"
 
-glm::vec3 OBBContactDetails::calculateIntersectionNormal(const glm::vec3& intersectionPoint) const {
+glm::vec3 OBBContactDetails::calculateContactNormal(const OBB* obb, const glm::vec3& intersectionPoint) {
  
     if (obb->currentCorners.size() != 8) {
         return glm::vec3(0.0f);

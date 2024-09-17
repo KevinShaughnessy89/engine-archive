@@ -1,49 +1,71 @@
-#include "TerrainModelGenerator.hpp"
-#include "collision/shapes/TerrainTriangle.hpp"
+#include "TerrainMeshGenerator.hpp"
+#include "environment/TerrainTriangle.hpp"
 #include "core/Core.hpp"
+#include "rendering/DisplayManager.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/AssetFilePath.hpp"
+#include "rendering/Mesh.hpp"
 
-TerrainModelGenerator::TerrainModelGenerator(
-    std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount
-    ) : triangles(triangles), vertices(vertices), triangleCount(triangleCount) {
-            generateTerrainUV();
-            generateQuadIndices();
-            terrainTextures = Textures.loadTexturesFromDirectory(AssetFilePath::terrainTextures);
+TerrainMeshGenerator::TerrainMeshGenerator(std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount)
+    : vertices(vertices), triangles(triangles), triangleCount(triangleCount) {
+        terrainMesh = createMesh();
+    }
+
+Mesh* TerrainMeshGenerator::createMesh() {
+
+    generateStripIndices();
+    generateQuadIndices();
+    generateTerrainUV();
+    generateVertexAttributes();
+
+    std::vector<MeshVertex> meshVertices;
+
+    for (int i = 0; i < vertices.size(); i++) {
+        meshVertices.emplace_back(
+            glm::vec4(vertices[i], 1.0f),
+            smoothNormals[i],
+            uvCoordinates[i],
+            tangents[i],
+            bitangents[i]
+        );
+    }
+
+    Mesh* terrainMesh = new Mesh(
+        meshVertices, 
+        stripIndices, 
+        Textures.loadTexturesFromDirectory(AssetFilePath::terrainTextures),
+        Display.getTerrainShader()
+    );
+    
+    return terrainMesh;
 }
 
-std::vector<TerrainTriangle*> TerrainModelGenerator::generateModelAttributes() {
-    
-    calculateTangentsBitangents();
-    calculateSmoothNormals();
+void TerrainMeshGenerator::generateStripIndices() {
 
-    for (const auto& triangle : triangles) {
-        for (int i = 0; i < 3; i++) {
-            triangle->terrainVertices[i].tangent = tangents[triangle->terrainVertices[i].index];
-            triangle->terrainVertices[i].bitangent = bitangents[triangle->terrainVertices[i].index];
-            triangle->terrainVertices[i].textureUV = uvCoordinates[triangle->terrainVertices[i].index];
+    for (int z = 0; z <= triangleCount - 1; z++) {
+        if (z > 0) {
+            stripIndices.push_back(z * triangleCount); // 150 - 300
+        }
+        for (int x = 0; x <= triangleCount; x++) {
+            stripIndices.push_back((z * triangleCount + x));
+            stripIndices.push_back(((z + 1) * triangleCount + x)); 
+        }
+        
+        if (z < triangleCount - 2) { // start and end of each row have their own degen triangle
+            stripIndices.push_back((z + 1) * triangleCount + (triangleCount - 1)); // 449
+
         }
     }
 }
 
-void TerrainModelGenerator::createModels() {
-    generateModelAttributes();
-    
-    for (const auto& triangle : triangles) {
-        Model* model = new Model();
-        model->loadModel(triangle);
-        triangle->triangleModel = model;
-    }
-}
-
-std::vector<unsigned int> TerrainModelGenerator::generateQuadIndices() {
-    for (int z = 0; z < triangleCount; z++) {
-        for (int x = 0; x < triangleCount; x++) {
-            unsigned int topLeft = z * (triangleCount + 1) + x;
+void TerrainMeshGenerator::generateQuadIndices() {
+    for (int z = 0; z < triangleCount - 1; z++) {
+        for (int x = 0; x < triangleCount - 1; x++) {
+            unsigned int topLeft = z * (triangleCount) + x;
             unsigned int topRight = topLeft + 1;
-            unsigned int bottomLeft = (z + 1) * (triangleCount + 1) + x;
+            unsigned int bottomLeft = (z + 1) * (triangleCount) + x;
             unsigned int bottomRight = bottomLeft + 1;
 
             // First triangle
@@ -59,30 +81,36 @@ std::vector<unsigned int> TerrainModelGenerator::generateQuadIndices() {
     }
 }
 
-
-void TerrainModelGenerator::generateTerrainUV() {
-
-    // generate the texCoords for each index.
-    // assign the vertex
-    int height = 10;
-    int width = 10;
+void TerrainMeshGenerator::generateTerrainUV() {
+    int width = triangleCount + 1;
+    int height = triangleCount + 1;
 
     uvCoordinates.resize(height * width);
-
-    for (int y = 0; y < height; ++y) {
+    for (int z = 0; z < height; ++z) {
         for (int x = 0; x < width; ++x) {
-            int index = y * width + x;
-            glm::vec2 textureCoord = glm::vec2(static_cast<float>(x) / (width - 1), static_cast<float>(y) / (height - 1));
+            int index = z * width + x;
+            glm::vec2 textureCoord = glm::vec2(
+                static_cast<float>(x) / triangleCount,
+                static_cast<float>(z) / triangleCount
+            );
             uvCoordinates[index] = textureCoord;
         }
     }
 }
 
-void TerrainModelGenerator::calculateTangentsBitangents() {
+void TerrainMeshGenerator::generateVertexAttributes() {
+    
+    calculateTangentsBitangents();
+    calculateSmoothNormals();
+}
+
+void TerrainMeshGenerator::calculateTangentsBitangents() {
     
     // Initialize tangents and bitangents vectors
     tangents.resize(vertices.size(), glm::vec3(0.0f));
     bitangents.resize(vertices.size(), glm::vec3(0.0f));
+
+    std::vector<int> vertexContributions(vertices.size(), 0);
 
     // Process each triangle
     for (size_t i = 0; i < quadIndices.size(); i += 3) {
@@ -120,17 +148,22 @@ void TerrainModelGenerator::calculateTangentsBitangents() {
         bitangent.z = f * (-deltaUV2.x * edge1.z + deltaUV1.x * edge2.z);
 
         // Accumulate the tangents and bitangents for each vertex of the triangle
-        tangents[i0] += tangent;
-        tangents[i1] += tangent;
-        tangents[i2] += tangent;
-
-        bitangents[i0] += bitangent;
-        bitangents[i1] += bitangent;
-        bitangents[i2] += bitangent;
+        for (int j = 0; j < 3; ++j) {
+            unsigned int idx = quadIndices[i + j];
+            tangents[idx] += tangent;
+            bitangents[idx] += bitangent;
+            vertexContributions[idx]++;
+        }
     }
 
     // Normalize and orthogonalize the tangents and bitangents
     for (size_t i = 0; i < vertices.size(); ++i) {
+
+        if (vertexContributions[i] > 0) {
+            tangents[i] /= static_cast<float>(vertexContributions[i]);
+            bitangents[i] /= static_cast<float>(vertexContributions[i]);
+        }
+
         glm::vec3 normal = glm::normalize(glm::cross(tangents[i], bitangents[i]));
         
         tangents[i] = glm::normalize(tangents[i] - normal * glm::dot(normal, tangents[i]));
@@ -143,15 +176,22 @@ void TerrainModelGenerator::calculateTangentsBitangents() {
     }
 }
 
-void TerrainModelGenerator::calculateSmoothNormals() {
-    for (auto triangle : triangles) {
+void TerrainMeshGenerator::calculateSmoothNormals() {
+    std::unordered_set<unsigned int> visitedVertices;
+
+    for (const auto& triangle : triangles) {
         for (int i = 0; i < 3; i++) {
-            triangle->terrainVertices[i].smoothNormal = calculateSmoothNormal(triangle, i);
+            unsigned int index = triangle->indices[i];
+            if (visitedVertices.find(index) == visitedVertices.end()) {
+                glm::vec3 smoothNormal = calculateSmoothNormal(triangle, i);
+                smoothNormals.push_back(smoothNormal);
+                visitedVertices.insert(index);
+            }
         }
     }
 }
 
-glm::vec3 TerrainModelGenerator::calculateSmoothNormal(TerrainTriangle* triangle, unsigned int index) {
+glm::vec3 TerrainMeshGenerator::calculateSmoothNormal(TerrainTriangle* triangle, unsigned int index) {
 
     glm::vec3 averageNormal(0.0f);
     std::unordered_set<TerrainTriangle*> visitedTriangles;
@@ -161,7 +201,7 @@ glm::vec3 TerrainModelGenerator::calculateSmoothNormal(TerrainTriangle* triangle
     return glm::normalize(averageNormal);
 }
 
-void TerrainModelGenerator::calculateSmoothNormalRecursive(unsigned int index, TerrainTriangle* triangle, 
+void TerrainMeshGenerator::calculateSmoothNormalRecursive(unsigned int index, TerrainTriangle* triangle, 
                                     glm::vec3& averageNormal, 
                                     std::unordered_set<TerrainTriangle*>& visitedTriangles) {
 
@@ -183,9 +223,9 @@ void TerrainModelGenerator::calculateSmoothNormalRecursive(unsigned int index, T
     }
 }
 
-bool TerrainModelGenerator::triangleContainsVertex(TerrainTriangle* searchTriangle, unsigned int index) {
-    for (const auto searchVertex : searchTriangle->terrainVertices) {
-        if (searchVertex.index == index) {
+bool TerrainMeshGenerator::triangleContainsVertex(TerrainTriangle* searchTriangle, unsigned int index) {
+    for (const auto searchVertex : searchTriangle->indices) {
+        if (searchVertex == index) {
             return true;
         }
     }

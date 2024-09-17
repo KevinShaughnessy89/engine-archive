@@ -1,14 +1,20 @@
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Plane.hpp"
 #include "collision/shapes/Ray.hpp"
-#include "collision/shapes/CollisionAABB.hpp"
+#include "collision/shapes/AABB.hpp"
 #include "collision/ContactResolver.hpp"
 #include "physics/PhysicsObject.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "collision/shapes/ConvexHull.hpp"
 #include "collision/shapes/Triangle.hpp"
 #include "collision/shapes/Sphere.hpp"
-#include "collision/shapes/contact/ContactDetails.hpp"
+#include "rendering/Model.hpp"
+
+CollisionShape::CollisionShape(glm::vec3 initialCenter)
+    :   initialCenter(initialCenter),
+        currentCenter(glm::vec3(0.0f)),
+        min(glm::vec3(0.0f)),
+        max(glm::vec3(0.0f)) {}
 
 CollisionType CollisionShape::createType(const std::string& typeStr) {
     if (typeStr == "ConvexHull") return CollisionType::ConvexHull;

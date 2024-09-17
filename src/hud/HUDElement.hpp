@@ -2,6 +2,8 @@
 
 #include "core/PrecompiledHeader.hpp"
 
+class Texture;
+
 class HUDElement {
 
     public:

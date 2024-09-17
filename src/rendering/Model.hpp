@@ -9,24 +9,36 @@ class TerrainTriangle;
 
 class Model {
 public:
-    // model data 
+    // model data
+    size_t modelID;
+    glm::mat4 modelMatrix;
     std::vector<Texture*> textures_loaded;	// stores all the textures loaded so far, optimization to make sure textures aren't loaded more than once.
     std::vector<Mesh> meshes;
     std::string directory;
+    std::string modelPath;
+    std::string shaderType;
+    
     float min[3] = { std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity()};
     float max[3] = { -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()};
     
     Model() {}
-    Model(std::string const &path, bool standardLayout);
+    Model(std::string path, std::string shaderType);
+    ~Model() {}
     void Draw();
-    void loadModel(std::string const &path);
-    void loadModel(TerrainTriangle* triangle);
+    void loadModel();
+    void registerUniforms();
+    void calculateInverseTranspose();
     float* getMaxCoordinates();
     float* getMinCoordinates();
-    
+    static size_t getNextID();
+    void setModelMatrix(glm::mat4 modelMatrix) {this->modelMatrix = modelMatrix; }
+    void setMesh(Mesh* mesh) {meshes.push_back(*mesh); }
 private:
     void processNode(aiNode *node, const aiScene *scene);
     Mesh processMesh(aiMesh *mesh, const aiScene *scene);
+    Mesh createMesh(
+        std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
+        std::vector<Texture*> textures);
     unsigned int TextureFromFile(const char *path, const std::string &directory, bool gamma = false);
     std::vector<Texture*> loadMaterialTextures(aiMaterial *mat, aiTextureType type, std::string typeName);
     glm::vec3 calculateCentroid(const std::vector<Mesh>& meshes);

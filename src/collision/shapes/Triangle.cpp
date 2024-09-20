@@ -36,7 +36,7 @@ void Triangle::defineBoundingVolume(Model* objectModel) {
     TriangleGeometry::calculateTriangleMinMax(this);
 }
 
-void Triangle::update(PhysicsObject* obj) {
+void Triangle::update(Model* model) {
 
 }
 

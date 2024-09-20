@@ -21,7 +21,7 @@ void Plane::defineBoundingVolume(Model* objectModel)  {
 
 }
 
-void Plane::update(PhysicsObject* obj) {
+void Plane::update(Model* model) {
 
 }
 void Plane::render(const ShaderProgram* shader) {

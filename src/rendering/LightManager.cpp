@@ -101,10 +101,10 @@ void LightManager::updateUBOs() {
 
 void LightManager::Draw(ShaderProgram* shader) {
     for (const auto& light : LightSourceRegistry) {
-        shader->use();
-        shader->setMat4("model", light->modelMatrix);
         if (light->objectModel != nullptr) {
-            light->objectModel->Draw();
+            if (light->objectModel != nullptr) {
+                light->objectModel->render();
+            }
         }
     }
 }

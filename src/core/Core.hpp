@@ -16,7 +16,6 @@ class DisplayManager;
 class CameraManager;
 class EventManager;
 class TextureManager;
-class UniformManager;
 
 class Core {
 
@@ -43,7 +42,6 @@ class Core {
     static KeyHandling& Keyboard();
     static DisplayManager& Display();
     static EventManager& Events();
-    static UniformManager Uniform();
 };
 
 extern CameraManager& Camera;
@@ -62,4 +60,3 @@ extern DisplayManager& Display;
 extern AudioManager& Audio;
 extern TextureManager& Textures;
 extern EventManager& Events;
-extern UniformManager& Uniform;

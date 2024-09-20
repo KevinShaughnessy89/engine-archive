@@ -1,65 +1,89 @@
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
-#include "rendering/UniformManager.hpp"
 
-using std::vector<std::pair<Model*, std::vector<UniformData>> = ModelUniformVector;
+class Model;
+class ShaderProgram;
 
+using UniformValue = std::variant<
+    int, 
+    float, 
+    glm::vec2, 
+    glm::vec3, 
+    glm::vec4, 
+    glm::mat3, 
+    glm::mat4
+>;
 
+struct UniformData {
+    std::string name;
+    UniformValue value;
+    bool isDirty;
+    UniformData(std::string name, UniformValue value, bool isDirty)
+        :   name(name), value(value), isDirty(isDirty) {}
+};
+
+using ModelUniformVector = std::vector<std::pair<Model*, std::vector<UniformData>>>;
 struct ShaderBatch {
     std::string batchID;
     ShaderProgram* shader;
-    ModelUniformVector models;
+    ModelUniformVector modelRenderData;
     std::vector<UniformData> globalUniforms;
 
-    ShaderBatch(const std:string& batchID, ShaderProgram* shader) : batchID(batchID), shader(shader) {}
+    ShaderBatch() : batchID(""), shader(nullptr),
+                    modelRenderData(ModelUniformVector{}), 
+                    globalUniforms(std::vector<UniformData>{}) {}
+                    
+    ShaderBatch(const std::string& batchID, ShaderProgram* shader) : batchID(batchID), shader(shader) {}
+    ShaderBatch(std::string& batchID, ShaderProgram* shader,
+                ModelUniformVector modelRenderData, 
+                std::vector<UniformData> globalUniforms) 
+        :   batchID(batchID), shader(shader), modelRenderData(modelRenderData), globalUniforms(globalUniforms) {}
 
     template<typename ... UniformArgs>
-    void setModelUniforms(Model* model, UniformArgs&&... uniformValues) 
+    void setModelUniforms(Model* model, UniformArgs&&... values)
     {
-        (setModelUniform(model, std::forward<UniformArgs>(uniformValues)), ...)
+        (setModelUniform(model, values), ...);
     }
 
     template <typename T>
-    void setModelUniform(Model* model, const std::string name&, const T& value) {
-        auto modelIt = std::find_if(modelUniforms.begin(), modelUniforms.end(), 
-                [model](const auto& pair) {
-                    return pair.first == model;
+    void setModelUniform(Model* model, std::pair<std::string, T> value)
+    {
+        auto modelIt = std::find_if(modelRenderData.begin(), modelRenderData.end(), 
+                [&](const auto& entry) {
+                    const auto& [first, second] = entry;
+                    return first == model;
                 });
-        if (modelIt != modelUniforms.end()) {
+        if (modelIt != modelRenderData.end()) {
             auto uniformIt = std::find_if(modelIt->second.begin(), modelIt->second.end(), 
-                    [name](const auto& searchName) {
-                        return name == searchName;
+                    [&](const auto& uniform) {
+                        return value.first == uniform.name;
                     });
             if (uniformIt != modelIt->second.end()) {
                 std::cout << "Error: attempting to set existant uniform" << std::endl;
             } else {
-                modelit->second.emplace_back( {name, false, value});
+                modelIt->second.emplace_back(value.first, value.second, false);
             }
         }
     }
 
     template<typename ... UniformArgs>
-    void setGlobalUniforms(std::string batchID, UniformArgs&&... uniformValues) 
+    void setGlobalUniforms(UniformArgs&&... values)
     {
-        (setGlobalUniform(std::forward<UniformArgs>(uniformValues)), ...)
+            (setGlobalUniform(values.first, values.second), ...);
     }
 
     template <typename T>
-    void setGlobalUniform(Model* model, const std::string name&, const T& value) {
+    void setGlobalUniform(std::string& name, const T& value) {
         auto globalIt = std::find_if(globalUniforms.begin(), globalUniforms.end(), 
-                [name](const auto& uniform) {
+                [&](const auto& uniform) {
                     return uniform.name == name;
                 });
         if (globalIt != globalUniforms.end()) {
             std::cout << "Error: attempting to set existant uniform" << std::endl;
         } else {
-            globalUniforms.emplace_back( {name, false, value});
+            globalUniforms.emplace_back(name, value, false);
         }
-    }
-
-    void setGlobalUniform() {
-
     }
 };
 
@@ -69,34 +93,34 @@ class BatchRenderer {
 
         void createBatch(std::string batchID, ShaderProgram* shader);
 
-        template<typename... UniformPair>
-        void addGlobalUniforms(const std::string& batchID, UniformPair&&... uniformPairs) {
-            auto it = std::find_if(batches.begin(), batches.end()
-                        [batchID](const auto entry) {
-                            return id == entry.ID
+        template<typename... UniformArgs>
+        void addGlobalUniforms(const std::string& batchID, UniformArgs&&... values) {
+            auto it = std::find_if(batches.begin(), batches.end(),
+                        [&batchID](const auto entry) {
+                            return batchID == entry.batchID;
             });
             if (it != batches.end()) {
-                it->setGlobalUniform(std::forward<UniformPair>(uniformPairs)...);
+                it->setGlobalUniforms(std::forward<UniformArgs>(values)...);
             } else {
                 std::cout << "Error: attempting to add global uniforms to batch that doesn't exist" << std::endl; 
             }
         }
 
-        template<typename... UniformPair>
-        void addModelUniforms(const std::string& batchID, Model* model, UniformPair&&... uniformPairs) {
-            auto it = std::find_if(batches.begin(), batches.end()
-                        [batchID](const auto entry) {
-                            return id == entry.ID
+        template<typename... UniformArgs>
+        void addModelUniforms(const std::string& batchID, Model* model, UniformArgs&&... values) {
+            auto it = std::find_if(batches.begin(), batches.end(),
+                        [&batchID](const auto entry) {
+                           return batchID == entry.batchID;
             });
             if (it != batches.end()) {
-                it->setModelUniform(model, std::forward<UniformPair>(uniformPairs)...);
+                it->setModelUniforms(model, std::forward<UniformArgs>(values)...);
             } else {
-                std::cout << "Error: attempting to add model uniforms for batch that doesn't exist" << std::endl;
+                std::cout << "Error: attempting to add model uniforms to batch that doesn't exist" << std::endl;
             }
         }
         
         void renderBatches();
-        void updateUniform(const UniformData& uniform)
+        void updateUniform(UniformData& uniform, ShaderProgram* shader);
 
     private:
         std::vector<ShaderBatch> batches;

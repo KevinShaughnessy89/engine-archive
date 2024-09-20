@@ -60,7 +60,7 @@ void ConvexHull::defineBoundingVolume(Model* objectModel) {
     ConvexGeometry::buildHull(this);
 }
 
-void ConvexHull::update(PhysicsObject* obj) {
+void ConvexHull::update(Model* model) {
     
     currentFaces.clear();
     currentFaces.reserve(this->initialFaces.size());
@@ -70,7 +70,7 @@ void ConvexHull::update(PhysicsObject* obj) {
         currentFaces.push_back(newFace);
         
         for (int i = 0; i < 3; i++) {
-            currentFaces[j]->vertices[i] = glm::vec3( obj->modelMatrix * glm::vec4(this->initialFaces[j]->vertices[i], 1.0f));
+            currentFaces[j]->vertices[i] = glm::vec3( model->modelMatrix * glm::vec4(this->initialFaces[j]->vertices[i], 1.0f));
             currentFaces[j]->indices[i] = this->initialFaces[j]->indices[i];
         }
 
@@ -78,7 +78,7 @@ void ConvexHull::update(PhysicsObject* obj) {
         TriangleGeometry::calculateNormal(currentFaces[j]);
     }
 
-    currentCenter = glm::vec3( obj->modelMatrix * glm::vec4(initialCenter, 1.0f));
+    currentCenter = glm::vec3( model->modelMatrix * glm::vec4(initialCenter, 1.0f));
 }
 
 void ConvexHull::render(const ShaderProgram* shader) {

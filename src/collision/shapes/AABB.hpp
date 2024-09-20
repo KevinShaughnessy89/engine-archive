@@ -23,7 +23,7 @@ class AABB : public CollisionShape {
         AABB();
         AABB(glm::vec3 center, glm::vec3 halfExtents);
         void defineBoundingVolume(Model* objectModel) override;
-        void update(PhysicsObject* obj) override;
+        void update(Model* model) override;
         void render(const ShaderProgram* shader) override;
 
         CollisionResult* collideWith(const CollisionShape* other) const override;

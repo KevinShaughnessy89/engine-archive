@@ -68,7 +68,11 @@ bool Game::init(int argc, char **argv) {
     Mouse.addObserver(&Projectiles);
     Mouse.addObserver(&Camera);
     // ASSET MANAGEMENT
-    Resource.buildObjects();
+    Textures.loadTexturesFromDirectory(AssetFilePath::terrainTextures);
+    Textures.loadTexturesFromDirectory(AssetFilePath::skyboxTextures);
+    Textures.loadTexturesFromDirectory(AssetFilePath::objectTextures);
+    Resource.createBatches(); // Should set these up so they initalize in the proper
+    Resource.buildObjects();  // sequence automatically
     Resource.buildProjectiles();
     Resource.buildLightSources();
     Resource.setCameraValues();

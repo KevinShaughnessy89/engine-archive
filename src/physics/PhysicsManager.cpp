@@ -41,15 +41,14 @@ void PhysicsManager::integrateGlobal(float duration) {
     }   
 }
 
-void PhysicsManager::drawObjects(ShaderProgram* shader) {
-    shader->use();
+void PhysicsManager::drawObjects() {
     for (const auto& object : dynamicObjectRegistry) {
         if (object->objectModel == NULL) return;
-            object->objectModel->Draw();
+            object->objectModel->render();
     }
     for (const auto& object : staticObjectRegistry) {
         if (object->objectModel == NULL) return;
-            object->objectModel->Draw();
+            object->objectModel->render();
     }
 }
 

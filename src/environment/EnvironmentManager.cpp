@@ -8,6 +8,9 @@
 #include "core/Core.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/Mesh.hpp"
+#include "rendering/Model.hpp"
+#include "rendering/BatchRenderer.hpp"
+#include "rendering/TextureManager.hpp"
 
 EnvironmentManager::EnvironmentManager() {
     m_ParticleSystem = new ParticleSystem();
@@ -23,7 +26,7 @@ void EnvironmentManager::init() {
     this->skyShader = Display.getSkyShader();
     this->terrainShader = Display.getTerrainShader();
     this->particleShader = Display.getParticleShader();
-
+    createSkyBoxModel();
     terrainShader->use();
     Chunks.init();
     particleShader->use();
@@ -49,16 +52,12 @@ void EnvironmentManager::draw() {
 }
 
 void EnvironmentManager::renderSkyBox() {
-    glm::mat4 cameraViewMatrix = Camera.getViewMatrix();
     glDepthFunc(GL_LEQUAL);
-    skyShader->setMat4("model", glm::mat4(1.0f));
-    skyShader->setMat4("view", glm::mat4(glm::mat3(cameraViewMatrix)));
 
-    skyBoxMesh->render();
+    skyBoxModel->render();
     
     glDepthFunc(GL_LESS);
     // re-set view matrix
-    skyShader->setMat4("view", cameraViewMatrix);
     glGetError();
 }
 
@@ -91,21 +90,29 @@ void EnvironmentManager::createSkyBoxModel() {
     };
 
     std::vector<std::string> faces = {
-        "assets/skybox/Gray/vz_gray_right.png",
-        "assets/skybox/Gray/vz_gray_left.png",
-        "assets/skybox/Gray/vz_gray_up.png",
-        "assets/skybox/Gray/vz_gray_down.png",
-        "assets/skybox/Gray/vz_gray_front.png",
-        "assets/skybox/Gray/vz_gray_back.png",
+        "vz_gray_right.png",
+        "vz_gray_left.png",
+        "vz_gray_up.png",
+        "vz_gray_down.png",
+        "vz_gray_front.png",
+        "vz_gray_back.png",
     };
 
-    Texture* skyTexture = new Texture();
-    skyTexture->loadTextureCube(faces, "skyBoxTexture");
 
-    skyBoxMesh = new Mesh(
+    Textures.createTextureCube("skybox", faces);
+
+    skyBoxModel = new Model(
         skyboxVertices,
         skyboxIndices,
-        skyTexture,
-        skyShader
+        Textures.getTexture("skybox"),
+        "model"
+    );
+
+    Display.getBatchRenderer()->createBatch("skybox", skyShader);
+    Display.getBatchRenderer()->addModelUniforms(
+        "skybox",
+        skyBoxModel,
+        std::make_pair(std::string("model"), glm::mat4(1.0f)),
+        std::make_pair(std::string("view"), glm::mat4(glm::mat3(Camera.getViewMatrix())))
     );
 }

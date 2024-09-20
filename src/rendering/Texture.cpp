@@ -1,14 +1,38 @@
 #include "Texture.hpp"
 #include "rendering/ShaderProgram.hpp"
 
-Texture::Texture() {}
+Texture::Texture(std::vector<TextureData> data, const std::string& name, const std::string& type,
+                 const std::string& uniform)     
+    :   textureData(data), name(name), type(type), uniform(uniform) {}
 
-void Texture::loadTexture2D(const char* texturePath, std::string uniform) {
+
+Texture2D::Texture2D(std::vector<TextureData> data, const std::string& name, const std::string& type, const std::string& uniform) 
+    :   Texture(data, name, type, uniform) {
+    loadTexture();
+}
+
+TextureCube::TextureCube(std::vector<TextureData> data, const std::string& name, const std::string& type, const std::string& uniform)
+    :   Texture(data, name, type, uniform) {
+    loadTexture();
+}
+
+void Texture2D::loadTexture() 
+{    
+    assert(this->textureData.size() == 1);
     
-    this->uniform = uniform;
-
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_2D, textureID);
+
+    // Load image
+    unsigned char* data = textureData[0].data;
+    if (data) {
+        GLenum format = textureData[0].nrChannels == 4 ? GL_RGBA : GL_RGB;
+        glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0].width, textureData[0].height, 0, format, GL_UNSIGNED_BYTE, textureData[0].data);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    } else {
+        std::cout << "Failed to load texture" << std::endl;
+    }
+    // glBindVertexArray(0);
 
     // Set texture wrapping and filtering options
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -17,20 +41,11 @@ void Texture::loadTexture2D(const char* texturePath, std::string uniform) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -2.0f);
 
-    // Load image
-    data = stbi_load(texturePath, &width, &height, &nrChannels, 0);
-    if (data) {
-        GLenum format = nrChannels == 4 ? GL_RGBA : GL_RGB;
-        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-    } else {
-        std::cout << "Failed to load texture" << std::endl;
-    }
-    stbi_image_free(data);
-    // glBindVertexArray(0);
 }
 
-void Texture::loadTextureCube(std::vector<std::string> textures, std::string uniform) {
+void TextureCube::loadTexture() 
+{
+    assert(textureData.size() == 6);
     GLenum faceText[6] = {
         GL_TEXTURE_CUBE_MAP_POSITIVE_X,
         GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
@@ -43,19 +58,17 @@ void Texture::loadTextureCube(std::vector<std::string> textures, std::string uni
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 
-    int width, height, nrChannels;
-    for (unsigned int i = 0; i < textures.size(); i++)
-    {
-        unsigned char *data = stbi_load(textures[i].c_str(), &width, &height, &nrChannels, 0);
-        if (data)
+    for (unsigned int i = 0; i < 6; i++) {
+        const auto& currentData = textureData[i].data;
+        if (currentData)
         {
-            GLenum internalFormat = (nrChannels == 3) ? GL_RGB8 : GL_RGBA8;
-            GLenum format = (nrChannels == 3) ? GL_RGB : GL_RGBA;
-            glTexImage2D(faceText[i], 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-            stbi_image_free(data);
+            GLenum internalFormat = (textureData[i].nrChannels == 3) ? GL_RGB8 : GL_RGBA8;
+            GLenum format = (textureData[i].nrChannels == 3) ? GL_RGB : GL_RGBA;
+            glTexImage2D(faceText[i], 0, internalFormat, textureData[i].width, textureData[i].height, 0, format, GL_UNSIGNED_BYTE, textureData[i].data);
+            stbi_image_free(currentData);
         }
         else {
-            std::cout << "Cubemap tex failed to load at path: " << textures[i] << std::endl;
+            std::cout << "Cubemap tex failed to load: " << textureData[i].name << std::endl;
         }
     }
 
@@ -66,12 +79,12 @@ void Texture::loadTextureCube(std::vector<std::string> textures, std::string uni
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 }
 
-void Texture::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
+void Texture2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
         // Activate the desired texture unit
         glActiveTexture(GL_TEXTURE0 + textureUnit);
         std::string finalName;
         // Create the uniform name (without numbering)
-        if (!uniform.compare("")) {
+        if (!(uniform.compare("") == 0)) {
             finalName = uniform + "." + name;
         } else {
             finalName = name;
@@ -81,6 +94,23 @@ void Texture::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
 
         // Bind the texture
         glBindTexture(GL_TEXTURE_2D, textureID);
+}
+
+void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
+        // Activate the desired texture unit
+        glActiveTexture(GL_TEXTURE0 + textureUnit);
+        std::string finalName;
+        // Create the uniform name (without numbering)
+        if (!(uniform.compare("") == 0)) {
+            finalName = uniform + "." + name;
+        } else {
+            finalName = name;
+        }
+        // Set the texture unit in the shader
+        shader->setInt(finalName, textureUnit);
+
+        // Bind the texture
+        glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 }
 
 void Texture::setUniform(std::string uniform) {

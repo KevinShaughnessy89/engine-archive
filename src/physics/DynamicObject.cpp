@@ -3,6 +3,7 @@
 #include "collision/shapes/CollisionShape.hpp"
 #include "PhysicsPropertiesCalculator.hpp"
 #include "collision/shapes/ConvexHull.hpp"
+#include "rendering/Model.hpp"
 
 void DynamicObject::initFieldsDefault() {
     this->inverseMass = 1.0f;
@@ -42,7 +43,7 @@ void DynamicObject::updateIitw() {
 }
 
 glm::vec3 DynamicObject::localToWorldPoint(glm::vec3 localPoint) {
-    return glm::vec3(modelMatrix * glm::vec4(localPoint, 1.0f));
+    return glm::vec3(objectModel->modelMatrix * glm::vec4(localPoint, 1.0f));
 }
 
 glm::vec3 DynamicObject::localToWorldVector(glm::vec3 localVector) {
@@ -50,7 +51,7 @@ glm::vec3 DynamicObject::localToWorldVector(glm::vec3 localVector) {
 }
 
 glm::vec3 DynamicObject::worldToLocalPoint(glm::vec3 worldPoint) {
-    return glm::vec3(glm::inverse(modelMatrix) * glm::vec4(worldPoint, 1.0f));
+    return glm::vec3(glm::inverse(objectModel->modelMatrix) * glm::vec4(worldPoint, 1.0f));
 }
 
 glm::vec3 DynamicObject::worldToLocalVector(glm::vec3 worldVector) {
@@ -211,5 +212,5 @@ void DynamicObject::printMemberVariables() const {
         std::cout << "angularDamping: " << angularDamping << std::endl;
         std::cout << "translationMatrix: " << glm::to_string(translationMatrix) << std::endl;
         std::cout << "rotationMatrix: " << glm::to_string(rotationMatrix) << std::endl;
-        std::cout << "modelMatrix: " << glm::to_string(modelMatrix) << std::endl;
+        std::cout << "modelMatrix: " << glm::to_string(objectModel->modelMatrix) << std::endl;
 }

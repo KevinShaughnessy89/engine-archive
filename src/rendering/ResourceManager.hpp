@@ -163,6 +163,7 @@ class ResourceManager {
         void buildLightSources();
         void setCameraValues();
         void getAssetRegistryInfo();
+        void createBatches();
 
         bool loadJSONFromFile(const std::string& filename, rapidjson::Document& doc);
         std::unordered_set<ObjectAsset> parseObjectsFromJSON(const rapidjson::Document& doc);

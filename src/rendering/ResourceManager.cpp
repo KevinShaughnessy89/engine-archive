@@ -12,7 +12,8 @@
 #include "core/Core.hpp"
 #include "rendering/Model.hpp"
 #include "core/Config.hpp"
-
+#include "rendering/BatchRenderer.hpp"
+#include "rendering/DisplayManager.hpp"
 
 ResourceManager::ResourceManager() {
   loadJSONFromFile(Config::ObjectPath, object);
@@ -174,17 +175,37 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
   return lights;
 }
 
+void ResourceManager::createBatches() {
+  Display.getBatchRenderer()->createBatch(std::string("dynamicObjects"), Display.getShader("model"));
+  Display.getBatchRenderer()->createBatch(std::string("staticObjects"), Display.getShader("model"));
+  Display.getBatchRenderer()->createBatch(std::string("lights"), Display.getShader("light"));
+  Display.getBatchRenderer()->createBatch(std::string("projectiles"), Display.getShader("model"));
+
+}
+
 // PhysicsManager should be responsible for lifetime management of these pointers
 void ResourceManager::buildObjects() {
 
+
     for (const auto& object : ObjectRegistry) {    
       
-        Model* model = nullptr;
+      Model* model = nullptr;
 
-        if (object.filePath.compare("null") != 0) {
-            model = new Model(object.filePath, object.shaderType, true);
-        }
-        
+      if (object.filePath.compare("null") != 0) {
+          model = new Model(object.filePath, object.shaderType);
+          Display.getBatchRenderer()->addGlobalUniforms(
+          "dynamicObjects",
+          std::make_pair(std::string("view"), Camera.getViewMatrix()),
+          std::make_pair(std::string("viewPos"), Camera.getCameraForward()),
+          std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
+        );
+          Display.getBatchRenderer()->addModelUniforms(
+            "objects",
+            model,
+            std::make_pair(std::string("model"), model->modelMatrix),
+            std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
+            );
+      }
       switch (object.staticFlag) {
           case 0: {
               DynamicObject* objectInst = new DynamicObject(object.UID, model, object.position, object.boundingVolume);
@@ -207,32 +228,55 @@ void ResourceManager::buildObjects() {
 
 
 void ResourceManager::buildProjectiles() {
-    for (const auto& projectile : ProjectileRegistry) {
+
+        Display.getBatchRenderer()->addGlobalUniforms(
+        "projectiles",
+        std::make_pair(std::string("view"), Camera.getViewMatrix()),
+        std::make_pair(std::string("viewPos"), Camera.getCameraForward()),
+        std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
+        );
+
+        for (const auto& projectile : ProjectileRegistry) {
         Model* model = nullptr;
 
         if (projectile.filePath.compare("null") != 0) {
-            model = new Model(projectile.filePath, projectile.shaderType, true);
+            model = new Model(projectile.filePath, projectile.shaderType);
+            Display.getBatchRenderer()->addModelUniforms(
+            "projectiles",
+            model,
+            std::make_pair(std::string("model"), model->modelMatrix),
+            std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
+          );
         }
         
         Projectile projectileInst(projectile.UID, model, projectile.position, projectile.staticFlag, projectile.inverseMass, projectile.force);
         Projectiles.addProjectile(projectileInst);
-
-        delete model;
     }
 } 
 
 void ResourceManager::buildLightSources() {
+
+    Display.getBatchRenderer()->addGlobalUniforms(
+      "lights",
+      std::make_pair(std::string("view"), Camera.getViewMatrix()),
+      std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
+    );
   for (const auto& light : LightSourceRegistry) {
     Model* model = nullptr;
 
     if (light.filePath.compare("null") != 0) {
-        model = new Model(light.filePath, light.shaderType, true);
+        model = new Model(light.filePath, light.shaderType);
+        Display.getBatchRenderer()->addModelUniforms(
+            std::string("lights"),
+            model,
+            std::make_pair(std::string("model"), model->modelMatrix),
+            std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
+        );
     }
 
     LightSource* lightInst = new LightSource(light.UID, model, light.type, light.position, light.direction, light.ambient, light.diffuse, light.specular, light.constant, light.linear,
                       light.quadratic, light.cutOff, light.outerCutOff);
     Light.addLightSource(lightInst);
-  
   }
 }
 

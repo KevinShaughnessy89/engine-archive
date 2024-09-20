@@ -20,7 +20,7 @@ class Plane : public CollisionShape {
         Plane() = default;
         Plane(glm::vec3 pointA, glm::vec3 pointB, glm::vec3 pointC);
         void defineBoundingVolume(Model* objectModel) override;
-        void update(PhysicsObject* obj) override;
+        void update(Model* model) override;
         void render(const ShaderProgram* shader) override;
 
         CollisionResult* collideWith(const CollisionShape* other) const override;

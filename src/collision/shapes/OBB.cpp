@@ -92,11 +92,11 @@ void OBB::defineBoundingVolume(Model* objectModel) {
 
 }
 
-void OBB::update(PhysicsObject* obj) {
+void OBB::update(Model* model) {
     currentCenter = initialCenter;
     currentCorners = initialCorners; // gotta reset so model matrix transformation don't over accumulate.
     for (int i = 0; i < this->currentCorners.size(); i++) {
-        this->currentCorners[i] = glm::vec3(obj->modelMatrix * glm::vec4(this->currentCorners[i], 1.0f));
+        this->currentCorners[i] = glm::vec3(model->modelMatrix * glm::vec4(this->currentCorners[i], 1.0f));
     }
     glm::vec3 worldMin = this->currentCorners[0];
     glm::vec3 worldMax = this->currentCorners[0];
@@ -104,7 +104,7 @@ void OBB::update(PhysicsObject* obj) {
         worldMin = glm::min(worldMin, currentCorners);
         worldMax = glm::max(worldMax, currentCorners);
     }
-    this->currentCenter = glm::vec3(obj->modelMatrix * glm::vec4(this->currentCenter, 1.0f));
+    this->currentCenter = glm::vec3(model->modelMatrix * glm::vec4(this->currentCenter, 1.0f));
 
     min = glm::vec3(currentCenter.x - halfExtents.x, currentCenter.y - halfExtents.y, currentCenter.z - halfExtents.z);
     max = glm::vec3(currentCenter.x + halfExtents.x, currentCenter.y + halfExtents.y, currentCenter.z + halfExtents.z);

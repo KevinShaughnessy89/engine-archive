@@ -45,7 +45,7 @@ void ProjectileManager::checkLifetimes() {
 void ProjectileManager::drawProjectiles() {
     for (const auto& projectile : projectileRegistry) {
         if (projectile->objectModel != NULL) {
-            projectile->objectModel->Draw();
+            projectile->objectModel->render();
         }
     }
 }

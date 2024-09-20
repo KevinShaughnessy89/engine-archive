@@ -49,12 +49,12 @@ void CollisionObject::initCollisionObject(Model* objectModel) {
     }
 }
 
-void CollisionObject::updateCollisionObject(PhysicsObject* obj) {
-    if (obj != nullptr) {
-        boundingVolume->update(obj);
-        boundingSphere->update(obj);
-        boundingBox->update(obj);
-        partitionVolume->update(obj);
+void CollisionObject::updateCollisionObject(Model* model) {
+    if (model != nullptr) {
+        boundingVolume->update(model);
+        boundingSphere->update(model);
+        boundingBox->update(model);
+        partitionVolume->update(model);
     }
 }
 

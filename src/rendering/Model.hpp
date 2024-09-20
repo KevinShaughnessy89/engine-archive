@@ -12,7 +12,7 @@ public:
     // model data
     size_t modelID;
     glm::mat4 modelMatrix;
-    std::vector<Texture*> textures_loaded;	// stores all the textures loaded so far, optimization to make sure textures aren't loaded more than once.
+    glm::mat3 inverseTranspose;
     std::vector<Mesh> meshes;
     std::string directory;
     std::string modelPath;
@@ -21,12 +21,16 @@ public:
     float min[3] = { std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity()};
     float max[3] = { -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()};
     
-    Model() {}
+    Model();
     Model(std::string path, std::string shaderType);
+    Model(std::vector<MeshVertex> vertices, const std::string& shaderType);
+    Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
+         Texture* texture, const std::string& shaderType); 
     ~Model() {}
     void render();
+    void calculatRenderData();
     void loadModel();
-    void calculateInverseTranspose();
+    glm::mat3 calculateInverseTranspose();
     float* getMaxCoordinates();
     float* getMinCoordinates();
     static size_t getNextID();

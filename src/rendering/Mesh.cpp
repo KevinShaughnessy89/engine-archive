@@ -18,12 +18,12 @@ Mesh::Mesh() :
 
 Mesh::Mesh(
     std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures, ShaderProgram* shader) 
- : vertices(vertices), indices(indices), textures(textures) {
+ : vertices(vertices), indices(indices), textures(textures), shader(shader) {
     setupMesh();
  }
 
 Mesh::Mesh(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, Texture* texture, ShaderProgram* shader)
- : vertices(vertices), indices(indices) {
+ : vertices(vertices), indices(indices), shader(shader) {
     this->textures.push_back(texture);
     setupMesh();
 }

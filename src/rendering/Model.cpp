@@ -3,18 +3,42 @@
 #include "environment/TerrainTriangle.hpp"
 #include "core/Core.hpp"
 #include "rendering/DisplayManager.hpp"
-#include "rendering/UniformManager.hpp"
+#include "rendering/TextureManager.hpp"
+
+Model::Model() : modelPath(std::string("")), shaderType(""),
+                 modelMatrix(glm::mat4(1.0f)), inverseTranspose(glm::mat3(1.0f)),
+                 modelID(Model::getNextID()) {}
 
 Model::Model(std::string modelPath, std::string shaderType)
     :   modelPath(modelPath), shaderType(shaderType),
-        modelMatrix(glm::mat4), inverseTranspose(glm::mat3),
+        modelMatrix(glm::mat4(1.0f)), inverseTranspose(glm::mat3(1.0f)),
         modelID(Model::getNextID())
 {
     loadModel();
 }
 
+Model::Model(std::vector<MeshVertex> vertices, const std::string& shaderType) : Model()
+{
+    this->shaderType = shaderType;
+    meshes.emplace_back(vertices, Display.getShader(shaderType));
+}
+
+Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
+             Texture* texture, const std::string& shaderType)
+    :   modelPath(""), modelMatrix(glm::mat4(1.0f)),
+        inverseTranspose(glm::mat3(1.0f)), modelID(Model::getNextID()),
+        shaderType(shaderType)
+{
+    createMesh(vertices, indices, std::vector<Texture*>{texture});
+}
+
+void Model::calculatRenderData() {
+    calculateInverseTranspose();
+}
+
 void Model::render() 
 {
+    calculatRenderData();
     for (auto& mesh : meshes) {
         mesh.render(); 
     }
@@ -175,40 +199,12 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene) {
      return createMesh(vertices, indices, textures);
 }
 
-constexpr uint64_t hash(std::string_view str) {
-    uint64_t hash = 5381;
-    for (char c : str) {
-        hash = ((hash << 5) + hash) + c;
-    }
-    return hash;
-}
-
 Mesh Model::createMesh(
         std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
         std::vector<Texture*> textures) {
             
-            ShaderProgram* shader;
-
-            switch (hash(shaderType)) {
-                case hash("model"):
-                    shader = Display.getModelShader();
-                    break;
-                case hash("light"):
-                    shader = Display.getLightShader();
-                    break;
-                case hash("terrain"):
-                    shader = Display.getTerrainShader();
-                    break;
-                case hash("sky"):
-                    shader = Display.getSkyShader();
-                    break;
-                case hash("particle"):
-                    shader = Display.getParticleShader();
-                    break;
-            }
-            
+            ShaderProgram* shader = Display.getShader(shaderType);
             Mesh mesh(vertices, indices, textures, shader);
-
             return mesh;
 }
 
@@ -220,27 +216,11 @@ std::vector<Texture*> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType
     {
         aiString str;
         mat->GetTexture(type, i, &str);
-        // check if texture was loaded before and if so, continue to next iteration: skip loading a new texture
-        bool skip = false;
-        for(unsigned int j = 0; j < textures_loaded.size(); j++)
-        {
-            if(std::strcmp(textures_loaded[j]->path.data(), str.C_Str()) == 0)
-            {
-                textures.push_back(textures_loaded[j]);
-                skip = true; // a texture with the same filepath has already been loaded, continue to next one. (optimization)
-                break;
-            }
-        }
-        if(!skip) 
-        {   // if texture hasn't been loaded already, load it
-            Texture* texture = new Texture;
-            texture->loadTexture2D(str.C_Str());
-            texture->type = typeName;
-            texture->path = str.C_Str();
-            textures.push_back(texture);
-            textures_loaded.push_back(texture);  // store it as texture loaded for entire model, to ensure we won't unnecessary load duplicate textures.
+        std::cout << "model texture name: " << str.C_Str() << std::endl;
+        Textures.createTexture2D(str.C_Str(), "2D");
+        Texture* texture = Textures.getTexture(str.C_Str());
+        textures.push_back(texture);
     }
-        }
     return textures;
 }
 

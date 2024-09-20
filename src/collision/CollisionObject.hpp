@@ -18,7 +18,7 @@ class CollisionObject {
     public:
         CollisionObject();
         CollisionObject(CollisionType collisionType);
-        void updateCollisionObject(PhysicsObject* obj);
+        void updateCollisionObject(Model* model);
 
         CollisionShape* boundingVolume;
         Sphere* boundingSphere;

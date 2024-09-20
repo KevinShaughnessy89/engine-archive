@@ -8,8 +8,8 @@
 #include "physics/ProjectileManager.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
-#include "rendering/UniformManager.hpp"
-#include "rendering/Mesh.hpp"
+#include "rendering/BatchRenderer.hpp"
+#include "rendering/Model.hpp"
 #include "rendering/Texture.hpp"
 
 DisplayManager::DisplayManager() {
@@ -17,11 +17,8 @@ DisplayManager::DisplayManager() {
   perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
 }
 
-void DisplayManager::loadUniformManager() {
-  uniformManager = new UniformManager();
-}
-
 void DisplayManager::loadShaders() {
+  renderer = new BatchRenderer();
   modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);
   lightShader = new ShaderProgram(Config::lightVertexPath, Config::lightFragmentPath);
   terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath);
@@ -98,7 +95,17 @@ void DisplayManager::createCrosshairMesh() {
       {glm::vec4(0.0f, 10.0f, 0.0f, 1.0f),  glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)}
   };
 
-    crosshairMesh = new Mesh(crosshairVertices, modelShader);
+    crosshairModel = new Model(crosshairVertices, "model");
+    Display.getBatchRenderer()->createBatch("crosshair", modelShader);
+    Display.getBatchRenderer()->addModelUniforms(
+        "crosshair",
+        crosshairModel,
+        std::make_pair(
+            std::string("model"), 
+            glm::translate(glm::mat4(1.0f), glm::vec3(Config::SCREEN_WIDTH / 2, Config::SCREEN_HEIGHT / 2, 0.0f))
+        ),
+        std::make_pair(std::string("view"), glm::mat4(1.0f))
+    );
 }
 
 void DisplayManager::renderCrosshair() {
@@ -109,16 +116,13 @@ void DisplayManager::renderCrosshair() {
   setOrthographicProjection();
   setDummyInverseTranspose();
   glm::mat4 modelMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(Config::SCREEN_WIDTH / 2, Config::SCREEN_HEIGHT / 2, 0.0f));
-  modelShader->setMat4("model", modelMatrix);
-  modelShader->setMat4("view", glm::mat4(1.0));
   
-  crosshairMesh->render();
+  crosshairModel->render();
 
   glEnable(GL_DEPTH_TEST);
   setPerspectiveProjection();
   glBindVertexArray(0);
   glBindBuffer(GL_ARRAY_BUFFER, 0);
-  modelShader->setMat4("view", previousViewMatrix);
 }
 
 void DisplayManager::setOrthographicProjection() {
@@ -130,19 +134,7 @@ void DisplayManager::setPerspectiveProjection() {
 }
 
 void DisplayManager::render() {  
-    Uniform.setUniform(modelShader, "view", Camera.getViewMatrix());
-    Uniform.setUniform(modelShader, "perspective", perspectiveMatrix);
-    Uniform.setUniform(modelShader, "viewPos", Camera.getCameraForward());
-    Physics.drawObjects();
-    Projectiles.drawProjectiles();
-
-
-    Light.Draw(lightShader);
     
-    
-
-    // Before rendering environment
-    Environment.draw();
   
     // Before rendering crosshair
     useModelShader();
@@ -192,4 +184,41 @@ void DisplayManager::updateProjectionMatrix() {
 
     particleShader->use();
     particleShader->setMat4("projection", perspectiveMatrix);
+}
+
+constexpr uint64_t hash(std::string_view str) {
+    uint64_t hash = 5381;
+    for (char c : str) {
+        hash = ((hash << 5) + hash) + c;
+    }
+    return hash;
+}
+
+ShaderProgram* DisplayManager::getShader(const std::string shaderType)
+{
+
+  ShaderProgram* shader = nullptr;
+
+  switch (hash(shaderType)) {
+    case hash("model"):
+        shader = getModelShader();
+        break;
+    case hash("light"):
+        shader = getLightShader();
+        break;
+    case hash("terrain"):
+        shader = getTerrainShader();
+        break;
+    case hash("sky"):
+        shader = getSkyShader();
+        break;
+    case hash("particle"):
+        shader = getParticleShader();
+        break;
+    default:
+        std::cout << "Cannot find shader " << shaderType << std::endl;
+        break;
+  }
+
+    return shader;
 }

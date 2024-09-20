@@ -14,6 +14,7 @@
 #include <GLFW/glfw3.h>
 #include "core/Config.hpp"
 #include "stbi/stb_image.h"
+#include "rendering/AssetFilePath.hpp"
 #include "assimp/Importer.hpp"
 #include <iomanip>
 #include "assimp/scene.h"

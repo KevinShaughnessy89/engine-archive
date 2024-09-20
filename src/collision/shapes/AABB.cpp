@@ -56,10 +56,10 @@ void AABB::defineBoundingVolume(Model* objectModel) {
     }
 }
 
-void AABB::update(PhysicsObject* obj) {
+void AABB::update(Model* model) {
     currentCenter = initialCenter;
 
-    this->currentCenter = glm::vec3(obj->modelMatrix * glm::vec4(this->currentCenter, 1.0f));
+    this->currentCenter = glm::vec3(model->modelMatrix * glm::vec4(this->currentCenter, 1.0f));
 
     min = glm::vec3(currentCenter.x - halfExtents.x, currentCenter.y - halfExtents.y, currentCenter.z - halfExtents.z);
     max = glm::vec3(currentCenter.x + halfExtents.x, currentCenter.y + halfExtents.y, currentCenter.z + halfExtents.z);

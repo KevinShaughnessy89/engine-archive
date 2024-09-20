@@ -3,8 +3,8 @@
 
 #include "core/PrecompiledHeader.hpp"
 class ShaderProgram;
-class UniformManager;
-class Mesh;
+class BatchRenderer;
+class Model;
 
 class DisplayManager {
 
@@ -15,14 +15,15 @@ class DisplayManager {
             delete lightShader;
             delete terrainShader;
         }
-        UniformManager* uniformManager;
-        Mesh* crosshairMesh;
-        void loadUniformManager();
+        BatchRenderer* renderer;
+        Model* crosshairModel;
+        ShaderProgram* getShader(const std::string shaderType);
         ShaderProgram* getModelShader();
         ShaderProgram* getLightShader();
         ShaderProgram* getTerrainShader();
         ShaderProgram* getSkyShader();
         ShaderProgram* getParticleShader();
+        BatchRenderer* getBatchRenderer() { return renderer; }
         void createCrosshairMesh();
         void loadShaders();
         void useModelShader();

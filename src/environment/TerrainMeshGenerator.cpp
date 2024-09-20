@@ -35,7 +35,7 @@ Mesh* TerrainMeshGenerator::createMesh() {
     Mesh* terrainMesh = new Mesh(
         meshVertices, 
         stripIndices, 
-        Textures.loadTexturesFromDirectory(AssetFilePath::terrainTextures),
+        std::vector<Texture*>{Textures.getTexture("grass.jpg")},
         Display.getTerrainShader()
     );
     

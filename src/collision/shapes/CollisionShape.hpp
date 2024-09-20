@@ -38,7 +38,7 @@ class CollisionShape : public ContactGeometry {
         CollisionShape() {}
         CollisionShape(glm::vec3 initialCenter);
         virtual void defineBoundingVolume(Model* objectModel) = 0;
-        virtual void update(PhysicsObject* obj) = 0;
+        virtual void update(Model* model) = 0;
         virtual void render(const ShaderProgram* shader) = 0;
 
         virtual CollisionResult* collideWith(const CollisionShape* other) const = 0;

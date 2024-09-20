@@ -17,7 +17,7 @@
 #include "collision/ContactResolver.hpp"
 #include "audio/AudioManager.hpp"
 #include "rendering/TextureManager.hpp"
-#include "rendering/UniformManager.hpp"
+
 
 CameraManager& Camera = Core::Camera();
 CollisionManager& Collision = Core::Collision();
@@ -35,7 +35,6 @@ DisplayManager& Display = Core::Display();
 AudioManager& Audio = Core::Audio();
 TextureManager& Textures = Core::Textures();
 EventManager& Events = Core::Events();
-UniformManager& Uniform = Core::Uniform();
 
 TextureManager& Core::Textures() {
     static TextureManager instance;
@@ -114,10 +113,5 @@ DisplayManager& Core::Display() {
 
 EventManager& Core::Events() {
     static EventManager instance;
-    return instance;
-}
-
-UniformManager& Core::Uniform() {
-    static UniformManager instance;
     return instance;
 }

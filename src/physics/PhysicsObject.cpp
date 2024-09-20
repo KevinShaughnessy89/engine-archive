@@ -69,26 +69,28 @@ void PhysicsObject::setPositionXYZ(int axis, float value) {
 
 
 void PhysicsObject::updateModelMatrix() {
-    objectModel->modelMatrix[0][0] = rotationMatrix[0][0]; 
-    objectModel->modelMatrix[0][1] = rotationMatrix[0][1];
-    objectModel->modelMatrix[0][2] = rotationMatrix[0][2];
-    objectModel->modelMatrix[1][0] = rotationMatrix[1][0];
-    objectModel->modelMatrix[1][1] = rotationMatrix[1][1];
-    objectModel->modelMatrix[1][2] = rotationMatrix[1][2];
-    objectModel->modelMatrix[2][0] = rotationMatrix[2][0];
-    objectModel->modelMatrix[2][1] = rotationMatrix[2][1];
-    objectModel->modelMatrix[2][2] = rotationMatrix[2][2];
+    if (objectModel != nullptr) {
+        objectModel->modelMatrix[0][0] = rotationMatrix[0][0]; 
+        objectModel->modelMatrix[0][1] = rotationMatrix[0][1];
+        objectModel->modelMatrix[0][2] = rotationMatrix[0][2];
+        objectModel->modelMatrix[1][0] = rotationMatrix[1][0];
+        objectModel->modelMatrix[1][1] = rotationMatrix[1][1];
+        objectModel->modelMatrix[1][2] = rotationMatrix[1][2];
+        objectModel->modelMatrix[2][0] = rotationMatrix[2][0];
+        objectModel->modelMatrix[2][1] = rotationMatrix[2][1];
+        objectModel->modelMatrix[2][2] = rotationMatrix[2][2];
 
-    objectModel->modelMatrix[3][0] = translationMatrix[3][0];  
-    objectModel->modelMatrix[3][1] = translationMatrix[3][1];
-    objectModel->modelMatrix[3][2] = translationMatrix[3][2];
-    objectModel->modelMatrix[3][3] = 1.0f;  
+        objectModel->modelMatrix[3][0] = translationMatrix[3][0];  
+        objectModel->modelMatrix[3][1] = translationMatrix[3][1];
+        objectModel->modelMatrix[3][2] = translationMatrix[3][2];
+        objectModel->modelMatrix[3][3] = 1.0f;  
 
-    objectModel->modelMatrix[0][3] = 0.0f;
-    objectModel->modelMatrix[1][3] = 0.0f; 
-    objectModel->modelMatrix[2][3] = 0.0f;
+        objectModel->modelMatrix[0][3] = 0.0f;
+        objectModel->modelMatrix[1][3] = 0.0f; 
+        objectModel->modelMatrix[2][3] = 0.0f;
 
-    updateCollisionObject(this);
+        updateCollisionObject(this->objectModel);
+    }
 }
 
 void PhysicsObject::createRotationMatrix(const glm::mat3& principleAxes) {

@@ -21,7 +21,7 @@ class ConvexHull : public CollisionShape {
         ConvexHull();
 
         void defineBoundingVolume(Model* objectModel) override;
-        void update(PhysicsObject* obj) override;
+        void update(Model* model) override;
         void render(const ShaderProgram* shader) override;
 
         CollisionResult* collideWith(const CollisionShape* other) const override;

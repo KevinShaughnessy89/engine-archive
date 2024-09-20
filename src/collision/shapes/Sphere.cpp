@@ -36,8 +36,8 @@ void Sphere::defineBoundingVolume(Model* objectModel) {
     currentCenter = initialCenter;
 }
 
-void Sphere::update(PhysicsObject* obj) {
-    this->currentCenter = glm::vec3(obj->modelMatrix * glm::vec4(this->initialCenter, 1.0f));
+void Sphere::update(Model* model) {
+    this->currentCenter = glm::vec3(model->modelMatrix * glm::vec4(this->initialCenter, 1.0f));
 }
 
 void Sphere::render(const ShaderProgram* shader) {

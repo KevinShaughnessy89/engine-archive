@@ -20,7 +20,7 @@ class EnvironmentManager {
         void draw();
         void update(float deltaTime);
         void renderSkyBox();
-        void createSkyBoxMesh();
+        void createSkyBoxModel();
     private:
         ParticleSystem* m_ParticleSystem;
         ShaderProgram* terrainShader;

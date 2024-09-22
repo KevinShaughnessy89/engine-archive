@@ -2,12 +2,12 @@
 
 class TerrainTriangle;
 class Texture;
-class Mesh;
+class Model;
 
 class TerrainMeshGenerator {
 
     public:
-        Mesh* terrainMesh;
+        Model* terrainModel;
         int triangleCount;
         std::vector<TerrainTriangle*>& triangles;
         std::vector<glm::vec3>& vertices;
@@ -18,7 +18,7 @@ class TerrainMeshGenerator {
         std::vector<glm::vec2> uvCoordinates;
         std::vector<glm::vec3> smoothNormals;
         TerrainMeshGenerator(std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount);
-        Mesh* createMesh();
+        void createModel();
         void generateVertexAttributes();
         void generateStripIndices();
         void calculateSmoothNormals() ;
@@ -31,5 +31,5 @@ class TerrainMeshGenerator {
             std::unordered_set<TerrainTriangle*>& visitedTriangles
         );
         bool triangleContainsVertex(TerrainTriangle* searchTriangle, unsigned int index);
-        Mesh* getMesh() { return terrainMesh; }
+        Model* getModel() { return terrainModel; }
 };

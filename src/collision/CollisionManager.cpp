@@ -20,8 +20,6 @@
 #include "core/EventManager.hpp"
 #include "collision/ContactResolver.hpp"
 
-
-
 void CollisionManager::initOctTree() {
     
     // Create OctTree root AABB
@@ -40,7 +38,7 @@ void CollisionManager::initOctTree() {
     );
 
     AABB* rootAABB = new AABB(worldBounds, halfExtents);
-    this->octTree = new OctTree(rootAABB);
+    this->octTree = new OctTree(rootAABB, 8, 200);
     
     // Initialize OctTree
     // Insert all Dynamic Objects

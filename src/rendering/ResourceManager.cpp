@@ -84,7 +84,6 @@ std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(co
 
     ProjectileAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
-    gameAsset.filePath = object["filePath"].GetString();
     gameAsset.shaderType = object["shaderType"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
     gameAsset.force = object["force"].GetFloat();
@@ -176,10 +175,9 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
 }
 
 void ResourceManager::createBatches() {
-  Display.getBatchRenderer()->createBatch(std::string("dynamicObjects"), Display.getShader("model"));
-  Display.getBatchRenderer()->createBatch(std::string("staticObjects"), Display.getShader("model"));
-  Display.getBatchRenderer()->createBatch(std::string("lights"), Display.getShader("light"));
-  Display.getBatchRenderer()->createBatch(std::string("projectiles"), Display.getShader("model"));
+  Display.getBatchRenderer().createBatch(std::string("dynamicObjects"), Display.getShader("model"));
+  Display.getBatchRenderer().createBatch(std::string("staticObjects"), Display.getShader("model"));
+  Display.getBatchRenderer().createBatch(std::string("lights"), Display.getShader("light"));
 
 }
 
@@ -193,14 +191,14 @@ void ResourceManager::buildObjects() {
 
       if (object.filePath.compare("null") != 0) {
           model = new Model(object.filePath, object.shaderType);
-          Display.getBatchRenderer()->addGlobalUniforms(
+          Display.getBatchRenderer().addGlobalUniforms(
           "dynamicObjects",
           std::make_pair(std::string("view"), Camera.getViewMatrix()),
           std::make_pair(std::string("viewPos"), Camera.getCameraForward()),
           std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
         );
-          Display.getBatchRenderer()->addModelUniforms(
-            "objects",
+          Display.getBatchRenderer().addModelUniforms(
+            "dynamicObjects",
             model,
             std::make_pair(std::string("model"), model->modelMatrix),
             std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
@@ -228,35 +226,16 @@ void ResourceManager::buildObjects() {
 
 
 void ResourceManager::buildProjectiles() {
-
-        Display.getBatchRenderer()->addGlobalUniforms(
-        "projectiles",
-        std::make_pair(std::string("view"), Camera.getViewMatrix()),
-        std::make_pair(std::string("viewPos"), Camera.getCameraForward()),
-        std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
-        );
-
         for (const auto& projectile : ProjectileRegistry) {
-        Model* model = nullptr;
-
-        if (projectile.filePath.compare("null") != 0) {
-            model = new Model(projectile.filePath, projectile.shaderType);
-            Display.getBatchRenderer()->addModelUniforms(
-            "projectiles",
-            model,
-            std::make_pair(std::string("model"), model->modelMatrix),
-            std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
-          );
-        }
         
-        Projectile projectileInst(projectile.UID, model, projectile.position, projectile.staticFlag, projectile.inverseMass, projectile.force);
+        Projectile projectileInst(projectile.UID, projectile.position, projectile.staticFlag, projectile.inverseMass, projectile.force);
         Projectiles.addProjectile(projectileInst);
     }
 } 
 
 void ResourceManager::buildLightSources() {
 
-    Display.getBatchRenderer()->addGlobalUniforms(
+    Display.getBatchRenderer().addGlobalUniforms(
       "lights",
       std::make_pair(std::string("view"), Camera.getViewMatrix()),
       std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
@@ -266,7 +245,7 @@ void ResourceManager::buildLightSources() {
 
     if (light.filePath.compare("null") != 0) {
         model = new Model(light.filePath, light.shaderType);
-        Display.getBatchRenderer()->addModelUniforms(
+        Display.getBatchRenderer().addModelUniforms(
             std::string("lights"),
             model,
             std::make_pair(std::string("model"), model->modelMatrix),
@@ -314,7 +293,7 @@ void ResourceManager::getAssetRegistryInfo() {
       std::cout << i->UID << " " << i->filePath << std::endl;
   }
   for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
-      std::cout << i->UID << " " << i->filePath << std::endl;
+      std::cout << i->UID << std::endl;
   }
   for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
       std::cout << i->UID << " " << i->filePath << std::endl;

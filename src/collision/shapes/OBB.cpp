@@ -29,64 +29,55 @@ OBB::OBB() {
     halfExtents = glm::vec3(0.0f);
 }
 
-void OBB::defineBoundingVolume(Model* objectModel) {
-    // this function creates memory leaks
-    if (objectModel != NULL) {
-        float* max = objectModel->getMaxCoordinates();
-        float* min = objectModel->getMinCoordinates();
-        
-        this->min = glm::vec3(min[0], min[1], min[2]);
-        this->max = glm::vec3(max[0], max[1], max[2]);
+void OBB::defineBoundingVolume(GeometricData geoData) {
+    this->max = geoData.max;
+    this->min = geoData.min;
+    
+    initialAxes = {
+        glm::normalize(glm::vec3(max.x - min.x, 0.0f, 0.0f)),
+        glm::normalize(glm::vec3(0.0f, max.y - min.y, 0.0f)),
+        glm::normalize(glm::vec3(0.0f, 0.0f, max.z - min.z)),
+    };
+    
+    // Ensure the axes are orthogonal (they should be, but floating-point errors can occur)        initialAxes[2] = glm::cross(axes[0], axes[1]);
+    initialAxes[1] = glm::cross(initialAxes[2], initialAxes[0]);
 
-        initialAxes = {
-            glm::normalize(glm::vec3(max[0] - min[0], 0.0f, 0.0f)),
-            glm::normalize(glm::vec3(0.0f, max[1] - min[1], 0.0f)),
-            glm::normalize(glm::vec3(0.0f, 0.0f, max[2] - min[2])),
-        };
-        
-        // Ensure the axes are orthogonal (they should be, but floating-point errors can occur)        initialAxes[2] = glm::cross(axes[0], axes[1]);
-        initialAxes[1] = glm::cross(initialAxes[2], initialAxes[0]);
-
-        // Normalize again to ensure unit vectors
-        for (auto& axis : initialAxes) {
-            axis = glm::normalize(axis);
-        }
-
-        // Calculate the range for each axis
-        float rangeX = (max[0] - min[0]);
-        float rangeY = (max[1] - min[1]);
-        float rangeZ = (max[2] - min[2]);
-
-
-        // Calculate the center using the actual range
-        glm::vec3 initialCenter = glm::vec3(
-            (max[0] + min[0]) / 2.0f,
-            (max[1] + min[1]) / 2.0f,
-            (max[2] + min[2]) / 2.0f
-        );
-
-        // Calculate half-width extents using the range
-        halfExtents = glm::vec3(
-            rangeX / 2.0f,
-            rangeY / 2.0f,
-            rangeZ / 2.0f
-        );
-
-        this->currentCenter = initialCenter;
-        this->initialCenter = initialCenter;
-
-        initialCorners[0] = glm::vec3(-halfExtents.x, -halfExtents.y, -halfExtents.z);
-        initialCorners[1] = glm::vec3( halfExtents.x, -halfExtents.y, -halfExtents.z);
-        initialCorners[2] = glm::vec3(-halfExtents.x,  halfExtents.y, -halfExtents.z);
-        initialCorners[3] = glm::vec3( halfExtents.x,  halfExtents.y, -halfExtents.z);
-        initialCorners[4] = glm::vec3(-halfExtents.x, -halfExtents.y,  halfExtents.z);
-        initialCorners[5] = glm::vec3( halfExtents.x, -halfExtents.y,  halfExtents.z);
-        initialCorners[6] = glm::vec3(-halfExtents.x,  halfExtents.y,  halfExtents.z);
-        initialCorners[7] = glm::vec3( halfExtents.x,  halfExtents.y,  halfExtents.z);
-
-    } else {
-        std::cout << "Warning: Object model is NULL. OBB not fully initialized." << std::endl;
+    // Normalize again to ensure unit vectors
+    for (auto& axis : initialAxes) {
+        axis = glm::normalize(axis);
     }
+
+    // Calculate the range for each axis
+    float rangeX = (max.x - min.x);
+    float rangeY = (max.y - min.y);
+    float rangeZ = (max.z - min.z);
+
+
+    // Calculate the center using the actual range
+    glm::vec3 initialCenter = glm::vec3(
+        (max.x + min.x) / 2.0f,
+        (max.y + min.y) / 2.0f,
+        (max.z + min.z) / 2.0f
+    );
+
+    // Calculate half-width extents using the range
+    halfExtents = glm::vec3(
+        rangeX / 2.0f,
+        rangeY / 2.0f,
+        rangeZ / 2.0f
+    );
+
+    this->currentCenter = initialCenter;
+    this->initialCenter = initialCenter;
+
+    initialCorners[0] = glm::vec3(-halfExtents.x, -halfExtents.y, -halfExtents.z);
+    initialCorners[1] = glm::vec3( halfExtents.x, -halfExtents.y, -halfExtents.z);
+    initialCorners[2] = glm::vec3(-halfExtents.x,  halfExtents.y, -halfExtents.z);
+    initialCorners[3] = glm::vec3( halfExtents.x,  halfExtents.y, -halfExtents.z);
+    initialCorners[4] = glm::vec3(-halfExtents.x, -halfExtents.y,  halfExtents.z);
+    initialCorners[5] = glm::vec3( halfExtents.x, -halfExtents.y,  halfExtents.z);
+    initialCorners[6] = glm::vec3(-halfExtents.x,  halfExtents.y,  halfExtents.z);
+    initialCorners[7] = glm::vec3( halfExtents.x,  halfExtents.y,  halfExtents.z);
 
     currentCorners = initialCorners;
 

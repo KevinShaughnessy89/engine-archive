@@ -137,23 +137,6 @@ void ConvexGeometry::weldVerticesAndUpdateIndices(ConvexHull* hull, float thresh
     }
 }
 
-
-void ConvexGeometry::calculateCenter(ConvexHull* hull, Model* objectModel) {
-    float* max = objectModel->getMaxCoordinates();
-    float* min = objectModel->getMinCoordinates();
-
-    // Calculate the center
-    hull->initialCenter = glm::vec3(
-        (max[0] + min[0]) / 2.0f,
-        (max[1] + min[1]) / 2.0f,
-        (max[2] + min[2]) / 2.0f
-    );
-    hull->currentCenter = hull->initialCenter;
-    hull->max = glm::vec3(max[0], max[1], max[2]);
-    hull->min = glm::vec3(min[0], min[1], min[2]);
-}
-
-
 glm::vec3 ConvexGeometry::calculateEdgeEdgeNormal(const glm::vec3& edge1Start, const glm::vec3& edge1End,
                                   const glm::vec3& edge2Start, const glm::vec3& edge2End) {
     glm::vec3 edge1Dir = glm::normalize(edge1End - edge1Start);

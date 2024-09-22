@@ -22,7 +22,7 @@ void AABBGeometry::projectAABBOntoAxis(const AABB* aabb, const glm::vec3& axis, 
 }
 
 bool AABBGeometry::containsPoint(const AABB* aabb, const glm::vec3& point) {
-    return (point.x >= aabb->min[0] && point.x <= aabb->max[0] &&
-            point.y >= aabb->min[1] && point.y <= aabb->max[1] &&
-            point.z >= aabb->min[2] && point.z <= aabb->max[2]);
+    return (point.x >= aabb->min.x && point.x <= aabb->max.x &&
+            point.y >= aabb->min.y && point.y <= aabb->max.y &&
+            point.z >= aabb->min.z && point.z <= aabb->max.z);
 }

@@ -1,7 +1,6 @@
 #ifndef _CONVEXHULL
 #define _CONVEXHULL
 #include "collision/shapes/CollisionShape.hpp"
-#include "collision/QuickHull/QuickHull.hpp"
 
 class Plane;
 class ConvexHullContactDetails;
@@ -17,10 +16,9 @@ class ConvexHull : public CollisionShape {
         quickhull::ConvexHull<float> hull;
         std::vector<int> cornerIndices;
         std::vector<std::vector<int>> adjacencyList;
-        
         ConvexHull();
 
-        void defineBoundingVolume(Model* objectModel) override;
+        void defineBoundingVolume(GeometricData geoData) override;
         void update(Model* model) override;
         void render(const ShaderProgram* shader) override;
 

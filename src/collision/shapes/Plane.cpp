@@ -17,7 +17,7 @@ Plane::Plane(glm::vec3 pointA, glm::vec3 pointB, glm::vec3 pointC) {
     pointOnPlane = pointA;
 }
 
-void Plane::defineBoundingVolume(Model* objectModel)  {
+void Plane::defineBoundingVolume(GeometricData geoData)  {
 
 }
 

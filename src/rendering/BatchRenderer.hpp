@@ -49,21 +49,25 @@ struct ShaderBatch {
     template <typename T>
     void setModelUniform(Model* model, std::pair<std::string, T> value)
     {
-        auto modelIt = std::find_if(modelRenderData.begin(), modelRenderData.end(), 
+        auto modelPairIt = std::find_if(modelRenderData.begin(), modelRenderData.end(), 
                 [&](const auto& entry) {
                     const auto& [first, second] = entry;
                     return first == model;
                 });
-        if (modelIt != modelRenderData.end()) {
-            auto uniformIt = std::find_if(modelIt->second.begin(), modelIt->second.end(), 
+
+        if (modelPairIt != modelRenderData.end()) {
+            auto uniformIt = std::find_if(modelPairIt->second.begin(), modelPairIt->second.end(), 
                     [&](const auto& uniform) {
                         return value.first == uniform.name;
                     });
-            if (uniformIt != modelIt->second.end()) {
+
+            if (uniformIt != modelPairIt->second.end()) {
                 std::cout << "Error: attempting to set existant uniform" << std::endl;
             } else {
-                modelIt->second.emplace_back(value.first, value.second, false);
+                modelPairIt->second.emplace_back(value.first, value.second, false);
             }
+        } else {
+            modelRenderData.emplace_back(std::make_pair(model, std::vector<UniformData>{{value.first, value.second, false}}));
         }
     }
 

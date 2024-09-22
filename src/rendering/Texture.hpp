@@ -25,14 +25,13 @@ struct TextureData {
 class Texture {
     public:
         Texture() {}
-        Texture(std::vector<TextureData> data, const std::string& name, const std::string& type,
+        Texture(const std::string& name, const std::string& type,
                 const std::string& uniform = "");
         GLuint textureID;
         std::string name;
         std::string type;
         std::string uniform;
-        std::vector<TextureData> textureData;
-        virtual void loadTexture() = 0;
+        virtual void loadTexture(std::vector<TextureData>& textureData) = 0;
         virtual void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) = 0;
         virtual void setUniform(std::string uniform);
         
@@ -40,15 +39,15 @@ class Texture {
 
 class Texture2D : public Texture {
     public:
-        Texture2D(std::vector<TextureData> data, const std::string& name, const std::string& type, const std::string& uniform = "");
-        void loadTexture() override;
+        Texture2D(std::vector<TextureData>& textureData, const std::string& name, const std::string& type, const std::string& uniform = "");
+        void loadTexture(std::vector<TextureData>& textureData) override;
         void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
 };
 
 class TextureCube : public Texture {
     public:
-        TextureCube(std::vector<TextureData> data, const std::string& name, const std::string& type,
+        TextureCube(std::vector<TextureData>& textureData, const std::string& name, const std::string& type,
                     const std::string& uniform = "");
-        void loadTexture() override;
+        void loadTexture(std::vector<TextureData>& textureData) override;
         void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
 };

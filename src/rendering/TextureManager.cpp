@@ -7,38 +7,57 @@ void TextureManager::init() {
 
 }
 
-void TextureManager::loadTexturesFromDirectory(const std::string& directory) {
-    for (const auto& entry : std::filesystem::directory_iterator(directory)) {
-        if (entry.is_regular_file()) {
-            std::string extension = entry.path().extension().string();
-            if (extension == ".jpg" || extension == ".png" || extension == ".tga") {
-                std::string filename = entry.path().filename().string();
-                std::string fullPath = entry.path().string();
-                std::string cacheFilename = std::string(fullPath + ".cache");
-                
-                TextureData texData(fullPath, fullPath);
+void TextureManager::loadTextureDataFromDirectories() 
+{    
+    std::unordered_map<std::string, TextureData> textureData;
 
-                std::ifstream cacheFile(cacheFilename, std::ios::binary);
-                if (cacheFile.good()) {
-                    loadTextureData(texData, cacheFilename);
-                    std::cout << "skipped texture load, already exists" << std::endl;
-                } else {
+    for (const auto& directory : directories) {
+        for (const auto& entry : std::filesystem::directory_iterator(directory)) {
+            if (entry.is_regular_file()) {
+                std::string extension = entry.path().extension().string();
+                if (extension == ".jpg" || extension == ".png" || extension == ".tga") {
+                    std::string filename = entry.path().filename().string();
+                    std::string fullPath = entry.path().string();
+                    std::string cacheFilename = std::string(fullPath + ".cache");
+                    TextureData texData(fullPath, fullPath);
 
-                    // Check if texture is already loaded
-                    if (textureData.find(filename) == textureData.end()) {
-                        texData.getTextureData(fullPath);
-                        saveTextureData(texData, cacheFilename);
-                        std::cout << "Loaded texture: " << filename << std::endl;
+                    std::ifstream cacheFile(cacheFilename, std::ios::binary);
+                    if (cacheFile.good()) {
+                        loadTextureData(texData, cacheFilename);
                     } else {
-                        return;
+
+                        // Check if texture is already loaded
+                        if (textureData.find(filename) == textureData.end()) {
+                            texData.getTextureData(fullPath);
+                            saveTextureData(texData, cacheFilename);
+                        } else {
+                            return;
+                        }
                     }
+
+                    textureData[filename] = texData;
                 }
-
-            textureData[filename] = texData;
-
             }
         }
     }
+    loadTextures(textureData);
+}
+
+void TextureManager::loadTextures(std::unordered_map<std::string, TextureData>& textureData) 
+{
+    std::vector<TextureData> skyboxTextures;
+    std::vector<TextureData> texture2D;
+    for (const auto& [name, data] : textureData) {
+        if (name.substr(0, 7) == "skybox_") {
+            skyboxTextures.push_back(data);
+        } else {
+            texture2D.push_back(data);
+            textures.emplace(name, new Texture2D(texture2D, name, "2D"));
+            texture2D.clear();
+        }
+    }
+
+    textures.emplace("skybox", new TextureCube(skyboxTextures, "skybox", "cube"));
 }
 
 void TextureManager::saveTextureData(TextureData& data, const std::string& filename) {
@@ -57,47 +76,11 @@ void TextureManager::loadTextureData(TextureData& data, const std::string& filen
     file.read(reinterpret_cast<char*>(data.data), data.height * data.width * data.nrChannels);
 }
 
-void TextureManager::createTexture2D(const std::string& name, const std::string& type, const std::string& uniform) {
-    for (const auto& pair : textureData) {
-    std::cout << "Key in map: [" << pair.first << "]" << std::endl;
-}
-    
-    auto it = textureData.find(name);
-    if (it != textureData.end()) {
-        std::vector<TextureData> data;
-        data.push_back((*it).second);
-        textures.emplace(name, new Texture2D(data, name, "2D", uniform));
-    } else {
-        std::cout << "Invalid name in createTexture2D: " << name << std::endl;
-    }
-}
-
-void TextureManager::createTextureCube(const std::string& identifier, const std::vector<std::string>& names, const std::string& uniform) {
-    for (const auto& face : names) {
-    std::cout << face << std::endl;
-}
-    std::cout << "size: " << names.size() << std::endl;
-    assert(names.size() == 6);
-    std::vector<TextureData> data;
-
-    for (const auto& name : names) {
-        auto it = textureData.find(name);
-        if (it != textureData.end()) {
-            data.push_back(it->second);
-        } else {
-            std::cout << "Invalid name in createTexture2D" << std::endl;
-        }
-    }
-    assert(data.size() == 6);
-    textures.emplace(identifier, new TextureCube(data, identifier, "cube", uniform));
-}
-
 Texture* TextureManager::getTexture(const std::string& name) {
     auto it = textures.find(name);
     if (it != textures.end()) {
         return it->second;
     }
-
     return nullptr;
 }
 

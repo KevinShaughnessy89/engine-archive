@@ -1,24 +1,26 @@
 #include "Texture.hpp"
 #include "rendering/ShaderProgram.hpp"
 
-Texture::Texture(std::vector<TextureData> data, const std::string& name, const std::string& type,
+Texture::Texture(const std::string& name, const std::string& type,
                  const std::string& uniform)     
-    :   textureData(data), name(name), type(type), uniform(uniform) {}
+    :   name(name), type(type), uniform(uniform) {}
 
 
-Texture2D::Texture2D(std::vector<TextureData> data, const std::string& name, const std::string& type, const std::string& uniform) 
-    :   Texture(data, name, type, uniform) {
-    loadTexture();
+Texture2D::Texture2D(std::vector<TextureData>& textureData, const std::string& name, const std::string& type, const std::string& uniform) 
+    :   Texture(name, type, uniform)
+{
+    loadTexture(textureData);
 }
 
-TextureCube::TextureCube(std::vector<TextureData> data, const std::string& name, const std::string& type, const std::string& uniform)
-    :   Texture(data, name, type, uniform) {
-    loadTexture();
+TextureCube::TextureCube(std::vector<TextureData>& textureData, const std::string& name, const std::string& type, const std::string& uniform)
+    :   Texture(name, type, uniform) 
+{
+    loadTexture(textureData);
 }
 
-void Texture2D::loadTexture() 
+void Texture2D::loadTexture(std::vector<TextureData>& textureData) 
 {    
-    assert(this->textureData.size() == 1);
+    assert(textureData.size() == 1);
     
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_2D, textureID);
@@ -29,6 +31,7 @@ void Texture2D::loadTexture()
         GLenum format = textureData[0].nrChannels == 4 ? GL_RGBA : GL_RGB;
         glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0].width, textureData[0].height, 0, format, GL_UNSIGNED_BYTE, textureData[0].data);
         glGenerateMipmap(GL_TEXTURE_2D);
+        stbi_image_free(textureData[0].data);
     } else {
         std::cout << "Failed to load texture" << std::endl;
     }
@@ -43,7 +46,7 @@ void Texture2D::loadTexture()
 
 }
 
-void TextureCube::loadTexture() 
+void TextureCube::loadTexture(std::vector<TextureData>& textureData) 
 {
     assert(textureData.size() == 6);
     GLenum faceText[6] = {

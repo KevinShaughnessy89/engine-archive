@@ -43,7 +43,6 @@ class ConvexGeometry : public GeometryObject {
         static void createAdjacencyList(ConvexHull* hull);
         static void weldVerticesAndUpdateIndices(ConvexHull* hull, float threshold);
         static void postProcessing(ConvexHull* hull);
-        static void calculateCenter(ConvexHull* hull, Model* objectModel);
         static float calculateSolidAngle(const ConvexHull* hull, int vertexIndex, const Triangle* triangle);
         static bool isCornerVertex(const ConvexHull* hull, int vertexIndex);
         static void projectHullOntoAxis(const ConvexHull* hull, const glm::vec3& axis, float& min, float& max);

@@ -4,6 +4,7 @@
 #include "core/Core.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/TextureManager.hpp"
+#include "collision/shapes/GeometricData.hpp"
 
 Model::Model() : modelPath(std::string("")), shaderType(""),
                  modelMatrix(glm::mat4(1.0f)), inverseTranspose(glm::mat3(1.0f)),
@@ -15,12 +16,14 @@ Model::Model(std::string modelPath, std::string shaderType)
         modelID(Model::getNextID())
 {
     loadModel();
+    calculateGeometricData();
 }
 
 Model::Model(std::vector<MeshVertex> vertices, const std::string& shaderType) : Model()
 {
     this->shaderType = shaderType;
     meshes.emplace_back(vertices, Display.getShader(shaderType));
+    calculateGeometricData();
 }
 
 Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
@@ -30,6 +33,8 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
         shaderType(shaderType)
 {
     createMesh(vertices, indices, std::vector<Texture*>{texture});
+    calculateGeometricData();
+
 }
 
 void Model::calculatRenderData() {
@@ -44,24 +49,22 @@ void Model::render()
     }
 }
 
-float* Model::getMaxCoordinates() { 
+glm::vec3 Model::getMaxCoordinates() { 
     float* temp = new float[3];
     temp[0] = max[0];
     temp[1] = max[1];
     temp[2] = max[2];
 
-    return temp;
+    return glm::vec3(temp[0], temp[1], temp[2]);
 }
 
-float* Model::getMinCoordinates() {
-
-
+glm::vec3 Model::getMinCoordinates() {
     float* temp = new float[3];
     temp[0] = min[0];
     temp[1] = min[1];
     temp[2] = min[2];
 
-    return temp;
+    return glm::vec3(temp[0], temp[1], temp[2]);
 }
 
 void Model::loadModel() {
@@ -216,8 +219,6 @@ std::vector<Texture*> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType
     {
         aiString str;
         mat->GetTexture(type, i, &str);
-        std::cout << "model texture name: " << str.C_Str() << std::endl;
-        Textures.createTexture2D(str.C_Str(), "2D");
         Texture* texture = Textures.getTexture(str.C_Str());
         textures.push_back(texture);
     }
@@ -321,4 +322,19 @@ glm::mat3 Model::calculateInverseTranspose() {
     glm::mat3 inverseTranspose = glm::transpose(inverseMat);
 
     return inverseTranspose;
+}
+
+GeometricData Model::calculateGeometricData() {
+    GeometricData geoData;
+    geoData.min = getMinCoordinates();
+    geoData.max = getMaxCoordinates();
+    if (meshes.size() > 1) {
+        for (int i = 0; i < meshes.size(); ++i) {
+            const auto& mesh = meshes[i];
+            for (const auto& vertex : mesh.vertices) {
+                geoData.pointCloud.push_back(quickhull::Vector3(vertex.position.x, vertex.position.y, vertex.position.z));
+            }
+        }
+    }
+    return geoData;
 }

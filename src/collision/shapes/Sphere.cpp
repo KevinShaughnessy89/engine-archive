@@ -22,15 +22,15 @@ Sphere::Sphere(glm::vec3 center, float radius) : CollisionShape(center), radius(
 }     
 
 
-void Sphere::defineBoundingVolume(Model* objectModel) {
+void Sphere::defineBoundingVolume(GeometricData geoData) {
 
-    float* max = objectModel->getMaxCoordinates();
-    float* min = objectModel->getMinCoordinates();
+    this->max = geoData.max;
+    this->min = geoData.min;
 
     initialCenter = glm::vec3 {
-        (max[0] + min[0]) / 2,
-        (max[1] + min[1]) / 2,
-        (max[2] + min[2] / 2)
+        (max.x + min.x) / 2,
+        (max.y + min.y) / 2,
+        (max.z + min.z / 2)
     };
 
     currentCenter = initialCenter;

@@ -22,6 +22,10 @@ void PhysicsObject::initPhysicsObject() {
     sleepTimer = 0.0f;
 }
 
+GeometricData PhysicsObject::calculateGeometricData() {
+    return objectModel->calculateGeometricData();
+}
+
 PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, Model* model, CollisionType boundingVolume) :
     CollisionObject(boundingVolume) {
         // Set default fields first
@@ -32,7 +36,7 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, Model* model, 
         this->position = position;
         setInitialPosition(position); // set to initial position
         updateModelMatrix();
-        initCollisionObject(objectModel);
+        initCollisionObject(calculateGeometricData());
 }
 
 void PhysicsObject::translate(glm::vec3 translation) {

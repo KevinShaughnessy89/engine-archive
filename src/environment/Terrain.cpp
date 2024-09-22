@@ -12,7 +12,7 @@
 Terrain::Terrain(int minX, int maxX, int minZ, int maxZ, uint32_t seed)
     : minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ),
       terrainGenerator(new TerrainGenerator(minX, maxX, minZ, maxZ, seed)),
-      terrainMesh(terrainGenerator->getMesh()),
+      terrainModel(terrainGenerator->getModel()),
       triangles(terrainGenerator->getTriangles())  // Now this is safe
 {
     gridSize = maxX - minX;
@@ -25,12 +25,8 @@ void Terrain::init(uint32_t seed) {
     // terrainGenerator->generate(minX, maxX, minZ, maxZ, seed);
 
     // triangles = terrainGenerator->getTriangles();
-    // terrainMesh = terrainGenerator->getMesh();
+    // terrainModel = terrainGenerator->getMesh();
     // triangleGrid = new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), triangles);
-}
-
-void Terrain::render() {
-    terrainMesh->render();
 }
 
 float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const TerrainTriangle* startTriangle) {
@@ -70,4 +66,12 @@ float Terrain::interpolateHeight(const TerrainTriangle* terrainTriangle, const g
             barycentric.z *  terrainTriangle->vertices[2].y;
     // std::cout << "interpolated height: " << height << std::endl;
     return height;
+}
+
+glm::mat4 Terrain::getModelMatrix() { 
+    return terrainModel->modelMatrix; 
+}
+
+Model* Terrain::getModel() {
+    return terrainModel; 
 }

@@ -68,9 +68,10 @@ bool Game::init(int argc, char **argv) {
     Mouse.addObserver(&Projectiles);
     Mouse.addObserver(&Camera);
     // ASSET MANAGEMENT
-    Textures.loadTexturesFromDirectory(AssetFilePath::terrainTextures);
-    Textures.loadTexturesFromDirectory(AssetFilePath::skyboxTextures);
-    Textures.loadTexturesFromDirectory(AssetFilePath::objectTextures);
+    Textures.addDirectory(AssetFilePath::terrainTextures);
+    Textures.addDirectory(AssetFilePath::skyboxTextures);
+    Textures.addDirectory(AssetFilePath::objectTextures);
+    Textures.loadTextureDataFromDirectories();
     Resource.createBatches(); // Should set these up so they initalize in the proper
     Resource.buildObjects();  // sequence automatically
     Resource.buildProjectiles();
@@ -78,6 +79,7 @@ bool Game::init(int argc, char **argv) {
     Resource.setCameraValues();
     Environment.init();
     Textures.init();
+    Collision.initOctTree();
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     Light.initUBOs();
     // Camera.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
@@ -110,10 +112,10 @@ void Game::update(float deltaTime) {
 void Game::run() {
     float lastFrameTime = 0.0f;
     while (!glfwWindowShouldClose(window)) {
-        std::cout << "running...";
         float currentTime = glfwGetTime();
         float deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
+        update(deltaTime);
         Display.render();
         glfwPollEvents();
         glfwSwapBuffers(window);

@@ -4,10 +4,9 @@
 #include "rendering/TextureManager.hpp"
 #include "core/Core.hpp"
 
-Mesh::Mesh(std::vector<MeshVertex> vertices, ShaderProgram* shader)
- : vertices(vertices), shader(shader) {
-    setupMesh();
- }
+Mesh::~Mesh() {
+    cleanUp();
+}
 
 Mesh::Mesh() :
     VAO(0), 
@@ -28,9 +27,9 @@ Mesh::Mesh(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
     setupMesh();
 }
 
-
-Mesh::~Mesh() {
-    cleanUp();
+Mesh::Mesh(std::vector<MeshVertex> vertices, ShaderProgram* shader)
+ : vertices(vertices), shader(shader) {
+    setupMesh();
 }
 
 void Mesh::addVertex(glm::vec3 position, glm::vec3 normal, glm::vec2 texCoords, glm::vec3 tangent, glm::vec3 bitangent) {
@@ -105,7 +104,7 @@ void Mesh::setupMesh() {
 
         // position coords
         glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),(void*)0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),(void*)offsetof(MeshVertex, position));
         
         // vertex normals
         glEnableVertexAttribArray(1);

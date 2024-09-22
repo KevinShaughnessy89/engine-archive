@@ -12,6 +12,7 @@ class ConvexHull;
 class CollisionShape;
 enum class CollisionType : int;
 enum class CollisionLevel : int;
+struct GeometricData;
 
 class CollisionObject {
 
@@ -26,7 +27,8 @@ class CollisionObject {
         AABB* partitionVolume;
         CollisionType collisionType;
 
-        void initCollisionObject(Model* objectModel);
+        virtual void initCollisionObject(GeometricData geoData);
+        virtual GeometricData calculateGeometricData() = 0;
         CollisionShape* getBoundingVolume() { return boundingVolume; }
         Sphere* getBoundingSphere() { return boundingSphere; }
         OBB* getBoundingBox() { return boundingBox; }

@@ -4,6 +4,8 @@
 #include "environment/TerrainTriangle.hpp"
 #include "core/Core.hpp"
 #include "rendering/CameraManager.hpp"
+#include "rendering/DisplayManager.hpp"
+#include "rendering/Model.hpp"
 
 Chunk::Chunk(int minX, int minZ, int size) : minX(minX), minZ(minZ), size(size), generated(false) {}
 
@@ -11,10 +13,6 @@ void Chunk::generate(uint32_t seed) {
     chunkTerrain = new Terrain(minX, minX + size, minZ, minZ + size, seed);
     std::cout << "creating chunk minX: " << minX << " maxX: " << minX + size << " minZ: " << minZ << " maxZ: " << minZ + size << std::endl;
     generated = true;
-}
-
-void Chunk::render() {
-    chunkTerrain->render();
 }
 
 bool Chunk::isGenerated() {
@@ -40,14 +38,6 @@ uint32_t ChunkManager::generateSeed() {
     this->currentSeed = hash(static_cast<uint32_t>(cameraPosition.x) ^ (static_cast<uint32_t>(cameraPosition.z) << 16));
 }
 
-void ChunkManager::render() {
-    for (auto it = chunkGrid.begin(); it != chunkGrid.end(); it++) {
-        if ((*it).second->isGenerated()) {
-            (*it).second->render();
-        }
-    }
-}
-
 void ChunkManager::init() {
 
     // Calculate the grid coordinates of the chunk the camera is in
@@ -69,6 +59,8 @@ void ChunkManager::init() {
     currentGridZ_CAMERA = baseZ;
 
     std::cout << "Initial four chunks loaded." << std::endl;
+
+    sendTerrainToRenderer();
 }
 
 void ChunkManager::update() {
@@ -87,6 +79,7 @@ std::pair<glm::vec3, glm::vec3> ChunkManager::calculateWorldBounds() {
         worldMin = glm::min(worldMinMax.first, worldMin);
         worldMax = glm::max(worldMinMax.second, worldMax);
     }
+    return std::make_pair(worldMin, worldMax);
 }
 
 void ChunkManager::lookAhead() {
@@ -117,6 +110,7 @@ void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
         newChunk->generate(currentSeed);
         
         chunkGrid[{gridCoords.first, gridCoords.second}] = newChunk;
+        std::cout << "loaded chunk." << std::endl;
     }
 }
 
@@ -187,5 +181,29 @@ std::vector<TerrainTriangle*> ChunkManager::getWorldTriangles() {
         result.insert(result.end(), chunkTriangles.begin(), chunkTriangles.end());
     }
     return result;
+}
+
+void ChunkManager::sendTerrainToRenderer() {
+    static int chunkCount = 0;
+    for (const auto& [pair, chunk] : chunkGrid) {
+        std::string batchNumber = std::string("terrain") + std::to_string(++chunkCount);
+        Display.getBatchRenderer().createBatch(
+            batchNumber,
+            Display.getTerrainShader()
+        );
+        std::cout << "created batch: " << batchNumber << std::endl;
+        Display.getBatchRenderer().addGlobalUniforms(
+          std::string(std::string("terrain") + std::to_string(chunkCount)),
+          std::make_pair(std::string("view"), Camera.getViewMatrix()),
+          std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
+        );
+          Display.getBatchRenderer().addModelUniforms(
+            std::string(std::string("terrain") + std::to_string(chunkCount)),
+            chunk->chunkTerrain->getModel(),
+            std::make_pair(std::string("model"), chunk->chunkTerrain->getModelMatrix()),
+            std::make_pair(std::string("inverseTranspose"), chunk->chunkTerrain->getModel()->inverseTranspose)
+            );
+        std::cout << "this batch: " << std::string(std::string("terrain") + std::to_string(chunkCount)) << std::endl;
+    }
 }
 

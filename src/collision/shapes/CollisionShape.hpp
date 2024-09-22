@@ -3,6 +3,7 @@
 
 #include "core/PrecompiledHeader.hpp"
 #include "collision/shapes/geometry/ContactGeometry.hpp"
+#include "collision/shapes/GeometricData.hpp"
 
 class Plane;
 class OBB;
@@ -37,7 +38,7 @@ class CollisionShape : public ContactGeometry {
 
         CollisionShape() {}
         CollisionShape(glm::vec3 initialCenter);
-        virtual void defineBoundingVolume(Model* objectModel) = 0;
+        virtual void defineBoundingVolume(GeometricData geoData) = 0;
         virtual void update(Model* model) = 0;
         virtual void render(const ShaderProgram* shader) = 0;
 

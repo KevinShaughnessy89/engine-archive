@@ -14,7 +14,11 @@ class OctTree {
             std::vector<CollisionObject*> objects;
             Node* children[8];
             
-            Node(AABB* b) : boundary(b) {}
+            Node(AABB* b) : boundary(b) {
+                for (int i = 0; i < 8; i++) {
+                    children[i] = nullptr;
+                }
+            }
             std::vector<CollisionObject*>& getObjects() { return objects; }
         };
 

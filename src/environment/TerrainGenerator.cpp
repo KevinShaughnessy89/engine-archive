@@ -2,7 +2,7 @@
 #include "environment/TerrainMeshGenerator.hpp"
 #include "environment/TerrainTriangle.hpp"
 #include "environment/HeightMapGenerator.hpp"
-#include "rendering/Mesh.hpp"
+#include "rendering/Model.hpp"
 
 TerrainGenerator::TerrainGenerator(int minX, int maxX, int minZ, int maxZ, uint32_t seed) {
     heightMapGenerator = new HeightMapGenerator;
@@ -24,7 +24,6 @@ void TerrainGenerator::generateVertices() {
             float posZ = minZ + t_z * (maxZ - minZ);
             float posY = heightMapGenerator->heightMapAt(posX, posZ);
             glm::vec3 vertex = glm::vec3(posX, posY, posZ);
-            std::cout << "vertex: " << glm::to_string(vertex) << std::endl;
             vertices.emplace_back(glm::vec3(posX, posY, posZ));
         }
     }
@@ -93,6 +92,6 @@ void TerrainGenerator::generateTriangles() {
     triangleGrid.clear();
 }
 
-Mesh* TerrainGenerator::getMesh() {
-    return meshGenerator->getMesh();
+Model* TerrainGenerator::getModel() {
+    return meshGenerator->getModel();
 }

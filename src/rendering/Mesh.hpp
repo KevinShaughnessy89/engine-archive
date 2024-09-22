@@ -29,12 +29,11 @@ struct VertexAttribute {
 
 class Mesh {    
 public:
+    Mesh();
+    ~Mesh();
     Mesh(std::vector<MeshVertex> vertices, ShaderProgram* shader);
     Mesh(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures, ShaderProgram* shader);
     Mesh(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, Texture* texture, ShaderProgram* shader);
-    Mesh();
-    ~Mesh();
-
     void addVertex(glm::vec3 position, glm::vec3 normal, glm::vec2 texCoords, glm::vec3 tangent, glm::vec3 bitangent);
     void addIndices(const std::vector<unsigned int>& indices);
     void addVertexAttribute(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const void* pointer);

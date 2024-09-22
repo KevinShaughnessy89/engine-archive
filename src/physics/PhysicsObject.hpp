@@ -25,6 +25,7 @@ class PhysicsObject : public CollisionObject {
         bool forceApplied;
         float sleepTimer;
         void initPhysicsObject();
+        GeometricData calculateGeometricData() override;
         virtual void update(float duration) = 0;
         void translate(glm::vec3 translation);
         void rotate(glm::vec3 rotationAngle);

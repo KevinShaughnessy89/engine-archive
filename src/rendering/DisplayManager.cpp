@@ -18,7 +18,6 @@ DisplayManager::DisplayManager() {
 }
 
 void DisplayManager::loadShaders() {
-  renderer = new BatchRenderer();
   modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);
   lightShader = new ShaderProgram(Config::lightVertexPath, Config::lightFragmentPath);
   terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath);
@@ -96,8 +95,8 @@ void DisplayManager::createCrosshairMesh() {
   };
 
     crosshairModel = new Model(crosshairVertices, "model");
-    Display.getBatchRenderer()->createBatch("crosshair", modelShader);
-    Display.getBatchRenderer()->addModelUniforms(
+    Display.getBatchRenderer().createBatch("crosshair", modelShader);
+    Display.getBatchRenderer().addModelUniforms(
         "crosshair",
         crosshairModel,
         std::make_pair(
@@ -135,7 +134,7 @@ void DisplayManager::setPerspectiveProjection() {
 
 void DisplayManager::render() {  
     
-  
+    renderer.renderBatches();
     // Before rendering crosshair
     useModelShader();
     renderCrosshair();

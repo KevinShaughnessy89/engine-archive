@@ -136,7 +136,7 @@ glm::vec3 OBBGeometry::calculateLocalCoordinates(const OBB* obb, const glm::vec3
 }
 
 bool OBBGeometry::containsPoint(const OBB* obb, const glm::vec3& point) {
-    return (point.x >= obb->min[0] && point.x <= obb->max[0] &&
-            point.y >= obb->min[1] && point.y <= obb->max[1] &&
-            point.z >= obb->min[2] && point.z <= obb->max[2]);
+    return (point.x >= obb->min.x && point.x <= obb->max.x &&
+            point.y >= obb->min.y && point.y <= obb->max.y &&
+            point.z >= obb->min.z && point.z <= obb->max.z);
 }

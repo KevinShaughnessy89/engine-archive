@@ -3,27 +3,28 @@
 
 #include "core/PrecompiledHeader.hpp"
 #include "collision/shapes/Ray.hpp"
-#include "physics/PhysicsObject.hpp"
 
 class Model;
 
-class Projectile : public PhysicsObject {
+class Projectile {
 
     public:
+        std::string UID;
+        glm::vec3 position;
+        glm::vec3 inverseMass;
         static int bulletCount;
         int bulletID;
-        Model* objectModel;
         Ray m_ray;
         float force;
         float maxLifetime;
         float currentLifetime;
-        Projectile(std::string UID, Model* model, glm::vec3 position, int staticFlag,
+        Projectile(std::string UID, glm::vec3 position, int staticFlag,
                    float inverseMass, float force);
         Projectile(const Projectile& other);
         void setMotion(glm::vec3 origin, glm::vec3 direction);
-        void integrate(float duration) override;
+        void integrate(float duration);
         glm::vec3 getPosition();
-        void update(float duration) override;
+        void update(float duration);
 };
 
 #endif

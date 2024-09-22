@@ -32,7 +32,7 @@ class Triangle : public CollisionShape {
             int indexB, 
             int indexC
         );
-        void defineBoundingVolume(Model* objectModel) override;
+        void defineBoundingVolume(GeometricData geoData) override;
         void update(Model* model) override;
         void render(const ShaderProgram* shader) override;
 

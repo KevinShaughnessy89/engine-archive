@@ -2,6 +2,8 @@
 #define _DISPLAY
 
 #include "core/PrecompiledHeader.hpp"
+#include "rendering/BatchRenderer.hpp"
+
 class ShaderProgram;
 class BatchRenderer;
 class Model;
@@ -15,7 +17,7 @@ class DisplayManager {
             delete lightShader;
             delete terrainShader;
         }
-        BatchRenderer* renderer;
+        BatchRenderer renderer;
         Model* crosshairModel;
         ShaderProgram* getShader(const std::string shaderType);
         ShaderProgram* getModelShader();
@@ -23,7 +25,7 @@ class DisplayManager {
         ShaderProgram* getTerrainShader();
         ShaderProgram* getSkyShader();
         ShaderProgram* getParticleShader();
-        BatchRenderer* getBatchRenderer() { return renderer; }
+        BatchRenderer& getBatchRenderer() { return renderer; }
         void createCrosshairMesh();
         void loadShaders();
         void useModelShader();

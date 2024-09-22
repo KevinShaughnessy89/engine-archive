@@ -13,6 +13,7 @@ class TerrainMeshGenerator;
 class TerrainGenerator;
 class TerrainGrid;
 class Mesh;
+class Model;
 
 class Terrain {
     public:
@@ -24,7 +25,7 @@ class Terrain {
       ~Terrain() = default;
       
       std::vector<TerrainTriangle*>& triangles;
-      Mesh* terrainMesh;
+      Model* terrainModel;
       
       int minX, maxX, minZ, maxZ;
       int gridSize;
@@ -33,7 +34,8 @@ class Terrain {
       float interpolateHeight(const TerrainTriangle* triangle, const glm::vec3& barycentric) const;
       std::vector<TerrainTriangle*>& getTriangles() { return triangles; }
       void init(uint32_t seed);
-      void render();
+      glm::mat4 getModelMatrix();
+      Model* getModel();
   };
 
 #endif

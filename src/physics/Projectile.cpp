@@ -6,17 +6,14 @@
 int Projectile::bulletCount = 0;
 
 // these constructor can be rethought more deliberately
-Projectile::Projectile(std::string UID, Model* model, glm::vec3 position, int staticFlag, float inverseMass, 
+Projectile::Projectile(std::string UID, glm::vec3 position, int staticFlag, float inverseMass, 
                         float force) 
-                        : PhysicsObject(UID, position, model, CollisionType::OBB) {
-    this->force = force;
-    this->position = position;
-    this->objectModel = model;
+    :   force(force), position(position), inverseMass(inverseMass) {
     maxLifetime = 2.0f;
     currentLifetime = 0.0f;
 }
 
-Projectile::Projectile(const Projectile& other) : PhysicsObject(other) {
+Projectile::Projectile(const Projectile& other) {
     this->m_ray = other.m_ray;
     this->bulletID = bulletCount++; // only increment bullet count for copies
     this->force = other.force;

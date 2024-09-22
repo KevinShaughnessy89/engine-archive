@@ -22,7 +22,6 @@ class Chunk {
         ~Chunk();
 
         void generate(uint32_t seed);
-        void render();
         bool isGenerated();
         std::vector<TerrainTriangle*> getChunkTerrainTriangles();
         Terrain* chunkTerrain;
@@ -38,8 +37,8 @@ class ChunkManager {
         ~ChunkManager() = default;
         uint32_t currentSeed;
         void update();
-        void render();
         void init();
+        void sendTerrainToRenderer();
         void lookAhead();
         uint32_t generateSeed();
         Terrain* changeTerrain();

@@ -19,18 +19,10 @@ ConvexHull::ConvexHull() {
 
 }
 
-void ConvexHull::defineBoundingVolume(Model* objectModel) {
+void ConvexHull::defineBoundingVolume(GeometricData geoData) {
     quickhull::QuickHull<float> qh;
-    std::vector<quickhull::Vector3<float>> pointCloud;
 
-    for (int i = 0; i < objectModel->meshes.size(); ++i) {
-        const auto& mesh = objectModel->meshes[i];
-        for (const auto& vertex : mesh.vertices) {
-            pointCloud.push_back(quickhull::Vector3(vertex.position.x, vertex.position.y, vertex.position.z));
-        }
-    }
-
-    this->hull = qh.getConvexHull(pointCloud, true, false);
+    this->hull = qh.getConvexHull(geoData.pointCloud, true, false);
 
     const auto& hullVertices = hull.getVertexBuffer();
     const auto& hullIndices = hull.getIndexBuffer();
@@ -44,18 +36,18 @@ void ConvexHull::defineBoundingVolume(Model* objectModel) {
         this->indices.push_back(index);
     }
 
-    float* modelMax = objectModel->getMaxCoordinates();
-    float* modelMin = objectModel->getMinCoordinates();
+    glm::vec3 modelMax = geoData.max;
+    glm::vec3 modelMin = geoData.min;
 
     // Calculate the center
     this->initialCenter = glm::vec3(
-        (modelMax[0] + modelMin[0]) / 2.0f,
-        (modelMax[1] + modelMin[1]) / 2.0f,
-        (modelMax[2] + modelMin[2]) / 2.0f
+        (modelMax.x + modelMin.x) / 2.0f,
+        (modelMax.y + modelMin.y) / 2.0f,
+        (modelMax.z + modelMin.z) / 2.0f
     );
     this->currentCenter = this->initialCenter;
-    this->max = glm::vec3(modelMax[0], modelMax[1], modelMax[2]);
-    this->min = glm::vec3(modelMin[0], modelMin[1], modelMin[2]);
+    this->max = geoData.max;
+    this->min = geoData.min;
 
     ConvexGeometry::buildHull(this);
 }

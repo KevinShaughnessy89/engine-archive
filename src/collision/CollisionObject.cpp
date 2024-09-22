@@ -8,11 +8,13 @@
 #include "environment/TerrainTriangle.hpp"
 #include "collision/CollisionManager.hpp"
 #include "rendering/Model.hpp"
+#include "collision/shapes/GeometricData.hpp"
 
 CollisionObject::CollisionObject() {
     this->boundingVolume = nullptr;
     this->boundingBox = new OBB();
     this->boundingSphere = new Sphere();
+    this->partitionVolume = new AABB();
 }
 
 CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(collisionType) {
@@ -32,21 +34,23 @@ CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(co
         case CollisionType::Plane:
             this->boundingVolume = new Plane();
             break;
+        case CollisionType::Triangle:
+            this->boundingVolume = new Triangle;
+            break;
         default:
-            std::cout << "invalid bounding volume type" << std::endl;
+            // std::cout << "invalid bounding volume type" << std::endl;
+            break;
     }
     this->boundingSphere = new Sphere();
     this->boundingBox = new OBB();
     this->partitionVolume = new AABB();
 }
 
-void CollisionObject::initCollisionObject(Model* objectModel) {
-    if (objectModel != nullptr) {
-        boundingVolume->defineBoundingVolume(objectModel);
-        boundingSphere->defineBoundingVolume(objectModel);
-        boundingBox->defineBoundingVolume(objectModel);
-        partitionVolume->defineBoundingVolume(objectModel);
-    }
+void CollisionObject::initCollisionObject(GeometricData geoData) {
+        boundingVolume->defineBoundingVolume(geoData);
+        boundingSphere->defineBoundingVolume(geoData);
+        boundingBox->defineBoundingVolume(geoData);
+        partitionVolume->defineBoundingVolume(geoData);
 }
 
 void CollisionObject::updateCollisionObject(Model* model) {

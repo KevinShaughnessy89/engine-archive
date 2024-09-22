@@ -19,26 +19,21 @@ AABB::AABB(glm::vec3 center, glm::vec3 halfExtents)
       halfExtents(halfExtents) {}
 
 
-void AABB::defineBoundingVolume(Model* objectModel) {
-    // this function creates memory leaks
-    if (objectModel != NULL) {
-        float* max = objectModel->getMaxCoordinates();
-        float* min = objectModel->getMinCoordinates();
-        
-        this->min = glm::vec3(min[0], min[1], min[2]);
-        this->max = glm::vec3(max[0], max[1], max[2]);
+void AABB::defineBoundingVolume(GeometricData geoData) {
+        this->max = geoData.max;
+        this->min = geoData.min;
 
         // Calculate the range for each axis
-        float rangeX = (max[0] - min[0]);
-        float rangeY = (max[1] - min[1]);
-        float rangeZ = (max[2] - min[2]);
+        float rangeX = (max.x - min.x);
+        float rangeY = (max.y - min.y);
+        float rangeZ = (max.z - min.z);
 
 
         // Calculate the center using the actual range
         glm::vec3 initialCenter = glm::vec3(
-            (max[0] + min[0]) / 2.0f,
-            (max[1] + min[1]) / 2.0f,
-            (max[2] + min[2]) / 2.0f
+            (max.x + min.x) / 2.0f,
+            (max.y + min.y) / 2.0f,
+            (max.z + min.z) / 2.0f
         );
 
         // Calculate half-width extents using the range
@@ -50,10 +45,6 @@ void AABB::defineBoundingVolume(Model* objectModel) {
 
         this->currentCenter = initialCenter;
         this->initialCenter = initialCenter;
-
-    } else {
-        std::cout << "Warning: Object model is NULL. OBB not fully initialized." << std::endl;
-    }
 }
 
 void AABB::update(Model* model) {

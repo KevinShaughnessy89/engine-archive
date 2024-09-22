@@ -5,7 +5,7 @@
 class TerrainTriangle;
 class TerrainMeshGenerator;
 class HeightMapGenerator;
-class Mesh;
+class Model;
 
 class TerrainGenerator {
 
@@ -18,7 +18,7 @@ class TerrainGenerator {
         std::vector<int> stripIndices;
         void generateVertices();
         void generateTriangles();
-        Mesh* getMesh();
+        Model* getModel();
         std::vector<TerrainTriangle*>& getTriangles() {
             return triangles;
         }

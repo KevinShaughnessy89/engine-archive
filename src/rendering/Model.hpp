@@ -6,6 +6,7 @@
 
 class ShaderProgram;
 class TerrainTriangle;
+struct GeometricData;
 
 class Model {
 public:
@@ -31,8 +32,9 @@ public:
     void calculatRenderData();
     void loadModel();
     glm::mat3 calculateInverseTranspose();
-    float* getMaxCoordinates();
-    float* getMinCoordinates();
+    GeometricData calculateGeometricData();
+    glm::vec3 getMaxCoordinates();
+    glm::vec3 getMinCoordinates();
     static size_t getNextID();
     void setModelMatrix(glm::mat4 modelMatrix) {this->modelMatrix = modelMatrix; }
     void setMesh(Mesh* mesh) {meshes.push_back(*mesh); }

@@ -45,7 +45,6 @@ void EnvironmentManager::update(float deltaTime) {
 }
 
 void EnvironmentManager::draw() {
-    Chunks.render();
     renderSkyBox();
     particleShader->use();
     m_ParticleSystem->render(particleShader);
@@ -98,9 +97,6 @@ void EnvironmentManager::createSkyBoxModel() {
         "vz_gray_back.png",
     };
 
-
-    Textures.createTextureCube("skybox", faces);
-
     skyBoxModel = new Model(
         skyboxVertices,
         skyboxIndices,
@@ -108,8 +104,8 @@ void EnvironmentManager::createSkyBoxModel() {
         "model"
     );
 
-    Display.getBatchRenderer()->createBatch("skybox", skyShader);
-    Display.getBatchRenderer()->addModelUniforms(
+    Display.getBatchRenderer().createBatch("skybox", skyShader);
+    Display.getBatchRenderer().addModelUniforms(
         "skybox",
         skyBoxModel,
         std::make_pair(std::string("model"), glm::mat4(1.0f)),

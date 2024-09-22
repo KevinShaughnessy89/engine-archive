@@ -31,7 +31,7 @@ Triangle::Triangle(
         this->indices[2] = indexC;
 }
 
-void Triangle::defineBoundingVolume(Model* objectModel) {
+void Triangle::defineBoundingVolume(GeometricData geoData) {
     TriangleGeometry::calculateNormal(this);
     TriangleGeometry::calculateTriangleMinMax(this);
 }

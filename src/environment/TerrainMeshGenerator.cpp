@@ -6,14 +6,14 @@
 #include "rendering/TextureManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/AssetFilePath.hpp"
-#include "rendering/Mesh.hpp"
+#include "rendering/Model.hpp"
 
 TerrainMeshGenerator::TerrainMeshGenerator(std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount)
     : vertices(vertices), triangles(triangles), triangleCount(triangleCount) {
-        terrainMesh = createMesh();
+        createModel();
     }
 
-Mesh* TerrainMeshGenerator::createMesh() {
+void TerrainMeshGenerator::createModel() {
 
     generateStripIndices();
     generateQuadIndices();
@@ -32,14 +32,12 @@ Mesh* TerrainMeshGenerator::createMesh() {
         );
     }
 
-    Mesh* terrainMesh = new Mesh(
+    terrainModel = new Model(
         meshVertices, 
         stripIndices, 
-        std::vector<Texture*>{Textures.getTexture("grass.jpg")},
-        Display.getTerrainShader()
+        Textures.getTexture("grass.jpg"),
+        "terrain"
     );
-    
-    return terrainMesh;
 }
 
 void TerrainMeshGenerator::generateStripIndices() {

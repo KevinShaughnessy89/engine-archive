@@ -20,9 +20,9 @@ PhysicsProperties PhysicsPropertiesCalculator<OBB>::calculateBaseProperties(Dyna
 
 glm::mat3 PhysicsPropertiesCalculator<OBB>::calculateInertiaTensorLocal(DynamicObject& obj) {
     OBB* obb = dynamic_cast<OBB*>(obj.boundingVolume);
-    float height = obb->max[0] - obb->min[0];
-    float width = obb->max[1] - obb->min[1];
-    float depth = obb->max[2] - obb->min[2];
+    float height = obb->max.x - obb->min.x;
+    float width = obb->max.y - obb->min.y;
+    float depth = obb->max.z - obb->min.z;
 
     float I_h = (1.0f/12.0f) * (1/obj.inverseMass) * (width*width + depth*depth);
     float I_w = (1.0f/12.0f) * (1/obj.inverseMass) * (depth*depth + height*height);
@@ -80,11 +80,11 @@ PhysicsProperties PhysicsPropertiesCalculator<ConvexHull>::calculateBaseProperti
 
 glm::mat3 PhysicsPropertiesCalculator<ConvexHull>::calculateInertiaTensorLocal(DynamicObject& obj) {
     ConvexHull* hull = dynamic_cast<ConvexHull*>(obj.boundingVolume);
-    float* max = obj.objectModel->getMaxCoordinates();
-    float* min = obj.objectModel->getMinCoordinates();
-    float height = max[0] - min[0];
-    float width = max[1] - min[1];
-    float depth = max[2] - min[2];
+    glm::vec3 max = obj.objectModel->getMaxCoordinates();
+    glm::vec3 min = obj.objectModel->getMinCoordinates();
+    float height = max.x - min.x;
+    float width = max.y - min.y;
+    float depth = max.z - min.z;
 
     float I_h = (1.0f/12.0f) * (1/obj.inverseMass) * (width*width + depth*depth);
     float I_w = (1.0f/12.0f) * (1/obj.inverseMass) * (depth*depth + height*height);

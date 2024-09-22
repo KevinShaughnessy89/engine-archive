@@ -62,7 +62,6 @@ struct EnvironmentAsset {
 
 struct ProjectileAsset {
     std::string UID;
-    std::string filePath;
     std::string shaderType;
     float inverseMass;
     float force;
@@ -70,13 +69,12 @@ struct ProjectileAsset {
     glm::vec4 position;
 
     ProjectileAsset() {
-        UID, filePath = "";
+        UID = "";
     }
 
     bool operator==(const ProjectileAsset& T) const {
         return (
-            this->UID == T.UID &&
-            this->filePath == T.filePath
+            this->UID == T.UID
         ); 
     }
 

@@ -7,6 +7,8 @@
 #include "core/EventManager.hpp"
 #include "collision/shapes/Ray.hpp"
 #include "collision/shapes/Sphere.hpp"
+#include "core/Core.hpp"
+#include "rendering/DisplayManager.hpp"
 
 const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
 const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
@@ -148,7 +150,8 @@ void CameraManager::Update(float deltaTime) {
 
     cameraLookAt = cameraPosition + cameraForward;
 
-    // std::cout << "CameraManager height: " << cameraPosition.y << std::endl;
+    // std::cout << "Camera Forward (x): " << cameraForward.x << std::endl;
+    // std::cout << "Camera height: " << cameraPosition.y << std::endl;
     // // std::cout << "CameraManager forward: (" << glm::to_string(glm::normalize(cameraForward)) << std::endl;
     // if (isGrounded) {
     //     std::cout << "Target Height: " << terrain->getTerrainHeight(cameraTarget, currentTriangle) + headHeight << std::endl;
@@ -159,6 +162,8 @@ void CameraManager::Update(float deltaTime) {
 	deltaCameraPOS = deltaCameraPOS * 0.75f;
 
 	viewMatrix = glm::lookAt(cameraPosition, cameraLookAt, WORLD_UP_AXIS);
+
+    Display.getBatchRenderer().updateCameraUniforms(viewMatrix, cameraForward);
 }
 
 void CameraManager::setTerrainHeight(float newHeight) {

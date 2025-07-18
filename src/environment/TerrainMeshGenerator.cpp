@@ -35,7 +35,7 @@ void TerrainMeshGenerator::createModel() {
     terrainModel = new Model(
         meshVertices, 
         stripIndices, 
-        Textures.getTexture("grass.jpg"),
+        Textures.getTexture("terrainTexture"),
         "terrain"
     );
 }

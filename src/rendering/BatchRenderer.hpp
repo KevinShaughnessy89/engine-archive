@@ -1,3 +1,26 @@
+/*
+ * BatchRenderer - A batch rendering system for efficient OpenGL rendering
+ * 
+ * This system groups rendering operations by shader program to minimize state changes
+ * and improve performance. It manages shader batches, each containing:
+ * - A shader program
+ * - Models to render with that shader
+ * - Per-model uniform data
+ * - Global uniform data shared across all models in the batch
+ * 
+ * Key features:
+ * - Template-based uniform setting for type safety
+ * - Automatic grouping of models by shader
+ * - Dirty flag tracking for efficient uniform updates
+ * - Variadic template support for setting multiple uniforms at once
+ * 
+ * Usage:
+ * 1. Create batches with createBatch()
+ * 2. Add global uniforms with addGlobalUniforms()
+ * 3. Add model-specific uniforms with addModelUniforms()
+ * 4. Call renderBatches() to render all batches efficiently
+ */
+
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
@@ -19,11 +42,12 @@ struct UniformData {
     std::string name;
     UniformValue value;
     bool isDirty;
-    UniformData(std::string name, UniformValue value, bool isDirty)
+    UniformData(std::string name, UniformValue value, bool isDirty = true)
         :   name(name), value(value), isDirty(isDirty) {}
 };
 
 using ModelUniformVector = std::vector<std::pair<Model*, std::vector<UniformData>>>;
+
 struct ShaderBatch {
     std::string batchID;
     ShaderProgram* shader;
@@ -100,7 +124,7 @@ class BatchRenderer {
         template<typename... UniformArgs>
         void addGlobalUniforms(const std::string& batchID, UniformArgs&&... values) {
             auto it = std::find_if(batches.begin(), batches.end(),
-                        [&batchID](const auto entry) {
+                        [&batchID](const auto& entry) {
                             return batchID == entry.batchID;
             });
             if (it != batches.end()) {
@@ -124,6 +148,8 @@ class BatchRenderer {
         }
         
         void renderBatches();
+        void updateCameraUniforms(const glm::mat4& viewMatrix, const glm::vec3& cameraForward);
+        void updateDisplayUniforms(const glm::mat4& projectionMatrix);
         void updateUniform(UniformData& uniform, ShaderProgram* shader);
 
     private:

@@ -32,6 +32,12 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
         inverseTranspose(glm::mat3(1.0f)), modelID(Model::getNextID()),
         shaderType(shaderType)
 {
+    if (texture == nullptr) {
+        std::cout << "Warning: Texture is null for model creation." << std::endl;
+        return;
+    }
+
+    std::cout << "Creating Model with texture: " << texture->name << std::endl;
     createMesh(vertices, indices, std::vector<Texture*>{texture});
     calculateGeometricData();
 
@@ -93,7 +99,7 @@ void Model::processNode(aiNode *node, const aiScene *scene) {
         // the node object only contains indices to index the actual objects in the scene. 
         // the scene contains all the data, node is just to keep stuff organized (like relations between nodes).
         aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-        meshes.push_back(processMesh(mesh, scene));
+        processMesh(mesh, scene);
     }
     // after we've processed all of the meshes (if any) we then recursively process each of the children nodes
     for(unsigned int i = 0; i < node->mNumChildren; i++)
@@ -103,7 +109,7 @@ void Model::processNode(aiNode *node, const aiScene *scene) {
 
 }
 
-Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene) {
+void Model::processMesh(aiMesh *mesh, const aiScene *scene) {
     // data to fill
     std::vector<MeshVertex> vertices;
     std::vector<unsigned int> indices;
@@ -199,16 +205,23 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene) {
     textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
     
     // return a mesh object created from the extracted mesh data
-     return createMesh(vertices, indices, textures);
+    createMesh(vertices, indices, textures);
 }
 
-Mesh Model::createMesh(
+void Model::createMesh(
         std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
         std::vector<Texture*> textures) {
+
+            if (std::any_of(textures.begin(), textures.end(), [](Texture* t) {
+                return t == nullptr;
+            })) {
+                std::cout << "Warning: texture is null or textures vector is empty." << std::endl;
+                return;
+            }
             
             ShaderProgram* shader = Display.getShader(shaderType);
-            Mesh mesh(vertices, indices, textures, shader);
-            return mesh;
+            Mesh newMesh(vertices, indices, textures, shader);
+            this->meshes.push_back(newMesh);
 }
 
     // checks all material textures of a given type and loads the textures if they're not loaded yet.

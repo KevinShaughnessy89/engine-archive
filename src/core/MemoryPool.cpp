@@ -2,21 +2,23 @@
 
 MemoryPool::MemoryPool(size_t poolSize, size_t segmentSize)
     :   poolSize(poolSize), segmentSize(segmentSize),
-        blockbegin(nullptr), firstFreeSegment(nullptr),
-        nrSegements(0);
+        blockBegin(nullptr), firstFreeSegment(nullptr),
+        nrSegements(0)
 {
-    if (poolSize < sizeof(Segement)) {
-        std::cerr << "Memory Pool - Pool size must be at least sizeof(Segment), this will cause problems" << std::endl;;
+    if (poolSize < sizeof(Segment)) {
+        std::cerr << "Memory Pool - Pool size must be at least sizeof(Segment), or this will cause problems" << std::endl;;
     }
 
-    if (segementSize > poolSize) {
-        std::cerr << "Memory Pool - Pool size must be greater than segment size, this will cause problems" << std::endl;;
+    if (segmentSize > poolSize) {
+        std::cerr << "Memory Pool - Pool size must be greater than segment size, or this will cause problems" << std::endl;;
     }
+
+    initializePool();
 }
 
 void MemoryPool::initializePool() 
 {
-    blockBegin = static_cast<std::byte*>(std::align_alloc(alignof(std::max_align_t), poolSize));
+    blockBegin = static_cast<std::byte*>(std::aligned_alloc(alignof(std::max_align_t), poolSize));
     
     if (blockBegin == nullptr) {
         std::cerr << "Memory Pool - Error in creating blockBegin" << std::endl;
@@ -26,7 +28,7 @@ void MemoryPool::initializePool()
 
     firstFreeSegment = reinterpret_cast<Segment*>(blockBegin);
 
-    Segment* current = blockBegin;
+    Segment* current = firstFreeSegment;
     for (size_t i = 0; i < nrSegements; i++) {
         current->next = reinterpret_cast<Segment*>(reinterpret_cast<std::byte*>(current) + segmentSize);
         current = current->next;
@@ -52,5 +54,7 @@ void* MemoryPool::allocate()
 
 void* deallocate(void* ptr) 
 {
-    
+    if (ptr == nullptr) return NULL;
+
+
 }

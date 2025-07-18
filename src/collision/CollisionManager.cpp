@@ -20,6 +20,72 @@
 #include "core/EventManager.hpp"
 #include "collision/ContactResolver.hpp"
 
+CollisionPair::CollisionPair(CollisionResult* r, CollisionObject* o1, CollisionObject* o2, CollisionLevel l, int duration)
+    : result(r), obj1(o1), obj2(o2), level(l), collisionDuration(duration) {}
+
+CollisionPair::CollisionPair() : result(nullptr), obj1(nullptr), obj2(nullptr), level(CollisionLevel::TWO), collisionDuration(0) {}
+
+CollisionPair::CollisionPair(CollisionPair&& other) noexcept 
+    : result(other.result), obj1(other.obj1), obj2(other.obj2), level(other.level), collisionDuration(other.collisionDuration) {
+    other.result = nullptr; // Prevent double deletion
+    other.obj1 = nullptr;
+    other.obj2 = nullptr;
+}
+
+CollisionPair& CollisionPair::operator=(CollisionPair&& other) noexcept {
+    if (this != &other) {
+        delete result; // Clean up existing resource
+        result = other.result;
+        obj1 = other.obj1;
+        obj2 = other.obj2;
+        level = other.level;
+        collisionDuration = other.collisionDuration;
+
+        // Reset the moved-from object
+        other.result = nullptr;
+        other.obj1 = nullptr;
+        other.obj2 = nullptr;
+    }
+    return *this;
+}
+
+// Copy constructor - creates new object as copy of existing one
+CollisionPair::CollisionPair(const CollisionPair& other) 
+    : obj1(other.obj1), 
+      obj2(other.obj2), 
+      level(other.level), 
+      collisionDuration(other.collisionDuration) {
+    
+    // Deep copy the result - create new CollisionResult
+    if (other.result != nullptr) {
+        result = new CollisionResult(*other.result);
+    } else {
+        result = nullptr;
+    }
+}
+
+CollisionPair& CollisionPair::operator=(const CollisionPair& other) {
+    if (this != &other) {
+        delete result;
+
+        obj1 = other.obj1;
+        obj2 = other.obj2;
+        level = other.level;
+        collisionDuration = other.collisionDuration;
+
+        if (other.result != nullptr) {
+            result = new CollisionResult(*other.result);
+        } else {
+            result = nullptr;
+        }
+    }
+    return *this;
+}
+
+CollisionPair::~CollisionPair() {
+    delete result; 
+}
+
 void CollisionManager::initOctTree() {
     
     // Create OctTree root AABB
@@ -42,18 +108,12 @@ void CollisionManager::initOctTree() {
     
     // Initialize OctTree
     // Insert all Dynamic Objects
-    for (auto& object : Physics.dynamicObjectRegistry) {
-        octTree->insert(object);
-    }
+    octTree->insert(Physics.dynamicObjectRegistry.begin(), Physics.dynamicObjectRegistry.end());
     // Insert all Static Objects
-    for (auto& object : Physics.staticObjectRegistry) {
-        octTree->insert(object);
-    }
+    octTree->insert(Physics.staticObjectRegistry.begin(), Physics.staticObjectRegistry.end());
     // Insert all Terrain Objects
     std::vector<TerrainTriangle*> terrainTriangles = Chunks.getWorldTriangles();
-    for (auto* triangle : terrainTriangles) {
-        octTree->insert(triangle);
-    }
+    octTree->insert(terrainTriangles.begin(), terrainTriangles.end());
 
     
 }

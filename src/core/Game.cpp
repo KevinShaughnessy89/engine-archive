@@ -71,6 +71,7 @@ bool Game::init(int argc, char **argv) {
     Textures.addDirectory(AssetFilePath::terrainTextures);
     Textures.addDirectory(AssetFilePath::skyboxTextures);
     Textures.addDirectory(AssetFilePath::objectTextures);
+    Textures.addDirectory(AssetFilePath::particleTextures); 
     Textures.loadTextureDataFromDirectories();
     Resource.createBatches(); // Should set these up so they initalize in the proper
     Resource.buildObjects();  // sequence automatically
@@ -79,12 +80,11 @@ bool Game::init(int argc, char **argv) {
     Resource.setCameraValues();
     Environment.init();
     Textures.init();
-    Collision.initOctTree();
+    //Collision.initOctTree();
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     Light.initUBOs();
     // Camera.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
     // Collision.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
-    Display.updateProjectionMatrix();
     // WINDOW AND CALLBACKS
     
     glfwSetWindowUserPointer(window, &Input);
@@ -98,13 +98,13 @@ bool Game::init(int argc, char **argv) {
 void Game::update(float deltaTime) {
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    Core::Audio().update();
-    Collision.ProcessCollisions(deltaTime); // maybe run before integration
-    Physics.runPhysics(deltaTime); 
-    Projectiles.integrateGlobal(deltaTime);
+    // Core::Audio().update();
+    //Collision.ProcessCollisions(deltaTime); // maybe run before integration
+    //Physics.runPhysics(deltaTime); 
+    //Projectiles.integrateGlobal(deltaTime);
     Keyboard.processContinousInput(deltaTime);
-    Projectiles.setLastFrameTime(deltaTime);
-    Core::Contact().updateAverageTime(deltaTime);
+    //Projectiles.setLastFrameTime(deltaTime);
+    //Core::Contact().updateAverageTime(deltaTime);
     Environment.update(deltaTime);
     Camera.Update(deltaTime);
 }

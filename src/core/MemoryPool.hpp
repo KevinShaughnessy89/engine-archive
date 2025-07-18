@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdlib>
+
 class MemoryPool {
 
     public:
@@ -16,11 +18,11 @@ class MemoryPool {
 
     private:
 
-        struct Segement {
+        struct Segment {
             Segment* next;
-        }
+        };
 
-        initializePool();
+        void initializePool();
         std::byte* blockBegin;
         Segment* firstFreeSegment;
         size_t poolSize;

@@ -38,10 +38,13 @@ public:
     static size_t getNextID();
     void setModelMatrix(glm::mat4 modelMatrix) {this->modelMatrix = modelMatrix; }
     void setMesh(Mesh* mesh) {meshes.push_back(*mesh); }
+    glm::mat4 getModelMatrix() { return modelMatrix; }
+    glm::mat3 getInverseTranspose() { return inverseTranspose; }
+
 private:
     void processNode(aiNode *node, const aiScene *scene);
-    Mesh processMesh(aiMesh *mesh, const aiScene *scene);
-    Mesh createMesh(
+    void processMesh(aiMesh *mesh, const aiScene *scene);
+    void createMesh(
         std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
         std::vector<Texture*> textures);
     unsigned int TextureFromFile(const char *path, const std::string &directory, bool gamma = false);

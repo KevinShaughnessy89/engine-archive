@@ -35,7 +35,7 @@ CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(co
             this->boundingVolume = new Plane();
             break;
         case CollisionType::Triangle:
-            this->boundingVolume = new Triangle;
+            this->boundingVolume = new Triangle();
             break;
         default:
             // std::cout << "invalid bounding volume type" << std::endl;

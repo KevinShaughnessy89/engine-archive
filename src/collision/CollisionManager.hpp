@@ -22,21 +22,22 @@ enum class CollisionLevel{
 };
 
 struct CollisionPair {
+    CollisionResult* result;
+    CollisionObject* obj1;
+    CollisionObject* obj2;
+    CollisionLevel level;
+    int collisionDuration;
 
-    public:
-        CollisionResult* result;
-        CollisionObject* obj1;
-        CollisionObject* obj2;
-        CollisionLevel level;
-        int collisionDuration;
-        CollisionPair(CollisionResult* r, CollisionObject* o1, CollisionObject* o2, CollisionLevel l, int duration)
-                : result(r), obj1(o1), obj2(o2), level(l), collisionDuration(duration) {}
-        CollisionPair() : result(nullptr), obj1(nullptr), obj2(nullptr), level(CollisionLevel::TWO), collisionDuration(0) {}
-        ~CollisionPair() {
-            delete result; 
-            obj1 = obj2 = nullptr;
-            result = nullptr;
-        }
+    // Constructors
+    CollisionPair(CollisionResult* r, CollisionObject* o1, CollisionObject* o2, CollisionLevel l, int duration);
+    CollisionPair();
+    
+    // Declare the Rule of 5 functions
+    CollisionPair(const CollisionPair& other);                  // Copy constructor
+    CollisionPair& operator=(const CollisionPair& other);       // Copy assignment
+    CollisionPair(CollisionPair&& other) noexcept;             // Move constructor
+    CollisionPair& operator=(CollisionPair&& other) noexcept;   // Move assignment
+    ~CollisionPair();                                           // Destructor
 };
 
 class CollisionManager {

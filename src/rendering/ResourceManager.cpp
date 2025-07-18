@@ -161,13 +161,11 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
     gameAsset.specular.x = specular[0].GetFloat();
     gameAsset.specular.y = specular[1].GetFloat();
     gameAsset.specular.z = specular[2].GetFloat();
-    gameAsset.constant = object["constant"].GetFloat();
     gameAsset.linear = object["linear"].GetFloat();
     gameAsset.quadratic = object["quadratic"].GetFloat();
     gameAsset.constant = object["constant"].GetFloat();
     gameAsset.cutOff = object["cutoff"].GetFloat();
     gameAsset.outerCutOff = object["outerCutOff"].GetFloat();
-    gameAsset.filePath = object["filePath"].GetString();
     
     lights.insert(gameAsset);
   }
@@ -175,15 +173,20 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
 }
 
 void ResourceManager::createBatches() {
-  Display.getBatchRenderer().createBatch(std::string("dynamicObjects"), Display.getShader("model"));
-  Display.getBatchRenderer().createBatch(std::string("staticObjects"), Display.getShader("model"));
-  Display.getBatchRenderer().createBatch(std::string("lights"), Display.getShader("light"));
-
+  Display.getBatchRenderer().createBatch(std::string("dynamicObjects"), Display.getModelShader());
+  Display.getBatchRenderer().createBatch(std::string("staticObjects"), Display.getModelShader());
+  Display.getBatchRenderer().createBatch(std::string("lights"), Display.getLightShader());
 }
 
 // PhysicsManager should be responsible for lifetime management of these pointers
 void ResourceManager::buildObjects() {
 
+    Display.getBatchRenderer().addGlobalUniforms(
+      "dynamicObjects",
+      std::make_pair(std::string("view"), Camera.getViewMatrix()),
+      std::make_pair(std::string("viewPos"), Camera.getCameraForward()),
+      std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
+    );
 
     for (const auto& object : ObjectRegistry) {    
       
@@ -191,12 +194,6 @@ void ResourceManager::buildObjects() {
 
       if (object.filePath.compare("null") != 0) {
           model = new Model(object.filePath, object.shaderType);
-          Display.getBatchRenderer().addGlobalUniforms(
-          "dynamicObjects",
-          std::make_pair(std::string("view"), Camera.getViewMatrix()),
-          std::make_pair(std::string("viewPos"), Camera.getCameraForward()),
-          std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
-        );
           Display.getBatchRenderer().addModelUniforms(
             "dynamicObjects",
             model,
@@ -204,6 +201,7 @@ void ResourceManager::buildObjects() {
             std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
             );
       }
+      
       switch (object.staticFlag) {
           case 0: {
               DynamicObject* objectInst = new DynamicObject(object.UID, model, object.position, object.boundingVolume);
@@ -238,8 +236,9 @@ void ResourceManager::buildLightSources() {
     Display.getBatchRenderer().addGlobalUniforms(
       "lights",
       std::make_pair(std::string("view"), Camera.getViewMatrix()),
-      std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
+      std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
     );
+
   for (const auto& light : LightSourceRegistry) {
     Model* model = nullptr;
 
@@ -269,7 +268,7 @@ void ResourceManager::buildLightSources() {
 // }
 
 void ResourceManager::setCameraValues() {
-  const rapidjson::Value& valueArray = camera;
+  const rapidjson::Value& valueArray = this->camera;
 
   for (rapidjson::SizeType i = 0; i < valueArray.Size(); i++) {
     const rapidjson::Value& object = valueArray[i];

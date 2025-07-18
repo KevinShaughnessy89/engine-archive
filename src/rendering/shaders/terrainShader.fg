@@ -6,7 +6,8 @@ uniform sampler2D terrainTexture;
 in vec3 WorldPos;
 
 void main() {
-    float tileScale = 0.5;
-    vec2 tiledCoord = WorldPos.xz * tileScale;
-    FragColor = texture(terrainTexture, tiledCoord);
+    FragColor = vec4(1.0, 0.0, 0.0, 1.0);
+   // float tileScale = 0.5;
+   // vec2 tiledCoord = WorldPos.xz * tileScale;
+   // FragColor = texture(terrainTexture, tiledCoord);
 }

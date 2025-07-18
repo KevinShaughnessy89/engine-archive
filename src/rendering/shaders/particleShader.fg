@@ -9,5 +9,7 @@ uniform sampler2D rainTexture;
 
 void main()
 {
-    FragColor = texture(rainTexture, vxTextureCoords) * particleColor;
+        FragColor = vec4(1.0, 0.0, 0.0, 1.0);
+
+    //FragColor = texture(rainTexture, vxTextureCoords) * particleColor;
 }

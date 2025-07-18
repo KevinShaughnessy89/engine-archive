@@ -2,7 +2,9 @@
 #include "rendering/ShaderProgram.hpp"
 #include <glm/gtc/random.hpp>
 #include "core/Core.hpp"
+#include "rendering/DisplayManager.hpp"
 #include "rendering/CameraManager.hpp"
+#include "core/Config.hpp"
 
 ParticleSystem::ParticleSystem() {
 
@@ -73,7 +75,8 @@ void ParticleSystem::initGL() {
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
 
-    loadTexture("/home/kevinshaughnessy89/engine/assets/weather/raindrop.jpg");
+    std::string pathString = Config::ProjectRootDir + "/assets/weather/raindrop.png";
+    loadTexture(pathString.c_str());
 }
 
 void ParticleSystem::loadTexture(const char* texturePath) {
@@ -179,6 +182,8 @@ void ParticleSystem::render(ShaderProgram* particleShader) {
     glBindTexture(GL_TEXTURE_2D, textureID);
     particleShader->setInt("rainTexture", 0);
     particleShader->setVec3("cameraPosition", Camera.getCameraPosition());
+    particleShader->setMat4("projection", Display.getPerspectiveMatrix());
+    particleShader->setMat4("view", Camera.getViewMatrix());
     // Enable blending for transparency
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

@@ -28,10 +28,18 @@ void Texture2D::loadTexture(std::vector<TextureData>& textureData)
     // Load image
     unsigned char* data = textureData[0].data;
     if (data) {
-        GLenum format = textureData[0].nrChannels == 4 ? GL_RGBA : GL_RGB;
-        glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0].width, textureData[0].height, 0, format, GL_UNSIGNED_BYTE, textureData[0].data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-        stbi_image_free(textureData[0].data);
+    GLenum format = 0;
+    switch(textureData[0].nrChannels) {
+        case 1: format = GL_RED; break;
+        case 3: format = GL_RGB; break;
+        case 4: format = GL_RGBA; break;
+        default:
+            std::cerr << "Unsupported nrChannels: " << textureData[0].nrChannels << std::endl;
+            return;
+    }
+    glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0].width, textureData[0].height, 0, format, GL_UNSIGNED_BYTE, textureData[0].data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    stbi_image_free(textureData[0].data);
     } else {
         std::cout << "Failed to load texture" << std::endl;
     }
@@ -93,6 +101,7 @@ void Texture2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
             finalName = name;
         }
         // Set the texture unit in the shader
+        std::cout << "Binding texture: " << finalName << " to unit: " << textureUnit << std::endl;
         shader->setInt(finalName, textureUnit);
 
         // Bind the texture
@@ -110,6 +119,7 @@ void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
             finalName = name;
         }
         // Set the texture unit in the shader
+        std::cout << "Binding texture: " << finalName << " to unit: " << textureUnit << std::endl;
         shader->setInt(finalName, textureUnit);
 
         // Bind the texture

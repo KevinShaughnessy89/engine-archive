@@ -34,7 +34,8 @@ void EnvironmentManager::init() {
 }
 
 void EnvironmentManager::update(float deltaTime) {
-    particleShader->use();
+    std::cout << "Updating EnvironmentManager" << std::endl;
+    Display.useParticleShader();
     m_ParticleSystem->update(deltaTime);
     // update terrain variables
     Chunks.update();
@@ -89,26 +90,29 @@ void EnvironmentManager::createSkyBoxModel() {
     };
 
     std::vector<std::string> faces = {
-        "vz_gray_right.png",
-        "vz_gray_left.png",
-        "vz_gray_up.png",
-        "vz_gray_down.png",
-        "vz_gray_front.png",
-        "vz_gray_back.png",
+        "skybox_right.bmp",
+        "skybox_left.bmp",
+        "skybox_right.bmp",
+        "skybox_down.bmp",
+        "skybox_front.bmp",
+        "skybox_back.bmp",
     };
 
     skyBoxModel = new Model(
         skyboxVertices,
         skyboxIndices,
-        Textures.getTexture("skybox"),
+        Textures.getTexture("skyboxTexture"),
         "model"
     );
+
+    std::cout << "Created Model. Creating skybox batch..." << std::endl;
 
     Display.getBatchRenderer().createBatch("skybox", skyShader);
     Display.getBatchRenderer().addModelUniforms(
         "skybox",
         skyBoxModel,
         std::make_pair(std::string("model"), glm::mat4(1.0f)),
-        std::make_pair(std::string("view"), glm::mat4(glm::mat3(Camera.getViewMatrix())))
+        std::make_pair(std::string("view"), glm::mat4(glm::mat3(Camera.getViewMatrix()))),
+        std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
     );
 }

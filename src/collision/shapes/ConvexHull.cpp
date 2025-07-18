@@ -28,6 +28,7 @@ void ConvexHull::defineBoundingVolume(GeometricData geoData) {
     const auto& hullIndices = hull.getIndexBuffer();
 
     for (int i = 0; i < hullVertices.size(); i++) {
+        static_assert(std::is_same_v<decltype(hullVertices[0].x), float>, "x should be float");
         glm::vec3 vertex = glm::vec3(hullVertices[i].x, hullVertices[i].y, hullVertices[i].z);
         this->vertices.push_back(vertex);
     }

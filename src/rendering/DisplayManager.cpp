@@ -27,48 +27,59 @@ void DisplayManager::loadShaders() {
 }
 
 ShaderProgram* DisplayManager::getSkyShader() {
+  std::cout << "getSkyShader called" << std::endl;
   return skyShader;
 }
 
 ShaderProgram* DisplayManager::getModelShader() {
+  std::cout << "getModelShader called" << std::endl;
   return modelShader;
 }
 
 ShaderProgram* DisplayManager::getLightShader() {
+  std::cout << "getLightShader called" << std::endl;
   return lightShader;
 }
 
 ShaderProgram* DisplayManager::getTerrainShader() {
+  std::cout << "getTerrainShader called" << std::endl;
   return terrainShader;
 }
 
 ShaderProgram* DisplayManager::getParticleShader() {
+  std::cout << "getParticleShader called" << std::endl;
   return particleShader;
 }
 
 void DisplayManager::useModelShader() {
+  std::cout << "Using model shader" << std::endl;
   modelShader->use();
 }
 
 void DisplayManager::useLightShader() {
+  std::cout << "Using light shader" << std::endl;
   lightShader->use();
 }
 
 void DisplayManager::useTerrainShader() {
+  std::cout << "Using terrain shader" << std::endl;
   terrainShader->use();
 }
 
 void DisplayManager::useSkyShader() {
+  std::cout << "Using sky shader" << std::endl;
   skyShader->use();
 }
 
 void DisplayManager::useParticleShader() {
+  std::cout << "Using particle shader" << std::endl;
   particleShader->use();
 }
 
 void DisplayManager::setDummyInverseTranspose() {
   modelShader->setMat3("inverseTranspose", glm::mat3(1.0f));
 }
+
 
 glm::mat4 DisplayManager::getShaderViewMatrix() {
     GLint uniformLocation = glGetUniformLocation(modelShader->ID, "view");
@@ -95,33 +106,21 @@ void DisplayManager::createCrosshairMesh() {
   };
 
     crosshairModel = new Model(crosshairVertices, "model");
+
     Display.getBatchRenderer().createBatch("crosshair", modelShader);
+
+    Display.getBatchRenderer().addGlobalUniforms(
+      "crosshair", 
+      std::make_pair(std::string("projection"), orthographicMatrix),
+      std::make_pair(std::string("view"), glm::mat4(1.0f)),
+      std::make_pair(std::string("inverseTranspose"), glm::mat3(1.0f)));
+
     Display.getBatchRenderer().addModelUniforms(
         "crosshair",
         crosshairModel,
         std::make_pair(
-            std::string("model"), 
-            glm::translate(glm::mat4(1.0f), glm::vec3(Config::SCREEN_WIDTH / 2, Config::SCREEN_HEIGHT / 2, 0.0f))
-        ),
-        std::make_pair(std::string("view"), glm::mat4(1.0f))
-    );
-}
-
-void DisplayManager::renderCrosshair() {
-
-  glm::mat4 previousViewMatrix = getShaderViewMatrix();
-
-  glDisable(GL_DEPTH_TEST);
-  setOrthographicProjection();
-  setDummyInverseTranspose();
-  glm::mat4 modelMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(Config::SCREEN_WIDTH / 2, Config::SCREEN_HEIGHT / 2, 0.0f));
-  
-  crosshairModel->render();
-
-  glEnable(GL_DEPTH_TEST);
-  setPerspectiveProjection();
-  glBindVertexArray(0);
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
+            std::string("model"), glm::translate(glm::mat4(1.0f), glm::vec3(Config::SCREEN_WIDTH / 2, Config::SCREEN_HEIGHT / 2, 0.0f)
+        )));
 }
 
 void DisplayManager::setOrthographicProjection() {
@@ -134,55 +133,8 @@ void DisplayManager::setPerspectiveProjection() {
 
 void DisplayManager::render() {  
     
-    renderer.renderBatches();
-    // Before rendering crosshair
-    useModelShader();
-    renderCrosshair();
-}
+    Display.getBatchRenderer().renderBatches();
 
-void DisplayManager::updateViewMatrix() {
-    glm::mat4 viewMatrix = Camera.getViewMatrix();
-    
-    // Update view matrix for model shader
-    modelShader->use();
-    modelShader->setMat4("view", viewMatrix);
-    
-    // Update view matrix for light shader
-    lightShader->use();
-    lightShader->setMat4("view", viewMatrix);
-    
-    // Update view matrix for terrain shader
-    terrainShader->use();
-    terrainShader->setMat4("view", viewMatrix);
-    
-    // Update view matrix for sky shader
-    skyShader->use();
-    skyShader->setMat4("view", viewMatrix);
-
-    // Update view matrix for particle shader for conversion to billboard matrix
-    particleShader->use();
-    particleShader->setMat4("view", viewMatrix);
-}
-
-void DisplayManager::updateProjectionMatrix() {
-    // Update projection matrix for model shader
-    modelShader->use();
-    modelShader->setMat4("projection", perspectiveMatrix);
-    
-    // Update projection matrix for light shader
-    lightShader->use();
-    lightShader->setMat4("projection", perspectiveMatrix);
-    
-    // Update projection matrix for terrain shader
-    terrainShader->use();
-    terrainShader->setMat4("projection", perspectiveMatrix);
-    
-    // Update projection matrix for sky shader
-    skyShader->use();
-    skyShader->setMat4("projection", perspectiveMatrix);
-
-    particleShader->use();
-    particleShader->setMat4("projection", perspectiveMatrix);
 }
 
 constexpr uint64_t hash(std::string_view str) {

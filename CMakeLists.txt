@@ -2,15 +2,16 @@
 cmake_minimum_required(VERSION 3.10)
 
 add_compile_options(-w)
+add_compile_options(-fdiagnostics-color=always)
 
 # Define project name and version
-project("The Engine" VERSION 0.0.1)
+project("engine" VERSION 0.0.0)
 
 # Set policies
 cmake_policy(SET CMP0072 NEW)
 
 # Set C++ standard
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # Set build type

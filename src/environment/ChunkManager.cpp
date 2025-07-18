@@ -66,8 +66,8 @@ void ChunkManager::init() {
 void ChunkManager::update() {
 
     // Handle case where player moves far enough that a new chunk must be created.
-    lookAhead();
-    updateCurrentGrid();
+    // lookAhead();
+    // updateCurrentGrid();
     // delete distant chunks
 }
 
@@ -98,6 +98,9 @@ void ChunkManager::lookAhead() {
             loadChunkAtPosition(checkPoint);
         }
     }
+
+    sendTerrainToRenderer();
+    std::cout << "Look ahead completed." << std::endl;
 }
 
 void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
@@ -195,7 +198,7 @@ void ChunkManager::sendTerrainToRenderer() {
         Display.getBatchRenderer().addGlobalUniforms(
           std::string(std::string("terrain") + std::to_string(chunkCount)),
           std::make_pair(std::string("view"), Camera.getViewMatrix()),
-          std::make_pair(std::string("perspective"), Display.getPerspectiveMatrix())
+          std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
         );
           Display.getBatchRenderer().addModelUniforms(
             std::string(std::string("terrain") + std::to_string(chunkCount)),

@@ -17,7 +17,7 @@ class DisplayManager {
             delete lightShader;
             delete terrainShader;
         }
-        BatchRenderer renderer;
+        BatchRenderer batchRenderer;
         Model* crosshairModel;
         ShaderProgram* getShader(const std::string shaderType);
         ShaderProgram* getModelShader();
@@ -25,7 +25,7 @@ class DisplayManager {
         ShaderProgram* getTerrainShader();
         ShaderProgram* getSkyShader();
         ShaderProgram* getParticleShader();
-        BatchRenderer& getBatchRenderer() { return renderer; }
+        BatchRenderer& getBatchRenderer() { return batchRenderer; }
         void createCrosshairMesh();
         void loadShaders();
         void useModelShader();

@@ -18,12 +18,19 @@ Mesh::Mesh() :
 Mesh::Mesh(
     std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures, ShaderProgram* shader) 
  : vertices(vertices), indices(indices), textures(textures), shader(shader) {
-    setupMesh();
+    if (std::any_of(textures.begin(), textures.end(), [](Texture* t) {
+        return t == nullptr;
+    })) {
+        std::cout << "Warning: texture is null or textures vector is empty." << std::endl;
+    } else {
+        setupMesh();
+    }
  }
 
 Mesh::Mesh(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, Texture* texture, ShaderProgram* shader)
  : vertices(vertices), indices(indices), shader(shader) {
     this->textures.push_back(texture);
+    std::cout << "Mesh created with single texture: " << texture->name << std::endl;
     setupMesh();
 }
 
@@ -141,7 +148,7 @@ void Mesh::render() {
     if (meshSetup && shader != nullptr) {
 
         shader->use();
-
+        std::cout << "Rendering mesh..." << std::endl;
         // bind appropriate textures
         for(unsigned int i = 0; i < textures.size(); i++) {
             textures[i]->bindTexture(shader, i);

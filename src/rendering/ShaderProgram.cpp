@@ -85,11 +85,13 @@ ShaderProgram::ShaderProgram(std::string vertexPath,std::string fragmentPath, st
 	if(geometryPath != "")
 		glDeleteShader(geometry);
 
+	std::cout << "ShaderProgram created with ID: " << ID << std::endl;
 }
 // activate the shader
 // ------------------------------------------------------------------------
 void ShaderProgram::use() 
 { 
+	std::cout << "Using ShaderProgram with ID: " << ID << std::endl;
 	glUseProgram(ID); 
 
 }

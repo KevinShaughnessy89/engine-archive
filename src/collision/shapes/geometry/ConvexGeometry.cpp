@@ -22,7 +22,7 @@ bool ConvexGeometry::buildMeshComponents(ConvexHull* hull) {
             hull->vertices[hull->indices[i]],
             hull->vertices[hull->indices[i+1]],
             hull->vertices[hull->indices[i+2]],
-            hull->indices[i], hull->indices[i+1], hull->indices[1+2]
+            hull->indices[i], hull->indices[i+1], hull->indices[i+2]
         );
         hull->initialFaces.push_back(face);
     }

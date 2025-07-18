@@ -5,5 +5,6 @@
 namespace AssetFilePath {
     extern const std::string terrainTextures;
     extern const std::string objectTextures;
+    extern const std::string particleTextures;
     extern const std::string skyboxTextures;
 }

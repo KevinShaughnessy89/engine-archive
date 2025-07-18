@@ -1,35 +1,9 @@
+#pragma once
+
 #include "OctTree.hpp"
 #include "collision/shapes/AABB.hpp"
 #include "collision/CollisionObject.hpp"
 
-void OctTree::insert(std::vector<CollisionObject*> objects) {
-
-    std::queue<CollisionObject*> objectQueue(std::dequeu<CollisionObject*>(objects.begin(), objects.end()));
-    std::queue<Node*> nodeQueue;
-    Node* currentNode = this->root;
-
-    while (!objectQueue.empty()) {
-        auto object = stack.pop();
-        if (currentNode->objects.size() < maxObjectsPerNode) {
-            insertRecursive(currentNode, object);
-        } else {
-            nodeQueue.pop();
-
-            if (nodeQueue.empty() && !currentNode->children[0]) {
-                subdivide(currentNode);
-                for (int i = 0; i < 8; i++) {
-                    nodeQueue.push(currentNode->children[i])
-                }
-            } else if (currentNode->children[0]) {
-                for (int i = 0; i < 8; i++) {
-                    nodeQueue.push(currentNode->children[i]);
-                }
-            }
-
-            currentNode = nodeQueue.pop();
-        }
-    }
-}
 
 std::vector<CollisionObject*> OctTree::query(const AABB* area) const {
         std::vector<CollisionObject*> result;
@@ -48,6 +22,10 @@ std::vector<OctTree::Node*> OctTree::getNodes() {
 
 void OctTree::getNodesRecursive(Node* node, std::vector<Node*>& result) {
     
+    if (!node) {
+        return;
+    }
+    
     if (node->objects.size() == 0 && node->children[0] == nullptr) {
         return;
     }
@@ -55,7 +33,7 @@ void OctTree::getNodesRecursive(Node* node, std::vector<Node*>& result) {
     result.push_back(node);
     
     for (int i = 0; i < 8; i++) {
-        getNodesRecursive(node->children[i], result);
+        if (node->children[i] != nullptr) getNodesRecursive(node->children[i], result);
     }
 
 }

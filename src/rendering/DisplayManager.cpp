@@ -17,6 +17,10 @@ DisplayManager::DisplayManager() {
   perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
 }
 
+void DisplayManager::init() {
+  batchRenderer.updateDisplayUniforms(perspectiveMatrix);
+}
+
 void DisplayManager::loadShaders() {
   modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);
   lightShader = new ShaderProgram(Config::lightVertexPath, Config::lightFragmentPath);
@@ -52,27 +56,22 @@ ShaderProgram* DisplayManager::getParticleShader() {
 }
 
 void DisplayManager::useModelShader() {
-  std::cout << "Using model shader" << std::endl;
   modelShader->use();
 }
 
 void DisplayManager::useLightShader() {
-  std::cout << "Using light shader" << std::endl;
   lightShader->use();
 }
 
 void DisplayManager::useTerrainShader() {
-  std::cout << "Using terrain shader" << std::endl;
   terrainShader->use();
 }
 
 void DisplayManager::useSkyShader() {
-  std::cout << "Using sky shader" << std::endl;
   skyShader->use();
 }
 
 void DisplayManager::useParticleShader() {
-  std::cout << "Using particle shader" << std::endl;
   particleShader->use();
 }
 

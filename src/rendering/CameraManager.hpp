@@ -54,7 +54,7 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         const float headHeight = 1.80f;
         int cameraMode = FIXED;
         float cameraSpeed = 0.05f;
-		float mouseSensitivity = 1.0f;
+		float mouseSensitivity = 0.1f;
         void onKeyEvent(int key, int scancode, int action, int mods) override;
         void onContinuousInput(float deltaTime, const KeyHandling& keyHandler) override;
         void mouseCursorEvent(double xPosIn, double yposIn);
@@ -83,7 +83,7 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
         void setCameraSpeed(float value) { this->cameraSpeed = value; }
         void setDirection(float x, float y, float z);
 		void setCameraKeyBindings();
-
+        void init();
 		void Update(float deltaTime);
 
         void DEBUGVARIABLES_CAMERA();

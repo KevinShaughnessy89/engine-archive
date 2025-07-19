@@ -29,6 +29,7 @@ public:
          Texture* texture, const std::string& shaderType); 
     ~Model() {}
     void render();
+    void useTriangleStrips(bool value);
     void calculatRenderData();
     void loadModel();
     glm::mat3 calculateInverseTranspose();
@@ -37,7 +38,7 @@ public:
     glm::vec3 getMinCoordinates();
     static size_t getNextID();
     void setModelMatrix(glm::mat4 modelMatrix) {this->modelMatrix = modelMatrix; }
-    void setMesh(Mesh* mesh) {meshes.push_back(*mesh); }
+    void setMesh(Mesh* mesh) {meshes.push_back(std::move(*mesh)); }
     glm::mat4 getModelMatrix() { return modelMatrix; }
     glm::mat3 getInverseTranspose() { return inverseTranspose; }
 
@@ -45,8 +46,8 @@ private:
     void processNode(aiNode *node, const aiScene *scene);
     void processMesh(aiMesh *mesh, const aiScene *scene);
     void createMesh(
-        std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
-        std::vector<Texture*> textures);
+        std::vector<MeshVertex>& vertices, std::vector<unsigned int>& indices, 
+        std::vector<Texture*>& textures);
     unsigned int TextureFromFile(const char *path, const std::string &directory, bool gamma = false);
     std::vector<Texture*> loadMaterialTextures(aiMaterial *mat, aiTextureType type, std::string typeName);
     glm::vec3 calculateCentroid(const std::vector<Mesh>& meshes);

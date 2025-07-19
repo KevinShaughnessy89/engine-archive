@@ -1,6 +1,6 @@
 #version 420 core
 
-layout (location = 0) in vec3 position;
+layout (location = 0) in vec4 position;
 layout (location = 1) in vec3 normal;
 layout (location = 2) in vec2 inTexCoords;
 
@@ -11,7 +11,7 @@ uniform mat4 view;
 uniform mat4 projection;
 
 void main() {
-    texCoordsv3 = normalize(position);
-    vec4 pos = projection * mat4(mat3(view)) * vec4(position, 1.0);
+    texCoordsv3 = normalize(vec3(position));
+    vec4 pos = projection * mat4(mat3(view)) * position;
     gl_Position = pos.xyww;
 }

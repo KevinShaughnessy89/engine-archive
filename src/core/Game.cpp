@@ -63,10 +63,11 @@ bool Game::init(int argc, char **argv) {
     Audio.init();
     // DISPLAY
     Display.loadShaders();
+    Display.init();
     // EVENT HANDLING
-    Keyboard.addObserver(&Camera);
-    Mouse.addObserver(&Projectiles);
-    Mouse.addObserver(&Camera);
+    Input.addKeyObserver(&Camera);
+    Input.addMouseObserver(&Projectiles);
+    Input.addMouseObserver(&Camera);
     // ASSET MANAGEMENT
     Textures.addDirectory(AssetFilePath::terrainTextures);
     Textures.addDirectory(AssetFilePath::skyboxTextures);
@@ -83,6 +84,7 @@ bool Game::init(int argc, char **argv) {
     //Collision.initOctTree();
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     Light.initUBOs();
+    Camera.init();
     // Camera.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
     // Collision.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
     // WINDOW AND CALLBACKS
@@ -92,6 +94,8 @@ bool Game::init(int argc, char **argv) {
     glfwSetCursorPosCallback(window, Input.mouseCursor_callback_);
     glfwSetMouseButtonCallback(window, Input.mouseButton_callback_);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+    Mouse.printObservers();
     return true;
 }
 
@@ -102,7 +106,7 @@ void Game::update(float deltaTime) {
     //Collision.ProcessCollisions(deltaTime); // maybe run before integration
     //Physics.runPhysics(deltaTime); 
     //Projectiles.integrateGlobal(deltaTime);
-    Keyboard.processContinousInput(deltaTime);
+    Input.processContinuousKeyboardInput(deltaTime);
     //Projectiles.setLastFrameTime(deltaTime);
     //Core::Contact().updateAverageTime(deltaTime);
     Environment.update(deltaTime);

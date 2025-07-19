@@ -38,6 +38,8 @@ void TerrainMeshGenerator::createModel() {
         Textures.getTexture("terrainTexture"),
         "terrain"
     );
+
+    terrainModel->useTriangleStrips(true);
 }
 
 void TerrainMeshGenerator::generateStripIndices() {

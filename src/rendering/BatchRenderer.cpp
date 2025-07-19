@@ -1,6 +1,9 @@
 #include "BatchRenderer.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/Model.hpp"
+#include "core/Core.hpp"
+#include "rendering/CameraManager.hpp"
+#include "rendering/DisplayManager.hpp"
 
 void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
     batches.emplace_back(batchID, shader, ModelUniformVector{}, std::vector<UniformData>{});
@@ -39,27 +42,27 @@ void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
 //         // Process models and their uniforms
 //         std::cout << "\nProcessing models:" << std::endl;
 //         for (size_t modelIndex = 0; modelIndex < batch.modelRenderData.size(); ++modelIndex) {
-//             auto& model = batch.modelRenderData[modelIndex];
+//             auto& modelUniform = batch.modelRenderData[modelIndex];
             
 //             std::cout << "  Model " << (modelIndex + 1) << "/" << batch.modelRenderData.size() 
-//                       << " (" << (model.first ? "Valid" : "NULL") << ")" << std::endl;
-//             std::cout << "    Model-specific uniforms: " << model.second.size() << std::endl;
+//                       << " (" << (modelUniform.model ? "Valid" : "NULL") << ")" << std::endl;
+//             std::cout << "    Model-specific uniforms: " << modelUniform.uniforms.size() << std::endl;
             
-//             if (!model.first) {
+//             if (!modelUniform.model) {
 //                 std::cout << "    ERROR: Null model pointer, skipping..." << std::endl;
 //                 continue;
 //             }
             
 //             // Process model-specific uniforms
-//             for (size_t uniformIndex = 0; uniformIndex < model.second.size(); ++uniformIndex) {
-//                 auto& uniform = model.second[uniformIndex];
-//                 std::cout << "    [" << (uniformIndex + 1) << "/" << model.second.size() << "] " 
+//             for (size_t uniformIndex = 0; uniformIndex < modelUniform.uniforms.size(); ++uniformIndex) {
+//                 auto& uniform = modelUniform.uniforms[uniformIndex];
+//                 std::cout << "    [" << (uniformIndex + 1) << "/" << modelUniform.uniforms.size() << "] " 
 //                           << "'" << uniform.name << "' (dirty: " << (uniform.isDirty ? "yes" : "no") << ")" << std::endl;
 //                 updateUniform(uniform, batch.shader);
 //             }
             
 //             std::cout << "    Rendering model..." << std::endl;
-//             model.first->render();
+//             modelUniform.model->render();
 //             std::cout << "    Model rendered successfully" << std::endl;
 //         }
         
@@ -87,32 +90,160 @@ void BatchRenderer::updateDisplayUniforms(const glm::mat4& projectionMatrix) {
     }
 }
 
+void debug() {
+
+
+    float vertices[] = {
+    -0.5f, -0.5f, 0.0f,
+     0.5f, -0.5f, 0.0f,
+     0.0f,  0.5f, 0.0f
+    };
+
+    GLuint vao, vbo;
+    glGenVertexArrays(1, &vao);
+    glGenBuffers(1, &vbo);
+
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    // layout (location = 0) in vec3 aPos;
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+
+    // Use your debug shader
+    glBindVertexArray(vao);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    // Optional: clean up immediately
+    glDeleteVertexArrays(1, &vao);
+    glDeleteBuffers(1, &vbo);
+
+}
+
+void printVariant(const std::string& name, const UniformValue& value) {
+    std::cout << "Updating " << name << " : ";
+
+    if (std::holds_alternative<int>(value)) {
+        int v = std::get<int>(value);
+        std::cout << v;
+    }
+    else if (std::holds_alternative<float>(value)) {
+        float v = std::get<float>(value);
+        std::cout << v;
+    }
+    else if (std::holds_alternative<glm::vec2>(value)) {
+        glm::vec2 v = std::get<glm::vec2>(value);
+        std::cout << v.x << ", " << v.y;
+    }
+    else if (std::holds_alternative<glm::vec3>(value)) {
+        glm::vec3 v = std::get<glm::vec3>(value);
+        std::cout << v.x << ", " << v.y << ", " << v.z;
+    }
+    else if (std::holds_alternative<glm::vec4>(value)) {
+        glm::vec4 v = std::get<glm::vec4>(value);
+        std::cout << v.x << ", " << v.y << ", " << v.z << ", " << v.w;
+    }
+    else if (std::holds_alternative<glm::mat3>(value)) {
+        glm::mat3 m = std::get<glm::mat3>(value);
+        for (int row = 0; row < 3; ++row) {
+            for (int col = 0; col < 3; ++col) {
+                std::cout << m[col][row];
+                if (col < 2) std::cout << ", ";
+            }
+            if (row < 2) std::cout << " | ";
+        }
+    }
+    else if (std::holds_alternative<glm::mat4>(value)) {
+        glm::mat4 m = std::get<glm::mat4>(value);
+        for (int row = 0; row < 4; ++row) {
+            for (int col = 0; col < 4; ++col) {
+                std::cout << m[col][row];
+                if (col < 3) std::cout << ", ";
+            }
+            if (row < 3) std::cout << " | ";
+        }
+    }
+    else {
+        std::cout << "Unknown type";
+    }
+
+    std::cout << std::endl;
+}
+
+
+void BatchRenderer::setCrosshairUniforms(const ShaderBatch& batch) {
+
+    for (const auto& uniform : batch.globalUniforms) {
+        UniformData newData = UniformData(uniform.name, uniform.value);
+        // printVariant(uniform.name, uniform.value);
+        updateUniform(newData, batch.shader);
+    }
+    for (const auto& modelUniform : batch.modelRenderData) {
+        for (const auto& entry : modelUniform.uniforms) {
+            UniformData newData = UniformData(entry.name, entry.value);
+            // printVariant(entry.name, entry.value);
+            updateUniform(newData, batch.shader);
+        }
+    }
+}
+
 void BatchRenderer::renderBatches() {
+
     for (auto& batch : batches) {
 
         batch.shader->use();
 
         if (batch.batchID == "crosshair") {
             glDisable(GL_DEPTH_TEST);
-            batch.modelRenderData[0].first->render();
+            setCrosshairUniforms(batch);
+            batch.modelRenderData[0].model->render();
             glEnable(GL_DEPTH_TEST);
+            continue;
         }
 
-        if (batch.batchID == "model") {
-            for (const auto& modelRenderData : batch.modelRenderData) {
-                for (const auto& entry : modelRenderData.second) {
-                    if (entry.name == "model") {
-                        UniformData newData = UniformData(entry.name, modelRenderData.first->getModelMatrix());
-                        updateUniform(newData, batch.shader);
-                    }
-                    if (entry.name == "inverseTranspose") {
-                        modelRenderData.first->calculateInverseTranspose();
-                        UniformData newData = UniformData(entry.name, modelRenderData.first->getInverseTranspose());
-                        updateUniform(newData, batch.shader);
-                    }
-                }
-                modelRenderData.first->render();
+        // GLOBAL UNIFORMS
+        for (const auto& uniform : batch.globalUniforms) {
+            UniformData newData;
+            newData.name = uniform.name;
+            if (uniform.name == "viewPos") {
+                newData.value = Camera.getCameraForward();
             }
+            if (uniform.name == "projection") {
+                newData.value = Display.getPerspectiveMatrix();
+            }
+            if (uniform.name == "view") {
+                newData.value = Camera.getViewMatrix();
+            }
+            // printVariant(newData.name, newData.value);
+            updateUniform(newData, batch.shader);
+        }
+
+        if (batch.batchID == "dynamicObjects" || batch.batchID == "staticObjects" || batch.batchID == "lights"
+            || batch.batchID.substr(0, 7) == "terrain") {
+            for (const auto& modelUniform : batch.modelRenderData) { 
+                for (const auto& entry : modelUniform.uniforms) {
+                    if (entry.name == "model") {
+                        UniformData newData = UniformData(entry.name, modelUniform.model->getModelMatrix());
+                        // printVariant(newData.name, newData.value);
+                        updateUniform(newData, batch.shader);
+                    }
+                    if (batch.batchID == "dynamicObjects") {
+                        if (entry.name == "inverseTranspose") {
+                            modelUniform.model->calculateInverseTranspose();
+                            UniformData newData = UniformData(entry.name, modelUniform.model->getInverseTranspose());
+                            // printVariant(newData.name, newData.value);
+                            updateUniform(newData, batch.shader);
+                        }
+                    } else continue;
+                }
+                // debug();
+                modelUniform.model->render();
+            }
+        }
+
+        if (batch.batchID == "skybox") {
+            // TODO
         }
     }
 }

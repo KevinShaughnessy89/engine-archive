@@ -7,6 +7,10 @@ InputHandler::InputHandler() {
     m_MouseHandler = new MouseHandling();
 }
 
+void InputHandler::processContinuousKeyboardInput(float deltaTime) {
+    m_KeyHandler->processContinousInput(deltaTime);
+}
+
 void InputHandler::keyboard_callback_(GLFWwindow* window, int key, int scancode, int action, int mods) {
     InputHandler* inputHandler = static_cast<InputHandler*>(glfwGetWindowUserPointer(window));
     inputHandler->keyboard_callback(key, scancode, action, mods);
@@ -32,4 +36,20 @@ void InputHandler::mouseButton_callback(int button, int action, int mods) {
 
 void InputHandler::mouseCursor_callback(double xposIn, double yposIn) {
     m_MouseHandler->mouseCursor_callback(xposIn, yposIn);
+}
+
+void InputHandler::addMouseObserver(MouseObserver* observer) {
+    m_MouseHandler->addObserver(observer);
+}
+
+void InputHandler::removeMouseObserver(MouseObserver* observer) {
+    m_MouseHandler->removeObserver(observer);
+}
+
+void InputHandler::addKeyObserver(KeyObserver* observer) {
+    m_KeyHandler->addObserver(observer);
+}
+
+void InputHandler::removeKeyObserver(KeyObserver* observer) {
+    m_KeyHandler->removeObserver(observer);
 }

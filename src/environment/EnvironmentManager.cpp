@@ -34,7 +34,6 @@ void EnvironmentManager::init() {
 }
 
 void EnvironmentManager::update(float deltaTime) {
-    std::cout << "Updating EnvironmentManager" << std::endl;
     Display.useParticleShader();
     m_ParticleSystem->update(deltaTime);
     // update terrain variables

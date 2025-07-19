@@ -44,9 +44,15 @@ struct UniformData {
     bool isDirty;
     UniformData(std::string name, UniformValue value, bool isDirty = true)
         :   name(name), value(value), isDirty(isDirty) {}
+    UniformData() : name("null"), value(0), isDirty(false) {}
 };
 
-using ModelUniformVector = std::vector<std::pair<Model*, std::vector<UniformData>>>;
+struct ModelUniform {
+    Model* model;
+    std::vector<UniformData> uniforms;
+};
+
+using ModelUniformVector = std::vector<ModelUniform>;
 
 struct ShaderBatch {
     std::string batchID;
@@ -73,25 +79,24 @@ struct ShaderBatch {
     template <typename T>
     void setModelUniform(Model* model, std::pair<std::string, T> value)
     {
-        auto modelPairIt = std::find_if(modelRenderData.begin(), modelRenderData.end(), 
+        auto modelUniformIt = std::find_if(modelRenderData.begin(), modelRenderData.end(), 
                 [&](const auto& entry) {
-                    const auto& [first, second] = entry;
-                    return first == model;
+                    return entry.model == model;
                 });
 
-        if (modelPairIt != modelRenderData.end()) {
-            auto uniformIt = std::find_if(modelPairIt->second.begin(), modelPairIt->second.end(), 
+        if (modelUniformIt != modelRenderData.end()) {
+            auto uniformIt = std::find_if(modelUniformIt->uniforms.begin(), modelUniformIt->uniforms.end(), 
                     [&](const auto& uniform) {
                         return value.first == uniform.name;
                     });
 
-            if (uniformIt != modelPairIt->second.end()) {
+            if (uniformIt != modelUniformIt->uniforms.end()) {
                 std::cout << "Error: attempting to set existant uniform" << std::endl;
             } else {
-                modelPairIt->second.emplace_back(value.first, value.second, false);
+                modelUniformIt->uniforms.emplace_back(value.first, value.second, false);
             }
         } else {
-            modelRenderData.emplace_back(std::make_pair(model, std::vector<UniformData>{{value.first, value.second, false}}));
+            modelRenderData.emplace_back(ModelUniform{model, std::vector<UniformData>{{value.first, value.second, false}}});
         }
     }
 
@@ -151,6 +156,7 @@ class BatchRenderer {
         void updateCameraUniforms(const glm::mat4& viewMatrix, const glm::vec3& cameraForward);
         void updateDisplayUniforms(const glm::mat4& projectionMatrix);
         void updateUniform(UniformData& uniform, ShaderProgram* shader);
+        void setCrosshairUniforms(const ShaderBatch& batch);
 
     private:
         std::vector<ShaderBatch> batches;

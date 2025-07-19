@@ -16,8 +16,8 @@ Mesh::Mesh() :
     shader(nullptr) {}
 
 Mesh::Mesh(
-    std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures, ShaderProgram* shader) 
- : vertices(vertices), indices(indices), textures(textures), shader(shader) {
+    std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, std::vector<Texture*>&& textures, ShaderProgram* shader) 
+ : vertices(std::move(vertices)), indices(std::move(indices)), textures(std::move(textures)), shader(shader) {
     if (std::any_of(textures.begin(), textures.end(), [](Texture* t) {
         return t == nullptr;
     })) {
@@ -27,8 +27,8 @@ Mesh::Mesh(
     }
  }
 
-Mesh::Mesh(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, Texture* texture, ShaderProgram* shader)
- : vertices(vertices), indices(indices), shader(shader) {
+Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, Texture* texture, ShaderProgram* shader)
+ : vertices(std::move(vertices)), indices(std::move(indices)), shader(shader) {
     this->textures.push_back(texture);
     std::cout << "Mesh created with single texture: " << texture->name << std::endl;
     setupMesh();
@@ -96,10 +96,14 @@ void Mesh::setupMesh() {
     cleanUp();
 
     glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
+
+    if (glGetError() != GL_NO_ERROR) {
+        std::cerr << "Error before glBindVertexArray" << std::endl;
+    }
     
     glBindVertexArray(VAO);
     
+    glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(MeshVertex), vertices.data(), GL_STATIC_DRAW);
 
@@ -111,7 +115,7 @@ void Mesh::setupMesh() {
 
         // position coords
         glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),(void*)offsetof(MeshVertex, position));
+        glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),(void*)offsetof(MeshVertex, position));
         
         // vertex normals
         glEnableVertexAttribArray(1);
@@ -138,6 +142,11 @@ void Mesh::setupMesh() {
     //     }
     // }
 
+    GLenum err = glGetError();
+    if (err != GL_NO_ERROR) {
+        std::cerr << "GL Error after VAO creation: " << err << std::endl;
+    }
+
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
 
@@ -147,8 +156,6 @@ void Mesh::setupMesh() {
 void Mesh::render() {
     if (meshSetup && shader != nullptr) {
 
-        shader->use();
-        std::cout << "Rendering mesh..." << std::endl;
         // bind appropriate textures
         for(unsigned int i = 0; i < textures.size(); i++) {
             textures[i]->bindTexture(shader, i);
@@ -157,9 +164,56 @@ void Mesh::render() {
         glBindVertexArray(VAO);
 
         if (indices.size() > 0) {
-            glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
+            if (this->useTriangleStrips == false) {
+                (GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
+            }
+            else if (this->useTriangleStrips == true) {
+                (GL_TRIANGLE_STRIP, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
+            }
         } else {
             glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+        }
+
+        GLenum err = glGetError();
+        if (err != GL_NO_ERROR) {
+            std::cerr << "GL Error after draw call: " << err << std::endl;
+
+            GLint currentProgram = 0;
+            glGetIntegerv(GL_CURRENT_PROGRAM, &currentProgram);
+            std::cout << "Active shader program: " << currentProgram << std::endl;
+
+            GLint currentVAO = 0;
+            glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &currentVAO);
+            std::cout << "Bound VAO: " << currentVAO << std::endl;
+
+            GLint currentVBO = 0;
+            glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &currentVBO);
+            std::cout << "Bound VBO: " << currentVBO << std::endl;
+
+            GLint currentEBO = 0;
+            glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &currentEBO);
+            std::cout << "Bound EBO: " << currentEBO << std::endl;
+
+            GLint boundTex = 0;
+            glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTex);
+            std::cout << "Texture bound: " << boundTex << std::endl;
+
+            GLint activeTexUnit = 0;
+            glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexUnit);
+            std::cout << "Active Texture Unit: GL_TEXTURE" << (activeTexUnit - GL_TEXTURE0) << std::endl;
+
+            GLint loc = glGetUniformLocation(currentProgram, "terrainTexture");
+            std::cout << "Uniform 'terrainTexture' location: " << loc << std::endl;
+            if (loc == -1) {
+                std::cerr << "WARNING: Uniform 'terrainTexture' is not active or not found." << std::endl;
+            }
+
+            for (int i = 0; i < 5; ++i) {
+                GLboolean enabled;
+                glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, (GLint*)&enabled);
+                std::cout << "Attribute " << i << " enabled: " << (enabled ? "Yes" : "No") << std::endl;
+            }
+
         }
 
         glBindVertexArray(0);
@@ -170,7 +224,7 @@ void Mesh::render() {
     }
 }
 
-void Mesh::cleanUp() {
+void Mesh::cleanUp() {  
     if (VAO != 0) {
         glDeleteVertexArrays(1, &VAO);
         VAO = 0;

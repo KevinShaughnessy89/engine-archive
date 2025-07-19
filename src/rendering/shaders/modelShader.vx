@@ -1,6 +1,6 @@
 #version 420 core
 
-layout (location = 0) in vec3 position;
+layout (location = 0) in vec4 position;
 layout (location = 1) in vec3 normal;
 layout (location = 2) in vec2 inTexCoords;
 
@@ -16,6 +16,6 @@ uniform mat3 inverseTranspose;
 void main() {
     texCoords = inTexCoords;
     lightingNormal = inverseTranspose * normal;
-    fragPos = vec3(model * vec4(position, 1.0));
-    gl_Position = projection * view * model * vec4(position, 1.0f);
+    fragPos = vec3(model * position);
+    gl_Position = projection * view * model * position;
 }

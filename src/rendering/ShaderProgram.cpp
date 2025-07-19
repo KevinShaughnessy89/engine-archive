@@ -91,7 +91,6 @@ ShaderProgram::ShaderProgram(std::string vertexPath,std::string fragmentPath, st
 // ------------------------------------------------------------------------
 void ShaderProgram::use() 
 { 
-	std::cout << "Using ShaderProgram with ID: " << ID << std::endl;
 	glUseProgram(ID); 
 
 }

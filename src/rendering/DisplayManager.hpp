@@ -33,6 +33,7 @@ class DisplayManager {
         void useTerrainShader();
         void useSkyShader();
         void useParticleShader();
+        void init();
         void render();
         void renderCrosshair();
         void updateViewMatrix();

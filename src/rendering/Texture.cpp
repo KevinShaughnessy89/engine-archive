@@ -101,7 +101,6 @@ void Texture2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
             finalName = name;
         }
         // Set the texture unit in the shader
-        std::cout << "Binding texture: " << finalName << " to unit: " << textureUnit << std::endl;
         shader->setInt(finalName, textureUnit);
 
         // Bind the texture
@@ -119,7 +118,6 @@ void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
             finalName = name;
         }
         // Set the texture unit in the shader
-        std::cout << "Binding texture: " << finalName << " to unit: " << textureUnit << std::endl;
         shader->setInt(finalName, textureUnit);
 
         // Bind the texture

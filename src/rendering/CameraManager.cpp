@@ -40,8 +40,8 @@ void CameraManager::setCameraKeyBindings() {
 }
 
  void CameraManager::onKeyEvent(int key, int scancode, int action, int mods) {
-//             cameraKeyBindings[key]();
-// 			Update();
+            // cameraKeyBindings[key]();
+			// Update();
 }
 
 void CameraManager::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
@@ -55,6 +55,7 @@ void CameraManager::onContinuousInput(float deltaTime, const KeyHandling& keyHan
 double lastX = Config::SCREEN_HEIGHT / 2.0;
 double lastY = Config::SCREEN_WIDTH / 2.0;
 void CameraManager::mouseCursorEvent(double xposIn, double yposIn) {
+
     float xpos = static_cast<float>(xposIn);
     float ypos = static_cast<float>(yposIn);
     
@@ -102,8 +103,11 @@ CameraManager:: CameraManager() {
     verticalVelocity = 0.0f;
     sphereRadius = 2.0f;
     setCameraKeyBindings();
-
     cameraSphere = new Sphere(cameraPosition, sphereRadius);
+}
+
+void CameraManager::init() {
+    Display.getBatchRenderer().updateCameraUniforms(viewMatrix, cameraForward);
 }
 
 void CameraManager::Update(float deltaTime) {
@@ -120,33 +124,35 @@ void CameraManager::Update(float deltaTime) {
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
 	cameraUp = glm::cross(cameraRight, cameraForward);
     
-    if (cameraMode == FIXED) {
-        if (!isGrounded) {
-            wasGrounded = false;
-            verticalVelocity += gravity * (deltaTime / 10);
-            verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
-            cameraPosition.y += verticalVelocity * (deltaTime / 10);
-            cameraTarget.y += verticalVelocity * (deltaTime / 10);
-        }
+    // if (cameraMode == FIXED) {
+    //     if (!isGrounded) {
+    //         wasGrounded = false;
+    //         verticalVelocity += gravity * (deltaTime / 10);
+    //         verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
+    //         cameraPosition.y += verticalVelocity * (deltaTime / 10);
+    //         cameraTarget.y += verticalVelocity * (deltaTime / 10);
+    //     }
 
-        if (isGrounded && !wasGrounded) {
-            verticalVelocity = 0.0f;
-            cameraPosition = cameraPosition;
-            cameraTarget = cameraPosition;
-            wasGrounded = true;
-        }
+    //     if (isGrounded && !wasGrounded) {
+    //         verticalVelocity = 0.0f;
+    //         cameraPosition = cameraPosition;
+    //         cameraTarget = cameraPosition;
+    //         wasGrounded = true;
+    //     }
 
-        if (isGrounded && wasGrounded) {
-            cameraTarget += deltaCameraPOS;
-            cameraTarget.y = terrainHeight + headHeight;
-            if (glm::length(cameraTarget - cameraPosition) > stopThreshold) {
-                cameraPosition = glm::mix(cameraPosition, cameraTarget, lerpFactor);
-            }            
-        }
-    } 
-    else {
-            cameraPosition += deltaCameraPOS;
-    }
+    //     if (isGrounded && wasGrounded) {
+    //         cameraTarget += deltaCameraPOS;
+    //         cameraTarget.y = terrainHeight + headHeight;
+    //         if (glm::length(cameraTarget - cameraPosition) > stopThreshold) {
+    //             cameraPosition = glm::mix(cameraPosition, cameraTarget, lerpFactor);
+    //         }            
+    //     }
+    // } 
+    // else {
+    //         cameraPosition += deltaCameraPOS;
+    // }
+
+    cameraPosition += deltaCameraPOS;
 
     cameraLookAt = cameraPosition + cameraForward;
 
@@ -163,7 +169,7 @@ void CameraManager::Update(float deltaTime) {
 
 	viewMatrix = glm::lookAt(cameraPosition, cameraLookAt, WORLD_UP_AXIS);
 
-    Display.getBatchRenderer().updateCameraUniforms(viewMatrix, cameraForward);
+    DEBUGVARIABLES_CAMERA();
 }
 
 void CameraManager::setTerrainHeight(float newHeight) {

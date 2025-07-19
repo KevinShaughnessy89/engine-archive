@@ -6,6 +6,9 @@
 #include "rendering/TextureManager.hpp"
 #include "collision/shapes/GeometricData.hpp"
 
+static_assert(std::is_move_constructible<Mesh>::value, "Mesh must be movable");
+static_assert(std::is_nothrow_move_constructible<Mesh>::value, "Mesh move constructor must be noexcept");
+
 Model::Model() : modelPath(std::string("")), shaderType(""),
                  modelMatrix(glm::mat4(1.0f)), inverseTranspose(glm::mat3(1.0f)),
                  modelID(Model::getNextID()) {}
@@ -22,7 +25,7 @@ Model::Model(std::string modelPath, std::string shaderType)
 Model::Model(std::vector<MeshVertex> vertices, const std::string& shaderType) : Model()
 {
     this->shaderType = shaderType;
-    meshes.emplace_back(vertices, Display.getShader(shaderType));
+    meshes.emplace_back(std::move(vertices), Display.getShader(shaderType));
     calculateGeometricData();
 }
 
@@ -38,18 +41,20 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
     }
 
     std::cout << "Creating Model with texture: " << texture->name << std::endl;
-    createMesh(vertices, indices, std::vector<Texture*>{texture});
+     std::vector<Texture*> textures{texture};
+    createMesh(vertices, indices, textures);
     calculateGeometricData();
 
 }
 
-void Model::calculatRenderData() {
-    calculateInverseTranspose();
-}
+// Removed because this is handled in BatchRenderer::renderBatches()
+// void Model::calculatRenderData() {
+//     calculateInverseTranspose();
+// }
 
 void Model::render() 
 {
-    calculatRenderData();
+    // calculatRenderData();
     for (auto& mesh : meshes) {
         mesh.render(); 
     }
@@ -209,8 +214,8 @@ void Model::processMesh(aiMesh *mesh, const aiScene *scene) {
 }
 
 void Model::createMesh(
-        std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, 
-        std::vector<Texture*> textures) {
+        std::vector<MeshVertex>& vertices, std::vector<unsigned int>& indices, 
+        std::vector<Texture*>& textures) {
 
             if (std::any_of(textures.begin(), textures.end(), [](Texture* t) {
                 return t == nullptr;
@@ -220,9 +225,13 @@ void Model::createMesh(
             }
             
             ShaderProgram* shader = Display.getShader(shaderType);
-            Mesh newMesh(vertices, indices, textures, shader);
-            this->meshes.push_back(newMesh);
-}
+            // Beware - using push_back here called ~Mesh and deleted the VAO/VBO before writing move constructors
+            this->meshes.emplace_back(
+                std::move(vertices),
+                std::move(indices),
+                std::move(textures),
+                shader
+);}
 
     // checks all material textures of a given type and loads the textures if they're not loaded yet.
     // the required info is returned as a Texture struct.
@@ -350,4 +359,10 @@ GeometricData Model::calculateGeometricData() {
         }
     }
     return geoData;
+}
+
+void Model::useTriangleStrips(bool value) {
+    for (Mesh& mesh : meshes) {
+        mesh.setUseTriangleStrips(value);
+    }
 }

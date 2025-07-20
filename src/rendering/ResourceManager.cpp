@@ -58,7 +58,6 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(const rapi
     ObjectAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
     gameAsset.filePath = object["filePath"].GetString();
-    gameAsset.shaderType = object["shaderType"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
     gameAsset.staticFlag = object["staticFlag"].GetInt();
     const rapidjson::Value& position = object["position"];
@@ -84,7 +83,6 @@ std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(co
 
     ProjectileAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
-    gameAsset.shaderType = object["shaderType"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
     gameAsset.force = object["force"].GetFloat();
     gameAsset.staticFlag = object["staticFlag"].GetInt();
@@ -112,7 +110,6 @@ std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(c
   gameAsset.boundingVolume = object["boundingVolume"].GetString();
   gameAsset.texturePath = object["texturePath"].GetString();
   gameAsset.type = object["type"].GetString();
-  gameAsset.shaderType = object["shaderType"].GetString();
   gameAsset.size = object["size"].GetFloat();
   gameAsset.xOffset = object["xOffset"].GetFloat();
   gameAsset.yOffset = object["yOffset"].GetFloat();
@@ -136,7 +133,6 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(const 
     LightAsset gameAsset;
     gameAsset.UID = object["UID"].GetString();
     gameAsset.filePath = object["filePath"].GetString();
-    gameAsset.shaderType = object["shaderType"].GetString();
     gameAsset.inverseMass = object["inverseMass"].GetFloat();
     gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
     gameAsset.staticFlag = object["staticFlag"].GetInt();
@@ -193,7 +189,7 @@ void ResourceManager::buildObjects() {
       Model* model = nullptr;
 
       if (object.filePath.compare("null") != 0) {
-          model = new Model(object.filePath, object.shaderType);
+          model = new Model(object.filePath);
           Display.getBatchRenderer().addModelUniforms(
             "dynamicObjects",
             model,
@@ -243,7 +239,7 @@ void ResourceManager::buildLightSources() {
     Model* model = nullptr;
 
     if (light.filePath.compare("null") != 0) {
-        model = new Model(light.filePath, light.shaderType);
+        model = new Model(light.filePath);
         Display.getBatchRenderer().addModelUniforms(
             std::string("lights"),
             model,

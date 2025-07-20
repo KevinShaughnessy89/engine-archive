@@ -14,7 +14,7 @@
 
 DisplayManager::DisplayManager() {
   orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f, (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
-  perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.1f, 100.0f);
+  perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.001f, 1000.0f);
 }
 
 void DisplayManager::init() {
@@ -104,7 +104,7 @@ void DisplayManager::createCrosshairMesh() {
       {glm::vec4(0.0f, 10.0f, 0.0f, 1.0f),  glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)}
   };
 
-    crosshairModel = new Model(crosshairVertices, "model");
+    crosshairModel = new Model(crosshairVertices);
 
     Display.getBatchRenderer().createBatch("crosshair", modelShader);
 

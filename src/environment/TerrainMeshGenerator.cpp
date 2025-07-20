@@ -34,12 +34,12 @@ void TerrainMeshGenerator::createModel() {
 
     terrainModel = new Model(
         meshVertices, 
-        stripIndices, 
-        Textures.getTexture("terrainTexture"),
-        "terrain"
+        this->quadIndices,
+        //stripIndices, 
+        Textures.getTexture("terrainTexture")
     );
 
-    terrainModel->useTriangleStrips(true);
+    terrainModel->useTriangleStrips(false); // set back to true;
 }
 
 void TerrainMeshGenerator::generateStripIndices() {

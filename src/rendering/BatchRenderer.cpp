@@ -4,6 +4,7 @@
 #include "core/Core.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "environment/ChunkManager.hpp"
 
 void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
     batches.emplace_back(batchID, shader, ModelUniformVector{}, std::vector<UniformData>{});
@@ -194,12 +195,19 @@ void BatchRenderer::renderBatches() {
 
         batch.shader->use();
 
+        std::cout << "rendering BATCH ID: " << batch.batchID << std::endl;
+
         if (batch.batchID == "crosshair") {
+            std::cout << "rendering crosshair" << std::endl;
             glDisable(GL_DEPTH_TEST);
             setCrosshairUniforms(batch);
-            batch.modelRenderData[0].model->render();
+            batch.modelRenderData[0].model->render(batch.shader);
             glEnable(GL_DEPTH_TEST);
             continue;
+        }
+
+        if (batch.batchID == "skybox") {
+            std::cout << "skybox batch global uniforms size: " << batch.globalUniforms.size() << std::endl;
         }
 
         // GLOBAL UNIFORMS
@@ -215,35 +223,43 @@ void BatchRenderer::renderBatches() {
             if (uniform.name == "view") {
                 newData.value = Camera.getViewMatrix();
             }
-            // printVariant(newData.name, newData.value);
+            printVariant(newData.name, newData.value);
             updateUniform(newData, batch.shader);
         }
 
-        if (batch.batchID == "dynamicObjects" || batch.batchID == "staticObjects" || batch.batchID == "lights"
-            || batch.batchID.substr(0, 7) == "terrain") {
-            for (const auto& modelUniform : batch.modelRenderData) { 
+        if (batch.batchID == "dynamicObjects" || (batch.batchID.substr(0, 7) == "terrain" || batch.batchID == "skybox")) {
+            std::cout << "rendering object" << std::endl;
+            for (const auto& modelUniform : batch.modelRenderData) {
                 for (const auto& entry : modelUniform.uniforms) {
-                    if (entry.name == "model") {
-                        UniformData newData = UniformData(entry.name, modelUniform.model->getModelMatrix());
-                        // printVariant(newData.name, newData.value);
-                        updateUniform(newData, batch.shader);
+                    if (entry.name == "inverseTranspose") {
+                        modelUniform.model->calculateInverseTranspose();
+                        UniformData newInverseTranspose = UniformData(entry.name, modelUniform.model->getInverseTranspose()); 
+                        printVariant(newInverseTranspose.name, newInverseTranspose.value);
+                        updateUniform(newInverseTranspose, batch.shader);
                     }
-                    if (batch.batchID == "dynamicObjects") {
-                        if (entry.name == "inverseTranspose") {
-                            modelUniform.model->calculateInverseTranspose();
-                            UniformData newData = UniformData(entry.name, modelUniform.model->getInverseTranspose());
-                            // printVariant(newData.name, newData.value);
-                            updateUniform(newData, batch.shader);
+                    if (entry.name == "model") {
+                        UniformData newModelMatrix;
+                        if (batch.batchID == "skybox") {
+                            newModelMatrix = UniformData(entry.name, modelUniform.model->getModelMatrix());
+                        } else {
+                            newModelMatrix = UniformData(entry.name, modelUniform.model->getModelMatrix());
                         }
-                    } else continue;
+                        updateUniform(newModelMatrix, batch.shader);
+                    }
                 }
-                // debug();
-                modelUniform.model->render();
-            }
-        }
+                // debug(); 
+                if (batch.batchID == "skybox") {
+                    std::cout << "rendering skybox" << std::endl;
+                    glDepthFunc(GL_LEQUAL);
+                    glDisable(GL_CULL_FACE);
+                    modelUniform.model->render(batch.shader);
+                    glEnable(GL_CULL_FACE);
+                    glDepthFunc(GL_LESS);
+                    continue;
+                }
 
-        if (batch.batchID == "skybox") {
-            // TODO
+                modelUniform.model->render(batch.shader);       
+            }
         }
     }
 }

@@ -99,15 +99,6 @@ void LightManager::updateUBOs() {
     glBufferSubData(GL_UNIFORM_BUFFER, sizeof(int), numDirLights * sizeof(DirectionalLight), DirectionalStructRegistry.data());
 }
 
-void LightManager::Draw(ShaderProgram* shader) {
-    for (const auto& light : LightSourceRegistry) {
-        if (light->objectModel != nullptr) {
-            if (light->objectModel != nullptr) {
-                light->objectModel->render();
-            }
-        }
-    }
-}
 
 void LightManager::printUBOShaderData() {
     glBindBuffer(GL_UNIFORM_BUFFER, pointLightUBO);

@@ -27,7 +27,6 @@ class PhysicsManager{
         void printObjectLibrary();
         void applyGravity();
         void applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, DynamicObject* object);
-        void drawObjects();
         void applyForceOnObject( DynamicObject* dynamicObject, ObjectForceGenerator* fg);
         void addDynamicObject(DynamicObject* obj);
         void addStaticObject(StaticObject* obj);

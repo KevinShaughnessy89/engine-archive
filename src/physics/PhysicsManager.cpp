@@ -41,17 +41,6 @@ void PhysicsManager::integrateGlobal(float duration) {
     }   
 }
 
-void PhysicsManager::drawObjects() {
-    for (const auto& object : dynamicObjectRegistry) {
-        if (object->objectModel == NULL) return;
-            object->objectModel->render();
-    }
-    for (const auto& object : staticObjectRegistry) {
-        if (object->objectModel == NULL) return;
-            object->objectModel->render();
-    }
-}
-
 void PhysicsManager::applyForceOnObject( DynamicObject* object, ObjectForceGenerator* fg ) {
     objectForceRegistry.applyForceOnObject(object,fg);
 }

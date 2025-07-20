@@ -51,6 +51,7 @@ void TextureManager::loadTextures(std::unordered_map<std::string, TextureData>& 
     std::vector<TextureData> skyboxTextures;
     std::vector<TextureData> texture2D;
     for (const auto& [name, data] : textureData) {
+        
         if (name.substr(0, 7) == "skybox_") {
             skyboxTextures.push_back(data);
             std::cout << "Loaded skybox texture: " << name << std::endl;
@@ -61,10 +62,7 @@ void TextureManager::loadTextures(std::unordered_map<std::string, TextureData>& 
             std::cout << "Loaded texture: " << name << std::endl;
         }
     }
-
-    // Need skybox textures to run
-    assert(skyboxTextures.size() > 0);
-
+    
     textures.emplace("skyboxTexture", new TextureCube(skyboxTextures, "skyboxTexture", "cube"));
 }
 
@@ -99,6 +97,9 @@ Texture* TextureManager::getTexture(const std::string& name) {
         }
         std::cout << "Warning: texture pointer is null for: " << textureName << std::endl;
         return nullptr;
+    } else {
+        std::cout << "Warning: texture " << textureName << "not found." << std::endl;
+
     }
     return nullptr;
 }

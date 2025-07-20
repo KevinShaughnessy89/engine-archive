@@ -11,7 +11,6 @@ enum class CollisionType : int;
 struct ObjectAsset {
     std::string UID;
     std::string filePath;
-    std::string shaderType;
     float inverseMass;
     float initialAcceleration;
     int staticFlag;
@@ -38,7 +37,6 @@ struct EnvironmentAsset {
     std::string UID;
     std::string boundingVolume;
     std::string texturePath;
-    std::string shaderType;
     std::string type;
     float size;
     float xOffset;
@@ -62,7 +60,6 @@ struct EnvironmentAsset {
 
 struct ProjectileAsset {
     std::string UID;
-    std::string shaderType;
     float inverseMass;
     float force;
     int staticFlag;
@@ -86,7 +83,6 @@ struct ProjectileAsset {
 struct LightAsset {
     std::string UID;
     std::string filePath;
-    std::string shaderType;
     float inverseMass;
     float initialAcceleration;
     int staticFlag;

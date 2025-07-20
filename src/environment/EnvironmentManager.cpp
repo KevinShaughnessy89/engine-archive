@@ -47,13 +47,10 @@ void EnvironmentManager::update(float deltaTime) {
 void EnvironmentManager::draw() {
     renderSkyBox();
     particleShader->use();
-    m_ParticleSystem->render(particleShader);
 }
 
 void EnvironmentManager::renderSkyBox() {
     glDepthFunc(GL_LEQUAL);
-
-    skyBoxModel->render();
     
     glDepthFunc(GL_LESS);
     // re-set view matrix
@@ -63,55 +60,45 @@ void EnvironmentManager::renderSkyBox() {
 void EnvironmentManager::createSkyBoxModel() {
 
     std::vector<MeshVertex> skyboxVertices = {
-        {{-100.0f, 100.0f, -100.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{-100.0f, -100.0f, -100.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{100.0f, -100.0f, -100.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{100.0f, 100.0f, -100.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{-100.0f, 100.0f, 100.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{-100.0f, -100.0f, 100.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{100.0f, -100.0f, 100.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{100.0f, 100.0f, 100.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}}
+        {{-100.0f, 100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
+        {{-100.0f, -100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
+        {{100.0f, -100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
+        {{100.0f, 100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
+        {{-100.0f, 100.0f, 100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
+        {{-100.0f, -100.0f, 100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
+        {{100.0f, -100.0f, 100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
+        {{100.0f, 100.0f, 100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}}
     };
 
     std::vector<unsigned int> skyboxIndices = {
         // Front
-        0, 1, 2, 2, 3, 0,
+        2, 1, 0, 0, 3, 2,
         // Right
-        3, 2, 6, 6, 7, 3,
+        6, 2, 3, 3, 7, 6,
         // Back
-        7, 6, 5, 5, 4, 7,
+        5, 6, 7, 7, 4, 5,
         // Left
-        4, 5, 1, 1, 0, 4,
+        1, 5, 4, 4, 0, 1,
         // Top
-        4, 0, 3, 3, 7, 4,
+        3, 0, 4, 4, 7, 3,
         // Bottom
-        1, 5, 6, 6, 
-    };
-
-    std::vector<std::string> faces = {
-        "skybox_right.bmp",
-        "skybox_left.bmp",
-        "skybox_right.bmp",
-        "skybox_down.bmp",
-        "skybox_front.bmp",
-        "skybox_back.bmp",
+        6, 5, 1, 1, 2, 6
     };
 
     skyBoxModel = new Model(
         skyboxVertices,
         skyboxIndices,
-        Textures.getTexture("skyboxTexture"),
-        "model"
+        Textures.getTexture("skyboxTexture")
     );
 
-    std::cout << "Created Model. Creating skybox batch..." << std::endl;
-
-    Display.getBatchRenderer().createBatch("skybox", skyShader);
+    Display.getBatchRenderer().createBatch("skybox", Display.getSkyShader());
+    Display.getBatchRenderer().addGlobalUniforms(
+        "skybox",
+        std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
+        std::make_pair(std::string("view"), Camera.getViewMatrix())
+    );
     Display.getBatchRenderer().addModelUniforms(
         "skybox",
         skyBoxModel,
-        std::make_pair(std::string("model"), glm::mat4(1.0f)),
-        std::make_pair(std::string("view"), glm::mat4(glm::mat3(Camera.getViewMatrix()))),
-        std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
-    );
+        std::make_pair(std::string("model"), glm::mat4(1.0f)));
 }

@@ -4,9 +4,9 @@
 #include "Mesh.hpp"
 #include "Texture.hpp"
 
-class ShaderProgram;
 class TerrainTriangle;
 struct GeometricData;
+class ShaderProgram;
 
 class Model {
 public:
@@ -14,21 +14,23 @@ public:
     size_t modelID;
     glm::mat4 modelMatrix;
     glm::mat3 inverseTranspose;
-    std::vector<Mesh> meshes;
+    std::vector<Mesh*> meshes;
     std::string directory;
     std::string modelPath;
-    std::string shaderType;
     
     float min[3] = { std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity()};
     float max[3] = { -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()};
     
     Model();
-    Model(std::string path, std::string shaderType);
-    Model(std::vector<MeshVertex> vertices, const std::string& shaderType);
+    Model(Model& other) {
+        std::cout << "Model copy constructor called" << std::endl;
+    }
+    Model(std::string path);
+    Model(std::vector<MeshVertex> vertices);
     Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
-         Texture* texture, const std::string& shaderType); 
-    ~Model() {}
-    void render();
+         Texture* texture); 
+    ~Model();
+    void render(ShaderProgram* shader);
     void useTriangleStrips(bool value);
     void calculatRenderData();
     void loadModel();
@@ -38,7 +40,7 @@ public:
     glm::vec3 getMinCoordinates();
     static size_t getNextID();
     void setModelMatrix(glm::mat4 modelMatrix) {this->modelMatrix = modelMatrix; }
-    void setMesh(Mesh* mesh) {meshes.push_back(std::move(*mesh)); }
+    void setMesh(Mesh* mesh) {meshes.push_back(std::move(mesh)); }
     glm::mat4 getModelMatrix() { return modelMatrix; }
     glm::mat3 getInverseTranspose() { return inverseTranspose; }
 
@@ -50,6 +52,6 @@ private:
         std::vector<Texture*>& textures);
     unsigned int TextureFromFile(const char *path, const std::string &directory, bool gamma = false);
     std::vector<Texture*> loadMaterialTextures(aiMaterial *mat, aiTextureType type, std::string typeName);
-    glm::vec3 calculateCentroid(const std::vector<Mesh>& meshes);
-    glm::mat3 calculatePrincipalAxes(const std::vector<Mesh>& meshes);
+    glm::vec3 calculateCentroid(const std::vector<Mesh*>& meshes);
+    glm::mat3 calculatePrincipalAxes(const std::vector<Mesh*>& meshes);
 };

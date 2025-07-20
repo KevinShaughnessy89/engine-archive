@@ -56,6 +56,7 @@ void Texture2D::loadTexture(std::vector<TextureData>& textureData)
 
 void TextureCube::loadTexture(std::vector<TextureData>& textureData) 
 {
+
     assert(textureData.size() == 6);
     GLenum faceText[6] = {
         GL_TEXTURE_CUBE_MAP_POSITIVE_X,
@@ -65,21 +66,38 @@ void TextureCube::loadTexture(std::vector<TextureData>& textureData)
         GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
         GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
     };
+
+        std::vector<std::string> faces = {
+        "skybox_right",
+        "skybox_left",
+        "skybox_top",
+        "skybox_bottom",
+        "skybox_front",
+        "skybox_back",
+    };
     
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 
-    for (unsigned int i = 0; i < 6; i++) {
-        const auto& currentData = textureData[i].data;
-        if (currentData)
+    int i = 0;
+    for (const auto& face : faces) {
+        auto it = std::find_if(textureData.begin(), textureData.end(), [&](const TextureData& data) {
+            return data.name == face;
+        });
+
+        std::cout << "reading face " << face << std::endl;
+
+        if (it != textureData.end())
         {
-            GLenum internalFormat = (textureData[i].nrChannels == 3) ? GL_RGB8 : GL_RGBA8;
-            GLenum format = (textureData[i].nrChannels == 3) ? GL_RGB : GL_RGBA;
-            glTexImage2D(faceText[i], 0, internalFormat, textureData[i].width, textureData[i].height, 0, format, GL_UNSIGNED_BYTE, textureData[i].data);
-            stbi_image_free(currentData);
+            std::cout << "found texture named " << it->name << std::endl;
+            GLenum internalFormat = (it->nrChannels == 3) ? GL_RGB8 : GL_RGBA8;
+            GLenum format = (it->nrChannels == 3) ? GL_RGB : GL_RGBA;
+            glTexImage2D(faceText[i], 0, internalFormat, it->width, it->height, 0, format, GL_UNSIGNED_BYTE, it->data);
+            stbi_image_free(it->data);
+            i++;
         }
         else {
-            std::cout << "Cubemap tex failed to load: " << textureData[i].name << std::endl;
+            std::cout << "Cubemap tex failed to load" << std::endl;
         }
     }
 
@@ -119,6 +137,8 @@ void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
         }
         // Set the texture unit in the shader
         shader->setInt(finalName, textureUnit);
+        std::cout << "skybox texture name: " << finalName << std::endl;
+        std::cout << "Bound skybox texture" << std::endl;
 
         // Bind the texture
         glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);

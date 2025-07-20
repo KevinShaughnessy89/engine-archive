@@ -31,16 +31,16 @@ class Mesh {
 public:
     Mesh();
     ~Mesh();
-    Mesh(std::vector<MeshVertex> vertices, ShaderProgram* shader);
-    Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, std::vector<Texture*>&& textures, ShaderProgram* shader);
-    Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, Texture* texture, ShaderProgram* shader);
-
+    Mesh(std::vector<MeshVertex> vertices);
+    Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, std::vector<Texture*>&& textures);
+    Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, Texture* texture);
+    Mesh(Mesh& other) = delete;
+    Mesh& operator=(const Mesh&) = delete;
     Mesh(Mesh&& other) noexcept
     : VAO(other.VAO), VBO(other.VBO), EBO(other.EBO),
       vertices(std::move(other.vertices)),
       indices(std::move(other.indices)), 
       textures(std::move(other.textures)),
-      shader(other.shader),
       meshSetup(other.meshSetup) {
      
         other.VAO = 0;
@@ -59,7 +59,6 @@ public:
             vertices = std::move(other.vertices);
             indices = std::move(other.indices);
                     textures = std::move(other.textures);
-            shader = other.shader;
             meshSetup = other.meshSetup;
             
             // Reset other so it won't delete our resources
@@ -75,19 +74,17 @@ public:
     void addIndices(const std::vector<unsigned int>& indices);
     void addVertexAttribute(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const void* pointer);
     void setTexture(std::string name, std::string uniform = "");
-    void setShader(ShaderProgram* shader);
     void setupMesh();
-    void setQuad(ShaderProgram* shader);
-    void render();
+    void setQuad();
+    void render(ShaderProgram* shader);
     void setUseTriangleStrips(bool value) { this->useTriangleStrips = value; }
 
     GLuint VAO, VBO, EBO;
-    ShaderProgram* shader;
     std::vector<MeshVertex> vertices;
     std::vector<unsigned int> indices;
     std::vector<VertexAttribute> attributes;
     std::vector<Texture*> textures;
-    bool meshSetup;
+    bool meshSetup = false;
     bool useTriangleStrips = false;
 
     void cleanUp();

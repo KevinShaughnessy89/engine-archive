@@ -12,12 +12,11 @@ Mesh::Mesh() :
     VAO(0), 
     VBO(0), 
     EBO(0), 
-    meshSetup(false), 
-    shader(nullptr) {}
+    meshSetup(false) {}
 
 Mesh::Mesh(
-    std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, std::vector<Texture*>&& textures, ShaderProgram* shader) 
- : vertices(std::move(vertices)), indices(std::move(indices)), textures(std::move(textures)), shader(shader) {
+    std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, std::vector<Texture*>&& textures) 
+ : vertices(std::move(vertices)), indices(std::move(indices)), textures(std::move(textures)), VAO(0), VBO(0), EBO(0), meshSetup(false) {
     if (std::any_of(textures.begin(), textures.end(), [](Texture* t) {
         return t == nullptr;
     })) {
@@ -27,15 +26,14 @@ Mesh::Mesh(
     }
  }
 
-Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, Texture* texture, ShaderProgram* shader)
- : vertices(std::move(vertices)), indices(std::move(indices)), shader(shader) {
+Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, Texture* texture)
+ : vertices(std::move(vertices)), indices(std::move(indices)), VAO(0), VBO(0), EBO(0), meshSetup(false) {
     this->textures.push_back(texture);
-    std::cout << "Mesh created with single texture: " << texture->name << std::endl;
     setupMesh();
 }
 
-Mesh::Mesh(std::vector<MeshVertex> vertices, ShaderProgram* shader)
- : vertices(vertices), shader(shader) {
+Mesh::Mesh(std::vector<MeshVertex> vertices)
+ : vertices(vertices), VAO(0), VBO(0), EBO(0), meshSetup(false) {
     setupMesh();
 }
 
@@ -71,12 +69,8 @@ void Mesh::setTexture(std::string textureName, std::string uniform) {
     meshSetup = false;
 }
 
-void Mesh::setShader(ShaderProgram* shader) {
-    this->shader = shader;
-}
+void Mesh::setQuad() {
 
-void Mesh::setQuad(ShaderProgram* shader) {
-    this->shader = shader;
     addVertex(glm::vec3(-1.0f,  1.0f, 0.0f), glm::vec3(0.0f), glm::vec2(0.0f, 1.0f), glm::vec3(0.0f), glm::vec3(0.0f));
     addVertex(glm::vec3(1.0f,  1.0f, 0.0f), glm::vec3(0.0f), glm::vec2(1.0f, 1.0f), glm::vec3(0.0f), glm::vec3(0.0f));
     addVertex(glm::vec3(1.0f, -1.0f, 0.0f), glm::vec3(0.0f), glm::vec2(1.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f));
@@ -93,8 +87,12 @@ void Mesh::setQuad(ShaderProgram* shader) {
 }
 
 void Mesh::setupMesh() {
-    cleanUp();
+    if (meshSetup) {
+        std::cout << "Mesh already set up, skipping setup." << std::endl;
+        return;
+    }
 
+    cleanUp();
     glGenVertexArrays(1, &VAO);
 
     if (glGetError() != GL_NO_ERROR) {
@@ -113,26 +111,26 @@ void Mesh::setupMesh() {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
     }
 
-        // position coords
-        glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),(void*)offsetof(MeshVertex, position));
-        
-        // vertex normals
-        glEnableVertexAttribArray(1);
-        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, normal));
-        
-        // vertex texture coords
-        glEnableVertexAttribArray(2);
-        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, texCoords));
-
-        // tangent coords
-        glEnableVertexAttribArray(3);
-        glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, tangent));
-        
-        // bitangent coords
-        glEnableVertexAttribArray(4);
-        glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, bitangent));
+    // position coords
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),(void*)offsetof(MeshVertex, position));
     
+    // vertex normals
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, normal));
+    
+    // vertex texture coords
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, texCoords));
+
+    // tangent coords
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, tangent));
+    
+    // bitangent coords
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), (void*)offsetof(MeshVertex, bitangent));
+
     // } else {
     //     for (const auto& attrib : attributes) {
     //         glEnableVertexAttribArray(attrib.index);
@@ -151,28 +149,56 @@ void Mesh::setupMesh() {
     glBindVertexArray(0);
 
     meshSetup = true;
+    std::cout << "Mesh setup complete." << std::endl;
 }
 
-void Mesh::render() {
-    if (meshSetup && shader != nullptr) {
+void Mesh::render(ShaderProgram* shader) {
+    if (meshSetup) {
+
 
         // bind appropriate textures
         for(unsigned int i = 0; i < textures.size(); i++) {
             textures[i]->bindTexture(shader, i);
         }
-        
+              
         glBindVertexArray(VAO);
 
         if (indices.size() > 0) {
             if (this->useTriangleStrips == false) {
-                (GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
+                glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
             }
             else if (this->useTriangleStrips == true) {
-                (GL_TRIANGLE_STRIP, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
+                glDrawElements(GL_TRIANGLE_STRIP, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
             }
         } else {
             glDrawArrays(GL_TRIANGLES, 0, vertices.size());
         }
+
+        std::cout << "VAO: " << VAO << ", VBO: " << VBO << ", EBO: " << EBO << std::endl;
+        std::cout << "glIsVertexArray(VAO): " << static_cast<bool>(glIsVertexArray(VAO)) << std::endl;
+        std::cout << "glIsBuffer(VBO): " << static_cast<bool>(glIsBuffer(VBO)) << std::endl;
+        std::cout << "glIsBuffer(EBO): " << static_cast<bool>(glIsBuffer(EBO)) << std::endl;
+
+        // Print first 5 vertices
+        std::cout << "First 5 vertices:" << std::endl;
+        for (size_t i = 0; i < std::min(vertices.size(), size_t(5)); ++i) {
+            const MeshVertex& v = vertices[i];
+            std::cout << "Vertex " << i << ": "
+                    << "Pos(" << v.position.x << ", " << v.position.y << ", " << v.position.z << ", " << v.position.w << "), "
+                    << "Norm(" << v.normal.x << ", " << v.normal.y << ", " << v.normal.z << "), "
+                    << "Tex(" << v.texCoords.x << ", " << v.texCoords.y << "), "
+                    << "Tan(" << v.tangent.x << ", " << v.tangent.y << ", " << v.tangent.z << "), "
+                    << "Bitan(" << v.bitangent.x << ", " << v.bitangent.y << ", " << v.bitangent.z << ")"
+                    << std::endl;
+        }
+
+        // Print first 10 indices
+        std::cout << "First 10 indices:" << std::endl;
+        for (size_t i = 0; i < std::min(indices.size(), size_t(10)); ++i) {
+            std::cout << indices[i] << " ";
+        }
+        std::cout << std::endl;
+
 
         GLenum err = glGetError();
         if (err != GL_NO_ERROR) {
@@ -226,14 +252,17 @@ void Mesh::render() {
 
 void Mesh::cleanUp() {  
     if (VAO != 0) {
+        std::cout << "deleted VAO " << VAO << std::endl;
         glDeleteVertexArrays(1, &VAO);
         VAO = 0;
     }
     if (VBO != 0) {
+        std::cout << "deleted VBO " << VBO << std::endl;
         glDeleteBuffers(1, &VBO);
         VBO = 0;
     }
     if (EBO != 0) {
+        std::cout << "deleted EBO " << EBO << std::endl;
         glDeleteBuffers(1, &EBO);
         EBO = 0;
     }

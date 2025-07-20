@@ -52,6 +52,12 @@ bool Game::init(int argc, char **argv) {
     glClearColor(0.f, 0.f, 0.f, 1.f);
     glEnable(GL_BLEND);
     glEnable(GL_PRIMITIVE_RESTART);
+    // glCullFace(GL_FRONT);  // FRONT and BACK nothing
+    // glFrontFace(GL_CW);  // CW and CCW nothing
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
+    glClearDepth(1.0);
+    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     glPrimitiveRestartIndex(0xFFFF);  // Often uses the max value of your index type
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEPTH_TEST);

@@ -1,20 +1,21 @@
 #include "Model.hpp"
-#include "ShaderProgram.hpp"
 #include "environment/TerrainTriangle.hpp"
 #include "core/Core.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/TextureManager.hpp"
 #include "collision/shapes/GeometricData.hpp"
+#include "rendering/ShaderProgram.hpp"
 
-static_assert(std::is_move_constructible<Mesh>::value, "Mesh must be movable");
-static_assert(std::is_nothrow_move_constructible<Mesh>::value, "Mesh move constructor must be noexcept");
+// Remove the static_assert since we're now using pointers
+// static_assert(std::is_move_constructible<Mesh>::value, "Mesh must be movable");
+// static_assert(std::is_nothrow_move_constructible<Mesh>::value, "Mesh move constructor must be noexcept");
 
-Model::Model() : modelPath(std::string("")), shaderType(""),
+Model::Model() : modelPath(std::string("")),
                  modelMatrix(glm::mat4(1.0f)), inverseTranspose(glm::mat3(1.0f)),
                  modelID(Model::getNextID()) {}
 
-Model::Model(std::string modelPath, std::string shaderType)
-    :   modelPath(modelPath), shaderType(shaderType),
+Model::Model(std::string modelPath)
+    :   modelPath(modelPath),
         modelMatrix(glm::mat4(1.0f)), inverseTranspose(glm::mat3(1.0f)),
         modelID(Model::getNextID())
 {
@@ -22,18 +23,16 @@ Model::Model(std::string modelPath, std::string shaderType)
     calculateGeometricData();
 }
 
-Model::Model(std::vector<MeshVertex> vertices, const std::string& shaderType) : Model()
+Model::Model(std::vector<MeshVertex> vertices) : Model()
 {
-    this->shaderType = shaderType;
-    meshes.emplace_back(std::move(vertices), Display.getShader(shaderType));
+    meshes.push_back(new Mesh(std::move(vertices)));
     calculateGeometricData();
 }
 
 Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
-             Texture* texture, const std::string& shaderType)
+             Texture* texture)
     :   modelPath(""), modelMatrix(glm::mat4(1.0f)),
-        inverseTranspose(glm::mat3(1.0f)), modelID(Model::getNextID()),
-        shaderType(shaderType)
+        inverseTranspose(glm::mat3(1.0f)), modelID(Model::getNextID())
 {
     if (texture == nullptr) {
         std::cout << "Warning: Texture is null for model creation." << std::endl;
@@ -41,10 +40,18 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
     }
 
     std::cout << "Creating Model with texture: " << texture->name << std::endl;
-     std::vector<Texture*> textures{texture};
+    std::vector<Texture*> textures{texture};
     createMesh(vertices, indices, textures);
     calculateGeometricData();
+}
 
+// Destructor to clean up mesh pointers
+Model::~Model() {
+    std::cout << "~~~~~~ MODEL DESTRUCTOR CALLED ~~~~~~" << std::endl;
+    for (Mesh* mesh : meshes) {
+        delete mesh;
+    }
+    meshes.clear();
 }
 
 // Removed because this is handled in BatchRenderer::renderBatches()
@@ -52,11 +59,11 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
 //     calculateInverseTranspose();
 // }
 
-void Model::render() 
+void Model::render(ShaderProgram* shader) 
 {
     // calculatRenderData();
-    for (auto& mesh : meshes) {
-        mesh.render(); 
+    for (auto* mesh : meshes) {
+        mesh->render(shader); 
     }
 }
 
@@ -96,7 +103,7 @@ void Model::loadModel() {
 
 }
 
-    // processes a node in a recursive fashion. Processes each individual mesh located at the node and repeats this process on its children nodes (if any).
+    // processes a node in a recu   rsive fashion. Processes each individual mesh located at the node and repeats this process on its children nodes (if any).
 void Model::processNode(aiNode *node, const aiScene *scene) {
     // process each mesh located at the current node
     for(unsigned int i = 0; i < node->mNumMeshes; i++)
@@ -224,14 +231,17 @@ void Model::createMesh(
                 return;
             }
             
-            ShaderProgram* shader = Display.getShader(shaderType);
-            // Beware - using push_back here called ~Mesh and deleted the VAO/VBO before writing move constructors
-            this->meshes.emplace_back(
+            // Create new mesh on heap and store pointer
+            std::cout << "creating mesh..." << std::endl;
+            Mesh* newMesh = new Mesh(
                 std::move(vertices),
                 std::move(indices),
-                std::move(textures),
-                shader
-);}
+                std::move(textures)
+            );
+            std::cout << "mesh created" <<std::endl;
+            
+            this->meshes.push_back(newMesh);
+}
 
     // checks all material textures of a given type and loads the textures if they're not loaded yet.
     // the required info is returned as a Texture struct.
@@ -247,7 +257,7 @@ std::vector<Texture*> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType
     return textures;
 }
 
-glm::vec3 Model::calculateCentroid(const std::vector<Mesh>& meshes) {
+glm::vec3 Model::calculateCentroid(const std::vector<Mesh*>& meshes) {
     if (meshes.empty()) {
         return glm::vec3(1.0f);
     }
@@ -255,15 +265,15 @@ glm::vec3 Model::calculateCentroid(const std::vector<Mesh>& meshes) {
     // get rows for MatrixXd
     int rowCount = 0;
     for (size_t i = 0; i < meshes.size(); i++) {
-            rowCount += meshes[i].vertices.size();
+            rowCount += meshes[i]->vertices.size();
     }
 
     // Convert vertices to Eigen format
     Eigen::MatrixXd points(rowCount, 3);
     int matrixCount = 0;
     for (size_t i = 0; i < meshes.size(); i++) {
-        for (size_t j = 0; j < meshes[i].vertices.size(); ++j) {
-            points.row(matrixCount++) << meshes[i].vertices[j].position.x, meshes[i].vertices[j].position.y, meshes[i].vertices[j].position.z;
+        for (size_t j = 0; j < meshes[i]->vertices.size(); ++j) {
+            points.row(matrixCount++) << meshes[i]->vertices[j].position.x, meshes[i]->vertices[j].position.y, meshes[i]->vertices[j].position.z;
         }
     }
 
@@ -277,7 +287,7 @@ glm::vec3 Model::calculateCentroid(const std::vector<Mesh>& meshes) {
             
 }
 
-glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh>& meshes) {
+glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh*>& meshes) {
     if (meshes.empty()) {
         return glm::mat3(1.0f);
     }
@@ -285,15 +295,15 @@ glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh>& meshes) {
     // get rows for MatrixXd
     int rowCount = 0;
     for (size_t i = 0; i < meshes.size(); i++) {
-            rowCount += meshes[i].vertices.size();
+            rowCount += meshes[i]->vertices.size();
     }
 
     // Convert vertices to Eigen format
     Eigen::MatrixXd points(rowCount, 3);
     int matrixCount = 0;
     for (size_t i = 0; i < meshes.size(); i++) {
-        for (size_t j = 0; j < meshes[i].vertices.size(); ++j) {
-            points.row(matrixCount++) << meshes[i].vertices[j].position.x, meshes[i].vertices[j].position.y, meshes[i].vertices[j].position.z;
+        for (size_t j = 0; j < meshes[i]->vertices.size(); ++j) {
+            points.row(matrixCount++) << meshes[i]->vertices[j].position.x, meshes[i]->vertices[j].position.y, meshes[i]->vertices[j].position.z;
         }
     }
 
@@ -352,8 +362,8 @@ GeometricData Model::calculateGeometricData() {
     geoData.max = getMaxCoordinates();
     if (meshes.size() > 1) {
         for (int i = 0; i < meshes.size(); ++i) {
-            const auto& mesh = meshes[i];
-            for (const auto& vertex : mesh.vertices) {
+            const auto* mesh = meshes[i];
+            for (const auto& vertex : mesh->vertices) {
                 geoData.pointCloud.push_back(quickhull::Vector3(vertex.position.x, vertex.position.y, vertex.position.z));
             }
         }
@@ -362,7 +372,7 @@ GeometricData Model::calculateGeometricData() {
 }
 
 void Model::useTriangleStrips(bool value) {
-    for (Mesh& mesh : meshes) {
-        mesh.setUseTriangleStrips(value);
+    for (Mesh* mesh : meshes) {
+        mesh->setUseTriangleStrips(value);
     }
 }

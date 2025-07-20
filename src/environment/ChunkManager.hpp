@@ -40,7 +40,7 @@ class ChunkManager {
         void init();
         void sendTerrainToRenderer();
         void lookAhead();
-        uint32_t generateSeed();
+        void generateSeed();
         Terrain* changeTerrain();
         Terrain* getTerrainAt(const glm::vec3& position);
         Terrain* getCurrentTerrain();

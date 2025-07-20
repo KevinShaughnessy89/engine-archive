@@ -6,7 +6,6 @@
 
 TerrainGenerator::TerrainGenerator(int minX, int maxX, int minZ, int maxZ, uint32_t seed) {
     heightMapGenerator = new HeightMapGenerator;
-    heightMapGenerator->generate(minX, maxX, minZ, maxZ, seed);
     this->minX = minX; this->maxX = maxZ; this->minZ = minZ; this->maxZ = maxZ;
     heightMapGenerator->generate(minX, maxX, minZ, maxZ, seed);
     generateVertices();
@@ -18,8 +17,8 @@ void TerrainGenerator::generateVertices() {
 
     for (int z = 0; z <= triangleCount; z++) {
         for (int x = 0; x <= triangleCount; x++) {
-            float t_x = static_cast<float>(x) / (triangleCount - 1);
-            float t_z = static_cast<float>(z) / (triangleCount - 1);
+            float t_x = static_cast<float>(x) / (triangleCount - 10);
+            float t_z = static_cast<float>(z) / (triangleCount - 10);
             float posX = minX + t_x * (maxX - minX);
             float posZ = minZ + t_z * (maxZ - minZ);
             float posY = heightMapGenerator->heightMapAt(posX, posZ);

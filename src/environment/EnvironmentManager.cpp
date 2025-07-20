@@ -28,7 +28,6 @@ void EnvironmentManager::init() {
     this->particleShader = Display.getParticleShader();
     createSkyBoxModel();
     terrainShader->use();
-    Chunks.init();
     particleShader->use();
     m_ParticleSystem->initGL();
 }

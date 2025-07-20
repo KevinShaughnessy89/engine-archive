@@ -22,12 +22,21 @@ void HeightMapGenerator::generate(int minX, int maxX, int minZ, int maxZ, uint32
 }
 
 void HeightMapGenerator::initPermutationTable(uint32_t seed) {
+    std::vector<uint8_t> p(PERM_SIZE);
+    for (int i = 0; i < PERM_SIZE; ++i) {
+        p[i] = i;
+    }
+
     std::mt19937 gen(seed);
-    std::uniform_int_distribution<> dis(0, PERM_SIZE - 1);
-    for (int i = 0; i < PERM_SIZE; i++) {
-        perm[i] = static_cast<uint8_t>(dis(gen));
+    std::shuffle(p.begin(), p.end(), gen);
+
+    // Copy to perm table twice for overflow
+    for (int i = 0; i < PERM_SIZE; ++i) {
+        perm[i] = p[i];
+        perm[i + PERM_SIZE] = p[i];
     }
 }
+
 
 
 float HeightMapGenerator::octavePerlin2D(float x, float z, int octaves, float persistence, float lacunarity) {
@@ -56,10 +65,10 @@ void HeightMapGenerator::generateHeightMap() {
     for (int localZ = 0; localZ <= depth; ++localZ) {
         for (int localX = 0; localX <= width; ++localX) {
             // Keep x and z as is, just divide by resolution to maintain the same overall scale
-            float worldX = (minX + localX) / resolution * noiseScale;
+            float worldX = (minX + localX) / resolution * noiseScale; // only world coordinates if resolution is 1 and noiseScale is 1
             float worldZ = (minZ + localZ) / resolution * noiseScale;
 
-            float noiseValue = octavePerlin2D(worldX, worldZ, octaves, persistence, lacunarity) * scale;
+            float noiseValue = perlin2D(worldX, worldZ);
 
             heightMap[localX][localZ] = noiseValue;
 
@@ -74,17 +83,12 @@ void HeightMapGenerator::generateHeightMap() {
 }
  
 float HeightMapGenerator::heightMapAt(float x, float z) { // input is world coordinates
-    // Normalize the world coordinates to [0, 1]
-    float normalizedX = (x - minX) / (maxX - minX);
-    float normalizedZ = (z - minZ) / (maxZ - minZ);
-    
-    // Convert normalized coordinates to height map indices
-    int heightMapX = static_cast<int>(normalizedX * (heightMap.size() - 1));
-    int heightMapZ = static_cast<int>(normalizedZ * (heightMap[0].size() - 1));
-    
+    int heightMapX = static_cast<int>(x);
+    int heightMapZ = static_cast<int>(z);
+
     heightMapX = std::clamp(heightMapX, 0, static_cast<int>(heightMap.size() - 1));
     heightMapZ = std::clamp(heightMapZ, 0, static_cast<int>(heightMap[0].size() - 1));
-    
+
     return heightMap[heightMapZ][heightMapX];
 }
 

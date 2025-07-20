@@ -15,6 +15,7 @@
 #include "core/MouseHandling.hpp"
 #include "core/InputHandler.hpp"
 #include "audio/AudioManager.hpp"
+#include "environment/ChunkManager.hpp"
 
 Game::Game() {
     systemCore = new Core();
@@ -94,6 +95,8 @@ bool Game::init(int argc, char **argv) {
     // Camera.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
     // Collision.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
     // WINDOW AND CALLBACKS
+    Chunks.init();
+
     
     glfwSetWindowUserPointer(window, &Input);
     glfwSetKeyCallback(window, Input.keyboard_callback_);

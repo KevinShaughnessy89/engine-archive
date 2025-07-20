@@ -7,7 +7,8 @@
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 
-Chunk::Chunk(int minX, int minZ, int size) : minX(minX), minZ(minZ), size(size), generated(false) {}
+Chunk::Chunk(int minX, int minZ, int size) : minX(minX), minZ(minZ), size(size), generated(false) {
+}
 
 void Chunk::generate(uint32_t seed) {
     chunkTerrain = new Terrain(minX, minX + size, minZ, minZ + size, seed);
@@ -33,12 +34,15 @@ uint32_t ChunkManager::hash(uint32_t x) {
     return x;
 }
 
-uint32_t ChunkManager::generateSeed() {
+void ChunkManager::generateSeed() {    
     glm::vec3 cameraPosition = Camera.getCameraPosition();
     this->currentSeed = hash(static_cast<uint32_t>(cameraPosition.x) ^ (static_cast<uint32_t>(cameraPosition.z) << 16));
+    std::cout << "Generated seed: " << currentSeed << std::endl;
 }
 
 void ChunkManager::init() {
+
+    generateSeed();
 
     // Calculate the grid coordinates of the chunk the camera is in
     float baseX = std::floor(Camera.getCameraPosition().x / gridSize) * gridSize;

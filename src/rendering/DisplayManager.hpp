@@ -41,7 +41,10 @@ class DisplayManager {
         void setOrthographicProjection();
         void setPerspectiveProjection();
         void setDummyInverseTranspose();
+        void updateProjectionMatrices(int screenWidth, int screenHeight);
         glm::mat4 getShaderViewMatrix();
+        float farPlane = 2048.0f;
+        float nearPlane = 0.001f;
         ShaderProgram* modelShader;
         ShaderProgram* lightShader;
         ShaderProgram* terrainShader;

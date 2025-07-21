@@ -16,11 +16,22 @@
 #include "core/InputHandler.hpp"
 #include "audio/AudioManager.hpp"
 #include "environment/ChunkManager.hpp"
+#include "core/SystemUtilities.hpp"
+
 
 Game::Game() {
     systemCore = new Core();
 }
 
+void Game::onKeyEvent(int key, int scancode, int action, int mods) {
+    if (key == GLFW_KEY_ENTER && action == GLFW_PRESS && (mods & GLFW_MOD_ALT)) {
+        toggleFullscreen(window);
+    }
+}
+
+void Game::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
+
+}
 bool Game::init(int argc, char **argv) {
     if (!glfwInit()) {
         std:: cout <<"Error initializing glfw...\n";
@@ -29,6 +40,7 @@ bool Game::init(int argc, char **argv) {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    // GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor();
     this->window = glfwCreateWindow(Config::SCREEN_WIDTH, Config::SCREEN_HEIGHT, "engine", NULL, NULL);
 
     if (window == NULL) {
@@ -64,6 +76,7 @@ bool Game::init(int argc, char **argv) {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_DEBUG_OUTPUT);
     std::cout << glGetString(GL_VERSION) << std:: endl;
+    
     // Initialize core system
     std::cout << glCheckError() << std::endl;
     // AUDIO

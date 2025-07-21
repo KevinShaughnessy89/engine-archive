@@ -153,55 +153,54 @@ void Mesh::setupMesh() {
 }
 
 void Mesh::render(ShaderProgram* shader) {
+
+    bool toggleDebug = false;
+    
     if (meshSetup) {
-
-
         // bind appropriate textures
-        for(unsigned int i = 0; i < textures.size(); i++) {
+        for (unsigned int i = 0; i < textures.size(); i++) {
             textures[i]->bindTexture(shader, i);
         }
-              
+
         glBindVertexArray(VAO);
 
         if (indices.size() > 0) {
-            if (this->useTriangleStrips == false) {
+            if (!this->useTriangleStrips) {
                 glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
-            }
-            else if (this->useTriangleStrips == true) {
+            } else {
                 glDrawElements(GL_TRIANGLE_STRIP, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);
             }
         } else {
             glDrawArrays(GL_TRIANGLES, 0, vertices.size());
         }
 
-        std::cout << "VAO: " << VAO << ", VBO: " << VBO << ", EBO: " << EBO << std::endl;
-        std::cout << "glIsVertexArray(VAO): " << static_cast<bool>(glIsVertexArray(VAO)) << std::endl;
-        std::cout << "glIsBuffer(VBO): " << static_cast<bool>(glIsBuffer(VBO)) << std::endl;
-        std::cout << "glIsBuffer(EBO): " << static_cast<bool>(glIsBuffer(EBO)) << std::endl;
+        if (toggleDebug) {
+            std::cout << "VAO: " << VAO << ", VBO: " << VBO << ", EBO: " << EBO << std::endl;
+            std::cout << "glIsVertexArray(VAO): " << static_cast<bool>(glIsVertexArray(VAO)) << std::endl;
+            std::cout << "glIsBuffer(VBO): " << static_cast<bool>(glIsBuffer(VBO)) << std::endl;
+            std::cout << "glIsBuffer(EBO): " << static_cast<bool>(glIsBuffer(EBO)) << std::endl;
 
-        // Print first 5 vertices
-        std::cout << "First 5 vertices:" << std::endl;
-        for (size_t i = 0; i < std::min(vertices.size(), size_t(5)); ++i) {
-            const MeshVertex& v = vertices[i];
-            std::cout << "Vertex " << i << ": "
-                    << "Pos(" << v.position.x << ", " << v.position.y << ", " << v.position.z << ", " << v.position.w << "), "
-                    << "Norm(" << v.normal.x << ", " << v.normal.y << ", " << v.normal.z << "), "
-                    << "Tex(" << v.texCoords.x << ", " << v.texCoords.y << "), "
-                    << "Tan(" << v.tangent.x << ", " << v.tangent.y << ", " << v.tangent.z << "), "
-                    << "Bitan(" << v.bitangent.x << ", " << v.bitangent.y << ", " << v.bitangent.z << ")"
-                    << std::endl;
+            std::cout << "First 5 vertices:" << std::endl;
+            for (size_t i = 0; i < std::min(vertices.size(), size_t(5)); ++i) {
+                const MeshVertex& v = vertices[i];
+                std::cout << "Vertex " << i << ": "
+                          << "Pos(" << v.position.x << ", " << v.position.y << ", " << v.position.z << ", " << v.position.w << "), "
+                          << "Norm(" << v.normal.x << ", " << v.normal.y << ", " << v.normal.z << "), "
+                          << "Tex(" << v.texCoords.x << ", " << v.texCoords.y << "), "
+                          << "Tan(" << v.tangent.x << ", " << v.tangent.y << ", " << v.tangent.z << "), "
+                          << "Bitan(" << v.bitangent.x << ", " << v.bitangent.y << ", " << v.bitangent.z << ")"
+                          << std::endl;
+            }
+
+            std::cout << "First 10 indices:" << std::endl;
+            for (size_t i = 0; i < std::min(indices.size(), size_t(10)); ++i) {
+                std::cout << indices[i] << " ";
+            }
+            std::cout << std::endl;
         }
-
-        // Print first 10 indices
-        std::cout << "First 10 indices:" << std::endl;
-        for (size_t i = 0; i < std::min(indices.size(), size_t(10)); ++i) {
-            std::cout << indices[i] << " ";
-        }
-        std::cout << std::endl;
-
 
         GLenum err = glGetError();
-        if (err != GL_NO_ERROR) {
+        if (err != GL_NO_ERROR && toggleDebug) {
             std::cerr << "GL Error after draw call: " << err << std::endl;
 
             GLint currentProgram = 0;
@@ -239,16 +238,16 @@ void Mesh::render(ShaderProgram* shader) {
                 glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, (GLint*)&enabled);
                 std::cout << "Attribute " << i << " enabled: " << (enabled ? "Yes" : "No") << std::endl;
             }
-
         }
 
         glBindVertexArray(0);
         glActiveTexture(GL_TEXTURE0);
-
     } else {
-        std::cerr << "Attempting to render uninitialized mesh." << std::endl;
+        if (toggleDebug)
+            std::cerr << "Attempting to render uninitialized mesh." << std::endl;
     }
 }
+
 
 void Mesh::cleanUp() {  
     if (VAO != 0) {

@@ -8,12 +8,12 @@
 #include "rendering/AssetFilePath.hpp"
 #include "rendering/Model.hpp"
 
-TerrainMeshGenerator::TerrainMeshGenerator(std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount)
+TerrainMeshGenerator::TerrainMeshGenerator(std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount, bool useTriangleStrips)
     : vertices(vertices), triangles(triangles), triangleCount(triangleCount) {
         createModel();
     }
 
-void TerrainMeshGenerator::createModel() {
+void TerrainMeshGenerator::createModel(bool useTriangleStrips) {
 
     generateStripIndices();
     generateQuadIndices();
@@ -32,30 +32,40 @@ void TerrainMeshGenerator::createModel() {
         );
     }
 
-    terrainModel = new Model(
+    if (useTriangleStrips) {
+        terrainModel = new Model(
         meshVertices, 
         this->stripIndices,
         //stripIndices, 
         Textures.getTexture("terrainTexture")
-    );
+        );
 
-    terrainModel->useTriangleStrips(true); // set back to true;
+      terrainModel->useTriangleStrips(true);
+    } else {
+        terrainModel = new Model(
+            meshVertices, 
+            this->quadIndices,
+            Textures.getTexture("terrainTexture")
+        );
+
+        terrainModel->useTriangleStrips(false);
+    }
 }
 
 void TerrainMeshGenerator::generateStripIndices() {
+    int rowVertices = triangleCount + 1;
 
-    for (int z = 0; z <= triangleCount - 1; z++) {
-        if (z > 0) {
-            stripIndices.push_back(z * triangleCount); // 150 - 300
+    for (int z = 0; z < triangleCount; ++z) {
+        // Add the row strip
+        for (int x = 0; x <= triangleCount; ++x) {
+            stripIndices.push_back((z + 0) * rowVertices + x); // top row
+            stripIndices.push_back((z + 1) * rowVertices + x); // bottom row
         }
-        for (int x = 0; x <= triangleCount; x++) {
-            stripIndices.push_back((z * triangleCount + x));
-            stripIndices.push_back(((z + 1) * triangleCount + x)); 
-        }
-        
-        if (z < triangleCount - 2) { // start and end of each row have their own degen triangle
-            stripIndices.push_back((z + 1) * triangleCount + (triangleCount - 1)); // 449
 
+        // Add two degenerate triangles (if not the last row)
+        if (z < triangleCount - 1) {
+            stripIndices.push_back((z + 1) * rowVertices + triangleCount);     // repeat last vertex of current strip
+            stripIndices.push_back((z + 1) * rowVertices + 0);                 // first vertex of next strip
         }
     }
 }

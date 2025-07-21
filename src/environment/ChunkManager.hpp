@@ -57,7 +57,7 @@ class ChunkManager {
         std::pair<glm::vec3, glm::vec3> gridToWorldCoords(std::pair<int, int> gridCoords);
 
 
-        int gridSize = 32;
+        int gridSize = 2048;
         float viewDistance = 12.0f;
         float offset = 1.0f;
         int currentGridX_CAMERA;

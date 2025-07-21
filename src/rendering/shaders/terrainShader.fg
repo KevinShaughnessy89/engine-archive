@@ -1,12 +1,25 @@
-#version 420 core
+#version 330 core
+
+in vec3 FragPos;
 out vec4 FragColor;
 
-uniform sampler2D terrainTexture;
+// Hash function to generate pseudo-random value from 3D coords
+float hash(vec3 p) {
+    p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
 
-in vec3 WorldPos;
+// Create RGB by hashing axes differently
+vec3 randomColor(vec3 pos) {
+    return vec3(
+        hash(pos + vec3(1.0, 0.0, 0.0)),
+        hash(pos + vec3(0.0, 1.0, 0.0)),
+        hash(pos + vec3(0.0, 0.0, 1.0))
+    );
+}
 
 void main() {
-   float tileScale = 0.5;
-   vec2 tiledCoord = WorldPos.xz * tileScale;
-   FragColor = texture(terrainTexture, tiledCoord);
+    vec3 color = randomColor(floor(FragPos * 0.5)); // adjust scale for variation
+    FragColor = vec4(color, 1.0);
 }

@@ -31,7 +31,7 @@ uint32_t ChunkManager::hash(uint32_t x) {
     x ^= x >> 13;
     x *= 0xc2b2ae35;
     x ^= x >> 16;
-    return x;
+    return x ^ 0x7fffffff;
 }
 
 void ChunkManager::generateSeed() {    
@@ -55,6 +55,7 @@ void ChunkManager::init() {
                 Camera.getCameraPosition().y,
                 baseZ + (zOffset * gridSize)
             );
+            std::cout << "Loading chunk at position: " << chunkPosition.x << ", " << chunkPosition.z << std::endl;
             loadChunkAtPosition(chunkPosition);
         }
     }
@@ -112,12 +113,14 @@ void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
     auto gridCoords = worldToGridCoords(position);
     if (!chunkExists({gridCoords.first, gridCoords.second})) {
 
-        Chunk* newChunk = new Chunk(position.x, position.z, gridSize);
+        Chunk* newChunk = new Chunk(gridCoords.first * gridSize, gridCoords.second * gridSize, gridSize);
 
         newChunk->generate(currentSeed);
         
         chunkGrid[{gridCoords.first, gridCoords.second}] = newChunk;
-        std::cout << "loaded chunk." << std::endl;
+        std::cout << "loaded chunk for gridCoords" << gridCoords.first << ", " << gridCoords.second << std::endl;
+    } else {
+        std::cout << "chunk already exists for gridCoords" << gridCoords.first << ", " << gridCoords.second << std::endl;
     }
 }
 
@@ -192,25 +195,27 @@ std::vector<TerrainTriangle*> ChunkManager::getWorldTriangles() {
 
 void ChunkManager::sendTerrainToRenderer() {
     static int chunkCount = 0;
+    
     for (const auto& [pair, chunk] : chunkGrid) {
         std::string batchNumber = std::string("terrain") + std::to_string(++chunkCount);
+        
         Display.getBatchRenderer().createBatch(
             batchNumber,
             Display.getTerrainShader()
         );
         std::cout << "created batch: " << batchNumber << std::endl;
+        
         Display.getBatchRenderer().addGlobalUniforms(
-          std::string(std::string("terrain") + std::to_string(chunkCount)),
+          batchNumber,
           std::make_pair(std::string("view"), Camera.getViewMatrix()),
           std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
         );
-          Display.getBatchRenderer().addModelUniforms(
-            std::string(std::string("terrain") + std::to_string(chunkCount)),
+        Display.getBatchRenderer().addModelUniforms(
+            batchNumber,
             chunk->chunkTerrain->getModel(),
             std::make_pair(std::string("model"), chunk->chunkTerrain->getModelMatrix()),
-            std::make_pair(std::string("inverseTranspose"), chunk->chunkTerrain->getModel()->inverseTranspose)
+            std::make_pair(std::string("inverseTranspose"), chunk->chunkTerrain->getModel()->getInverseTranspose())
             );
-        std::cout << "this batch: " << std::string(std::string("terrain") + std::to_string(chunkCount)) << std::endl;
     }
 }
 

@@ -137,8 +137,6 @@ void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
         }
         // Set the texture unit in the shader
         shader->setInt(finalName, textureUnit);
-        std::cout << "skybox texture name: " << finalName << std::endl;
-        std::cout << "Bound skybox texture" << std::endl;
 
         // Bind the texture
         glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);

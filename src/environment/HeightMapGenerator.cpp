@@ -1,7 +1,5 @@
 #include "HeightMapGenerator.hpp"
 
-uint8_t HeightMapGenerator::perm[HeightMapGenerator::PERM_SIZE];
-uint32_t HeightMapGenerator::seed = 0;
 
 HeightMapGenerator::HeightMapGenerator() {
     float maxHeight = -std::numeric_limits<float>::max();
@@ -16,60 +14,54 @@ void HeightMapGenerator::generate(int minX, int maxX, int minZ, int maxZ, uint32
     this->scale = 1;
     width = maxX - minX;
     depth = maxZ - minZ;
-    initPermutationTable(seed);
+    perlinNoise.setSeed(seed);
+    biomeMapGenerator.generateBiomeMap();
     generateHeightMap();
     laplacianSmooth(25, 0.50f); 
 }
 
-void HeightMapGenerator::initPermutationTable(uint32_t seed) {
-    std::vector<uint8_t> p(PERM_SIZE);
-    for (int i = 0; i < PERM_SIZE; ++i) {
-        p[i] = i;
-    }
+/**
+ * Terrain Generation Parameters:
+ * 
+ * int octaves:
+ *     - The number of layers of noise added together.
+ *     - More octaves create more detail by stacking higher-frequency noise on top of lower-frequency noise.
+ *     - Too many octaves can slow down generation and make terrain look overly noisy.
+ * 
+ * float persistence:
+ *     - Controls how much each subsequent octave contributes to the final height.
+ *     - A lower value (e.g., 0.3) makes higher octaves fade out faster, resulting in smoother terrain.
+ *     - A higher value (e.g., 0.7) keeps the detail from later octaves more pronounced, creating rougher terrain.
+ * 
+ * float lacunarity:
+ *     - Determines how much the frequency increases between octaves.
+ *     - A value > 1 increases frequency each octave, adding finer detail at each level.
+ *     - For example, lacunarity = 2.0 doubles the frequency at each step.
+ * 
+ * float baseFrequency:
+ *     - The starting frequency of the noise.
+ *     - Lower base frequencies result in larger, smoother terrain features.
+ *     - Higher base frequencies lead to more compact and rapidly changing features.
+ *
+ * Together, these parameters shape the terrain's *scale*, *roughness*, and *detail level*.
+ */
 
-    std::mt19937 gen(seed);
-    std::shuffle(p.begin(), p.end(), gen);
-
-    // Copy to perm table twice for overflow
-    for (int i = 0; i < PERM_SIZE; ++i) {
-        perm[i] = p[i];
-        perm[i + PERM_SIZE] = p[i];
-    }
-}
-
-
-
-float HeightMapGenerator::octavePerlin2D(float x, float z, int octaves, float persistence, float lacunarity) {
-
-    float total = 0.0f;
-    float frequency = 0.1f; // good for a small range around 1
-    float amplitude = 10.0f;
-    float maxValue = 0.0f;
-
-    for (int i = 0; i < octaves; i++) {
-        total += (perlin2D(x * frequency, z * frequency) * 0.5 + 0.5f) * amplitude * scale;
-        maxValue += amplitude;  
-        amplitude *= persistence;
-        frequency *= lacunarity;
-    }
-    return total / maxValue;
-}
 
 void HeightMapGenerator::generateHeightMap() {
-    int octaves = 6; // 5 or 6 (five flatter than 6)
-    float persistence = 0.5f;
-    float lacunarity = 0.5f; // best to keep below 1
-    float noiseScale = 1.0f;  // Adjust this to change the "zoom" level of the noise    // Increase the size of the heightMap
+
     heightMap.resize(width + 1, std::vector<float>(depth + 1, 0.0f));
 
     for (int localZ = 0; localZ <= depth; ++localZ) {
         for (int localX = 0; localX <= width; ++localX) {
-            // Keep x and z as is, just divide by resolution to maintain the same overall scale
-            float worldX = (minX + localX) / resolution * noiseScale; // only world coordinates if resolution is 1 and noiseScale is 1
-            float worldZ = (minZ + localZ) / resolution * noiseScale;
+            float worldX = (minX + localX);
+            float worldZ = (minZ + localZ);
 
-            float noiseValue = perlin2D(worldX, worldZ);
+            BiomeType biome = biomeMapGenerator.getBiomeAt(worldX, worldZ);
+            BiomeSettings settings = biomeMapGenerator.biomeSettings[biome];
 
+            float noiseValue = generateOctaveNoise(
+                worldX, worldZ, settings.octaves, settings.baseFrequency, settings.persistence, settings.lacunarity) * settings.heightScale;
+            
             heightMap[localX][localZ] = noiseValue;
 
             if (heightMap[localX][localZ] > maxHeight) {
@@ -78,75 +70,51 @@ void HeightMapGenerator::generateHeightMap() {
             if (heightMap[localX][localZ] < minHeight) {
                 minHeight = heightMap[localX][localZ];
             }
+
+            //         if (localX == 0 || localX == width || localZ == 0 || localZ == depth) {
+            //     std::cout << "heightMap[" << worldX << "][" << worldZ << "]: " << noiseValue << std::endl;
+            // }
         }
     }
 }
- 
+
+/*
+ * float frequency = baseFrequency;
+ *   - Sets the initial noise frequency (scale) for the first octave.
+ *   - Lower values produce broader, smoother terrain features.
+ *
+ * float amplitude = 1.0f;
+ *   - Sets the starting amplitude (height contribution) for the first octave.
+ *   - Controls how much influence this octave’s noise has on the final terrain.
+ */
+
+float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, float baseFrequency, float persistence, float lacunarity) {
+    float total = 0.0f;
+    float frequency = baseFrequency;
+    float amplitude = 1.0f;
+    float maxValue = 0.0f; // Used for normalizing result to [-1, 1]
+    
+    for (int i = 0; i < octaves; i++) {
+        total += perlinNoise.perlin2D(x * frequency, z * frequency) * amplitude;
+        
+        maxValue += amplitude;
+        
+        amplitude *= persistence;  // Decrease amplitude for next octave
+        frequency *= lacunarity;   // Increase frequency for next octave
+    }
+    
+    return total / maxValue; // Normalize to [-1, 1] range
+}
 float HeightMapGenerator::heightMapAt(float x, float z) { // input is world coordinates
-    int heightMapX = static_cast<int>(x);
-    int heightMapZ = static_cast<int>(z);
+    int heightMapX = static_cast<int>(x - minX);
+    int heightMapZ = static_cast<int>(z - minZ);
 
     heightMapX = std::clamp(heightMapX, 0, static_cast<int>(heightMap.size() - 1));
     heightMapZ = std::clamp(heightMapZ, 0, static_cast<int>(heightMap[0].size() - 1));
 
-    return heightMap[heightMapZ][heightMapX];
+    return heightMap[heightMapX][heightMapZ];
 }
 
-float HeightMapGenerator::smoothstep(float t) {
-    return t * t * (3 - 2 * t);
-} 
-
-float HeightMapGenerator::lerp(float a, float b, float t) {
-    return a + t * (b - a);
-}
-
-float HeightMapGenerator::fade(float t) {
-    return t * t * t * (t * (t * 6 - 15) + 10);
-}
-
-// optimized approach to producing gradients. Uses bitwise operations to create
-// psuedo random gradients without direction vectors.
-float HeightMapGenerator::grad(int hash, float x, float z) const {
-    int h = hash & 3;
-    float u = h < 2 ? x : z;
-    float v = h < 2 ? z : x;
-    return ((h & 1) ? -u : u) + ((h & 2) ? -2.0f * v : 2.0f * v);
-}
-
-void HeightMapGenerator::setSeed(uint32_t newSeed) {
-    seed = newSeed;
-}
-
-float HeightMapGenerator::perlin2D(float x, float z) {
-    int X = static_cast<int>(std::floor(x)) & 255;
-    int Z = static_cast<int>(std::floor(z)) & 255;
-
-    x -= std::floor(x);
-    z -= std::floor(z);
-
-    float u = fade(x);
-    float w = fade(z);
-
-    int A  = perm[X] + Z;
-    int AA = perm[A];
-    int AB = perm[A + 1];
-    int B  = perm[X + 1] + Z;
-    int BA = perm[B];
-    int BB = perm[B + 1];
-
-    return lerp(w, lerp(u, grad(perm[AA]    , x, z),
-                            grad(perm[BA], x-1, z)),
-                    lerp(u, grad(perm[AB], x, z-1),
-                            grad(perm[BB], x-1, z-1)));
-}
-
-float cubicInterpolate(float p0, float p1, float p2, float p3, float t) {
-    float a0 = p3 - p2 - p0 + p1;
-    float a1 = p0 - p1 - a0;
-    float a2 = p2 - p0;
-    float a3 = p1;
-    return a0 * t * t * t + a1 * t * t + a2 * t + a3;
-}
 
 void HeightMapGenerator::laplacianSmooth(int iterations, float lambda) {
     int rows = heightMap.size();

@@ -14,11 +14,16 @@
 
 DisplayManager::DisplayManager() {
   orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f, (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
-  perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, 0.001f, 1000.0f);
+  perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, nearPlane, farPlane);
 }
 
 void DisplayManager::init() {
   batchRenderer.updateDisplayUniforms(perspectiveMatrix);
+}
+
+void DisplayManager::updateProjectionMatrices(int screenWidth, int screenHeight) {
+    orthographicMatrix = glm::ortho(0.0f, (float)screenWidth, 0.0f, (float)screenHeight, -1.0f, 1.0f);
+    perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)screenWidth / (float)screenHeight, nearPlane, farPlane);
 }
 
 void DisplayManager::loadShaders() {

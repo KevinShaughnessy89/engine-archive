@@ -17,8 +17,8 @@ class TerrainMeshGenerator {
         std::vector<glm::vec3> bitangents;
         std::vector<glm::vec2> uvCoordinates;
         std::vector<glm::vec3> smoothNormals;
-        TerrainMeshGenerator(std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount);
-        void createModel();
+        TerrainMeshGenerator(std::vector<TerrainTriangle*>& triangles, std::vector<glm::vec3>& vertices, int triangleCount, bool useTriangleStrips = true);
+        void createModel(bool useTriangleStrips = true);
         void generateVertexAttributes();
         void generateStripIndices();
         void calculateSmoothNormals() ;

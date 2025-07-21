@@ -13,8 +13,8 @@ BiomeType BiomeMapGenerator::getBiomeAt(int worldX, int worldZ) {
     int x = worldX / biomeGridSize;
     int z = worldZ / biomeGridSize;
 
-    std::clamp(x, 0, static_cast<int>(biomeMap.size() - 1));
-    std::clamp(z, 0, static_cast<int>(biomeMap[0].size() - 1));
+    x = std::clamp(x, 0, static_cast<int>(biomeMap.size() - 1));
+    z = std::clamp(z, 0, static_cast<int>(biomeMap[0].size() - 1));
 
     return biomeMap[x][z];
 }

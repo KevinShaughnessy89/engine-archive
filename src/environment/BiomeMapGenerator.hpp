@@ -43,7 +43,8 @@ class BiomeMapGenerator {
         std::unordered_map<BiomeType, BiomeSettings> biomeSettings = {
             { BiomeType::PLAINS,    { 5.0f,   0.001f, 0.3f, 2 } },
             { BiomeType::HILLS,     { 20.0f,  0.003f, 0.5f, 4 } },
-            { BiomeType::MOUNTAINS, { 100.0f, 0.007f, 0.6f, 6 } }
+            { BiomeType::MOUNTAINS, { 100.0f, 0.007f, 0.6f, 6 } },
+            { BiomeType::DEFAULT,  { 10.f, 0.001f, 0.5f, 5} }
         };
 
 };

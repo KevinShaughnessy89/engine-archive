@@ -1,25 +1,68 @@
 #version 330 core
 
-in vec3 FragPos;
+in vec3 FragPos; // world-space position
 out vec4 FragColor;
 
-// Hash function to generate pseudo-random value from 3D coords
-float hash(vec3 p) {
-    p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
-    p *= 17.0;
-    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+// Hardcoded height range
+const float flatLimit = 20.0;
+const mountainLimit = 50.0;
+
+// Base colors for each biome
+const vec3 beachSandColor = vec3(0.9, 0.85, 0.6);
+const vec3 desertSandColor = vec3(0.88, 0.78, 0.46);
+
+const vec3 grassLow  = vec3(0.13, 0.55, 0.13);
+const vec3 grassHigh = vec3(0.4, 0.6, 0.4);
+
+const vec3 rockLow = vec3(0.4, 0.4, 0.4);
+const vec3 rockHigh = vec3(0.6, 0.6, 0.6);
+
+const vec3 snowColor = vec3(1.0, 1.0, 1.0);
+
+// Terrain gradient function (uses Y and biome palette)
+vec3 getTerrainGradient(float height, vec3 low, vec3 mid, vec3 high, vec3 top) {
+    float t = clamp((height - minHeight) / (maxHeight - minHeight), 0.0, 1.0);
+
+    if (t < 0.25) {
+        return mix(low, mid, t / 0.25);
+    } else if (t < 0.6) {
+        return mix(mid, high, (t - 0.25) / 0.35);
+    } else {
+        return mix(high, top, (t - 0.6) / 0.4);
+    }
 }
 
-// Create RGB by hashing axes differently
-vec3 randomColor(vec3 pos) {
-    return vec3(
-        hash(pos + vec3(1.0, 0.0, 0.0)),
-        hash(pos + vec3(0.0, 1.0, 0.0)),
-        hash(pos + vec3(0.0, 0.0, 1.0))
-    );
+// Hash function from a vec2 seed to float in [0,1]
+float hash(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.345);
+    return fract(p.x * p.y);
 }
+
+// Random float in [min, max] from vec2 seed
+float randomRange(vec2 seed, float minVal, float maxVal) {
+    float rnd = hash(seed);
+    return mix(minVal, maxVal, rnd);
+}
+
 
 void main() {
-    vec3 color = randomColor(floor(FragPos * 0.5)); // adjust scale for variation
+    vec3 color;
+
+    float x = FragPos.x;
+    float z = FragPos.z;
+    float y = FragPos.y;
+
+    bool isDesert = false;
+    bool isPlain = false;
+    bool isGrass = false;
+    
+    bool isMountain = y > mountainLimit;
+    bool isFlat = y < flatLimit;
+
+    float randonValue = 
+
+
+
     FragColor = vec4(color, 1.0);
 }

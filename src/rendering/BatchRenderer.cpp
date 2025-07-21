@@ -213,6 +213,10 @@ void BatchRenderer::renderBatches() {
         for (const auto& uniform : batch.globalUniforms) {
             UniformData newData;
             newData.name = uniform.name;
+            if (uniform.name == "terrainSeed") {
+                newData.name = "terrainSeed";
+                newData.value = uniform.value;
+            }
             if (uniform.name == "viewPos") {
                 newData.value = Camera.getCameraForward();
             }

@@ -6,6 +6,7 @@
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
+#include <ctime>
 
 Chunk::Chunk(int minX, int minZ, int size) : minX(minX), minZ(minZ), size(size), generated(false) {
 }
@@ -208,7 +209,8 @@ void ChunkManager::sendTerrainToRenderer() {
         Display.getBatchRenderer().addGlobalUniforms(
           batchNumber,
           std::make_pair(std::string("view"), Camera.getViewMatrix()),
-          std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
+          std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
+          std::make_pair(std::string("terrainSeed"), static_cast<float>(time(nullptr)))
         );
         Display.getBatchRenderer().addModelUniforms(
             batchNumber,

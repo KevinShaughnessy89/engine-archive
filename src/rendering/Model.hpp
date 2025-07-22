@@ -30,7 +30,7 @@ public:
     Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
          Texture* texture); 
     ~Model();
-    void render(ShaderProgram* shader);
+    void render(ShaderProgram* shader, int firstFreeTextureId);
     void useTriangleStrips(bool value);
     void calculatRenderData();
     void loadModel();

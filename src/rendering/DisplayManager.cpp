@@ -14,7 +14,7 @@
 
 DisplayManager::DisplayManager() {
   orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f, (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
-  perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)640 / (float)480, nearPlane, farPlane);
+  perspectiveMatrix = glm::perspective(glm::radians(perspectiveFOV), aspect, nearPlane, farPlane);
 }
 
 void DisplayManager::init() {
@@ -23,8 +23,14 @@ void DisplayManager::init() {
 
 void DisplayManager::updateProjectionMatrices(int screenWidth, int screenHeight) {
     orthographicMatrix = glm::ortho(0.0f, (float)screenWidth, 0.0f, (float)screenHeight, -1.0f, 1.0f);
-    perspectiveMatrix = glm::perspective(glm::radians(45.0f), (float)screenWidth / (float)screenHeight, nearPlane, farPlane);
+    perspectiveMatrix = glm::perspective(glm::radians(perspectiveFOV), aspect, nearPlane, farPlane);
 }
+
+void DisplayManager::setAspectValues(float frameBufferWidth, float frameBufferHeight) {
+    this->screenWidth = frameBufferWidth;
+    this->screenHeight = frameBufferHeight;
+    this->aspect = frameBufferWidth / frameBufferHeight;
+    updateProjectionMatrices(screenWidth, screenHeight);}
 
 void DisplayManager::loadShaders() {
   modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);

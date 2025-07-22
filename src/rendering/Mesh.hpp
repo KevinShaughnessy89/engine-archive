@@ -82,7 +82,7 @@ public:
     void setTexture(std::string name, std::string uniform = "");
     void setupMesh();
     void setQuad();
-    void render(ShaderProgram* shader);
+    void render(ShaderProgram* shader, int firstFreeTextureId = 0);
     void setUseTriangleStrips(bool value) { this->useTriangleStrips = value; }
     std::vector<glm::vec4> getPositions();
     std::vector<glm::vec3> getNormals();

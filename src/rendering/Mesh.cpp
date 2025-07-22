@@ -152,13 +152,13 @@ void Mesh::setupMesh() {
     std::cout << "Mesh setup complete." << std::endl;
 }
 
-void Mesh::render(ShaderProgram* shader) {
+void Mesh::render(ShaderProgram* shader, int firstFreeTextureId) {
 
     bool toggleDebug = false;
     
     if (meshSetup) {
         // bind appropriate textures
-        for (unsigned int i = 0; i < textures.size(); i++) {
+        for (unsigned int i = firstFreeTextureId; i < textures.size(); i++) {
             textures[i]->bindTexture(shader, i);
         }
 

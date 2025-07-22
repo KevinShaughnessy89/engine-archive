@@ -41,9 +41,9 @@ void ChunkManager::init() {
     heightMapGenerator = new HeightMapGenerator();
     
     int minX = 0;
-    int maxX = gridSize * 2;
+    int maxX = gridSize;
     int minZ = 0;
-    int maxZ = gridSize * 2;
+    int maxZ = gridSize;
     
     heightMapGenerator->generate(minX, minZ, maxX, maxZ, gridSize, currentSeed);
     
@@ -221,9 +221,7 @@ void ChunkManager::sendTerrainToRenderer() {
         Display.getBatchRenderer().addGlobalUniforms(
             batchNumber,
             std::make_pair(std::string("view"), Camera.getViewMatrix()),
-            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
-            std::make_pair(std::string("worldMin"), worldMin),
-            std::make_pair(std::string("worldMax"), worldMax)
+            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
         );
 
         Display.getBatchRenderer().addModelUniforms(

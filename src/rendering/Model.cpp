@@ -59,11 +59,11 @@ Model::~Model() {
 //     calculateInverseTranspose();
 // }
 
-void Model::render(ShaderProgram* shader) 
+void Model::render(ShaderProgram* shader, int firstFreeTextureId) 
 {
     // calculatRenderData();
     for (auto* mesh : meshes) {
-        mesh->render(shader); 
+        mesh->render(shader, firstFreeTextureId); 
     }
 }
 

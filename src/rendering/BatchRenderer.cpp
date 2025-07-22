@@ -204,7 +204,7 @@ void BatchRenderer::renderBatches() {
         if (batch.batchID == "crosshair") {
             glDisable(GL_DEPTH_TEST);
             setCrosshairUniforms(batch);
-            batch.modelRenderData[0].model->render(batch.shader);
+            batch.modelRenderData[0].model->render(batch.shader, this->textureId);
             glEnable(GL_DEPTH_TEST);
             continue;
         }
@@ -216,25 +216,26 @@ void BatchRenderer::renderBatches() {
             if (uniform.name == "biomeType") {
                 newData.value = uniform.value;
            }
-            if (uniform.name == "viewPos") {
+            else if (uniform.name == "viewPos") {
                 newData.value = Camera.getCameraForward();
             }
-            if (uniform.name == "projection") {
+            else if (uniform.name == "projection") {
                 newData.value = Display.getPerspectiveMatrix();
             }
-            if (uniform.name == "view") {
+            else if (uniform.name == "view") {
                 newData.value = Camera.getViewMatrix();
+            }
+            else {
+                newData.value = uniform.value;
             }
             if (printVariantToggle) printVariant(newData.name, newData.value);
             updateUniform(newData, batch.shader);
         }
 
         // GLOBAL TEXTURES
+        textureId = 0;
         for (const auto& texture : batch.globalTextures) {
-            if (printVariantToggle) { std::cout << "setting texture: " << texture.name << std::endl; }
-            // it's possible the cast here wont work;
-            UniformData newData(UniformData(texture.name, static_cast<int>(texture.value)));
-            updateUniform(newData, batch.shader);
+            updateTextureUniform(texture, batch.shader);
         }
 
         if (batch.batchID == "dynamicObjects" || (batch.batchID.substr(0, 7) == "terrain" || batch.batchID == "skybox")) {
@@ -263,13 +264,13 @@ void BatchRenderer::renderBatches() {
                     if (printVariantToggle) { std::cout << "rendering skybox" << std::endl; }
                     glDepthFunc(GL_LEQUAL);
                     glDisable(GL_CULL_FACE);
-                    modelUniform.model->render(batch.shader);
+                    modelUniform.model->render(batch.shader, this->textureId);
                     glEnable(GL_CULL_FACE);
                     glDepthFunc(GL_LESS);
                     continue;
                 }
 
-                modelUniform.model->render(batch.shader);       
+                modelUniform.model->render(batch.shader, this->textureId);       
             }
         }
     }
@@ -298,4 +299,22 @@ void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader)
     if (std::holds_alternative<glm::mat4>(uniform.value)) {
             shader->setMat4(uniform.name, std::get<glm::mat4>(uniform.value));  
     }
+}
+
+void BatchRenderer::updateTextureUniform(TextureUniformData uniform, ShaderProgram* shader) {
+    // std::cout << "Updating texture uniform: " << uniform.name << std::endl;
+    // std::cout << "Texture ID: " << this->textureId << std::endl;
+    // std::cout << "Texture value: " << uniform.value << std::endl;
+    // std::cout << "Shader ID: " << shader->ID << std::endl;
+
+    glActiveTexture(GL_TEXTURE0 + this->textureId);
+    glBindTexture(GL_TEXTURE_2D, uniform.value);
+    shader->setInt(uniform.name, this->textureId);
+    this->textureId++;
+
+    GLenum err = glGetError();
+    if (err != GL_NO_ERROR) {
+        std::cout << "OpenGL Error: " << err << std::endl;
+    }
+
 }

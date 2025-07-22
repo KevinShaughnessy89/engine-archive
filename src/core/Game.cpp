@@ -40,6 +40,7 @@ bool Game::init(int argc, char **argv) {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_DEPTH_BITS, 24); // request a 24-bit depth buffer
     // GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor();
     this->window = glfwCreateWindow(Config::SCREEN_WIDTH, Config::SCREEN_HEIGHT, "engine", NULL, NULL);
 
@@ -77,12 +78,16 @@ bool Game::init(int argc, char **argv) {
     glEnable(GL_DEBUG_OUTPUT);
     std::cout << glGetString(GL_VERSION) << std:: endl;
     
+    int framebufferWidth, framebufferHeight;
+    glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+    
     // Initialize core system
     std::cout << glCheckError() << std::endl;
     // AUDIO
     Audio.init();
     // DISPLAY
     Display.loadShaders();
+    Display.setAspectValues(framebufferWidth, framebufferHeight);
     Display.init();
     // EVENT HANDLING
     Input.addKeyObserver(&Camera);

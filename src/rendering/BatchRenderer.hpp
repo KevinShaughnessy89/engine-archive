@@ -197,8 +197,11 @@ class BatchRenderer {
         void renderBatches();
         void updateCameraUniforms(const glm::mat4& viewMatrix, const glm::vec3& cameraForward);
         void updateDisplayUniforms(const glm::mat4& projectionMatrix);
+        void updateTextureUniform(TextureUniformData uniform, ShaderProgram* shader);
         void updateUniform(UniformData& uniform, ShaderProgram* shader);
         void setCrosshairUniforms(const ShaderBatch& batch);
+
+        int textureId = 0;
 
     private:
         std::vector<ShaderBatch> batches;

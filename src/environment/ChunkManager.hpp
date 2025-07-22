@@ -58,9 +58,9 @@ class ChunkManager {
         HeightMapGenerator* heightMapGenerator;
         TerrainMeshGenerator* terrainMeshGenerator;
 
-        int gridSize = 2048;
+        int gridSize = 4096;
         glm::vec2 worldMin = glm::vec2(0.0f, 0.0f);
-        glm::vec2 worldMax = glm::vec2(gridSize * 2, gridSize * 2);
+        glm::vec2 worldMax = glm::vec2(gridSize, gridSize);
         float viewDistance = 12.0f;
         float offset = 1.0f;
         int currentGridX_CAMERA;

@@ -24,6 +24,6 @@ inline void toggleFullscreen(GLFWwindow* window) {
         glfwSetWindowMonitor(window, NULL, windowedX, windowedY, windowedWidth, windowedHeight, 0);
         glViewport(0, 0, windowedWidth, windowedHeight); // update for windowed
     }
-    Display.updateProjectionMatrices(mode->width, mode->height);
+    Display.setAspectValues(mode->width, mode->height);
     isFullscreen = !isFullscreen;
 }

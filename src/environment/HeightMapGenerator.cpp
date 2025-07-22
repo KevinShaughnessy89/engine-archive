@@ -18,7 +18,8 @@ void HeightMapGenerator::generate(int minX, int minZ, int maxX, int maxZ, int gr
     perlinNoise.setSeed(seed);
     biomeMapGenerator.generateBiomeMap(minX, minZ, maxX, maxZ);;
     generateHeightMap();
-    laplacianSmooth(25, 0.50f); 
+    laplacianSmooth(25, 0.50f);
+    generateNormalMap();
 }
 
 float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeight, BiomeType biome, const BiomeSettings& settings) {
@@ -172,6 +173,30 @@ BiomeType HeightMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
     return biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
 }
 
+void HeightMapGenerator::generateNormalMap() {
+
+    float width = (maxX - minX) + 1;
+    float height = (maxZ - minZ + 1);
+    normalMap.resize( width * height );
+
+    for (int x = 1; x <= (maxX - minX); x++) {
+        for (int z = 1; z <= (maxZ - minZ); z++) {
+            float left = heightMapAt(x - 1, z);
+            float right = heightMapAt(x + 1, z);
+            float down = heightMapAt(x, z - 1);
+            float up = heightMapAt(x, z + 1);
+
+            glm::vec3 normal = glm::normalize(glm::vec3(left - right, 2.0f, down - up));
+
+            normal = normal * 0.50f + glm::vec3(0.5);
+
+            normalMap[x + z * width] = normal;
+        }
+    }
+
+    generateNormalMapTexture();
+}
+
 
 void HeightMapGenerator::laplacianSmooth(int iterations, float lambda) {
     int rows = heightMap.size();
@@ -189,3 +214,17 @@ void HeightMapGenerator::laplacianSmooth(int iterations, float lambda) {
     }
 }
 
+void HeightMapGenerator::generateNormalMapTexture() {
+
+    glGenTextures(1, &normalMapTexture);
+    glBindTexture(GL_TEXTURE_2D, normalMapTexture);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, (maxX - minX), (maxZ - minZ), 0, GL_RGB, GL_UNSIGNED_BYTE, normalMap.data());
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    glGenerateMipmap(GL_TEXTURE_2D);
+}

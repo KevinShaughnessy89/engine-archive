@@ -55,6 +55,7 @@ class BiomeMapGenerator {
         BiomeType getBiomeTypeAt(int worldX, int worldZ);
         std::vector<unsigned char> biomeTextureData;
         void createBiomeTexture();
+        void printBiomeDistribution();
         GLuint getBiomeTexture() const { return biomeTexture; }
         GLuint biomeTexture;
         int minX, maxX, minZ, maxZ;
@@ -67,9 +68,9 @@ class BiomeMapGenerator {
         // heightScale, baseFrequency, persistence, octaves, lacunarity
         std::unordered_map<BiomeType, BiomeSettings> biomeSettings = {
             // PLAINS
-            { BiomeType::PLAINS_LOW,  { 10.0f, 0.0005f, 0.2f, 1 } },
-            { BiomeType::PLAINS_MED,  { 20.0f, 0.0010f, 0.3f, 2 } },
-            { BiomeType::PLAINS_HIGH, { 30.0f, 0.0012f, 0.4f, 2 } },
+            { BiomeType::PLAINS_LOW,  { 100.0f, 0.0005f, 0.2f, 1 } },
+            { BiomeType::PLAINS_MED,  { 200.0f, 0.0010f, 0.3f, 2 } },
+            { BiomeType::PLAINS_HIGH, { 100.0f, 0.0012f, 0.4f, 2 } },
 
             // MOUNTAINS
             { BiomeType::MOUNTAINS_LOW,  { 100.0f, 0.0008f, 0.5f, 3, 1.0f } },
@@ -77,14 +78,14 @@ class BiomeMapGenerator {
             { BiomeType::MOUNTAINS_HIGH, { 200.0f, 0.0015f, 0.7f, 4, 1.4f } },
 
             // HILLS
-            { BiomeType::HILLS_LOW,  { 40.0f, 0.0010f, 0.3f, 2 } },
-            { BiomeType::HILLS_MED,  { 60.0f, 0.0020f, 0.4f, 3 } },
-            { BiomeType::HILLS_HIGH, { 75.0f, 0.0030f, 0.5f, 4 } },
+            { BiomeType::HILLS_LOW,  { 400.0f, 0.0010f, 0.3f, 2 } },
+            { BiomeType::HILLS_MED,  { 600.0f, 0.0020f, 0.4f, 3 } },
+            { BiomeType::HILLS_HIGH, { 100.0f, 0.0030f, 0.5f, 4 } },
 
             // DESERT
-            { BiomeType::DESERT_LOW,  { 5.0f,  0.0008f, 0.2f, 1 } },
-            { BiomeType::DESERT_MED,  { 10.0f, 0.0010f, 0.3f, 2 } },
-            { BiomeType::DESERT_HIGH, { 15.0f, 0.0015f, 0.4f, 2 } },
+            { BiomeType::DESERT_LOW,  { 100.0f,  0.0008f, 0.2f, 1 } },
+            { BiomeType::DESERT_MED,  { 100.0f, 0.0010f, 0.3f, 2 } },
+            { BiomeType::DESERT_HIGH, { 200.0f, 0.0015f, 0.4f, 2 } },
 
             // Fallback
             { BiomeType::DEFAULT, { 10.0f, 0.0010f, 0.5f, 5 } }

@@ -10,7 +10,6 @@
 class ShaderProgram;
 class TerrainTriangle;
 class TerrainMeshGenerator;
-class TerrainGenerator;
 class TerrainGrid;
 class Mesh;
 class Model;

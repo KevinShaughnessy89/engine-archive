@@ -36,11 +36,10 @@ float PerlinNoise::fade(float t) {
 // optimized approach to producing gradients. Uses bitwise operations to create
 // psuedo random gradients without direction vectors.
 float PerlinNoise::grad(int hash, float x, float z) const {
-    int h = hash & 3;
-    float u = h < 2 ? x : z;
-    float v = h < 2 ? z : x;
-    float result = ((h & 1) ? -u : u) + ((h & 2) ? -2.0f * v : 2.0f * v);
-    return result;
+    int h = hash & 15;
+    float u = (h < 8) ? x : z;
+    float v = (h < 4) ? z : ((h == 12 || h == 14) ? x : 0);
+    return ((h & 1) ? -u : u) + ((h & 2) ? -v : v);
 }
 
 void PerlinNoise::setSeed(uint32_t newSeed) {
@@ -70,6 +69,9 @@ float PerlinNoise::perlin2D(float x, float z) {
                             grad(perm[BA], x-1, z)),
                     lerp(u, grad(perm[AB], x, z-1),
                             grad(perm[BB], x-1, z-1)));
+
+    result = std::max(-1.0f, std::min(1.0f, result));  // clamp strictly to [-1,1]
+    
     return result;
 }
 

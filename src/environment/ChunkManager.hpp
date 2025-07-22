@@ -5,6 +5,8 @@
 class Terrain;
 class ShaderProgram;
 class TerrainTriangle;
+class HeightMapGenerator;
+class TerrainMeshGenerator;
 
 // Custom hash function for std::pair>int, int>
 struct PairHash_1 {
@@ -18,16 +20,14 @@ struct PairHash_1 {
 
 class Chunk {
     public:
-        Chunk(int minX, int minZ, int size);
+        Chunk(Terrain* terrain, int minX, int minZ, int gridSize);
         ~Chunk();
 
-        void generate(uint32_t seed);
-        bool isGenerated();
         std::vector<TerrainTriangle*> getChunkTerrainTriangles();
         Terrain* chunkTerrain;
         int minX;
         int minZ;
-        int size;
+        int gridSize;
         bool generated;
 };
 
@@ -55,9 +55,12 @@ class ChunkManager {
         bool chunkExists(const std::pair<int, int>& gridCoords);
         std::pair<int, int> worldToGridCoords(const glm::vec3& worldPos);
         std::pair<glm::vec3, glm::vec3> gridToWorldCoords(std::pair<int, int> gridCoords);
-
+        HeightMapGenerator* heightMapGenerator;
+        TerrainMeshGenerator* terrainMeshGenerator;
 
         int gridSize = 2048;
+        glm::vec2 worldMin = glm::vec2(0.0f, 0.0f);
+        glm::vec2 worldMax = glm::vec2(gridSize * 2, gridSize * 2);
         float viewDistance = 12.0f;
         float offset = 1.0f;
         int currentGridX_CAMERA;

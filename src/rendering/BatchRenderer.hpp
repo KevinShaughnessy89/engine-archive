@@ -47,6 +47,15 @@ struct UniformData {
     UniformData() : name("null"), value(0), isDirty(false) {}
 };
 
+struct TextureUniformData {
+    std::string name;
+    GLuint value;
+    bool isDirty;
+    TextureUniformData(std::string name, GLuint textureID, bool isDirty = true)
+        :   name(name), value(textureID), isDirty(isDirty) {}
+    TextureUniformData() : name("null"), value(0), isDirty(false) {}
+};
+
 struct ModelUniform {
     Model* model;
     std::vector<UniformData> uniforms;
@@ -59,6 +68,7 @@ struct ShaderBatch {
     ShaderProgram* shader;
     ModelUniformVector modelRenderData;
     std::vector<UniformData> globalUniforms;
+    std::vector<TextureUniformData> globalTextures;
 
     ShaderBatch() : batchID(""), shader(nullptr),
                     modelRenderData(ModelUniformVector{}), 
@@ -113,9 +123,27 @@ struct ShaderBatch {
                     return uniform.name == name;
                 });
         if (globalIt != globalUniforms.end()) {
-            std::cout << "Error: attempting to set existant uniform" << std::endl;
+            std::cout << "Error: attempting to add existant texture" << std::endl;
         } else {
             globalUniforms.emplace_back(name, value, false);
+        }
+    }
+
+    template<typename ... UniformArgs>
+    void setGlobalTextures(UniformArgs&&... values)
+    {
+            (setGlobalTexture(values.first, values.second), ...);
+    }
+
+    void setGlobalTexture(std::string& name, const GLuint value) {
+        auto globalIt = std::find_if(globalTextures.begin(), globalTextures.end(), 
+                [&](const auto& texture) {
+                    return texture.name == name;
+                });
+        if (globalIt != globalTextures.end()) {
+            std::cout << "Error: attempting to add existant texture" << std::endl;
+        } else {
+            globalTextures.emplace_back(name, value, false);
         }
     }
 };
@@ -151,6 +179,20 @@ class BatchRenderer {
                 std::cout << "Error: attempting to add model uniforms to batch that doesn't exist" << std::endl;
             }
         }
+
+        template<typename... UniformArgs>
+        void addTextureUniforms(const std::string& batchID, UniformArgs&&... values) {
+            auto it = std::find_if(batches.begin(), batches.end(),
+                        [&batchID](const auto entry) {
+                           return batchID == entry.batchID;
+            });
+            if (it != batches.end()) {
+                it->setGlobalTextures(std::forward<UniformArgs>(values)...);
+            } else {
+                std::cout << "Error: attempting to add texture uniforms to batch that doesn't exist" << std::endl;
+            }
+        }
+        
         
         void renderBatches();
         void updateCameraUniforms(const glm::mat4& viewMatrix, const glm::vec3& cameraForward);

@@ -16,6 +16,12 @@ struct MeshVertex {
     MeshVertex(const glm::vec4& pos, const glm::vec3& norm, const glm::vec2& tex, 
             const glm::vec3& tan, const glm::vec3& bitan)
     : position(pos), normal(norm), texCoords(tex), tangent(tan), bitangent(bitan) {}
+
+    const glm::vec4& getPosition() const { return position; }
+    const glm::vec3& getNormal() const { return normal; }
+    const glm::vec2& getTexCoords() const { return texCoords; }
+    const glm::vec3& getTangent() const { return tangent; }
+    const glm::vec3& getBitangent() const { return bitangent; }
 };
 
 struct VertexAttribute {
@@ -78,6 +84,11 @@ public:
     void setQuad();
     void render(ShaderProgram* shader);
     void setUseTriangleStrips(bool value) { this->useTriangleStrips = value; }
+    std::vector<glm::vec4> getPositions();
+    std::vector<glm::vec3> getNormals();
+    std::vector<glm::vec2> getTexCoords();
+    std::vector<glm::vec3> getTangents();
+    std::vector<glm::vec3> getBitangents();
 
     GLuint VAO, VBO, EBO;
     std::vector<MeshVertex> vertices;

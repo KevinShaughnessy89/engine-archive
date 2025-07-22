@@ -3,31 +3,17 @@
 #include "collision/ContactResolver.hpp"
 #include "environment/TerrainTriangle.hpp"
 #include "environment/TerrainGrid.hpp"
-#include "environment/TerrainGenerator.hpp"
 #include "core/Core.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/Mesh.hpp"
+#include "environment/BiomeMapGenerator.hpp"
 
-Terrain::Terrain(int minX, int maxX, int minZ, int maxZ, uint32_t seed)
-    : minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ),
-      terrainGenerator(new TerrainGenerator(minX, maxX, minZ, maxZ, seed)),
-      terrainModel(terrainGenerator->getModel()),
-      triangles(terrainGenerator->getTriangles())  // Now this is safe
-{
-    gridSize = maxX - minX;
+Terrain::Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles, int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount)
+    : terrainModel(terrainModel), triangles(triangles) {
     triangleGrid = new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), triangles);
 }
 
-void Terrain::init(uint32_t seed) {
-
-    // terrainGenerator = new TerrainGenerator();
-    // terrainGenerator->generate(minX, maxX, minZ, maxZ, seed);
-
-    // triangles = terrainGenerator->getTriangles();
-    // terrainModel = terrainGenerator->getMesh();
-    // triangleGrid = new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), triangles);
-}
 
 float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const TerrainTriangle* startTriangle) {
     std::queue<const TerrainTriangle*> triangleQueue;

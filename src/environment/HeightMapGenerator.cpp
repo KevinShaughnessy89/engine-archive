@@ -6,19 +6,65 @@ HeightMapGenerator::HeightMapGenerator() {
     float minHeight = std::numeric_limits<float>::max();
 }
 
-void HeightMapGenerator::generate(int minX, int maxX, int minZ, int maxZ, uint32_t seed) {
+void HeightMapGenerator::generate(int minX, int minZ, int maxX, int maxZ, int gridSize, uint32_t seed) {
     this->maxX = maxX;
     this->minX = minX;
     this->maxZ = maxZ;
+    this->gridSize = gridSize;
     this->minZ = minZ;
     this->scale = 1;
     width = maxX - minX;
     depth = maxZ - minZ;
     perlinNoise.setSeed(seed);
-    biomeMapGenerator.generateBiomeMap();
+    biomeMapGenerator.generateBiomeMap(minX, minZ, maxX, maxZ);;
     generateHeightMap();
     laplacianSmooth(25, 0.50f); 
 }
+
+float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeight, BiomeType biome, const BiomeSettings& settings) {
+    float maxSlope = 10.0f; // default fallback
+
+    switch (biome) {
+        case BiomeType::MOUNTAINS_LOW:
+            maxSlope = settings.maxMountainSlope * 0.5f;
+            break;
+        case BiomeType::MOUNTAINS_MED:
+            maxSlope = settings.maxMountainSlope * 0.75f;
+            break;
+        case BiomeType::MOUNTAINS_HIGH:
+            maxSlope = settings.maxMountainSlope;
+            break;
+
+        case BiomeType::HILLS_LOW:
+            maxSlope = settings.maxHillSlope * 0.5f;
+            break;
+        case BiomeType::HILLS_MED:
+            maxSlope = settings.maxHillSlope * 0.75f;
+            break;
+        case BiomeType::HILLS_HIGH:
+            maxSlope = settings.maxHillSlope;
+            break;
+
+        case BiomeType::PLAINS_LOW:
+        case BiomeType::PLAINS_MED:
+        case BiomeType::PLAINS_HIGH:
+            maxSlope = settings.maxPlainsSlope;
+            break;
+
+        case BiomeType::DESERT_LOW:
+        case BiomeType::DESERT_MED:
+        case BiomeType::DESERT_HIGH:
+            maxSlope = settings.maxDesertSlope;
+            break;
+
+        default:
+            break;
+    }
+
+    float delta = noiseValue - previousHeight;
+    return previousHeight + std::clamp(delta, -maxSlope, maxSlope);
+}
+
 
 /**
  * Terrain Generation Parameters:
@@ -56,12 +102,21 @@ void HeightMapGenerator::generateHeightMap() {
             float worldX = (minX + localX);
             float worldZ = (minZ + localZ);
 
-            BiomeType biome = biomeMapGenerator.getBiomeAt(worldX, worldZ);
+
+            BiomeType biome = biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
             BiomeSettings settings = biomeMapGenerator.biomeSettings[biome];
 
             float noiseValue = generateOctaveNoise(
                 worldX, worldZ, settings.octaves, settings.baseFrequency, settings.persistence, settings.lacunarity) * settings.heightScale;
             
+            noiseValue = std::max(0.0f, noiseValue);
+
+            if (localX != 0 && localZ != 0)
+            {
+                float previousHeight = heightMap[localX - 1][localZ - 1];
+                noiseValue = clampHeightChange(noiseValue, previousHeight, biome, settings);
+            }
+
             heightMap[localX][localZ] = noiseValue;
 
             if (heightMap[localX][localZ] > maxHeight) {
@@ -71,9 +126,7 @@ void HeightMapGenerator::generateHeightMap() {
                 minHeight = heightMap[localX][localZ];
             }
 
-            //         if (localX == 0 || localX == width || localZ == 0 || localZ == depth) {
-            //     std::cout << "heightMap[" << worldX << "][" << worldZ << "]: " << noiseValue << std::endl;
-            // }
+            // std::cout << "heightMap[" << worldX << "][" << worldZ << "]: " << noiseValue << std::endl;
         }
     }
 }
@@ -113,6 +166,10 @@ float HeightMapGenerator::heightMapAt(float x, float z) { // input is world coor
     heightMapZ = std::clamp(heightMapZ, 0, static_cast<int>(heightMap[0].size() - 1));
 
     return heightMap[heightMapX][heightMapZ];
+}
+
+BiomeType HeightMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
+    return biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
 }
 
 

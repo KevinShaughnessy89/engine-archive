@@ -1,23 +1,14 @@
-#version 330 core
+#version 420 core
 
 in vec3 FragPos; // world-space position
 out vec4 FragColor;
 
-// Hardcoded height range
-const float flatLimit = 20.0;
-const mountainLimit = 50.0;
+uniform sampler2D biomeTexture;
+uniform vec2 worldMin;
+uniform vec2 worldMax;
 
-// Base colors for each biome
-const vec3 beachSandColor = vec3(0.9, 0.85, 0.6);
-const vec3 desertSandColor = vec3(0.88, 0.78, 0.46);
-
-const vec3 grassLow  = vec3(0.13, 0.55, 0.13);
-const vec3 grassHigh = vec3(0.4, 0.6, 0.4);
-
-const vec3 rockLow = vec3(0.4, 0.4, 0.4);
-const vec3 rockHigh = vec3(0.6, 0.6, 0.6);
-
-const vec3 snowColor = vec3(1.0, 1.0, 1.0);
+const float minHeight = -10.0;
+const float maxHeight = 70.0;
 
 // Terrain gradient function (uses Y and biome palette)
 vec3 getTerrainGradient(float height, vec3 low, vec3 mid, vec3 high, vec3 top) {
@@ -32,37 +23,51 @@ vec3 getTerrainGradient(float height, vec3 low, vec3 mid, vec3 high, vec3 top) {
     }
 }
 
-// Hash function from a vec2 seed to float in [0,1]
-float hash(vec2 p) {
-    p = fract(p * vec2(127.1, 311.7));
-    p += dot(p, p + 34.345);
-    return fract(p.x * p.y);
-}
-
-// Random float in [min, max] from vec2 seed
-float randomRange(vec2 seed, float minVal, float maxVal) {
-    float rnd = hash(seed);
-    return mix(minVal, maxVal, rnd);
-}
-
-
 void main() {
     vec3 color;
 
-    float x = FragPos.x;
-    float z = FragPos.z;
     float y = FragPos.y;
 
-    bool isDesert = false;
-    bool isPlain = false;
-    bool isGrass = false;
-    
-    bool isMountain = y > mountainLimit;
-    bool isFlat = y < flatLimit;
+    vec2 biomeTextureCoordinate = ( FragPos.xz - worldMin ) / ( worldMax - worldMin);
 
-    float randonValue = 
+    float biomeId = texture(biomeTexture, biomeTextureCoordinate).r * 255.0;
+    int biomeType = int(biomeId + 0.5);
 
+    // Map biomeType to colors, grouping LOW/MED/HIGH variants per biome
+    if (biomeType >= 0 && biomeType <= 2) {
+        // PLAINS_LOW=0, PLAINS_MED=1, PLAINS_HIGH=2
+        vec3 plainLow  = vec3(0.60, 0.50, 0.35);
+        vec3 plainMid  = vec3(0.45, 0.37, 0.25);
+        vec3 plainHigh = vec3(0.50, 0.50, 0.50);
+        vec3 plainTop  = vec3(0.70, 0.70, 0.70);
+        FragColor = vec4(getTerrainGradient(y, plainLow, plainMid, plainHigh, plainTop), 1.0);
 
+    } else if (biomeType >= 3 && biomeType <= 5) {
+        // MOUNTAINS_LOW=3, MOUNTAINS_MED=4, MOUNTAINS_HIGH=5
+        vec3 mountainLow  = vec3(0.45, 0.42, 0.40);
+        vec3 mountainMid  = vec3(0.60, 0.60, 0.60);
+        vec3 mountainHigh = vec3(0.90, 0.90, 0.95);
+        vec3 mountainTop  = vec3(0.95, 0.96, 0.98);
+        FragColor = vec4(getTerrainGradient(y, mountainLow, mountainMid, mountainHigh, mountainTop), 1.0);
 
-    FragColor = vec4(color, 1.0);
+    } else if (biomeType >= 6 && biomeType <= 8) {
+        // HILLS_LOW=6, HILLS_MED=7, HILLS_HIGH=8
+        vec3 grassLow  = vec3(0.13, 0.55, 0.13);
+        vec3 grassMid  = vec3(0.25, 0.70, 0.25);
+        vec3 grassHigh = vec3(0.55, 0.55, 0.55);
+        vec3 grassTop  = vec3(1.00, 1.00, 1.00);
+        FragColor = vec4(getTerrainGradient(y, grassLow, grassMid, grassHigh, grassTop), 1.0);
+
+    } else if (biomeType >= 9 && biomeType <= 11) {
+        // DESERT_LOW=9, DESERT_MED=10, DESERT_HIGH=11
+        vec3 desertLow  = vec3(0.93, 0.85, 0.62);
+        vec3 desertMid  = vec3(0.85, 0.76, 0.45);
+        vec3 desertHigh = vec3(0.65, 0.55, 0.35);
+        vec3 desertTop  = vec3(0.78, 0.72, 0.55);
+        FragColor = vec4(getTerrainGradient(y, desertLow, desertMid, desertHigh, desertTop), 1.0);
+
+    } else {
+        // DEFAULT or unknown biome
+        FragColor = vec4(1.0, 0.0, 0.0, 1.0);
+    }
 }

@@ -213,10 +213,9 @@ void BatchRenderer::renderBatches() {
         for (const auto& uniform : batch.globalUniforms) {
             UniformData newData;
             newData.name = uniform.name;
-            if (uniform.name == "terrainSeed") {
-                newData.name = "terrainSeed";
+            if (uniform.name == "biomeType") {
                 newData.value = uniform.value;
-            }
+           }
             if (uniform.name == "viewPos") {
                 newData.value = Camera.getCameraForward();
             }
@@ -227,6 +226,14 @@ void BatchRenderer::renderBatches() {
                 newData.value = Camera.getViewMatrix();
             }
             if (printVariantToggle) printVariant(newData.name, newData.value);
+            updateUniform(newData, batch.shader);
+        }
+
+        // GLOBAL TEXTURES
+        for (const auto& texture : batch.globalTextures) {
+            if (printVariantToggle) { std::cout << "setting texture: " << texture.name << std::endl; }
+            // it's possible the cast here wont work;
+            UniformData newData(UniformData(texture.name, static_cast<int>(texture.value)));
             updateUniform(newData, batch.shader);
         }
 

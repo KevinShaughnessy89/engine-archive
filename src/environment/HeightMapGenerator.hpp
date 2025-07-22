@@ -12,11 +12,13 @@ class HeightMapGenerator {
             PerlinNoise perlinNoise;
             BiomeMapGenerator biomeMapGenerator;
             int HEIGHTMAP_RESOLUTION = 1024;
-            int minX, maxX, minZ, maxZ;
+            int minX, maxX, minZ, maxZ, gridSize;
             int width, depth;
             float scale;
             float minHeight, maxHeight;
-            void generate(int minX, int maxX, int minZ, int maxZ, uint32_t seed);
+            void generate(int minX, int minZ, int maxX, int maxZ, int gridSize, uint32_t seed);
+            BiomeType getBiomeTypeAt(int worldX, int worldZ);
+            float clampHeightChange(float noiseValue, float previousHeight, BiomeType biome, const BiomeSettings& settings);
             std::vector<std::vector<float>> heightMap;
             std::vector<std::vector<float>> getHeightMap() { return heightMap; }
             void generateHeightMap();

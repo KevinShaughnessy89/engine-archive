@@ -6,25 +6,18 @@
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
+#include "environment/HeightMapGenerator.hpp"
+#include "environment/TerrainMeshGenerator.hpp"
 #include <ctime>
 
-Chunk::Chunk(int minX, int minZ, int size) : minX(minX), minZ(minZ), size(size), generated(false) {
+Chunk::Chunk(Terrain* terrain, int minX, int minZ, int gridSize) : chunkTerrain(terrain), minX(minX), minZ(minZ), gridSize(gridSize), generated(false) {
 }
 
-void Chunk::generate(uint32_t seed) {
-    chunkTerrain = new Terrain(minX, minX + size, minZ, minZ + size, seed);
-    std::cout << "creating chunk minX: " << minX << " maxX: " << minX + size << " minZ: " << minZ << " maxZ: " << minZ + size << std::endl;
-    generated = true;
-}
-
-bool Chunk::isGenerated() {
-    return generated;
-}
 
 std::vector<TerrainTriangle*> Chunk::getChunkTerrainTriangles() {
-    std::vector<TerrainTriangle*> result = chunkTerrain->getTriangles();
-    return result;
+    return chunkTerrain->getTerrainTriangles();
 }
+
 
 uint32_t ChunkManager::hash(uint32_t x) {
     x ^= x >> 16;
@@ -45,9 +38,22 @@ void ChunkManager::init() {
 
     generateSeed();
 
+    heightMapGenerator = new HeightMapGenerator();
+    
+    int minX = 0;
+    int maxX = gridSize * 2;
+    int minZ = 0;
+    int maxZ = gridSize * 2;
+    
+    heightMapGenerator->generate(minX, minZ, maxX, maxZ, gridSize, currentSeed);
+    
+    terrainMeshGenerator = new TerrainMeshGenerator(150, true);
+
     // Calculate the grid coordinates of the chunk the camera is in
-    float baseX = std::floor(Camera.getCameraPosition().x / gridSize) * gridSize;
-    float baseZ = std::floor(Camera.getCameraPosition().z / gridSize) * gridSize;
+    float baseX = 0;
+    float baseZ = 0;
+    // float baseX = std::floor(Camera.getCameraPosition().x / gridSize) * gridSize;
+    // float baseZ = std::floor(Camera.getCameraPosition().z / gridSize) * gridSize;
     // Load the four chunks around the camera
     for (int xOffset = 0; xOffset <= 1; ++xOffset) {
         for (int zOffset = 0; zOffset <= 1; ++zOffset) {
@@ -114,11 +120,17 @@ void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
     auto gridCoords = worldToGridCoords(position);
     if (!chunkExists({gridCoords.first, gridCoords.second})) {
 
-        Chunk* newChunk = new Chunk(gridCoords.first * gridSize, gridCoords.second * gridSize, gridSize);
+        int minX = gridCoords.first * gridSize;
+        int maxX = minX + gridSize;
+        int minZ = gridCoords.second * gridSize;
+        int maxZ = minZ + gridSize;
 
-        newChunk->generate(currentSeed);
+        Terrain* newTerrain = terrainMeshGenerator->createTerrain(heightMapGenerator, gridSize, minX, maxX, minZ, maxZ );
+
+        Chunk* newChunk = new Chunk(newTerrain, minX, minZ, gridSize);
         
         chunkGrid[{gridCoords.first, gridCoords.second}] = newChunk;
+
         std::cout << "loaded chunk for gridCoords" << gridCoords.first << ", " << gridCoords.second << std::endl;
     } else {
         std::cout << "chunk already exists for gridCoords" << gridCoords.first << ", " << gridCoords.second << std::endl;
@@ -207,17 +219,23 @@ void ChunkManager::sendTerrainToRenderer() {
         std::cout << "created batch: " << batchNumber << std::endl;
         
         Display.getBatchRenderer().addGlobalUniforms(
-          batchNumber,
-          std::make_pair(std::string("view"), Camera.getViewMatrix()),
-          std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
-          std::make_pair(std::string("terrainSeed"), static_cast<float>(time(nullptr)))
+            batchNumber,
+            std::make_pair(std::string("view"), Camera.getViewMatrix()),
+            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
+            std::make_pair(std::string("worldMin"), worldMin),
+            std::make_pair(std::string("worldMax"), worldMax)
         );
+
         Display.getBatchRenderer().addModelUniforms(
             batchNumber,
             chunk->chunkTerrain->getModel(),
             std::make_pair(std::string("model"), chunk->chunkTerrain->getModelMatrix()),
             std::make_pair(std::string("inverseTranspose"), chunk->chunkTerrain->getModel()->getInverseTranspose())
             );
+
+        Display.getBatchRenderer().addTextureUniforms(
+            batchNumber,
+            std::make_pair(std::string("biomeTexture"), heightMapGenerator->biomeMapGenerator.getBiomeTexture())
+        );
     }
 }
-

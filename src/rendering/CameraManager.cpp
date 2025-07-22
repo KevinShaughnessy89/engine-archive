@@ -169,7 +169,7 @@ void CameraManager::Update(float deltaTime) {
 
 	viewMatrix = glm::lookAt(cameraPosition, cameraLookAt, WORLD_UP_AXIS);
 
-    DEBUGVARIABLES_CAMERA();
+    // DEBUGVARIABLES_CAMERA();
 }
 
 void CameraManager::setTerrainHeight(float newHeight) {

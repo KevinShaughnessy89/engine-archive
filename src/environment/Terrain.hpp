@@ -14,26 +14,24 @@ class TerrainGenerator;
 class TerrainGrid;
 class Mesh;
 class Model;
+enum class BiomeType : int;
+class HeightMapGenerator;
 
 class Terrain {
     public:
    
-      TerrainGenerator* terrainGenerator;
       TerrainGrid* triangleGrid;
-
-      Terrain(int minX, int maxX, int minZ, int maxZ, uint32_t seed);
-      ~Terrain() = default;
-      
-      std::vector<TerrainTriangle*>& triangles;
       Model* terrainModel;
-      
-      int minX, maxX, minZ, maxZ;
-      int gridSize;
+      std::vector<TerrainTriangle*>& triangles;
+
+
+      Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles, int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount = 100);
+      ~Terrain() = default;
+
+      std::vector<TerrainTriangle*> getTerrainTriangles() { return triangles; }
       
       float getTerrainHeight(const glm::vec3& worldPosition, const TerrainTriangle* triangle);
       float interpolateHeight(const TerrainTriangle* triangle, const glm::vec3& barycentric) const;
-      std::vector<TerrainTriangle*>& getTriangles() { return triangles; }
-      void init(uint32_t seed);
       glm::mat4 getModelMatrix();
       Model* getModel();
   };

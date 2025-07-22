@@ -248,6 +248,51 @@ void Mesh::render(ShaderProgram* shader) {
     }
 }
 
+// Implementation (for Mesh.cpp)
+std::vector<glm::vec4> Mesh::getPositions() {
+    std::vector<glm::vec4> positions;
+    positions.reserve(vertices.size());
+    for (const auto& vertex : vertices) {
+        positions.push_back(vertex.getPosition());
+    }
+    return positions;
+}
+
+std::vector<glm::vec3> Mesh::getNormals() {
+    std::vector<glm::vec3> normals;
+    normals.reserve(vertices.size());
+    for (const auto& vertex : vertices) {
+        normals.push_back(vertex.getNormal());
+    }
+    return normals;
+}
+
+std::vector<glm::vec2> Mesh::getTexCoords() {
+    std::vector<glm::vec2> texCoords;
+    texCoords.reserve(vertices.size());
+    for (const auto& vertex : vertices) {
+        texCoords.push_back(vertex.getTexCoords());
+    }
+    return texCoords;
+}
+
+std::vector<glm::vec3> Mesh::getTangents() {
+    std::vector<glm::vec3> tangents;
+    tangents.reserve(vertices.size());
+    for (const auto& vertex : vertices) {
+        tangents.push_back(vertex.getTangent());
+    }
+    return tangents;
+}
+
+std::vector<glm::vec3> Mesh::getBitangents() {
+    std::vector<glm::vec3> bitangents;
+    bitangents.reserve(vertices.size());
+    for (const auto& vertex : vertices) {
+        bitangents.push_back(vertex.getBitangent());
+    }
+    return bitangents;
+}
 
 void Mesh::cleanUp() {  
     if (VAO != 0) {

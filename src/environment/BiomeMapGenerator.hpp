@@ -2,14 +2,28 @@
 
 #include "core/PrecompiledHeader.hpp"
 #include "PerlinNoise.hpp"
+#include "core/Core.hpp"
 
-enum class BiomeType {
-    PLAINS,
-    MOUNTAINS,
-    HILLS,
-    DESERT,
-    DEFAULT
+enum class BiomeType : int {
+    PLAINS_LOW    = 0,
+    PLAINS_MED    = 1,
+    PLAINS_HIGH   = 2,
+
+    MOUNTAINS_LOW = 3,
+    MOUNTAINS_MED = 4,
+    MOUNTAINS_HIGH= 5,
+
+    HILLS_LOW     = 6,
+    HILLS_MED     = 7,
+    HILLS_HIGH    = 8,
+
+    DESERT_LOW    = 9,
+    DESERT_MED    = 10,
+    DESERT_HIGH   = 11,
+
+    DEFAULT       = 12
 };
+
 
 struct BiomeSettings {
     float heightScale;
@@ -17,6 +31,10 @@ struct BiomeSettings {
     float persistence;
     int octaves;
     float lacunarity;
+    float maxMountainSlope = 15.0f;
+    float maxHillSlope = 10.0f;
+    float maxPlainsSlope = 5.0f;
+    float maxDesertSlope = 5.0f;
 };
 
 namespace std {
@@ -32,19 +50,72 @@ class BiomeMapGenerator {
 
     public:
         BiomeMapGenerator() {};
-        void generateBiomeMap();
+        void generateBiomeMap(int minX, int minZ, int maxX, int maxZ);
         float generateBiomeNoise(int worldX, int worldZ);
-        BiomeType getBiomeAt(int worldX, int worldZ);
+        BiomeType getBiomeTypeAt(int worldX, int worldZ);
+        std::vector<unsigned char> biomeTextureData;
+        void createBiomeTexture();
+        GLuint getBiomeTexture() const { return biomeTexture; }
+        GLuint biomeTexture;
+        int minX, maxX, minZ, maxZ;
 
         PerlinNoise perlinNoise;
-        int biomeGridSize = 128;
+        int worldGridSize;
+
 
         std::vector<std::vector<BiomeType>> biomeMap;
+        // heightScale, baseFrequency, persistence, octaves, lacunarity
         std::unordered_map<BiomeType, BiomeSettings> biomeSettings = {
-            { BiomeType::PLAINS,    { 5.0f,   0.001f, 0.3f, 2 } },
-            { BiomeType::HILLS,     { 20.0f,  0.003f, 0.5f, 4 } },
-            { BiomeType::MOUNTAINS, { 100.0f, 0.007f, 0.6f, 6 } },
-            { BiomeType::DEFAULT,  { 10.f, 0.001f, 0.5f, 5} }
+            // PLAINS
+            { BiomeType::PLAINS_LOW,  { 10.0f, 0.0005f, 0.2f, 1 } },
+            { BiomeType::PLAINS_MED,  { 20.0f, 0.0010f, 0.3f, 2 } },
+            { BiomeType::PLAINS_HIGH, { 30.0f, 0.0012f, 0.4f, 2 } },
+
+            // MOUNTAINS
+            { BiomeType::MOUNTAINS_LOW,  { 100.0f, 0.0008f, 0.5f, 3, 1.0f } },
+            { BiomeType::MOUNTAINS_MED,  { 150.0f, 0.0010f, 0.6f, 3, 1.2f } },
+            { BiomeType::MOUNTAINS_HIGH, { 200.0f, 0.0015f, 0.7f, 4, 1.4f } },
+
+            // HILLS
+            { BiomeType::HILLS_LOW,  { 40.0f, 0.0010f, 0.3f, 2 } },
+            { BiomeType::HILLS_MED,  { 60.0f, 0.0020f, 0.4f, 3 } },
+            { BiomeType::HILLS_HIGH, { 75.0f, 0.0030f, 0.5f, 4 } },
+
+            // DESERT
+            { BiomeType::DESERT_LOW,  { 5.0f,  0.0008f, 0.2f, 1 } },
+            { BiomeType::DESERT_MED,  { 10.0f, 0.0010f, 0.3f, 2 } },
+            { BiomeType::DESERT_HIGH, { 15.0f, 0.0015f, 0.4f, 2 } },
+
+            // Fallback
+            { BiomeType::DEFAULT, { 10.0f, 0.0010f, 0.5f, 5 } }
         };
 
+
+};
+
+class BiomeNoiseStats {
+    float minVal = std::numeric_limits<float>::max();
+    float maxVal = std::numeric_limits<float>::lowest();
+    int frequency[10] = {0};
+
+public:
+    void record(float val) {
+        if (val < minVal) minVal = val;
+        if (val > maxVal) maxVal = val;
+
+        int bin = static_cast<int>(val * 10);
+        if (bin < 0) bin = 0;
+        if (bin > 9) bin = 9;
+        frequency[bin]++;
+    }
+
+    void printStats() const {
+        std::cout << "Biome noise value range: [" << minVal << ", " << maxVal << "]\n";
+        std::cout << "Frequency distribution (intervals of 0.1):\n";
+        for (int i = 0; i < 10; i++) {
+            float intervalStart = i * 0.1f;
+            float intervalEnd = intervalStart + 0.1f;
+            std::cout << "[" << intervalStart << ", " << intervalEnd << "): " << frequency[i] << "\n";
+        }
+    }
 };

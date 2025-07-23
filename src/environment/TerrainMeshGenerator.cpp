@@ -14,14 +14,13 @@
 TerrainMeshGenerator::TerrainMeshGenerator(int triangleCount, bool useTriangleStrips) 
     : triangleCount(triangleCount), useTriangleStrips(useTriangleStrips) {}
 
-Terrain* TerrainMeshGenerator::createTerrain(HeightMapGenerator* heightMapGenerator, int gridSize, int minX, int maxX, int minZ, int maxZ) {
+Terrain* TerrainMeshGenerator::createTerrain(HeightMapGenerator* heightMapGenerator, int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount) {
     std::cout << "Creating terrain mesh from (" << minX << ", " << minZ << ") to (" << maxX << ", " << maxZ << ")...\n";
+    this->triangleCount = triangleCount;
     std::vector<glm::vec3> vertices = generateVertices(heightMapGenerator, minX, maxX, minZ, maxZ);
     std::vector<TerrainTriangle*> terrainTriangles = generateTerrainTriangles(vertices);
 
-    globalUVs.isDirty = true;
-
-    Model* newModel = createModel(terrainTriangles, vertices, heightMapGenerator, minX, minZ, gridSize);
+    Model* newModel = createModel(terrainTriangles, vertices, heightMapGenerator, minX, minZ, maxX, maxZ);
 
     std::cout << "Terrain mesh created with " << terrainTriangles.size() << " triangles.\n";
 
@@ -30,37 +29,30 @@ Terrain* TerrainMeshGenerator::createTerrain(HeightMapGenerator* heightMapGenera
         minX, maxX, minZ, maxZ
     });
 
-    if (maxX > worldMax.x) {
-        worldMax.x = maxX;
-    }
-    if (maxZ > worldMax.y) {
-        worldMax.y = maxZ;
-    }
-    if (minX < worldMin.x) {
-        worldMin.x = minX;
-    }
-    if (minZ < worldMin.y) {
-        worldMin.y = minZ;
-    }
-
     return new Terrain(newModel, terrainTriangles, gridSize, minX, maxX, minZ, maxZ, triangleCount);
 
 }
 
-std::vector<glm::vec3> TerrainMeshGenerator::generateNormalMap(HeightMapGenerator* heightMapGenerator, int triangleCount, int minX, int minZ) {
-
+std::vector<glm::vec3> TerrainMeshGenerator::generateNormalMap(HeightMapGenerator* heightMapGenerator,  int minX, int minZ, int maxX, int maxZ) {
     std::vector<glm::vec3> normalMap;
-
     std::cout << "Generating normal map...\n";
 
-    normalMap.resize(triangleCount * triangleCount);
+    int chunkWidth = maxX - minX;
+    int chunkHeight = maxZ - minZ;
 
-    float yScale = 1.0f;
+    normalMap.resize(chunkWidth * chunkHeight);
 
-    // This implementation skips edges
-    for (int x = 1; x < triangleCount - 1; x++) {
-        for (int z = 1; z < triangleCount - 1; z++) {
-            
+    float yScale = 1000.0f;
+
+    // Histogram bins setup (10 bins from 0.0 to 1.0)
+    const int bins = 10;
+    std::vector<int> histR(bins, 0);
+    std::vector<int> histG(bins, 0);
+    std::vector<int> histB(bins, 0);
+
+    // Compute normals, skip edges MAKE SURE IT'S ROW MAJOR
+    for (int z = 1; z < chunkHeight - 1; z++) {
+        for (int x = 1; x < chunkWidth - 1; x++) {
             int worldX = x + minX;
             int worldZ = z + minZ;
 
@@ -69,40 +61,97 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateNormalMap(HeightMapGenerato
             float down = heightMapGenerator->heightMapAt(worldX, worldZ - 1);
             float up = heightMapGenerator->heightMapAt(worldX, worldZ + 1);
 
+            // std::cout << "Height at (" << worldX << ", " << worldZ << "): "
+            //           << "left: " << left << ", right: " << right
+            //           << ", down: " << down << ", up: " << up << std::endl;
+
             glm::vec3 normal = glm::normalize(glm::vec3(right - left, yScale, up - down));
+            
+            // Remap from [-1,1] to [0,1]
+            normal = normal * 0.5f + glm::vec3(0.5f);
 
-            normal = normal * 0.50f + glm::vec3(0.5);
+            normalMap[x + z * chunkWidth] = normal;
 
-            normalMap[x + z * triangleCount] = normal;
+            // Accumulate histogram counts per channel
+            int binR = std::min(static_cast<int>(normal.x * bins), bins - 1);
+            int binG = std::min(static_cast<int>(normal.y * bins), bins - 1);
+            int binB = std::min(static_cast<int>(normal.z * bins), bins - 1);
 
-            std::cout << "Normal at (" << x << ", " << z << "): "
-                      << normal.x << ", " << normal.y << ", " << normal.z << std::endl;
+            histR[binR]++;
+            histG[binG]++;
+            histB[binB]++;
         }
     }
 
     std::cout << "Normal map generated with size: " << normalMap.size() << "\n";
+
+    // Output histogram frequencies
+    std::cout << "\nNormal Map Component Histograms (bins = " << bins << "):\n";
+
+    std::cout << "Red channel:\n";
+    for (int i = 0; i < bins; i++) {
+        float binStart = static_cast<float>(i) / bins;
+        float binEnd = static_cast<float>(i + 1) / bins;
+        std::cout << " [" << binStart << ", " << binEnd << "): " << histR[i] << "\n";
+    }
+
+    std::cout << "Green channel:\n";
+    for (int i = 0; i < bins; i++) {
+        float binStart = static_cast<float>(i) / bins;
+        float binEnd = static_cast<float>(i + 1) / bins;
+        std::cout << " [" << binStart << ", " << binEnd << "): " << histG[i] << "\n";
+    }
+
+    std::cout << "Blue channel:\n";
+    for (int i = 0; i < bins; i++) {
+        float binStart = static_cast<float>(i) / bins;
+        float binEnd = static_cast<float>(i + 1) / bins;
+        std::cout << " [" << binStart << ", " << binEnd << "): " << histB[i] << "\n";
+    }
+
     return normalMap;
 }
 
-GLuint TerrainMeshGenerator::generateNormalMapTexture(std::vector<glm::vec3>& normalMap, int triangleCount) {
+GLuint TerrainMeshGenerator::generateNormalMapTexture(std::vector<glm::vec3>& normalMap, int minX, int minZ, int maxX, int maxZ) {
 
     GLuint normalMapTexture;
+    int chunkWidth = maxX - minX;
+    int chunkHeight = maxZ - minZ;
 
     std::cout << "Generating normal map texture...\n";
     glGenTextures(1, &normalMapTexture);
     glBindTexture(GL_TEXTURE_2D, normalMapTexture);
 
-    int texWidth = triangleCount + 1;
-    int texHeight = triangleCount + 1;
+    std::vector<unsigned char> normalMapBytes;
+    normalMapBytes.reserve(normalMap.size() * 3);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, texWidth, texHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, normalMap.data());
+    for (const auto& n : normalMap) {
+        normalMapBytes.push_back(static_cast<unsigned char>(glm::clamp(n.r, 0.0f, 1.0f) * 255.0f));
+        normalMapBytes.push_back(static_cast<unsigned char>(glm::clamp(n.g, 0.0f, 1.0f) * 255.0f));
+        normalMapBytes.push_back(static_cast<unsigned char>(glm::clamp(n.b, 0.0f, 1.0f) * 255.0f));
+    }
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    // std::cout << "normalMap.size() * 3: " << normalMap.size() * 3 << std::endl;
+    // std::cout << "normalMapBytes.size(): " << normalMapBytes.size() << std::endl;
+    // std::cout << "chunkWidth * chunkHeight: " << chunkWidth * chunkHeight << std::endl;
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, chunkWidth, chunkHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, normalMapBytes.data());
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     glGenerateMipmap(GL_TEXTURE_2D);
+
+    
+    GLenum err = glGetError();
+    if (err != GL_NO_ERROR) {
+        std::cerr << "GL Error after normal map creation: " << err << std::endl;
+    }
+
+
     std::cout << "Normal map texture generated with ID: " << normalMapTexture << "\n";
 
     return normalMapTexture;
@@ -203,34 +252,29 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(HeightMapGenerator
 }
 
 Model* TerrainMeshGenerator::createModel(std::vector<TerrainTriangle*>& terrainTriangles, std::vector<glm::vec3>& vertices, HeightMapGenerator* heightMapGenerator,
-                                          int minX, int minZ, int gridSize) {
+                                          int minX, int minZ, int maxX, int maxZ) {
     std::cout << "Creating Terrain model...\n";
-
-    if (globalUVs.isDirty) {
-        globalUVs.uvs = generateGlobalUVs(gridSize);
-    }
 
     std::vector<unsigned int> stripIndices = generateStripIndices();
     std::vector<unsigned int> quadIndices = generateQuadIndices();
     std::vector<glm::vec3> smoothNormals = calculateSmoothNormals(terrainTriangles);
-    std::vector<glm::vec2> uvCoordinates(vertices.size(), glm::vec2(0.0f));
-    std::vector<glm::vec3> tangents = calculateTangents(quadIndices, uvCoordinates, vertices);
+    std::vector<glm::vec2> uvCoordinates = generateGlobalUVs(vertices);
+    std::vector<glm::vec3> tangents = calculateTangents(quadIndices, vertices, uvCoordinates);
     std::vector<glm::vec3> bitangents = calculateBitangents(tangents, vertices, quadIndices, uvCoordinates);
 
     GLuint biomeMapTexture = heightMapGenerator->biomeMapGenerator.getBiomeTexture();
     Texture* biomeTexture = new Texture2D(biomeMapTexture, "biomeTexture", "2D", "");
     Textures.addTexture("biomeMapTexture", biomeTexture);
 
-    std::vector<glm::vec3> normalMapData = generateNormalMap(heightMapGenerator, triangleCount, minX, minZ);
-    GLuint normalMapTextureValue = generateNormalMapTexture(normalMapData, triangleCount);
+    std::vector<glm::vec3> normalMapData = generateNormalMap(heightMapGenerator, minX, minZ, maxX, maxZ);
+    GLuint normalMapTextureValue = generateNormalMapTexture(normalMapData, minX, minZ, maxX, maxZ);
 
     Texture* normalMapTexture = new Texture2D(normalMapTextureValue, "normalMapTexture", "2D", "");
-    Textures.addTexture("normalMapTexture", normalMapTexture);
 
     std::vector<MeshVertex> meshVertices;
     meshVertices.reserve(vertices.size() + 1);
 
-    std::vector<Texture*> textures = { Textures.getTexture("terrainTexture"), normalMapTexture, biomeTexture };
+    std::vector<Texture*> textures = { normalMapTexture, biomeTexture };
 
     std::cout << "Completed terrain mesh attibute generation." << std::endl;
     std::cout << "vertices:       " << vertices.size() << "\n";
@@ -256,7 +300,6 @@ Model* TerrainMeshGenerator::createModel(std::vector<TerrainTriangle*>& terrainT
         terrainModel = new Model(
         meshVertices, 
         stripIndices,
-        //stripIndices, 
         textures
         );
 
@@ -324,32 +367,40 @@ std::vector<unsigned int> TerrainMeshGenerator::generateQuadIndices() {
     return quadIndices;
 }
 
-std::vector<glm::vec2> TerrainMeshGenerator::generateGlobalUVs(int gridSize) {
+std::vector<glm::vec2> TerrainMeshGenerator::generateGlobalUVs(std::vector<glm::vec3>& vertices) {
 
     std::vector<glm::vec2> uvCoordinates;
-    int chunkCountX = (worldMax.x - worldMin.x) / gridSize;
-    int chunkCountZ = (worldMax.y - worldMin.y) / gridSize;
-    int width = (triangleCount + 1) * chunkCountX;
-    int height = (triangleCount + 1) * chunkCountZ;
+    uvCoordinates.reserve(vertices.size());
 
-    uvCoordinates.resize(height * width);
-    for (int z = 0; z < height; ++z) {
-        for (int x = 0; x < width; ++x) {
+    std::cout << "worldMin: " << worldMin.x << ", " << worldMin.y << std::endl;
+    std::cout << "worldMax: " << worldMax.x << ", " << worldMax.y << std::endl;
 
-            int index = z * width + x;
-            
-            glm::vec2 textureCoord = glm::vec2(
-                static_cast<float>(x) / (width - 1),
-                static_cast<float>(z) / (height - 1)
-            );
-            uvCoordinates[index] = textureCoord;
-        }
+    float minU = std::numeric_limits<float>::max();
+    float maxU = std::numeric_limits<float>::lowest();
+    float minV = std::numeric_limits<float>::max();
+    float maxV = std::numeric_limits<float>::lowest();
+
+    for (const auto& vertex : vertices) {
+        float u = (vertex.x - worldMin.x) / (worldMax.x - worldMin.x);
+        float v = (vertex.z - worldMin.y) / (worldMax.y - worldMin.y);
+
+        uvCoordinates.emplace_back(u, v);
+
+        if (u < minU) minU = u;
+        if (u > maxU) maxU = u;
+        if (v < minV) minV = v;
+        if (v > maxV) maxV = v;
     }
+
+    std::cout << "UV ranges: U[" << minU << ", " << maxU << "], V[" << minV << ", " << maxV << "]" << std::endl;
 
     return uvCoordinates;
 }
 
-std::vector<glm::vec3> TerrainMeshGenerator::calculateTangents(std::vector<unsigned int>& quadIndices, const std::vector<glm::vec2>& uvCoordinates, std::vector<glm::vec3>& vertices) {
+
+std::vector<glm::vec3> TerrainMeshGenerator::calculateTangents(
+   const std::vector<unsigned int>& quadIndices, const std::vector<glm::vec3>& vertices, const  std::vector<glm::vec2>& uvCoordinates
+) {
     std::vector<glm::vec3> tangents(vertices.size(), glm::vec3(0.0f));
     std::vector<int> vertexContributions(vertices.size(), 0);
 
@@ -358,27 +409,37 @@ std::vector<glm::vec3> TerrainMeshGenerator::calculateTangents(std::vector<unsig
         unsigned int i1 = quadIndices[i + 1];
         unsigned int i2 = quadIndices[i + 2];
 
+    if (i0 >= vertices.size() || i1 >= vertices.size() || i2 >= vertices.size()) {
+        std::cerr << "Index out of bounds for vertices: " << i0 << ", " << i1 << ", " << i2 << std::endl;
+        continue;
+    }
+
+    if (i0 >= uvCoordinates.size() || i1 >= uvCoordinates.size() || i2 >= uvCoordinates.size()) {
+        std::cerr << "Index out of bounds for uvCoordinates: " << i0 << ", " << i1 << ", " << i2 << std::endl;
+        continue;
+    }
+
         glm::vec3 p0 = vertices[i0], p1 = vertices[i1], p2 = vertices[i2];
         glm::vec2 uv0 = uvCoordinates[i0], uv1 = uvCoordinates[i1], uv2 = uvCoordinates[i2];
-        std::cout << "p0: " << p0.x << ", " << p0.y << ", " << p0.z << std::endl;
-        std::cout << "p1: " << p1.x << ", " << p1.y << ", " << p1.z << std::endl;
-        std::cout << "p2: " << p2.x << ", " << p2.y << ", " << p2.z << std::endl;
-        std::cout << "uv0: " << uv0.x << ", " << uv0.y << std::endl;
-        std::cout << "uv1: " << uv1.x << ", " << uv1.y << std::endl;
-        std::cout << "uv2: " << uv2.x << ", " << uv2.y << std::endl;
+        // std::cout << "p0: " << p0.x << ", " << p0.y << ", " << p0.z << std::endl;
+        // std::cout << "p1: " << p1.x << ", " << p1.y << ", " << p1.z << std::endl;
+        // std::cout << "p2: " << p2.x << ", " << p2.y << ", " << p2.z << std::endl;
+        // std::cout << "uv0: " << uv0.x << ", " << uv0.y << std::endl;
+        // std::cout << "uv1: " << uv1.x << ", " << uv1.y << std::endl;
+        // std::cout << "uv2: " << uv2.x << ", " << uv2.y << std::endl;
 
 
         glm::vec3 edge1 = p1 - p0, edge2 = p2 - p0;
         glm::vec2 deltaUV1 = uv1 - uv0, deltaUV2 = uv2 - uv0;
 
-        std::cout << "edge1: " << edge1.x << ", " << edge1.y << ", " << edge1.z << std::endl;
-        std::cout << "edge2: " << edge2.x << ", " << edge2.y << ", " << edge2.z << std::endl;
-        std::cout << "deltaUV1: " << deltaUV1.x << ", " << deltaUV1.y << std::endl;
-        std::cout << "deltaUV2: " << deltaUV2.x << ", " << deltaUV2.y << std::endl;
+        // std::cout << "edge1: " << edge1.x << ", " << edge1.y << ", " << edge1.z << std::endl;
+        // std::cout << "edge2: " << edge2.x << ", " << edge2.y << ", " << edge2.z << std::endl;
+        // std::cout << "deltaUV1: " << deltaUV1.x << ", " << deltaUV1.y << std::endl;
+        // std::cout << "deltaUV2: " << deltaUV2.x << ", " << deltaUV2.y << std::endl;
 
 
         float f = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y);
-        std::cout <<  "denom (f): " << f << std::endl;
+        // std::cout <<  "denom (f): " << f << std::endl;
 
         glm::vec3 tangent(
             f * (deltaUV2.y * edge1.x - deltaUV1.y * edge2.x),
@@ -386,7 +447,6 @@ std::vector<glm::vec3> TerrainMeshGenerator::calculateTangents(std::vector<unsig
             f * (deltaUV2.y * edge1.z - deltaUV1.y * edge2.z)
         );
 
-        std::cout << "Tangent: " << tangent.x << ", " << tangent.y << ", " << tangent.z << std::endl;
 
         for (int j = 0; j < 3; ++j) {
             unsigned int idx = quadIndices[i + j];

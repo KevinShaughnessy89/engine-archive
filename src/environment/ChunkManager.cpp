@@ -47,14 +47,17 @@ void ChunkManager::init() {
     
     heightMapGenerator->generate(minX, minZ, maxX, maxZ, gridSize, currentSeed);
     
-    terrainMeshGenerator = new TerrainMeshGenerator(triangleCount, useTriangleStrips);
+    terrainMeshGenerator = new TerrainMeshGenerator(useTriangleStrips);
 
     // Calculate the grid coordinates of the chunk the camera is in
     float baseX = 0;
     float baseZ = 0;
-    // float baseX = std::floor(Camera.getCameraPosition().x / gridSize) * gridSize;
+    // float baseX = std::floor(Camera.getCameraPosition().x / gridSize) * gridSize;s
     // float baseZ = std::floor(Camera.getCameraPosition().z / gridSize) * gridSize;
     // Load the four chunks around the camera
+
+    terrainMeshGenerator->setWorldSize(worldMin, worldMax);
+
     for (int xOffset = 0; xOffset <= 1; ++xOffset) {
         for (int zOffset = 0; zOffset <= 1; ++zOffset) {
             glm::vec3 chunkPosition(
@@ -125,7 +128,7 @@ void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
         int minZ = gridCoords.second * gridSize;
         int maxZ = minZ + gridSize;
 
-        Terrain* newTerrain = terrainMeshGenerator->createTerrain(heightMapGenerator, gridSize, minX, maxX, minZ, maxZ );
+        Terrain* newTerrain = terrainMeshGenerator->createTerrain(heightMapGenerator, gridSize, minX, maxX, minZ, maxZ, triangleCount);
 
         Chunk* newChunk = new Chunk(newTerrain, minX, minZ, gridSize);
         
@@ -216,14 +219,13 @@ void ChunkManager::sendTerrainToRenderer() {
             batchNumber,
             Display.getTerrainShader()
         );
+
         std::cout << "created batch: " << batchNumber << std::endl;
         
         Display.getBatchRenderer().addGlobalUniforms(
             batchNumber,
             std::make_pair(std::string("view"), Camera.getViewMatrix()),
-            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
-            std::make_pair(std::string("worldMin"), worldMin),
-            std::make_pair(std::string("worldMax"), worldMax)
+            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
         );
 
         Display.getBatchRenderer().addModelUniforms(

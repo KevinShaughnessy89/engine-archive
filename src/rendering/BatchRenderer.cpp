@@ -193,7 +193,7 @@ void BatchRenderer::setCrosshairUniforms(const ShaderBatch& batch) {
 
 void BatchRenderer::renderBatches() {
 
-    bool printVariantToggle = false;
+    bool printVariantToggle = true;
 
     for (auto& batch : batches) {
 

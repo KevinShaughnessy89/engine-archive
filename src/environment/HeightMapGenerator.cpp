@@ -167,7 +167,11 @@ float HeightMapGenerator::heightMapAt(float x, float z) { // input is world coor
     heightMapX = std::clamp(heightMapX, 0, static_cast<int>(heightMap.size() - 1));
     heightMapZ = std::clamp(heightMapZ, 0, static_cast<int>(heightMap[0].size() - 1));
 
-    return heightMap[heightMapX][heightMapZ];
+    float height = heightMap[heightMapX][heightMapZ];
+
+    // std::cout << "Height at (" << x << ", " << z << ") is " << height << std::endl;
+
+    return height;
 }
 
 BiomeType HeightMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {

@@ -120,7 +120,7 @@ void Texture2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
         }
         // Set the texture unit in the shader
         shader->setInt(finalName, textureUnit);
-
+        std::cout << "Binding texture " << finalName << " to unit " << textureUnit << " with ID: " << textureID << std::endl;
         // Bind the texture
         glBindTexture(GL_TEXTURE_2D, textureID);
 }

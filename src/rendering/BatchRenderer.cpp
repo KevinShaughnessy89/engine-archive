@@ -315,6 +315,6 @@ void BatchRenderer::updateTextureUniform(TextureUniformData uniform, ShaderProgr
     GLenum err = glGetError();
     if (err != GL_NO_ERROR) {
         std::cout << "OpenGL Error: " << err << std::endl;
-    }
+    }   
 
 }

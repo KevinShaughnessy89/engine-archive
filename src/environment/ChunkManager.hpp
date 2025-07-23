@@ -57,8 +57,13 @@ class ChunkManager {
         std::pair<glm::vec3, glm::vec3> gridToWorldCoords(std::pair<int, int> gridCoords);
         HeightMapGenerator* heightMapGenerator;
         TerrainMeshGenerator* terrainMeshGenerator;
+        std::vector<glm::vec2> globalUVs;
 
-        int gridSize = 4096;
+        int gridSize = 256;
+        float trianglesPerUnitArea = 0.0009f; // Adjust this value as needed
+        int triangleCount = static_cast<int>(pow(gridSize, 2) * trianglesPerUnitArea);
+        bool useTriangleStrips = true;
+        // UPDATE THIS WHEN CHUNKS START GETTING ADDED DYNAMICALLY
         glm::vec2 worldMin = glm::vec2(0.0f, 0.0f);
         glm::vec2 worldMax = glm::vec2(gridSize, gridSize);
         float viewDistance = 12.0f;

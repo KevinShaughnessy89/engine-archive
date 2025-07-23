@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.10)
 
 add_compile_options(-w)
 add_compile_options(-fdiagnostics-color=always)
+add_compile_options(-fsanitize=address -g)
+add_link_options(-fsanitize=address)
 
 # Define project name and version
 project("engine" VERSION 0.0.0)

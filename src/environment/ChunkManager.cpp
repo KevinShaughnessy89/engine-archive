@@ -47,7 +47,7 @@ void ChunkManager::init() {
     
     heightMapGenerator->generate(minX, minZ, maxX, maxZ, gridSize, currentSeed);
     
-    terrainMeshGenerator = new TerrainMeshGenerator(150, true);
+    terrainMeshGenerator = new TerrainMeshGenerator(triangleCount, useTriangleStrips);
 
     // Calculate the grid coordinates of the chunk the camera is in
     float baseX = 0;
@@ -221,7 +221,9 @@ void ChunkManager::sendTerrainToRenderer() {
         Display.getBatchRenderer().addGlobalUniforms(
             batchNumber,
             std::make_pair(std::string("view"), Camera.getViewMatrix()),
-            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
+            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
+            std::make_pair(std::string("worldMin"), worldMin),
+            std::make_pair(std::string("worldMax"), worldMax)
         );
 
         Display.getBatchRenderer().addModelUniforms(
@@ -230,10 +232,6 @@ void ChunkManager::sendTerrainToRenderer() {
             std::make_pair(std::string("model"), chunk->chunkTerrain->getModelMatrix()),
             std::make_pair(std::string("inverseTranspose"), chunk->chunkTerrain->getModel()->getInverseTranspose())
             );
-
-        Display.getBatchRenderer().addTextureUniforms(
-            batchNumber,
-            std::make_pair(std::string("biomeTexture"), heightMapGenerator->biomeMapGenerator.getBiomeTexture())
-        );
+    
     }
 }

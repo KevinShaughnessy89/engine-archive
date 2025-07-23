@@ -12,8 +12,9 @@ struct MeshVertex {
     glm::vec3 tangent;
     glm::vec3 bitangent;
 
-    MeshVertex() {}
-    MeshVertex(const glm::vec4& pos, const glm::vec3& norm, const glm::vec2& tex, 
+    MeshVertex() 
+    : position(0.0f), normal(0.0f), texCoords(0.0f), tangent(0.0f), bitangent(0.0f) {}
+      MeshVertex(const glm::vec4& pos, const glm::vec3& norm, const glm::vec2& tex, 
             const glm::vec3& tan, const glm::vec3& bitan)
     : position(pos), normal(norm), texCoords(tex), tangent(tan), bitangent(bitan) {}
 

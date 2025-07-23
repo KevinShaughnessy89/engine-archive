@@ -4,12 +4,14 @@ in vec3 FragPos; // world-space position
 in vec3 N;
 in vec3 B;
 in vec3 T;
-in vec2 TexCoords;
 
 out vec4 FragColor;
 
 uniform usampler2D biomeTexture;
 uniform sampler2D normalMapTexture;
+
+uniform vec2 worldMin;
+uniform vec2 worldMax;
 
 const vec3 lightDir = normalize(vec3(-1.0, -1.0, -0.5));
 
@@ -17,6 +19,10 @@ const float minHeight = 0.0;
 const float maxHeight = 150.0;
 
 const vec3 lightColor = vec3(1.0, 1.0, 1.0);
+
+vec2 getGlobalUVs(vec3 fragPos) {
+    return (fragPos.xz - worldMin) / (worldMax - worldMin);
+}
 
 // Terrain gradient function (uses Y and biome palette)
 vec3 getTerrainGradient(float height, vec3 low, vec3 mid, vec3 high, vec3 top) {
@@ -32,7 +38,7 @@ vec3 getTerrainGradient(float height, vec3 low, vec3 mid, vec3 high, vec3 top) {
 }
 
 void main() {
-    vec3 color;
+
 
     float y = FragPos.y;
 
@@ -42,17 +48,19 @@ void main() {
 
     mat3 TBN = mat3(normalize(T), normalize(B), normalize(N));
 
-    vec3 tangentNormal = texture(normalMapTexture, TexCoords).rgb;
+    vec2 uv = getGlobalUVs(FragPos);
 
-    tangentNormal = tangentNormal * 2.0 - 1.0;
+    vec3 tangentNormal = texture(normalMapTexture, uv).rgb;
+ 
+    FragColor = vec4(tangentNormal, 1.0); return;
 
     vec3 norm = normalize(TBN * tangentNormal);
 
     vec3 light = normalize(-lightDir);
 
-    float diff = max(dot(lightDir, norm), 0.0);
-    vec3 diffuse = light * diff;
+    float diff = max(dot(light, norm), 0.0);
 
+    vec3 diffuse = light * diff;
 
     // Map biomeId to colors, grouping LOW/MED/HIGH variants per biome
     if (biomeId >= 0 && biomeId <= 2) {

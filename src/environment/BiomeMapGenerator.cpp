@@ -26,7 +26,7 @@ BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
 }
 
 void BiomeMapGenerator::generateBiomeMap(int minX, int minZ, int maxX, int maxZ) {
-
+    std::cout << "Generating biome map from (" << minX << ", " << minZ << ") to (" << maxX << ", " << maxZ << ")...\n";
     this->minX = minX;
     this->maxX = maxX;
     this->minZ = minZ;
@@ -94,14 +94,16 @@ void BiomeMapGenerator::generateBiomeMap(int minX, int minZ, int maxX, int maxZ)
         }
     }
 
-    stats.printStats();  // print the collected stats
+    std::cout << "Biome map completed." << std::endl;
 
+    stats.printStats();  // print the collected stats
 
     printBiomeDistribution();
     createBiomeTexture();
 }
 
 void BiomeMapGenerator::createBiomeTexture() {
+    std::cout << "Creating biome texture...\n";
     glGenTextures(1, &biomeTexture);
     glBindTexture(GL_TEXTURE_2D, biomeTexture);
 
@@ -119,6 +121,8 @@ void BiomeMapGenerator::createBiomeTexture() {
     if (err != GL_NO_ERROR) {
         std::cout << "OpenGL Error: " << err << std::endl;
     }
+
+    std::cout << "Biome texture created with ID: " << biomeTexture << "\n";
 }
 
 void BiomeMapGenerator::printBiomeDistribution() {

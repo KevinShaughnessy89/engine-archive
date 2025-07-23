@@ -66,7 +66,9 @@ class Texture {
     public:
         Texture() {}
         Texture(const std::string& name, const std::string& type,
-                const std::string& uniform = "");
+            const std::string& uniform = "");
+        Texture(GLuint texture, const std::string& name, const std::string& type,
+            const std::string& uniform = "") : name(name), type(type), uniform(uniform), textureID(texture) {}
         GLuint textureID;
         std::string name;
         std::string type;
@@ -80,6 +82,8 @@ class Texture {
 class Texture2D : public Texture {
     public:
         Texture2D(std::vector<TextureData>& textureData, const std::string& name, const std::string& type, const std::string& uniform = "");
+        Texture2D(GLuint texture, const std::string& name, const std::string& type, const std::string& uniform)
+            : Texture(texture, name, type, uniform) {}
         void loadTexture(std::vector<TextureData>& textureData) override;
         void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
 };

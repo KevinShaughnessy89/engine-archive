@@ -5,9 +5,19 @@
 #include "collision/shapes/Triangle.hpp"
 
 void TriangleGeometry::calculateNormal(Triangle* triangle) {
-    triangle->normal = glm::normalize(glm::cross( triangle->vertices[1] - triangle->vertices[0], triangle->vertices[2] - triangle->vertices[0]));
-}
+    for (int i = 0; i < 3; ++i) {
+        glm::vec3 edge1 = triangle->vertices[1] - triangle->vertices[0];
+        glm::vec3 edge2 = triangle->vertices[2] - triangle->vertices[0];
 
+        if ( std::isnan(edge1.x) || std::isnan(edge1.y) || std::isnan(edge1.z || std::isnan(edge2.x) || std::isnan(edge2.y) || std::isnan(edge2.z)) ) {
+            std::cerr << "Error: One of the triangle or terrain triangle edges is NaN." << std::endl;
+            triangle->normal = glm::vec3(0.0f);
+            return;
+        }
+
+        triangle->normal = glm::normalize(glm::cross(edge2, edge1));
+    }
+}
 
 void TriangleGeometry::calculateTriangleMinMax(Triangle* triangle) {
     glm::vec3 minPoint = triangle->vertices[0];

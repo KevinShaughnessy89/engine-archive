@@ -6,10 +6,6 @@
 #include "collision/shapes/GeometricData.hpp"
 #include "rendering/ShaderProgram.hpp"
 
-// Remove the static_assert since we're now using pointers
-// static_assert(std::is_move_constructible<Mesh>::value, "Mesh must be movable");
-// static_assert(std::is_nothrow_move_constructible<Mesh>::value, "Mesh move constructor must be noexcept");
-
 Model::Model() : modelPath(std::string("")),
                  modelMatrix(glm::mat4(1.0f)), inverseTranspose(glm::mat3(1.0f)),
                  modelID(Model::getNextID()) {}
@@ -21,6 +17,10 @@ Model::Model(std::string modelPath)
 {
     loadModel();
     calculateGeometricData();
+}
+
+Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures) : Model() {
+    createMesh(vertices, indices, textures);
 }
 
 Model::Model(std::vector<MeshVertex> vertices) : Model()

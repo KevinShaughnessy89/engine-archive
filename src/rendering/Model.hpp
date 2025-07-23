@@ -29,6 +29,8 @@ public:
     Model(std::vector<MeshVertex> vertices);
     Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
          Texture* texture); 
+    Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
+         std::vector<Texture*> textures); 
     ~Model();
     void render(ShaderProgram* shader, int firstFreeTextureId);
     void useTriangleStrips(bool value);

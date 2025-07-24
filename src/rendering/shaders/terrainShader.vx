@@ -8,6 +8,7 @@ layout (location = 4) in vec3 bitangent;
 
 out vec3 FragPos;
 out vec2 TexCoords;
+out vec3 ViewPos;
 out vec3 T;
 out vec3 B;
 out vec3 N;
@@ -15,14 +16,18 @@ out vec3 N;
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
+uniform vec3 viewPos;
 
 void main() {
     FragPos = vec3(position);
+
     gl_Position = projection * view * model * position;
 
     TexCoords = texCoords;
 
-    T = normalize(mat3(model) * tangent);
-    B = normalize(mat3(model) * bitangent);
-    N = normalize(mat3(model) * normal);
+    ViewPos = viewPos;
+
+    T = tangent;
+    B = bitangent;
+    N = normal;
 }

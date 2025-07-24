@@ -13,6 +13,7 @@ class TextureManager {
         void saveTextureData(TextureData& data, const std::string& filename);
         void loadTextureData(TextureData& data, const std::string& filename);
         Texture* getTexture(const std::string& name);
+        Texture* getTextureAs(const std::string currentName, const std::string newName);
         void setUniform(const std::string& name, std::string uniform);
         void addTexture(const std::string& name, Texture* texture) { textures[name] = texture; }
     

@@ -95,3 +95,11 @@ class TextureCube : public Texture {
         void loadTexture(std::vector<TextureData>& textureData) override;
         void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
 };
+
+class TextureNormalMap : public Texture {
+    public:
+        TextureNormalMap(std::vector<TextureData>& textureData, const std::string& name, const std::string& type,
+                    const std::string& uniform = "");
+        void loadTexture(std::vector<TextureData>& textureData) override;
+        void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
+};

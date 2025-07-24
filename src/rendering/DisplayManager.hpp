@@ -45,7 +45,7 @@ class DisplayManager {
         void updateProjectionMatrices(int screenWidth, int screenHeight);
         glm::mat4 getShaderViewMatrix();
         float farPlane = 10000.0f;
-        float nearPlane = 0.5;
+        float nearPlane = 1.0;
         float perspectiveFOV = 60.0f;
         float screenWidth = Config::SCREEN_WIDTH;
         float screenHeight = Config::SCREEN_HEIGHT;

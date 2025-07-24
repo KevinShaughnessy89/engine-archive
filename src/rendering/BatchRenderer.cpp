@@ -193,13 +193,11 @@ void BatchRenderer::setCrosshairUniforms(const ShaderBatch& batch) {
 
 void BatchRenderer::renderBatches() {
 
-    bool printVariantToggle = true;
-
     for (auto& batch : batches) {
 
         batch.shader->use();
 
-        if (printVariantToggle) { std::cout << "rendering BATCH ID: " << batch.batchID << std::endl; }
+        std::cout << "Batch ID: " << batch.batchID << std::endl;
 
         if (batch.batchID == "crosshair") {
             glDisable(GL_DEPTH_TEST);
@@ -217,7 +215,8 @@ void BatchRenderer::renderBatches() {
                 newData.value = uniform.value;
            }
             else if (uniform.name == "viewPos") {
-                newData.value = Camera.getCameraForward();
+                glm::vec3 cameraPos = Camera.getCameraPosition();
+                newData.value = cameraPos;
             }
             else if (uniform.name == "projection") {
                 newData.value = Display.getPerspectiveMatrix();
@@ -228,7 +227,6 @@ void BatchRenderer::renderBatches() {
             else {
                 newData.value = uniform.value;
             }
-            if (printVariantToggle) printVariant(newData.name, newData.value);
             updateUniform(newData, batch.shader);
         }
 
@@ -239,13 +237,11 @@ void BatchRenderer::renderBatches() {
         }
 
         if (batch.batchID == "dynamicObjects" || (batch.batchID.substr(0, 7) == "terrain" || batch.batchID == "skybox")) {
-            if (printVariantToggle) { std::cout << "rendering object" << std::endl; }
             for (const auto& modelUniform : batch.modelRenderData) {
                 for (const auto& entry : modelUniform.uniforms) {
                     if (entry.name == "inverseTranspose") {
                         modelUniform.model->calculateInverseTranspose();
                         UniformData newInverseTranspose = UniformData(entry.name, modelUniform.model->getInverseTranspose()); 
-                        if (printVariantToggle) printVariant(newInverseTranspose.name, newInverseTranspose.value);
                         updateUniform(newInverseTranspose, batch.shader);
                     }
                     if (entry.name == "model") {
@@ -256,12 +252,10 @@ void BatchRenderer::renderBatches() {
                             newModelMatrix = UniformData(entry.name, modelUniform.model->getModelMatrix());
                         }
                         updateUniform(newModelMatrix, batch.shader);
-                        if (printVariantToggle) printVariant(newModelMatrix.name, newModelMatrix.value);
                     }
                 }
                 // debug(); 
                 if (batch.batchID == "skybox") {
-                    if (printVariantToggle) { std::cout << "rendering skybox" << std::endl; }
                     glDepthFunc(GL_LEQUAL);
                     glDisable(GL_CULL_FACE);
                     modelUniform.model->render(batch.shader, this->textureId);
@@ -276,8 +270,9 @@ void BatchRenderer::renderBatches() {
     }
 }
 
-void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader)
-{
+void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader) {
+    printVariant(uniform.name, uniform.value);
+
     if (std::holds_alternative<float>(uniform.value)) {
             shader->setFloat(uniform.name, std::get<float>(uniform.value));
     }

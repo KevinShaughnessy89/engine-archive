@@ -50,49 +50,48 @@ class BiomeMapGenerator {
 
     public:
         BiomeMapGenerator() {};
-        void generateBiomeMap(int minX, int minZ, int maxX, int maxZ);
+        void generateBiomeMap();
         float generateBiomeNoise(int worldX, int worldZ);
         BiomeType getBiomeTypeAt(int worldX, int worldZ);
+        void updateWorldMinMax(glm::vec2 worldMin, glm::vec2 worldMax);
         std::vector<unsigned char> biomeTextureData;
         void createBiomeTexture();
         void printBiomeDistribution();
         GLuint getBiomeTexture() const { return biomeTexture; }
         GLuint biomeTexture;
-        int minX, maxX, minZ, maxZ;
+        int gridResolution = 64;
+        glm::vec2 worldMin = glm::vec2(0.0f), worldMax = glm::vec2(0.0f);
 
         PerlinNoise perlinNoise;
-        int worldGridSize;
-
 
         std::vector<std::vector<BiomeType>> biomeMap;
         // heightScale, baseFrequency, persistence, octaves, lacunarity
         std::unordered_map<BiomeType, BiomeSettings> biomeSettings = {
             // PLAINS
-            { BiomeType::PLAINS_LOW,  { 100.0f, 0.0005f, 0.2f, 1 } },
-            { BiomeType::PLAINS_MED,  { 200.0f, 0.0010f, 0.3f, 2 } },
-            { BiomeType::PLAINS_HIGH, { 100.0f, 0.0012f, 0.4f, 2 } },
+            { BiomeType::PLAINS_LOW,  { 200.0f, 0.0005f, 0.2f, 1, 1.0f } },
+            { BiomeType::PLAINS_MED,  { 400.0f, 0.0010f, 0.3f, 2, 1.0f } },
+            { BiomeType::PLAINS_HIGH, { 700.0f, 0.0012f, 0.4f, 2, 1.0f } },
 
             // MOUNTAINS
-            { BiomeType::MOUNTAINS_LOW,  { 100.0f, 0.0008f, 0.5f, 3, 1.0f } },
-            { BiomeType::MOUNTAINS_MED,  { 150.0f, 0.0010f, 0.6f, 3, 1.2f } },
-            { BiomeType::MOUNTAINS_HIGH, { 200.0f, 0.0015f, 0.7f, 4, 1.4f } },
+            { BiomeType::MOUNTAINS_LOW,  { 500.0f, 0.0008f, 0.5f, 3, 1.0f } },
+            { BiomeType::MOUNTAINS_MED,  { 800.0f, 0.0010f, 0.6f, 3, 1.2f } },
+            { BiomeType::MOUNTAINS_HIGH, { 1200.0f, 0.0015f, 0.7f, 4, 1.4f } },
 
             // HILLS
-            { BiomeType::HILLS_LOW,  { 400.0f, 0.0010f, 0.3f, 2 } },
-            { BiomeType::HILLS_MED,  { 600.0f, 0.0020f, 0.4f, 3 } },
-            { BiomeType::HILLS_HIGH, { 100.0f, 0.0030f, 0.5f, 4 } },
+            { BiomeType::HILLS_LOW,  { 200.0f, 0.0010f, 0.3f, 2, 1.0f } },
+            { BiomeType::HILLS_MED,  { 500.0f, 0.0020f, 0.4f, 3, 1.0f } },
+            { BiomeType::HILLS_HIGH, { 700.0f, 0.0030f, 0.5f, 4, 1.0f } },
 
             // DESERT
-            { BiomeType::DESERT_LOW,  { 100.0f,  0.0008f, 0.2f, 1 } },
-            { BiomeType::DESERT_MED,  { 100.0f, 0.0010f, 0.3f, 2 } },
-            { BiomeType::DESERT_HIGH, { 200.0f, 0.0015f, 0.4f, 2 } },
+            { BiomeType::DESERT_LOW,  { 200.0f,  0.0008f, 0.2f, 1, 1.0f } },
+            { BiomeType::DESERT_MED,  { 300.0f, 0.0010f, 0.3f, 2, 1.0f } },
+            { BiomeType::DESERT_HIGH, { 600.0f, 0.0015f, 0.4f, 2, 1.0f } },
 
             // Fallback
-            { BiomeType::DEFAULT, { 10.0f, 0.0010f, 0.5f, 5 } }
+            { BiomeType::DEFAULT, { 200.0f, 0.0010f, 0.5f, 5, 1.0f } }
         };
+    };
 
-
-};
 
 class BiomeNoiseStats {
     float minVal = std::numeric_limits<float>::max();

@@ -137,6 +137,7 @@ void Game::update(float deltaTime) {
     //Projectiles.setLastFrameTime(deltaTime);
     //Core::Contact().updateAverageTime(deltaTime);
     Environment.update(deltaTime);
+    Chunks.update();
     Camera.Update(deltaTime);
 }
 

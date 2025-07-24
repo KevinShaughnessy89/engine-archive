@@ -54,12 +54,17 @@ void TextureManager::loadTextures(std::unordered_map<std::string, TextureData>& 
         
         if (name.substr(0, 7) == "skybox_") {
             skyboxTextures.push_back(data);
-            std::cout << "Loaded skybox texture: " << name << std::endl;
+        } else if (name.substr(0, 7) == "normal_") {
+            texture2D.push_back(data);
+            textures.emplace(name, new TextureNormalMap(texture2D, name, "normal"));
+            texture2D.clear();
+        } else if (name.substr(0, 5) == "cube_") {
+            skyboxTextures.push_back(data);
+
         } else {
             texture2D.push_back(data);
             textures.emplace(name, new Texture2D(texture2D, name, "2D"));
             texture2D.clear();
-            std::cout << "Loaded texture: " << name << std::endl;
         }
     }
     
@@ -80,6 +85,14 @@ void TextureManager::loadTextureData(TextureData& data, const std::string& filen
     file.read(reinterpret_cast<char*>(&data.height), sizeof(int));
     file.read(reinterpret_cast<char*>(&data.nrChannels), sizeof(int));
     file.read(reinterpret_cast<char*>(data.data), data.height * data.width * data.nrChannels);
+}
+
+Texture* TextureManager::getTextureAs(const std::string currentName, const std::string newName) {
+
+    Texture* tex = getTexture(currentName);
+    tex->name = newName;
+
+    return tex;
 }
 
 Texture* TextureManager::getTexture(const std::string& name) {

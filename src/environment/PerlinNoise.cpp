@@ -71,6 +71,8 @@ float PerlinNoise::perlin2D(float x, float z) {
                             grad(perm[BB], x-1, z-1)));
 
     result = std::max(-1.0f, std::min(1.0f, result));  // clamp strictly to [-1,1]
+
+    // std::cout << "noise for x: " << x << ", z: " << z << " is " << result << std::endl;
     
     return result;
 }

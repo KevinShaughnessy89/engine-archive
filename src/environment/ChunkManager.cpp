@@ -29,8 +29,7 @@ uint32_t ChunkManager::hash(uint32_t x) {
 }
 
 void ChunkManager::generateSeed() {    
-    glm::vec3 cameraPosition = Camera.getCameraPosition();
-    this->currentSeed = hash(static_cast<uint32_t>(cameraPosition.x) ^ (static_cast<uint32_t>(cameraPosition.z) << 16));
+    this->currentSeed = static_cast<uint32_t>(std::time(nullptr));
     std::cout << "Generated seed: " << currentSeed << std::endl;
 }
 
@@ -38,25 +37,17 @@ void ChunkManager::init() {
 
     generateSeed();
 
-    heightMapGenerator = new HeightMapGenerator();
+    heightMapGenerator = new HeightMapGenerator(currentSeed);
     
-    int minX = 0;
-    int maxX = gridSize;
-    int minZ = 0;
-    int maxZ = gridSize;
-    
-    heightMapGenerator->generate(minX, minZ, maxX, maxZ, gridSize, currentSeed);
-    
+    // int minX = 0;
+    // int maxX = gridSize * 2;
+    // int minZ = 0;
+    // int maxZ = gridSize * 2;
+        
     terrainMeshGenerator = new TerrainMeshGenerator(useTriangleStrips);
 
-    // Calculate the grid coordinates of the chunk the camera is in
     float baseX = 0;
     float baseZ = 0;
-    // float baseX = std::floor(Camera.getCameraPosition().x / gridSize) * gridSize;s
-    // float baseZ = std::floor(Camera.getCameraPosition().z / gridSize) * gridSize;
-    // Load the four chunks around the camera
-
-    terrainMeshGenerator->setWorldSize(worldMin, worldMax);
 
     for (int xOffset = 0; xOffset <= 1; ++xOffset) {
         for (int zOffset = 0; zOffset <= 1; ++zOffset) {
@@ -69,9 +60,9 @@ void ChunkManager::init() {
             loadChunkAtPosition(chunkPosition);
         }
     }
-    currentTerrain = getTerrainAt(Camera.getCameraPosition());
-    currentGridX_CAMERA = baseX;
-    currentGridZ_CAMERA = baseZ;
+    // currentTerrain = getTerrainAt(Camera.getCameraPosition());
+    // currentGridX_CAMERA = baseX;
+    // currentGridZ_CAMERA = baseZ;
 
     std::cout << "Initial four chunks loaded." << std::endl;
 
@@ -81,7 +72,7 @@ void ChunkManager::init() {
 void ChunkManager::update() {
 
     // Handle case where player moves far enough that a new chunk must be created.
-    // lookAhead();
+    lookAhead();
     // updateCurrentGrid();
     // delete distant chunks
 }
@@ -98,19 +89,26 @@ std::pair<glm::vec3, glm::vec3> ChunkManager::calculateWorldBounds() {
 }
 
 void ChunkManager::lookAhead() {
-    const float fanAngle = glm::radians(90.0f); // 90 degree fan
-    const int numRays = 5; // Number of rays to cast in the fan
 
-    for (int i = 0; i < numRays; ++i) {
-        float angle = -fanAngle / 2 + (fanAngle / (numRays - 1)) * i;
-        glm::vec3 rayDirection = glm::rotate(Camera.getCameraForward(), angle, glm::vec3(0, 1, 0));
-        
-        glm::vec3 endPoint = Camera.getCameraPosition() + rayDirection * viewDistance;
-        
-        // Check and load chunks along the ray
-        for (float t = 0; t <= 1.0f; t += 0.25f) {
-            glm::vec3 checkPoint = glm::mix(Camera.getCameraPosition(), endPoint, t);
-            loadChunkAtPosition(checkPoint);
+    glm::vec3 cameraPosition = Camera.getCameraPosition();
+
+    int chunkX = static_cast<int>(cameraPosition.x / gridSize);
+    int chunkZ = static_cast<int>(cameraPosition.z / gridSize);
+
+    for (int x = chunkX - lookUpRadius; x < chunkX + lookUpRadius; x++) {
+        if (x < 0) continue;
+        for (int z = chunkZ - lookUpRadius; z < chunkZ + lookUpRadius; z++) {
+            if (z < 0) continue;
+            
+            float centerX = x * gridSize + gridSize / 2.0f;
+            float centerZ = z * gridSize + gridSize / 2.0f;
+
+            float distance = glm::distance(glm::vec2(cameraPosition.x, cameraPosition.z), glm::vec2(centerX, centerZ)) < lookUpRadius;
+
+            // consider adding + chunkDiagonal (using pythogoras)
+            if (distance <= lookUpRadius) {
+                loadChunkAtPosition(glm::vec3(centerX, 0.0f, centerZ));
+            }
         }
     }
 
@@ -123,10 +121,15 @@ void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
     auto gridCoords = worldToGridCoords(position);
     if (!chunkExists({gridCoords.first, gridCoords.second})) {
 
+        std::cout << "Creating new chunk at " << position.x << ", " << position.z;
         int minX = gridCoords.first * gridSize;
         int maxX = minX + gridSize;
         int minZ = gridCoords.second * gridSize;
         int maxZ = minZ + gridSize;
+
+        std::cout << "minX: " << minX << " maxX: " << maxX << "minZ: " << minZ << " maxZ: " << maxZ << std::endl;
+
+        heightMapGenerator->generate(minX, maxX, minZ, maxZ);
 
         Terrain* newTerrain = terrainMeshGenerator->createTerrain(heightMapGenerator, gridSize, minX, maxX, minZ, maxZ, triangleCount);
 
@@ -225,7 +228,8 @@ void ChunkManager::sendTerrainToRenderer() {
         Display.getBatchRenderer().addGlobalUniforms(
             batchNumber,
             std::make_pair(std::string("view"), Camera.getViewMatrix()),
-            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
+            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
+            std::make_pair(std::string("viewPos"), Camera.getCameraPosition())
         );
 
         Display.getBatchRenderer().addModelUniforms(

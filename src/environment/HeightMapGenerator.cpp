@@ -1,23 +1,20 @@
 #include "HeightMapGenerator.hpp"
 
 
-HeightMapGenerator::HeightMapGenerator() {
+HeightMapGenerator::HeightMapGenerator(uint32_t seed) {
     float maxHeight = -std::numeric_limits<float>::max();
     float minHeight = std::numeric_limits<float>::max();
+    perlinNoise.setSeed(seed);
+    biomeMapGenerator.generateBiomeMap();
 }
 
-void HeightMapGenerator::generate(int minX, int minZ, int maxX, int maxZ, int gridSize, uint32_t seed) {
-    this->maxX = maxX;
-    this->minX = minX;
-    this->maxZ = maxZ;
-    this->gridSize = gridSize;
-    this->minZ = minZ;
-    this->scale = 1;
-    width = maxX - minX;
-    depth = maxZ - minZ;
-    perlinNoise.setSeed(seed);
-    biomeMapGenerator.generateBiomeMap(minX, minZ, maxX, maxZ);;
-    generateHeightMap();
+void HeightMapGenerator::generate(int minX, int maxX, int minZ, int maxZ) {
+    if (minX < worldMin.x) worldMin.x = minX;
+    if (minZ < worldMin.y) worldMin.y = minZ;
+    if (maxX > worldMax.x) worldMax.x = maxX;
+    if (maxZ > worldMax.y) worldMax.y = maxZ;
+    biomeMapGenerator.updateWorldMinMax(worldMin, worldMax);
+    generateHeightMap(minX, maxX, minZ, maxZ);
     laplacianSmooth(25, 0.50f);
 }
 
@@ -93,15 +90,15 @@ float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeig
  */
 
 
-void HeightMapGenerator::generateHeightMap() {
+void HeightMapGenerator::generateHeightMap(int minX, int maxX, int minZ, int maxZ) {
     std::cout << "Generating height map...\n";
-    heightMap.resize(width + 1, std::vector<float>(depth + 1, 0.0f));
 
-    for (int localZ = 0; localZ <= depth; ++localZ) {
-        for (int localX = 0; localX <= width; ++localX) {
-            float worldX = (minX + localX);
-            float worldZ = (minZ + localZ);
+    int newGridSize = heightMap.size() + (maxX - minX) * (maxZ-minZ);
 
+    heightMap.resize(newGridSize + 1, std::vector<float>(newGridSize + 1, 0.0f));
+
+    for (int worldX = minX; worldX <= maxX; ++worldX) {
+        for (int worldZ = minZ; worldZ <= maxZ; ++worldZ) {
 
             BiomeType biome = biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
             BiomeSettings settings = biomeMapGenerator.biomeSettings[biome];
@@ -111,19 +108,15 @@ void HeightMapGenerator::generateHeightMap() {
             
             noiseValue = std::max(0.0f, noiseValue);
 
-            if (localX != 0 && localZ != 0)
-            {
-                float previousHeight = heightMap[localX - 1][localZ - 1];
-                noiseValue = clampHeightChange(noiseValue, previousHeight, biome, settings);
-            }
+            // std::cout << "original noiseValue: " << noiseValue << std::endl;
 
-            heightMap[localX][localZ] = noiseValue;
+            heightMap[worldX][worldZ] = noiseValue;
 
-            if (heightMap[localX][localZ] > maxHeight) {
-                maxHeight = heightMap[localX][localZ];
+            if (heightMap[worldX][worldZ] > maxHeight) {
+                maxHeight = heightMap[worldX][worldZ];
             }
-            if (heightMap[localX][localZ] < minHeight) {
-                minHeight = heightMap[localX][localZ];
+            if (heightMap[worldX][worldZ] < minHeight) {
+                minHeight = heightMap[worldX][worldZ];
             }
 
             // std::cout << "heightMap[" << worldX << "][" << worldZ << "]: " << noiseValue << std::endl;
@@ -146,23 +139,39 @@ void HeightMapGenerator::generateHeightMap() {
 float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, float baseFrequency, float persistence, float lacunarity) {
     float total = 0.0f;
     float frequency = baseFrequency;
-    float amplitude = 1.0f;
+    float amplitude = 100.0f;
     float maxValue = 0.0f; // Used for normalizing result to [-1, 1]
-    
+
     for (int i = 0; i < octaves; i++) {
-        total += perlinNoise.perlin2D(x * frequency, z * frequency) * amplitude;
-        
+        float rawX = x;
+        float rawZ = z;
+
+
+        float scaledX = rawX * frequency;
+        float scaledZ = rawZ * frequency;
+
+        float rawNoise = perlinNoise.perlin2D(scaledX, scaledZ);
+
+        // std::cout << "Raw noise at (" << scaledX << ", " << scaledZ << "): " << rawNoise << std::endl;
+
+        float scaledNoise = rawNoise * amplitude;
+
+        total += scaledNoise;
+
         maxValue += amplitude;
-        
-        amplitude *= persistence;  // Decrease amplitude for next octave
-        frequency *= lacunarity;   // Increase frequency for next octave
+
+        amplitude *= persistence;
+
+        frequency *= lacunarity;
     }
-    
-    return total / maxValue; // Normalize to [-1, 1] range
+
+    float result = total / maxValue;
+    return result;
+
 }
 float HeightMapGenerator::heightMapAt(float x, float z) { // input is world coordinates
-    int heightMapX = static_cast<int>(x - minX);
-    int heightMapZ = static_cast<int>(z - minZ);
+    int heightMapX = static_cast<int>(x);
+    int heightMapZ = static_cast<int>(z);
 
     heightMapX = std::clamp(heightMapX, 0, static_cast<int>(heightMap.size() - 1));
     heightMapZ = std::clamp(heightMapZ, 0, static_cast<int>(heightMap[0].size() - 1));
@@ -197,3 +206,17 @@ void HeightMapGenerator::laplacianSmooth(int iterations, float lambda) {
 
     std::cout << "Smoothing completed." << std::endl;
 }
+
+// void HeightMapGenerator::applyBlurFilter() {
+//     for (int x = minX; x < maxX - 1; x++) {
+//         for (int z = minZ; z < maxZ - 1; z++) {
+//             float sum = 0;
+//             for (int dx = -1; dx <= 1; dx++) {
+//                 for (int dz = -1; dz <= 1; dz++) {
+//                     sum += heightMap[x + dx][z + dz];
+//                 }
+//             }
+//             heightMap[x][z] = sum / 9.0f;
+//         }
+//     }
+// }

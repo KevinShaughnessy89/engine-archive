@@ -17,6 +17,7 @@ TerrainMeshGenerator::TerrainMeshGenerator(int triangleCount, bool useTriangleSt
 Terrain* TerrainMeshGenerator::createTerrain(HeightMapGenerator* heightMapGenerator, int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount) {
     std::cout << "Creating terrain mesh from (" << minX << ", " << minZ << ") to (" << maxX << ", " << maxZ << ")...\n";
     this->triangleCount = triangleCount;
+    worldMin.x += minX; worldMax.x += maxX; worldMin.y += minZ; worldMax.y += maxZ;
     std::vector<glm::vec3> vertices = generateVertices(heightMapGenerator, minX, maxX, minZ, maxZ);
     std::vector<TerrainTriangle*> terrainTriangles = generateTerrainTriangles(vertices);
 
@@ -44,15 +45,9 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateNormalMap(HeightMapGenerato
 
     float yScale = 1000.0f;
 
-    // Histogram bins setup (10 bins from 0.0 to 1.0)
-    const int bins = 10;
-    std::vector<int> histR(bins, 0);
-    std::vector<int> histG(bins, 0);
-    std::vector<int> histB(bins, 0);
-
     // Compute normals, skip edges MAKE SURE IT'S ROW MAJOR
-    for (int z = 1; z < chunkHeight - 1; z++) {
-        for (int x = 1; x < chunkWidth - 1; x++) {
+    for (int x = 1; x < chunkWidth - 1; x++) {
+        for (int z = 1; z < chunkHeight - 1; z++) {
             int worldX = x + minX;
             int worldZ = z + minZ;
 
@@ -71,43 +66,10 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateNormalMap(HeightMapGenerato
             normal = normal * 0.5f + glm::vec3(0.5f);
 
             normalMap[x + z * chunkWidth] = normal;
-
-            // Accumulate histogram counts per channel
-            int binR = std::min(static_cast<int>(normal.x * bins), bins - 1);
-            int binG = std::min(static_cast<int>(normal.y * bins), bins - 1);
-            int binB = std::min(static_cast<int>(normal.z * bins), bins - 1);
-
-            histR[binR]++;
-            histG[binG]++;
-            histB[binB]++;
         }
     }
 
     std::cout << "Normal map generated with size: " << normalMap.size() << "\n";
-
-    // Output histogram frequencies
-    std::cout << "\nNormal Map Component Histograms (bins = " << bins << "):\n";
-
-    std::cout << "Red channel:\n";
-    for (int i = 0; i < bins; i++) {
-        float binStart = static_cast<float>(i) / bins;
-        float binEnd = static_cast<float>(i + 1) / bins;
-        std::cout << " [" << binStart << ", " << binEnd << "): " << histR[i] << "\n";
-    }
-
-    std::cout << "Green channel:\n";
-    for (int i = 0; i < bins; i++) {
-        float binStart = static_cast<float>(i) / bins;
-        float binEnd = static_cast<float>(i + 1) / bins;
-        std::cout << " [" << binStart << ", " << binEnd << "): " << histG[i] << "\n";
-    }
-
-    std::cout << "Blue channel:\n";
-    for (int i = 0; i < bins; i++) {
-        float binStart = static_cast<float>(i) / bins;
-        float binEnd = static_cast<float>(i + 1) / bins;
-        std::cout << " [" << binStart << ", " << binEnd << "): " << histB[i] << "\n";
-    }
 
     return normalMap;
 }
@@ -236,19 +198,19 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(HeightMapGenerator
 
     for (int z = 0; z <= triangleCount; z++) {
         for (int x = 0; x <= triangleCount; x++) {
-            float t_x = static_cast<float>(x) / (triangleCount);
-            float t_z = static_cast<float>(z) / (triangleCount);
+            float t_x = static_cast<float>(x) / triangleCount;
+            float t_z = static_cast<float>(z) / triangleCount;
             float posX = minX + t_x * (maxX - minX);
             float posZ = minZ + t_z * (maxZ - minZ);
             float posY = heightMapGenerator->heightMapAt(posX, posZ);
-            glm::vec3 vertex = glm::vec3(posX, posY, posZ);
-            vertices.emplace_back(glm::vec3(posX, posY, posZ));
 
+            glm::vec3 vertex = glm::vec3(posX, posY, posZ);
+            vertices.emplace_back(vertex);
         }
     }
 
-    std::cout << "Generated " << vertices.size() << " terrain vertices.\n";
     return vertices;
+
 }
 
 Model* TerrainMeshGenerator::createModel(std::vector<TerrainTriangle*>& terrainTriangles, std::vector<glm::vec3>& vertices, HeightMapGenerator* heightMapGenerator,
@@ -269,12 +231,14 @@ Model* TerrainMeshGenerator::createModel(std::vector<TerrainTriangle*>& terrainT
     std::vector<glm::vec3> normalMapData = generateNormalMap(heightMapGenerator, minX, minZ, maxX, maxZ);
     GLuint normalMapTextureValue = generateNormalMapTexture(normalMapData, minX, minZ, maxX, maxZ);
 
-    Texture* normalMapTexture = new Texture2D(normalMapTextureValue, "normalMapTexture", "2D", "");
+    Texture* geometryNormalMap = new Texture2D(normalMapTextureValue, "geometryNormalMap", "2D", "");
+    Texture* detailNormalDirt = Textures.getTextureAs("normal_dirt", "detailNormalDirt");
+    Texture* detailNormalGrass = Textures.getTextureAs("normal_grass", "detailNormalGrass");
 
     std::vector<MeshVertex> meshVertices;
     meshVertices.reserve(vertices.size() + 1);
 
-    std::vector<Texture*> textures = { normalMapTexture, biomeTexture };
+    std::vector<Texture*> textures = { geometryNormalMap, biomeTexture, detailNormalDirt, detailNormalGrass};
 
     std::cout << "Completed terrain mesh attibute generation." << std::endl;
     std::cout << "vertices:       " << vertices.size() << "\n";

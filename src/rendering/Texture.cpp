@@ -18,6 +18,75 @@ TextureCube::TextureCube(std::vector<TextureData>& textureData, const std::strin
     loadTexture(textureData);
 }
 
+TextureNormalMap::TextureNormalMap(std::vector<TextureData>& textureData, const std::string& name, const std::string& type, const std::string& uniform)
+    :   Texture(name, type, uniform) 
+{
+    loadTexture(textureData);
+}
+
+void TextureNormalMap::loadTexture(std::vector<TextureData>& textureData) {    
+    assert(textureData.size() == 1);
+
+    glGenTextures(1, &textureID);
+    glBindTexture(GL_TEXTURE_2D, textureID);
+
+    unsigned char* data = textureData[0].data;
+    if (!data) {
+        std::cerr << "Failed to load normal map texture" << std::endl;
+        return;
+    }
+
+    int width = textureData[0].width;
+    int height = textureData[0].height;
+    int channels = textureData[0].nrChannels;
+
+    GLenum format = 0;
+    GLenum internalFormat = GL_RGBA8; // Force linear format
+
+    switch (channels) {
+        case 3: format = GL_RGB; break;
+        case 4: format = GL_RGBA; break;
+        default:
+            std::cerr << "Unsupported normal map format: " << channels << " channels\n";
+            return;
+    }
+
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    stbi_image_free(data);
+
+    // Texture wrapping: normal maps should tile cleanly
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+    // Filtering: enable trilinear filtering
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // Sharpen LOD to preserve detail in mipmaps
+    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -2.0f);
+
+    // Optional: Enable maximum anisotropic filtering for better angle quality
+    GLfloat aniso = 0.0f;
+    glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &aniso);
+    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso);
+}
+
+void TextureNormalMap::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
+    glActiveTexture(GL_TEXTURE0 + textureUnit);
+    glBindTexture(GL_TEXTURE_2D, textureID);
+
+    // Build uniform name: e.g., "material.normalMap"
+    std::string finalName = uniform.empty() ? name : (uniform + "." + name);
+    shader->setInt(finalName, textureUnit);
+
+    std::cout << "Binding normal map texture \"" << finalName
+              << "\" to unit " << textureUnit
+              << " with ID: " << textureID << std::endl;
+}
+
+
+
 void Texture2D::loadTexture(std::vector<TextureData>& textureData) 
 {    
     assert(textureData.size() == 1);

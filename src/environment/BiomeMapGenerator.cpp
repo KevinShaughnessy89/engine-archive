@@ -24,11 +24,18 @@ BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
     
     float biomeMapSize = 5096.0f;
 
+    if (worldX < 0) worldX = -worldX;
+    if (worldZ < 0) worldZ = -worldZ;
+
     float wrappedX = fmod(worldX, biomeMapSize) / biomeMapSize;
     float wrappedZ = fmod(worldZ, biomeMapSize) / biomeMapSize;
 
     int gridX = static_cast<int>(biomeMapSize * wrappedX);
     int gridZ = static_cast<int>(biomeMapSize * wrappedZ);
+
+    // invert the grid position when in negative coordinate space to maintain a sense of randomness
+    gridX = worldX < 0 ? biomeMap.size() - gridX : gridX;
+    gridZ = worldZ < 0 ? biomeMap.size() - gridZ : gridZ;
 
     gridX = std::clamp(gridX, 0, static_cast<int>(biomeMap.size() - 1));
     gridZ = std::clamp(gridZ, 0, static_cast<int>(biomeMap[0].size() - 1));
@@ -66,7 +73,7 @@ void BiomeMapGenerator::generateBiomeMap() {
                     biome = BiomeType::PLAINS_HIGH;
 
             } else if (biomeVal < 0.60f) {
-                // DESERT: [0.45, 0.60)
+                // DESERT: [0.45, 0.60)                
                 float local = (biomeVal - 0.45f) / 0.15f;
                 if (local < 1.0f / 3.0f)
                     biome = BiomeType::DESERT_LOW;

@@ -4,6 +4,8 @@
 
 int main( int argc, char** argv ) {
 
+  std::cout << ">>> ENTERED MAIN\n" << std::flush;
+
   Game game;
   Input.addKeyObserver(&game);
   game.init(argc, argv);

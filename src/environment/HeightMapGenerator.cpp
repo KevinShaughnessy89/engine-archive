@@ -8,14 +8,11 @@ HeightMapGenerator::HeightMapGenerator(uint32_t seed) {
     biomeMapGenerator.generateBiomeMap();
 }
 
-void HeightMapGenerator::generate(int minX, int maxX, int minZ, int maxZ) {
-    if (minX < worldMin.x) worldMin.x = minX;
-    if (minZ < worldMin.y) worldMin.y = minZ;
-    if (maxX > worldMax.x) worldMax.x = maxX;
-    if (maxZ > worldMax.y) worldMax.y = maxZ;
-    biomeMapGenerator.updateWorldMinMax(worldMin, worldMax);
-    generateHeightMap(minX, maxX, minZ, maxZ);
-    laplacianSmooth(25, 0.50f);
+std::vector<std::vector<float>> HeightMapGenerator::generate(int gridSize) {
+    auto heightMap = generateHeightMap(gridSize);
+    laplacianSmooth(heightMap, 25, 0.50f);
+
+    return heightMap;
 }
 
 float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeight, BiomeType biome, const BiomeSettings& settings) {
@@ -90,40 +87,41 @@ float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeig
  */
 
 
-void HeightMapGenerator::generateHeightMap(int minX, int maxX, int minZ, int maxZ) {
+std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSize) {
     std::cout << "Generating height map...\n";
 
-    int newGridSize = heightMap.size() + (maxX - minX) * (maxZ-minZ);
+    std::vector<std::vector<float>> heightMap;
+    heightMap.resize(gridSize + 1, std::vector<float>(gridSize + 1, 0.0f));
 
-    heightMap.resize(newGridSize + 1, std::vector<float>(newGridSize + 1, 0.0f));
+    for (int localX = 0; localX <= gridSize; ++localX) {
+        for (int localZ = 0; localZ <= gridSize; ++localZ) {
 
-    for (int worldX = minX; worldX <= maxX; ++worldX) {
-        for (int worldZ = minZ; worldZ <= maxZ; ++worldZ) {
-
-            BiomeType biome = biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
+            BiomeType biome = biomeMapGenerator.getBiomeTypeAt(localX, localZ);
             BiomeSettings settings = biomeMapGenerator.biomeSettings[biome];
 
             float noiseValue = generateOctaveNoise(
-                worldX, worldZ, settings.octaves, settings.baseFrequency, settings.persistence, settings.lacunarity) * settings.heightScale;
+                localX, localZ, settings.octaves, settings.baseFrequency, settings.persistence, settings.lacunarity) * settings.heightScale;
             
             noiseValue = std::max(0.0f, noiseValue);
 
             // std::cout << "original noiseValue: " << noiseValue << std::endl;
 
-            heightMap[worldX][worldZ] = noiseValue;
+            heightMap[localX][localZ] = noiseValue;
 
-            if (heightMap[worldX][worldZ] > maxHeight) {
-                maxHeight = heightMap[worldX][worldZ];
+            if (heightMap[localX][localZ] > maxHeight) {
+                maxHeight = heightMap[localX][localZ];
             }
-            if (heightMap[worldX][worldZ] < minHeight) {
-                minHeight = heightMap[worldX][worldZ];
+            if (heightMap[localX][localZ] < minHeight) {
+                minHeight = heightMap[localX][localZ];
             }
 
-            // std::cout << "heightMap[" << worldX << "][" << worldZ << "]: " << noiseValue << std::endl;
+            // std::cout << "heightMap[" << worldX << "][" << localZ << "]: " << noiseValue << std::endl;
         }
     }
 
     std::cout << "Height map generated with size: " << heightMap.size() << "x" << heightMap[0].size() << "\n";
+
+    return heightMap;
 }
 
 /*
@@ -169,9 +167,9 @@ float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, flo
     return result;
 
 }
-float HeightMapGenerator::heightMapAt(float x, float z) { // input is world coordinates
-    int heightMapX = static_cast<int>(x);
-    int heightMapZ = static_cast<int>(z);
+float HeightMapGenerator::heightMapAt(std::vector<std::vector<float>> heightMap, float x, float z, int minX, int minZ) { // input is world coordinates
+    int heightMapX = static_cast<int>(x - minX);
+    int heightMapZ = static_cast<int>(z - minZ);
 
     heightMapX = std::clamp(heightMapX, 0, static_cast<int>(heightMap.size() - 1));
     heightMapZ = std::clamp(heightMapZ, 0, static_cast<int>(heightMap[0].size() - 1));
@@ -188,7 +186,7 @@ BiomeType HeightMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
 }
 
 
-void HeightMapGenerator::laplacianSmooth(int iterations, float lambda) {
+void HeightMapGenerator::laplacianSmooth(std::vector<std::vector<float>>& heightMap, int iterations, float lambda) {
     std::cout << "Running Laplacian smoothing on height map..." << std::endl;
     int rows = heightMap.size();
     int cols = heightMap[0].size();

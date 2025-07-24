@@ -40,9 +40,9 @@ uint getBiomeId(vec2 worldXZ) {
 vec3 getDetailNormal(uint biomeId, vec2 texCoords, mat3 TBN) {
     vec3 detailNormal;
     if (biomeId <= 5 || biomeId >= 9)
-        detailNormal = texture(detailNormalDirt, texCoords * tileCount).rgb;
+        detailNormal = texture(detailNormalDirt, texCoords).rgb;
     else
-        detailNormal = texture(detailNormalGrass, texCoords * tileCount).rgb;
+        detailNormal = texture(detailNormalGrass, texCoords).rgb;
 
     detailNormal = normalize(TBN * (detailNormal * 2.0 - 1.0));
     return detailNormal;

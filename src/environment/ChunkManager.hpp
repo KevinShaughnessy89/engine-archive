@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
+#include <future>
 
 class Terrain;
 class ShaderProgram;
@@ -10,26 +11,60 @@ class TerrainMeshGenerator;
 
 // Custom hash function for std::pair>int, int>
 struct PairHash_1 {
-    std::size_t operator()(const std::pair<int, int>& p) const {
+    std::size_t operator()(const glm::ivec2& p) const {
         // Combine the hash of the first and second elements
-        auto hash1 = std::hash<int>{}(p.first);
-        auto hash2 = std::hash<int>{}(p.second);
+        auto hash1 = std::hash<int>{}(p.x);
+        auto hash2 = std::hash<int>{}(p.y);
         return hash1 ^ (hash2 << 1);
     }
 };
 
-class Chunk {
-    public:
-        Chunk(Terrain* terrain, int minX, int minZ, int gridSize);
-        ~Chunk();
+struct Chunk {
+    glm::ivec2 index;   // (chunkX, chunkZ)
+    glm::vec3 origin;   // (worldX, worldZ)
+    Terrain* terrain;
+    static constexpr int size = 32;
+    bool isNew = true;
 
-        std::vector<TerrainTriangle*> getChunkTerrainTriangles();
-        Terrain* chunkTerrain;
-        int minX;
-        int minZ;
-        int gridSize;
-        bool generated;
+    Chunk(Terrain* terrain, int chunkX, int chunkZ)
+        : index(chunkX, chunkZ), origin(chunkX * size, 0, chunkZ * size), terrain(terrain) {}
+
+
+    std::vector<TerrainTriangle*> getTerrainTriangles();
+
+    static glm::ivec2 worldToChunkIndex(glm::vec3 worldCoordinates) {
+        return {
+            static_cast<int>(std::floor(worldCoordinates.x / size)),
+            static_cast<int>(std::floor(worldCoordinates.z / size))
+        };
+    }
+
+    static glm::vec2 chunkIndexToWorldOrigin(int chunkX, int chunkZ) {
+        return {
+            chunkX * size,
+            chunkZ * size
+        };
+    }
+
+    glm::ivec2 worldToLocal(glm::vec3 worldCoordinates) {
+        return {
+            static_cast<int>(worldCoordinates.x - origin.x),
+            static_cast<int>(worldCoordinates.z - origin.z)
+        };
+    }
+
+    glm::vec2 localToWorld(glm::vec3 localCoordinates) const {
+        return {
+            origin.x + localCoordinates.x,
+            origin.z + localCoordinates.z
+        };
+    }
+
+    std::string getKey() const {
+        return std::to_string(index.x) + "," + std::to_string(index.y);
+    }
 };
+
 
 class ChunkManager {
     public:
@@ -47,20 +82,16 @@ class ChunkManager {
         void updateCurrentGrid();
         uint32_t hash(uint32_t x);
         bool checkGridFlags();
-        std::vector<TerrainTriangle*> getWorldTriangles();
-        std::pair<glm::vec3, glm::vec3> calculateWorldBounds();
     private:
         void loadChunkAtPosition(const glm::vec3& position);
         void unloadDistantChunks(const glm::vec3& cameraPosition);
-        bool chunkExists(const std::pair<int, int>& gridCoords);
-        std::pair<int, int> worldToGridCoords(const glm::vec3& worldPos);
-        std::pair<glm::vec3, glm::vec3> gridToWorldCoords(std::pair<int, int> gridCoords);
+        bool chunkExists(const glm::ivec2& gridCoords);
         HeightMapGenerator* heightMapGenerator;
         TerrainMeshGenerator* terrainMeshGenerator;
         std::vector<glm::vec2> globalUVs;
 
         int gridSize = 32;
-        int lookUpRadius = 2;
+        int lookUpRadius = 2; // Index based
         int triangleCount = 150;
         bool useTriangleStrips = false;
         // UPDATE THIS WHEN CHUNKS START GETTING ADDED DYNAMICALLY
@@ -74,8 +105,12 @@ class ChunkManager {
         bool changeGridX;
         bool changeGridZ;
 
+        std::vector<std::future<void>> futures;
+        std::unordered_set<glm::ivec2, PairHash_1> loadingChunks;
+
+
         glm::vec2 currentGridMax;
         glm::vec2 currentGridMin;
 
-        std::unordered_map<std::pair<int, int>, Chunk*, PairHash_1> chunkGrid;
+        std::unordered_map<glm::ivec2, Chunk*, PairHash_1> chunkGrid;
 };

@@ -32,50 +32,57 @@ void Game::onKeyEvent(int key, int scancode, int action, int mods) {
 void Game::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
 
 }
+
 bool Game::init(int argc, char **argv) {
+    std::cout << "Initializing GLFW...\n";
     if (!glfwInit()) {
-        std:: cout <<"Error initializing glfw...\n";
+        std::cout << "Error initializing GLFW...\n";
     }
 
+    std::cout << "Setting GLFW window hints...\n";
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_DEPTH_BITS, 24); // request a 24-bit depth buffer
-    // GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor();
+
+    std::cout << "Creating GLFW window...\n";
     this->window = glfwCreateWindow(Config::SCREEN_WIDTH, Config::SCREEN_HEIGHT, "engine", NULL, NULL);
 
     if (window == NULL) {
-        std:: cout << "Failed to create GLFW window" << std:: endl;
+        std::cout << "Failed to create GLFW window\n";
         glfwTerminate();
         return -1;
     }
+    std::cout << "Window created successfully.\n";
+
+    std::cout << "Making context current...\n";
     glfwMakeContextCurrent(window);
 
+    std::cout << "Initializing GLEW...\n";
     glewExperimental = GL_TRUE;
-    GLenum glewError        = glewInit();
+    GLenum glewError = glewInit();
     if (glewError != GLEW_OK) {
         printf("Error initializing GLEW! %s\n", glewGetErrorString(glewError));
-    return false;
+        return false;
     }
-    
+    std::cout << "GLEW initialized.\n";
+
+    std::cout << "Setting stb_image flip...\n";
     stbi_set_flip_vertically_on_load(true);
 
-    // Set the viewport
+    std::cout << "Setting OpenGL viewport and state...\n";
     glViewport(0.f, 0.f, Config::SCREEN_WIDTH, Config::SCREEN_HEIGHT);
-    // Initialize clear color
     glClearColor(0.f, 0.f, 0.f, 1.f);
     glEnable(GL_BLEND);
     glEnable(GL_PRIMITIVE_RESTART);
-    // glCullFace(GL_FRONT);  // FRONT and BACK nothing
-    // glFrontFace(GL_CW);  // CW and CCW nothing
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
     glClearDepth(1.0);
-    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-    glPrimitiveRestartIndex(0xFFFF);  // Often uses the max value of your index type
+    glPrimitiveRestartIndex(0xFFFF);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_DEPTH_TEST);
     glEnable(GL_DEBUG_OUTPUT);
+    std::cout << "OpenGL state initialized.\n";
+
     std::cout << glGetString(GL_VERSION) << std:: endl;
     
     int framebufferWidth, framebufferHeight;

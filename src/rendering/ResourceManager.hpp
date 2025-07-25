@@ -1,6 +1,8 @@
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
+#include "core/Module.hpp"
+#include <future>
 
 class Model;
 class PhysicsObject;
@@ -158,6 +160,8 @@ class ResourceManager {
         void setCameraValues();
         void getAssetRegistryInfo();
         void createBatches();
+        void addTextureAsync(std::future<void>&& textureProcess);
+        void processLoadingTextures();
 
         bool loadJSONFromFile(const std::string& filename, rapidjson::Document& doc);
         std::unordered_set<ObjectAsset> parseObjectsFromJSON(const rapidjson::Document& doc);

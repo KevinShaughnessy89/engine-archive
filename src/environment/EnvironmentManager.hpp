@@ -3,6 +3,7 @@
 
 #include "core/PrecompiledHeader.hpp"
 #include "environment/Terrain.hpp"
+#include "core/Module.hpp"
 
 class ShaderProgram;
 class CameraManager;

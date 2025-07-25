@@ -1,3 +1,5 @@
+//#define ENABLE_LOGGING
+
 #include "BatchRenderer.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/Model.hpp"
@@ -5,74 +7,11 @@
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "environment/ChunkManager.hpp"
+#include "common/log.hpp"
 
 void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
     batches.emplace_back(batchID, shader, ModelUniformVector{}, std::vector<UniformData>{});
 }
-
-// void BatchRenderer::renderBatches() {
-//     std::cout << "=== BatchRenderer::renderBatches() START ===" << std::endl;
-//     std::cout << "Total batches to render: " << batches.size() << std::endl;
-//  
-//     for (size_t batchIndex = 0; batchIndex < batches.size(); ++batchIndex) {
-//         auto& batch = batches[batchIndex];
-        
-//         std::cout << "\n--- Rendering Batch " << (batchIndex + 1) << "/" << batches.size() << " ---" << std::endl;
-//         std::cout << "Batch ID: '" << batch.batchID << "'" << std::endl;
-//         std::cout << "Shader Program: " << (batch.shader ? "Valid" : "NULL") << std::endl;
-//         std::cout << "Global uniforms count: " << batch.globalUniforms.size() << std::endl;
-//         std::cout << "Models in batch: " << batch.modelRenderData.size() << std::endl;
-        
-//         if (!batch.shader) {
-//             std::cout << "ERROR: Null shader for batch '" << batch.batchID << "', skipping..." << std::endl;
-//             continue;
-//         }
-        
-//         batch.shader->use();
-//         std::cout << "Shader program activated" << std::endl;
-        
-//         // Process global uniforms
-//         std::cout << "\nProcessing global uniforms:" << std::endl;
-//         for (size_t uniformIndex = 0; uniformIndex < batch.globalUniforms.size(); ++uniformIndex) {
-//             auto& uniform = batch.globalUniforms[uniformIndex];
-//             std::cout << "  [" << (uniformIndex + 1) << "/" << batch.globalUniforms.size() << "] " 
-//                       << "'" << uniform.name << "' (dirty: " << (uniform.isDirty ? "yes" : "no") << ")" << std::endl;
-//             updateUniform(uniform, batch.shader);
-//         }
-        
-//         // Process models and their uniforms
-//         std::cout << "\nProcessing models:" << std::endl;
-//         for (size_t modelIndex = 0; modelIndex < batch.modelRenderData.size(); ++modelIndex) {
-//             auto& modelUniform = batch.modelRenderData[modelIndex];
-            
-//             std::cout << "  Model " << (modelIndex + 1) << "/" << batch.modelRenderData.size() 
-//                       << " (" << (modelUniform.model ? "Valid" : "NULL") << ")" << std::endl;
-//             std::cout << "    Model-specific uniforms: " << modelUniform.uniforms.size() << std::endl;
-            
-//             if (!modelUniform.model) {
-//                 std::cout << "    ERROR: Null model pointer, skipping..." << std::endl;
-//                 continue;
-//             }
-            
-//             // Process model-specific uniforms
-//             for (size_t uniformIndex = 0; uniformIndex < modelUniform.uniforms.size(); ++uniformIndex) {
-//                 auto& uniform = modelUniform.uniforms[uniformIndex];
-//                 std::cout << "    [" << (uniformIndex + 1) << "/" << modelUniform.uniforms.size() << "] " 
-//                           << "'" << uniform.name << "' (dirty: " << (uniform.isDirty ? "yes" : "no") << ")" << std::endl;
-//                 updateUniform(uniform, batch.shader);
-//             }
-            
-//             std::cout << "    Rendering model..." << std::endl;
-//             modelUniform.model->render();
-//             std::cout << "    Model rendered successfully" << std::endl;
-//         }
-        
-//         std::cout << "Batch '" << batch.batchID << "' completed successfully" << std::endl;
-//     }
-    
-//     std::cout << "\n=== BatchRenderer::renderBatches() COMPLETE ===" << std::endl;
-//     std::cout << "Total batches processed: " << batches.size() << std::endl;
-// }
 
 void BatchRenderer::updateCameraUniforms(const glm::mat4& viewMatrix, const glm::vec3& cameraForward) {
     for (auto& batch : batches) {
@@ -123,53 +62,54 @@ void debug() {
 }
 
 void printVariant(const std::string& name, const UniformValue& value) {
-    std::cout << "Updating " << name << " : ";
+    std::ostringstream oss;
+    oss << "Updating " << name << " : ";
 
     if (std::holds_alternative<int>(value)) {
         int v = std::get<int>(value);
-        std::cout << v;
+        oss << v;
     }
     else if (std::holds_alternative<float>(value)) {
         float v = std::get<float>(value);
-        std::cout << v;
+        oss << v;
     }
     else if (std::holds_alternative<glm::vec2>(value)) {
         glm::vec2 v = std::get<glm::vec2>(value);
-        std::cout << v.x << ", " << v.y;
+        oss << v.x << ", " << v.y;
     }
     else if (std::holds_alternative<glm::vec3>(value)) {
         glm::vec3 v = std::get<glm::vec3>(value);
-        std::cout << v.x << ", " << v.y << ", " << v.z;
+        oss << v.x << ", " << v.y << ", " << v.z;
     }
     else if (std::holds_alternative<glm::vec4>(value)) {
         glm::vec4 v = std::get<glm::vec4>(value);
-        std::cout << v.x << ", " << v.y << ", " << v.z << ", " << v.w;
+        oss << v.x << ", " << v.y << ", " << v.z << ", " << v.w;
     }
     else if (std::holds_alternative<glm::mat3>(value)) {
         glm::mat3 m = std::get<glm::mat3>(value);
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 3; ++col) {
-                std::cout << m[col][row];
-                if (col < 2) std::cout << ", ";
+                oss << m[col][row];
+                if (col < 2) oss << ", ";
             }
-            if (row < 2) std::cout << " | ";
+            if (row < 2) oss << " | ";
         }
     }
     else if (std::holds_alternative<glm::mat4>(value)) {
         glm::mat4 m = std::get<glm::mat4>(value);
         for (int row = 0; row < 4; ++row) {
             for (int col = 0; col < 4; ++col) {
-                std::cout << m[col][row];
-                if (col < 3) std::cout << ", ";
+                oss << m[col][row];
+                if (col < 3) oss << ", ";
             }
-            if (row < 3) std::cout << " | ";
+            if (row < 3) oss << " | ";
         }
     }
     else {
-        std::cout << "Unknown type";
+        oss << "Unknown type";
     }
 
-    std::cout << std::endl;
+    LOG_SKIP(oss.str(), 1);  // unified single call with full message
 }
 
 
@@ -197,7 +137,7 @@ void BatchRenderer::renderBatches() {
 
         batch.shader->use();
 
-        std::cout << "Batch ID: " << batch.batchID << std::endl;
+        LOG_SKIP("Batch ID: " << batch.batchID << std::endl, 3);
 
         if (batch.batchID == "crosshair") {
             glDisable(GL_DEPTH_TEST);
@@ -271,6 +211,7 @@ void BatchRenderer::renderBatches() {
 }
 
 void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader) {
+   
     printVariant(uniform.name, uniform.value);
 
     if (std::holds_alternative<float>(uniform.value)) {

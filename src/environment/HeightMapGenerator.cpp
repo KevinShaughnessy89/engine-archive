@@ -88,7 +88,6 @@ float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeig
 
 
 std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSize) {
-    std::cout << "Generating height map...\n";
 
     std::vector<std::vector<float>> heightMap;
     heightMap.resize(gridSize + 1, std::vector<float>(gridSize + 1, 0.0f));
@@ -118,8 +117,6 @@ std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSi
             // std::cout << "heightMap[" << worldX << "][" << localZ << "]: " << noiseValue << std::endl;
         }
     }
-
-    std::cout << "Height map generated with size: " << heightMap.size() << "x" << heightMap[0].size() << "\n";
 
     return heightMap;
 }
@@ -187,7 +184,6 @@ BiomeType HeightMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
 
 
 void HeightMapGenerator::laplacianSmooth(std::vector<std::vector<float>>& heightMap, int iterations, float lambda) {
-    std::cout << "Running Laplacian smoothing on height map..." << std::endl;
     int rows = heightMap.size();
     int cols = heightMap[0].size();
     std::vector<std::vector<float>> smoothed = heightMap;
@@ -201,8 +197,6 @@ void HeightMapGenerator::laplacianSmooth(std::vector<std::vector<float>>& height
         }
         smoothed = heightMap;
     }
-
-    std::cout << "Smoothing completed." << std::endl;
 }
 
 // void HeightMapGenerator::applyBlurFilter() {

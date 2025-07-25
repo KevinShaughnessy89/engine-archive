@@ -1,55 +1,94 @@
+#define ENABLE_LOGGING
+
 #include "TextureManager.hpp"
 #include "rendering/AssetFilePath.hpp"
-#include <filesystem>
 #include "Texture.hpp"
+#include "rendering/ResourceManager.hpp"
 #include <cassert>
+#include "common/log.hpp"
+void TextureManager::doInitialization() {
+    createTextureFiles();
+    loadTextureDataFromFiles();
 
-void TextureManager::init() {
-
+    for (auto& future : loadingTextures) {
+        future.wait();
+    }
 }
 
-void TextureManager::loadTextureDataFromDirectories() 
-{    
-    std::unordered_map<std::string, TextureData> textureData;
+void TextureManager::loadSingleTextureData(const std::string& texturePath, const std::string& name, std::string& filename) {
+    TextureData* newTextureData = new TextureData(texturePath, name, filename);
+    saveTextureData(*newTextureData, name, texturePath);
+    {
+        std::lock_guard<std::mutex> lock(textureDataMutex);
+        textureData[name] = newTextureData;
+    }
+}
 
+void TextureManager::createTextureFiles() {
     for (const auto& directory : directories) {
         for (const auto& entry : std::filesystem::directory_iterator(directory)) {
             if (entry.is_regular_file()) {
-                std::string extension = entry.path().extension().string();
-                if (extension == ".jpg" || extension == ".png" || extension == ".tga" || extension == ".bmp") {
-                    std::string filename = entry.path().filename().string();
-                    std::string fullPath = entry.path().string();
-                    std::string cacheFilename = std::string(fullPath + ".cache");
-                    std::string nameNoExt = entry.path().stem().string();
+                auto it = std::find_if(textureFiles.begin(), textureFiles.end(), [&entry](const TextureFile& file) {
+                    return file.nameNoExt == entry.path().stem().string();
+                });
 
-                    TextureData texData(fullPath, nameNoExt, filename);
-
-                    std::ifstream cacheFile(cacheFilename, std::ios::binary);
-                    if (cacheFile.good()) {
-                        loadTextureData(texData, cacheFilename);
-                    } else {
-
-                        // Check if texture is already loaded
-                        if (textureData.find(nameNoExt) == textureData.end()) {
-                            texData.getTextureData(fullPath);
-                            saveTextureData(texData, cacheFilename);
-                        } else {
-                            return;
-                        }
+                if (it == textureFiles.end()) {
+                    textureFiles.emplace_back(entry);
+                } else {
+                    if (entry.path().extension().string() == ".cache") {
+                        textureFiles.erase(it);
+                        textureFiles.emplace_back(entry);
                     }
-
-                    textureData[nameNoExt] = texData;
+                    if (it->ext == ".cache") {
+                        // Let the iteration return
+                    }
                 }
             }
         }
     }
-    loadTextures(textureData);
+    for (auto texture : textureFiles) {
+    }
+    texturesRemaining = textureFiles.size();
 }
 
-void TextureManager::loadTextures(std::unordered_map<std::string, TextureData>& textureData) 
+
+void TextureManager::loadTextureDataFromFiles() 
 {
-    std::vector<TextureData> skyboxTextures;
-    std::vector<TextureData> texture2D;
+    for (const auto& file : textureFiles) {
+
+        std::string nameNoExt = file.nameNoExt;
+        std::string cacheFilename = file.cacheFilename;
+        std::string fullPath = file.fullPath;
+        std::string filename = file.filename;
+
+        // Check if texture is already loaded
+        if (textureData.find(nameNoExt) != textureData.end()) {
+            continue;
+        }
+
+        std::ifstream cacheFile(cacheFilename, std::ios::binary);
+        if (cacheFile.is_open()) {
+            // Load from cache on separate thread
+            addTextureAsync(
+                std::async(std::launch::async, [this, cacheFilename, nameNoExt]() mutable {
+                    loadTextureData(cacheFilename, nameNoExt);
+                }));
+        } else {
+            // Load texture data on separate thread
+            addTextureAsync(
+                std::async(std::launch::async, [this, fullPath, nameNoExt, filename]() mutable {
+                    loadSingleTextureData(fullPath, nameNoExt, filename);
+                })
+            );
+        }
+    }
+}
+
+void TextureManager::loadTextures() 
+{
+    LOG("Loading textures.." << std::endl)
+    std::vector<TextureData*> skyboxTextures;
+    std::vector<TextureData*> texture2D;
     for (const auto& [name, data] : textureData) {
         
         if (name.substr(0, 7) == "skybox_") {
@@ -71,20 +110,44 @@ void TextureManager::loadTextures(std::unordered_map<std::string, TextureData>& 
     textures.emplace("skyboxTexture", new TextureCube(skyboxTextures, "skyboxTexture", "cube"));
 }
 
-void TextureManager::saveTextureData(TextureData& data, const std::string& filename) {
-    std::ofstream file(filename, std::ios::binary);
-    file.write(reinterpret_cast<const char*>(&data.width), sizeof(int));
-    file.write(reinterpret_cast<const char*>(&data.height), sizeof(int));
-    file.write(reinterpret_cast<const char*>(&data.nrChannels), sizeof(int));
-    file.write(reinterpret_cast<const char*>(data.data), data.width * data.height * data.nrChannels);
+void TextureManager::saveTextureData(TextureData& data, const std::string& name, const std::string fullPath) {
+    std::string filename = name + ".cache";
+
+    size_t lastSlash = fullPath.rfind("/");
+    std::string dir = fullPath.substr(0, lastSlash) + "/";
+    std::cout << "dir: " << dir;
+
+    std::string outputPath = dir + filename;
+    
+    std::ofstream file(outputPath, std::ios::binary);
+
+    if (file.is_open()) {
+        file.write(reinterpret_cast<const char*>(&data.width), sizeof(int));
+        file.write(reinterpret_cast<const char*>(&data.height), sizeof(int));
+        file.write(reinterpret_cast<const char*>(&data.nrChannels), sizeof(int));
+        file.write(reinterpret_cast<const char*>(data.data), data.width * data.height * data.nrChannels);
+    } else {
+        std::cerr << "Failed to write to file " << outputPath << std::endl;
+    }
 }
 
-void TextureManager::loadTextureData(TextureData& data, const std::string& filename) {
+void TextureManager::loadTextureData(const std::string& filename, const std::string name) {
+    TextureData* data = new TextureData();
+    data->name = name;
+    data->filename = filename;
+    data->wasCached = true;
     std::ifstream file(filename, std::ios::binary);
-    file.read(reinterpret_cast<char*>(&data.width), sizeof(int));
-    file.read(reinterpret_cast<char*>(&data.height), sizeof(int));
-    file.read(reinterpret_cast<char*>(&data.nrChannels), sizeof(int));
-    file.read(reinterpret_cast<char*>(data.data), data.height * data.width * data.nrChannels);
+    file.read(reinterpret_cast<char*>(&data->width), sizeof(int));
+    file.read(reinterpret_cast<char*>(&data->height), sizeof(int));
+    file.read(reinterpret_cast<char*>(&data->nrChannels), sizeof(int));
+
+    data->data = new unsigned char[data->width * data->height * data->nrChannels];
+
+    file.read(reinterpret_cast<char*>(data->data), data->height * data->width * data->nrChannels);
+    {
+        std::lock_guard<std::mutex> lock(textureDataMutex);
+        textureData[name] = data;
+    }
 }
 
 Texture* TextureManager::getTextureAs(const std::string currentName, const std::string newName) {
@@ -124,4 +187,8 @@ void TextureManager::setUniform(const std::string& name, std::string uniform) {
     texture->setUniform(uniform);
 
     std::cout << "Set uniform for texture: " << name << " to " << uniform << std::endl;
+}
+
+void TextureManager::addTextureAsync(std::future<void>&& textureProcess) {
+  loadingTextures.push_back(std::move(textureProcess));
 }

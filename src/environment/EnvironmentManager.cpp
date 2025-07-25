@@ -1,3 +1,5 @@
+#define ENABLE_LOGGING
+
 #include "EnvironmentManager.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "environment/ParticleSystem.hpp"
@@ -11,6 +13,8 @@
 #include "rendering/Model.hpp"
 #include "rendering/BatchRenderer.hpp"
 #include "rendering/TextureManager.hpp"
+#include "core/ModuleManager.hpp"
+#include "common/log.hpp"
 
 EnvironmentManager::EnvironmentManager() {
     m_ParticleSystem = new ParticleSystem();
@@ -22,14 +26,10 @@ EnvironmentManager::~EnvironmentManager() {
 }
 
 void EnvironmentManager::init() {
-    
-    this->skyShader = Display.getSkyShader();
-    this->terrainShader = Display.getTerrainShader();
-    this->particleShader = Display.getParticleShader();
+
     createSkyBoxModel();
-    terrainShader->use();
-    particleShader->use();
-    m_ParticleSystem->initGL();
+
+   // m_ParticleSystem->initGL();
 }
 
 void EnvironmentManager::update(float deltaTime) {
@@ -52,12 +52,14 @@ void EnvironmentManager::renderSkyBox() {
     glDepthFunc(GL_LEQUAL);
     
     glDepthFunc(GL_LESS);
-    // re-set view matrix
+    // re-set view matri
+    
     glGetError();
 }
 
 void EnvironmentManager::createSkyBoxModel() {
 
+    LOG("IN CREATE SKYBOX");
     std::vector<MeshVertex> skyboxVertices = {
         {{-100.0f, 100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
         {{-100.0f, -100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},

@@ -17,7 +17,10 @@
 #include "audio/AudioManager.hpp"
 #include "environment/ChunkManager.hpp"
 #include "core/SystemUtilities.hpp"
+#include "gui/MainMenu.hpp"
+#include "core/ModuleManager.hpp"
 
+GameState Game::state = GameState::MAIN_MENU;
 
 Game::Game() {
     systemCore = new Core();
@@ -33,7 +36,18 @@ void Game::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
 
 }
 
+void Game::focus_callback(GLFWwindow* window, int focused) {
+    if (focused && Game::state == GameState::RUNNING) {
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    } else {
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    }
+}
+
 bool Game::init(int argc, char **argv) {
+
+    Game::state = GameState::MAIN_MENU;
+
     std::cout << "Initializing GLFW...\n";
     if (!glfwInit()) {
         std::cout << "Error initializing GLFW...\n";
@@ -90,6 +104,8 @@ bool Game::init(int argc, char **argv) {
     
     // Initialize core system
     std::cout << glCheckError() << std::endl;
+    // MODULES
+    Modules.registerModule(&Textures, "TextureManager");
     // AUDIO
     Audio.init();
     // DISPLAY
@@ -105,14 +121,14 @@ bool Game::init(int argc, char **argv) {
     Textures.addDirectory(AssetFilePath::skyboxTextures);
     Textures.addDirectory(AssetFilePath::objectTextures);
     Textures.addDirectory(AssetFilePath::particleTextures); 
-    Textures.loadTextureDataFromDirectories();
     Resource.createBatches(); // Should set these up so they initalize in the proper
     Resource.buildObjects();  // sequence automatically
     Resource.buildProjectiles();
     Resource.buildLightSources();
     Resource.setCameraValues();
-    Environment.init();
-    Textures.init();
+    
+    Modules.startInitialization();
+
     //Collision.initOctTree();
     // m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     Light.initUBOs();
@@ -121,31 +137,46 @@ bool Game::init(int argc, char **argv) {
     // Collision.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
     // WINDOW AND CALLBACKS
     Chunks.init();
+    mainMenu.init(window);
 
-    
+
     glfwSetWindowUserPointer(window, &Input);
     glfwSetKeyCallback(window, Input.keyboard_callback_);
-    glfwSetCursorPosCallback(window, Input.mouseCursor_callback_);
-    glfwSetMouseButtonCallback(window, Input.mouseButton_callback_);
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    InputHandler::g_ImGuiCursorPosCallback = glfwSetCursorPosCallback(window, Input.mouseCursor_callback_);
+    InputHandler::g_ImGuiMouseButtonCallback = glfwSetMouseButtonCallback(window, Input.mouseButton_callback_);
+    glfwSetWindowFocusCallback(window, focus_callback);
 
     Mouse.printObservers();
+
+    std::shared_future<void> textureFuture = Modules.getReadyFuture("TextureManager");
+    textureFuture.wait();
+
+    // Main context GL calls
+    Textures.loadTextures(); // Environment.init() depends on textures being done
+    Environment.init();
     return true;
 }
 
 void Game::update(float deltaTime) {
 
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    // Core::Audio().update();
-    //Collision.ProcessCollisions(deltaTime); // maybe run before integration
-    //Physics.runPhysics(deltaTime); 
-    //Projectiles.integrateGlobal(deltaTime);
-    Input.processContinuousKeyboardInput(deltaTime);
-    //Projectiles.setLastFrameTime(deltaTime);
-    //Core::Contact().updateAverageTime(deltaTime);
-    Environment.update(deltaTime);
-    Chunks.update();
-    Camera.Update(deltaTime);
+    if (!isInitializationComplete) {
+        isInitializationComplete = Modules.areAllModulesReady();
+    }
+
+    if (Game::state == GameState::MAIN_MENU) {
+        Game::state = mainMenu.render();
+    } else if (state == GameState::RUNNING && isInitializationComplete) {
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // Core::Audio().update();
+        //Collision.ProcessCollisions(deltaTime); // maybe run before integration
+        //Physics.runPhysics(deltaTime); 
+        //Projectiles.integrateGlobal(deltaTime);
+        Input.processContinuousKeyboardInput(deltaTime);
+        //Projectiles.setLastFrameTime(deltaTime);
+        //Core::Contact().updateAverageTime(deltaTime);
+        Chunks.update();
+        Camera.Update(deltaTime);
+    }
 }
 
 void Game::run() {
@@ -155,7 +186,13 @@ void Game::run() {
         float deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
         update(deltaTime);
-        Display.render();
+        if (Game::state == GameState::RUNNING && isInitializationComplete) {
+            Display.render();
+        }
+
+        if (Game::state == GameState::QUIT) {
+            glfwTerminate();
+        }
         glfwPollEvents();
         glfwSwapBuffers(window);
     }

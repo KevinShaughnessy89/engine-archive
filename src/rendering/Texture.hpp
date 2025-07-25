@@ -13,11 +13,13 @@ struct TextureData {
     int height = 0;
     int nrChannels = 0;
     unsigned char* data = nullptr;
+    bool wasCached = false;
 
     TextureData() = default;
 
     TextureData(const std::string& texturePath, const std::string& name, std::string& filename) : name(name), filename(filename) {
         getTextureData(texturePath);
+        wasCached = false;
     }
 
     bool getTextureData(const std::string& texturePath) {
@@ -73,7 +75,7 @@ class Texture {
         std::string name;
         std::string type;
         std::string uniform;
-        virtual void loadTexture(std::vector<TextureData>& textureData) = 0;
+        virtual void loadTexture(std::vector<TextureData*>& textureData) = 0;
         virtual void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) = 0;
         virtual void setUniform(std::string uniform);
         
@@ -81,25 +83,25 @@ class Texture {
 
 class Texture2D : public Texture {
     public:
-        Texture2D(std::vector<TextureData>& textureData, const std::string& name, const std::string& type, const std::string& uniform = "");
+        Texture2D(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type, const std::string& uniform = "");
         Texture2D(GLuint texture, const std::string& name, const std::string& type, const std::string& uniform)
             : Texture(texture, name, type, uniform) {}
-        void loadTexture(std::vector<TextureData>& textureData) override;
+        void loadTexture(std::vector<TextureData*>& textureData) override;
         void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
 };
 
 class TextureCube : public Texture {
     public:
-        TextureCube(std::vector<TextureData>& textureData, const std::string& name, const std::string& type,
+        TextureCube(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type,
                     const std::string& uniform = "");
-        void loadTexture(std::vector<TextureData>& textureData) override;
+        void loadTexture(std::vector<TextureData*>& textureData) override;
         void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
 };
 
 class TextureNormalMap : public Texture {
     public:
-        TextureNormalMap(std::vector<TextureData>& textureData, const std::string& name, const std::string& type,
+        TextureNormalMap(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type,
                     const std::string& uniform = "");
-        void loadTexture(std::vector<TextureData>& textureData) override;
+        void loadTexture(std::vector<TextureData*>& textureData) override;
         void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
 };

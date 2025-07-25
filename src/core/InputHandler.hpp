@@ -23,6 +23,8 @@ class InputHandler {
         void addKeyObserver(KeyObserver* observer);
         void removeKeyObserver(KeyObserver* observer);
 
+        static GLFWmousebuttonfun g_ImGuiMouseButtonCallback;
+        static GLFWcursorposfun g_ImGuiCursorPosCallback;
     private:
         KeyHandling* m_KeyHandler;
         MouseHandling* m_MouseHandler;

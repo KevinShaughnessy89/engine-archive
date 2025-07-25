@@ -3,6 +3,8 @@
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/TextureManager.hpp"
 #include "core/Core.hpp"
+        #include <thread>
+
 
 Mesh::~Mesh() {
     cleanUp();
@@ -83,6 +85,9 @@ void Mesh::setQuad() {
     addIndices(quadIndices);
 
     setupMesh();
+
+    std::cout << "setupMesh running on thread " << std::this_thread::get_id() << std::endl;
+
     meshSetup = true;
 }
 
@@ -154,6 +159,7 @@ void Mesh::setupMesh() {
 
 void Mesh::render(ShaderProgram* shader, int firstFreeTextureId) {
 
+
     bool toggleDebug = false;
     
     if (meshSetup) {
@@ -163,7 +169,7 @@ void Mesh::render(ShaderProgram* shader, int firstFreeTextureId) {
         }
 
         glBindVertexArray(VAO);
-
+        
         if (indices.size() > 0) {
             if (!this->useTriangleStrips) {
                 glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()), GL_UNSIGNED_INT, 0);

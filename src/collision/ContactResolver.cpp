@@ -7,7 +7,7 @@
 
 
 ContactResolver::ContactResolver() {
-    gompertzNodes = populateGompertzLookUp();
+    // gompertzNodes = populateGompertzLookUp();
     averageTime = 0.15f;
 }
 
@@ -27,7 +27,7 @@ void ContactResolver::updateAverageTime(float duration) {
 
 std::vector<float> ContactResolver::populateGompertzLookUp() {
     std::vector<float> lookUp;
-    int numSteps;
+    int numSteps = 0;
     float a = 1.0f;
     float b = 2.5f; // increasing b shifts curve to the right, initial weight is lower
     float c = 1.0f; // affects rate at which curve reaches maximum

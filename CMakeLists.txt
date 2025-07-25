@@ -22,7 +22,6 @@ set(CMAKE_BUILD_TYPE Debug)
 # Add source files
 file(GLOB_RECURSE SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
-
 # Exclude the QuickHull/Tests directory
 file(GLOB_RECURSE TO_REMOVE 
      "${CMAKE_SOURCE_DIR}/src/collision/QuickHull/*.cpp"
@@ -36,14 +35,31 @@ list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/src/collision/QuickHull/QuickHull.cpp")
 list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/stbi/stbi_define.cpp")
 
 # Set paths
+set(IMGUI_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui)
+set(IMGUI_BACKENDS_DIR ${IMGUI_DIR}/backends)
 set(STBI_INCLUDE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/external/stbi")
 set(FMOD_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/fmod/api/core/" CACHE PATH "FMOD root directory")
 set(FMOD_INCLUDE_DIR "${FMOD_ROOT_DIR}/include/")
 set(FMOD_LIBRARY_DIR "${FMOD_ROOT_DIR}/lib/x86_64/")
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/")# Create executable
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/")
 
+# Collect all ImGui .cpp files (excluding demo if you don't want it)
+file(GLOB IMGUI_SOURCES
+    ${IMGUI_DIR}/*.cpp
+    ${IMGUI_BACKENDS_DIR}/imgui_impl_glfw.cpp
+    ${IMGUI_BACKENDS_DIR}/imgui_impl_opengl3.cpp
+)
+
+# Create ImGui library with proper include directories
+add_library(imgui STATIC ${IMGUI_SOURCES})
+target_include_directories(imgui 
+    PUBLIC
+        ${IMGUI_DIR}
+        ${IMGUI_BACKENDS_DIR}
+)
+
+# Create executable
 add_executable(engine ${SOURCES})
-
 
 target_precompile_headers(engine 
     PRIVATE 
@@ -101,10 +117,10 @@ target_link_libraries(engine
         OpenGL::GL
         glfw
         assimp::assimp
+        imgui
         GLEW::GLEW
         glm::glm
         Eigen3::Eigen
-        GLEW::GLEW
         ${FMOD_LIBRARY}
         ${CMAKE_DL_LIBS}
 )

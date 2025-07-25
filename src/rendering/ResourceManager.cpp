@@ -14,18 +14,44 @@
 #include "core/Config.hpp"
 #include "rendering/BatchRenderer.hpp"
 #include "rendering/DisplayManager.hpp"
+#include <chrono>
 
 ResourceManager::ResourceManager() {
-  loadJSONFromFile(Config::ObjectPath, object);
-  loadJSONFromFile(Config::ProjectilePath, projectile);
-  loadJSONFromFile(Config::LightPath, light);
-  loadJSONFromFile(Config::CameraPath, camera);
-  // loadJSONFromFile(environmentPath, environment);
-  this->ObjectRegistry = parseObjectsFromJSON(object);
-  this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
-  this->LightSourceRegistry = parseLightSourcesFromJSON(light);
-  // this->EnvironmentRegistry = parseEnvironmentFromJSON(environment);
+    std::cout << "[ResourceManager] Loading Object JSON from " << Config::ObjectPath << "\n";
+    loadJSONFromFile(Config::ObjectPath, object);
+    std::cout << "[ResourceManager] Loaded Object JSON\n";
+
+    std::cout << "[ResourceManager] Loading Projectile JSON from " << Config::ProjectilePath << "\n";
+    loadJSONFromFile(Config::ProjectilePath, projectile);
+    std::cout << "[ResourceManager] Loaded Projectile JSON\n";
+
+    std::cout << "[ResourceManager] Loading Light JSON from " << Config::LightPath << "\n";
+    loadJSONFromFile(Config::LightPath, light);
+    std::cout << "[ResourceManager] Loaded Light JSON\n";
+
+    std::cout << "[ResourceManager] Loading Camera JSON from " << Config::CameraPath << "\n";
+    loadJSONFromFile(Config::CameraPath, camera);
+    std::cout << "[ResourceManager] Loaded Camera JSON\n";
+
+    std::cout << "[ResourceManager] Parsing Object Registry\n";
+    this->ObjectRegistry = parseObjectsFromJSON(object);
+    std::cout << "[ResourceManager] Parsed Object Registry\n";
+
+    std::cout << "[ResourceManager] Parsing Projectile Registry\n";
+    this->ProjectileRegistry = parseProjectilesFromJSON(projectile);
+    std::cout << "[ResourceManager] Parsed Projectile Registry\n";
+
+    std::cout << "[ResourceManager] Parsing Light Source Registry\n";
+    this->LightSourceRegistry = parseLightSourcesFromJSON(light);
+    std::cout << "[ResourceManager] Parsed Light Source Registry\n";
+
+    // std::cout << "[ResourceManager] Parsing Environment Registry\n";
+    // this->EnvironmentRegistry = parseEnvironmentFromJSON(environment);
+    // std::cout << "[ResourceManager] Parsed Environment Registry\n";
+
+    std::cout << "[ResourceManager] Finished constructor\n";
 }
+
 
 bool ResourceManager::loadJSONFromFile(const std::string& filename, rapidjson::Document& doc) {
   std::ifstream file(filename);

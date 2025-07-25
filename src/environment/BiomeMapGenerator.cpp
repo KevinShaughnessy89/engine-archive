@@ -1,6 +1,9 @@
+#define ENABLE_LOGGING
+
 #include "BiomeMapGenerator.hpp"
 #include "rendering/TextureManager.hpp"
 #include <ctime>
+#include "common/log.hpp"
 
 float bias(float noise, float b) {
     return pow(noise, log(b) / log(0.5f));
@@ -110,8 +113,6 @@ void BiomeMapGenerator::generateBiomeMap() {
 
         }    
 
-    std::cout << "Biome map completed." << std::endl;
-
     stats.printStats();  // print the collected stats
 
     printBiomeDistribution();
@@ -119,11 +120,8 @@ void BiomeMapGenerator::generateBiomeMap() {
 }
 
 void BiomeMapGenerator::createBiomeTexture() {
-    std::cout << "Creating biome texture...\n";
     glGenTextures(1, &biomeTexture);
     glBindTexture(GL_TEXTURE_2D, biomeTexture);
-
-    std::cout << "biomeTextureData.size() = " << biomeTextureData.size() << std::endl;
 
     int width = gridResolution + 1;
     int height = gridResolution + 1;
@@ -141,8 +139,6 @@ void BiomeMapGenerator::createBiomeTexture() {
     if (err != GL_NO_ERROR) {
         std::cout << "OpenGL Error: " << err << std::endl;
     }
-
-    std::cout << "Biome texture created with ID: " << biomeTexture << "\n";
 }
 
 void BiomeMapGenerator::printBiomeDistribution() {
@@ -169,7 +165,7 @@ void BiomeMapGenerator::printBiomeDistribution() {
     
     for (const auto& pair : biomeCount) {
         if (pair.second > 0) {
-            std::cout << biomeNames[static_cast<int>(pair.first)] << ": " << pair.second << "\n";
+            LOG(biomeNames[static_cast<int>(pair.first)] << ": " << pair.second << "\n");
         }
     }
 }

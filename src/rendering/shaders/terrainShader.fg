@@ -14,7 +14,7 @@ uniform sampler2D geometryNormalMap;
 uniform sampler2D detailNormalDirt;
 uniform sampler2D detailNormalGrass;
 
-const int tileCount = 10;
+const int tileCount = 100;
 
 const vec3 lightDir = normalize(vec3(-1.0, -1.0, -0.5));
 
@@ -55,7 +55,7 @@ vec3 getBlendedNormal(vec3 geometryNormal, vec3 detailNormal) {
 vec3 getSpecularReflection(vec3 normal, vec3 viewDir) {
     vec3 reflectDir = reflect(-lightDir, normal);
     float specAngle = max(dot(reflectDir, viewDir), 0.0);
-    float specularFactor = pow(specAngle, 1.0); // shininess
+    float specularFactor = pow(specAngle, 4); // shininess
     return lightColor * 0.5 * specularFactor; // ks 
 }
 

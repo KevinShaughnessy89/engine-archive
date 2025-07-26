@@ -89,7 +89,7 @@ Model* TerrainMeshGenerator::createModelFromMeshData(const TerrainMeshData& mesh
 
 TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, int maxX, int minZ, int maxZ) {
 
-    auto heightMap = this->heightMapGenerator->generate(maxX - minX);
+    auto heightMap = this->heightMapGenerator->generateHeightMap(gridSize, minX, minZ);
 
     std::vector<glm::vec3> vertices = generateVertices(heightMap, minX, maxX, minZ, maxZ);
 
@@ -123,10 +123,10 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateNormalMap(
             int worldX = x + minX;
             int worldZ = z + minZ;
 
-            float left = this->heightMapGenerator->heightMapAt(heightMap, worldX - 1, worldZ, minX, minZ);
-            float right = this->heightMapGenerator->heightMapAt(heightMap, worldX + 1, worldZ, minX, minZ);
-            float down = this->heightMapGenerator->heightMapAt(heightMap, worldX, worldZ - 1, minX, minZ);
-            float up = this->heightMapGenerator->heightMapAt(heightMap, worldX, worldZ + 1, minX, minZ);
+            float left = this->heightMapGenerator->heightMapAt(heightMap, worldX , worldZ, minX, minZ);
+            float right = this->heightMapGenerator->heightMapAt(heightMap, worldX, worldZ, minX, minZ);
+            float down = this->heightMapGenerator->heightMapAt(heightMap, worldX, worldZ, minX, minZ);
+            float up = this->heightMapGenerator->heightMapAt(heightMap, worldX, worldZ, minX, minZ);
 
             glm::vec3 normal = glm::normalize(glm::vec3(right - left, yScale, up - down));
             normal = normal * 0.5f + glm::vec3(0.5f);
@@ -253,7 +253,6 @@ std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(std
 std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(
    const std::vector<std::vector<float>>& heightMap, int minX, int maxX, int minZ, int maxZ
 ) {
-    LOG("GENERATING FROM minX " << minX << " maxX " << maxX << " minZ " << minZ << " maxZ " << maxZ << std::endl);
     std::vector<glm::vec3> vertices;
 
     for (int z = 0; z <= triangleCount; z++) {
@@ -301,11 +300,11 @@ std::vector<unsigned int> TerrainMeshGenerator::generateQuadIndices() {
 
     std::vector<unsigned int> quadIndices;
 
-    for (int z = 0; z < triangleCount - 1; z++) {
-        for (int x = 0; x < triangleCount - 1; x++) {
-            unsigned int topLeft = z * (triangleCount) + x;
+    for (int z = 0; z < triangleCount; z++) {
+        for (int x = 0; x < triangleCount; x++) {
+            unsigned int topLeft = z * (triangleCount + 1) + x;
             unsigned int topRight = topLeft + 1;
-            unsigned int bottomLeft = (z + 1) * (triangleCount) + x;
+            unsigned int bottomLeft = (z + 1) * (triangleCount + 1) + x;
             unsigned int bottomRight = bottomLeft + 1;
 
             // First triangle

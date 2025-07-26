@@ -1,45 +1,24 @@
-#pragma once
-
-template <typename T, size_t MaxVectors> 
+template<typename T>
 class VectorPool {
+    std::queue<std::unique_ptr<std::vector<T>>> available;
+    size_t expectedSize;
     
-    public:
-        VectorPool(size_t vectorCapacity) 
-            :   memPool(MaxVectors * sizeof(std::vector<T>) + vectorCapacity * sizeof(T),
-                        sizeof(std::vector<T>) + vectorCapacity * sizeof(T)),
-                allocator(memPool) 
-        {
-            for (size_t i = 0; i < MaxVectors; i++) {
-                void* mem = memPool.allocate();
-                vectors[i] = new (mem) std::vector<T, PoolAllocator<T>>(allocator);
-                vectors[i]->reserve(vectorCapacity);
-            }
+public:
+    SimpleVectorPool(size_t expectedSize) : expectedSize(expectedSize) {}
+    
+    std::unique_ptr<std::vector<T>> get() {
+        if (available.empty()) {
+            auto vec = std::make_unique<std::vector<T>>();
+            vec->reserve(expectedSize);
+            return vec;
         }
-
-        std::vector<T, PoolAllocator<T>>* get() {
-            for (size_t i = 0; i < MaxVectors; i++) {
-                if (used[i] = false) {
-                    used[i] = true;
-                    vectors[i].clear();
-                    return vectors[i];
-                }
-            }
-
-            std::cerr << "Vector Pool - no more free vectors in this pool" << std::endl;
-        }
-
-        void release(std::vector<T, PoolAllocator<T>>* vec) {
-            auto it = std::find(vectors.begin(), vectors.end(), vec);
-            if (it != vectors.end()) {
-                size_t distance = std:distance(vectors.begin(), it);
-                used[distance] = false;
-            }
-        }
-
-
-    private:
-        MemoryPool memPool;
-        PoolAllocator<T> poolAlloc;
-        std::array<std::vector<T, PoolAllocator<T>>*, MaxVectors> vectors;
-        std::bitset<MaxVectors> used;
+        auto vec = std::move(available.front());
+        available.pop();
+        vec->clear(); // Keeps capacity
+        return vec;
+    }
+    
+    void release(std::unique_ptr<std::vector<T>> vec) {
+        available.push(std::move(vec));
+    }
 };

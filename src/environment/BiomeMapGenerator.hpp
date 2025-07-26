@@ -65,33 +65,33 @@ class BiomeMapGenerator {
         PerlinNoise perlinNoise;
 
         std::vector<std::vector<BiomeType>> biomeMap;
-        // heightScale, baseFrequency, persistence, octaves, lacunarity
         std::unordered_map<BiomeType, BiomeSettings> biomeSettings = {
-            // PLAINS
-            { BiomeType::PLAINS_LOW,  { 200.0f, 0.0005f, 0.2f, 1, 1.0f } },
-            { BiomeType::PLAINS_MED,  { 400.0f, 0.0010f, 0.3f, 2, 1.0f } },
-            { BiomeType::PLAINS_HIGH, { 700.0f, 0.0012f, 0.4f, 2, 1.0f } },
 
-            // MOUNTAINS
-            { BiomeType::MOUNTAINS_LOW,  { 500.0f, 0.0008f, 0.5f, 3, 1.0f } },
-            { BiomeType::MOUNTAINS_MED,  { 800.0f, 0.0010f, 0.6f, 3, 1.2f } },
-            { BiomeType::MOUNTAINS_HIGH, { 1200.0f, 0.0015f, 0.7f, 4, 1.4f } },
+        // PLAINS - gentle, rolling terrain
+        { BiomeType::PLAINS_LOW,  { 15.0f, 0.008f, 0.5f, 4, 2.0f } },
+        { BiomeType::PLAINS_MED,  { 25.0f, 0.006f, 0.6f, 5, 2.0f } },
+        { BiomeType::PLAINS_HIGH, { 40.0f, 0.005f, 0.65f, 6, 2.0f } },
 
-            // HILLS
-            { BiomeType::HILLS_LOW,  { 200.0f, 0.0010f, 0.3f, 2, 1.0f } },
-            { BiomeType::HILLS_MED,  { 500.0f, 0.0020f, 0.4f, 3, 1.0f } },
-            { BiomeType::HILLS_HIGH, { 700.0f, 0.0030f, 0.5f, 4, 1.0f } },
+        // MOUNTAINS - dramatic, detailed terrain
+        { BiomeType::MOUNTAINS_LOW,  { 60.0f, 0.004f, 0.7f, 6, 2.2f } },
+        { BiomeType::MOUNTAINS_MED,  { 100.0f, 0.003f, 0.75f, 7, 2.3f } },
+        { BiomeType::MOUNTAINS_HIGH, { 150.0f, 0.002f, 0.8f, 8, 2.4f } },
 
-            // DESERT
-            { BiomeType::DESERT_LOW,  { 200.0f,  0.0008f, 0.2f, 1, 1.0f } },
-            { BiomeType::DESERT_MED,  { 300.0f, 0.0010f, 0.3f, 2, 1.0f } },
-            { BiomeType::DESERT_HIGH, { 600.0f, 0.0015f, 0.4f, 2, 1.0f } },
+        // HILLS - moderate rolling terrain
+        { BiomeType::HILLS_LOW,  { 30.0f, 0.01f, 0.6f, 5, 2.0f } },
+        { BiomeType::HILLS_MED,  { 50.0f, 0.008f, 0.65f, 6, 2.1f } },
+        { BiomeType::HILLS_HIGH, { 75.0f, 0.006f, 0.7f, 7, 2.2f } },
 
-            // Fallback
-            { BiomeType::DEFAULT, { 200.0f, 0.0010f, 0.5f, 5, 1.0f } }
-        };
+        // DESERT - smooth with occasional dunes/features
+        { BiomeType::DESERT_LOW,  { 12.0f, 0.01f, 0.4f, 3, 2.0f } },
+        { BiomeType::DESERT_MED,  { 20.0f, 0.008f, 0.5f, 4, 2.1f } },
+        { BiomeType::DESERT_HIGH, { 35.0f, 0.006f, 0.6f, 5, 2.2f } },
+
+        // Fallback
+        { BiomeType::DEFAULT, { 30.0f, 0.005f, 0.6f, 6, 2.0f } }
     };
 
+};
 
 class BiomeNoiseStats {
     float minVal = std::numeric_limits<float>::max();

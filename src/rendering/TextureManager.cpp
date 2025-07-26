@@ -167,7 +167,6 @@ Texture* TextureManager::getTexture(const std::string& name) {
     }
     auto it = textures.find(textureName);
     if (it != textures.end()) {
-        std::cout << "Texture found: " << textureName << std::endl;
         if (it->second) {
             return it->second;
         }

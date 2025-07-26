@@ -24,29 +24,27 @@ void BiomeMapGenerator::updateWorldMinMax(glm::vec2 worldMin, glm::vec2 worldMax
 }
 
 BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
-    
-    float biomeMapSize = 5096.0f;
 
-    if (worldX < 0) worldX = -worldX;
-    if (worldZ < 0) worldZ = -worldZ;
+    int worldMinX = -32768;
+    int worldMaxX = 32768;
+    int worldMinZ = -32768;
+    int worldMaxZ = 32768;
 
-    float wrappedX = fmod(worldX, biomeMapSize) / biomeMapSize;
-    float wrappedZ = fmod(worldZ, biomeMapSize) / biomeMapSize;
+    float normalizedX = static_cast<float>((worldX - worldMinX) / (worldMaxX - worldMinX));
+    float normalizedZ = static_cast<float>((worldZ - worldMinZ) / (worldMaxZ - worldMinZ));
 
-    int gridX = static_cast<int>(biomeMapSize * wrappedX);
-    int gridZ = static_cast<int>(biomeMapSize * wrappedZ);
+    int gridX = (int)normalizedX * biomeMap.size() % biomeMap.size();
+    if (gridX < 0) gridX += biomeMap.size();
 
-    // invert the grid position when in negative coordinate space to maintain a sense of randomness
-    gridX = worldX < 0 ? biomeMap.size() - gridX : gridX;
-    gridZ = worldZ < 0 ? biomeMap.size() - gridZ : gridZ;
+    int gridZ = (int)normalizedZ * biomeMap.size() % biomeMap.size();
+    if (gridZ < 0) gridZ += biomeMap.size();
 
     gridX = std::clamp(gridX, 0, static_cast<int>(biomeMap.size() - 1));
     gridZ = std::clamp(gridZ, 0, static_cast<int>(biomeMap[0].size() - 1));
 
-    BiomeType biome = biomeMap[gridX][gridZ];
-
-    return biome;
+    return biomeMap[gridX][gridZ];
 }
+
 
 void BiomeMapGenerator::generateBiomeMap() {
 

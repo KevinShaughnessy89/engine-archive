@@ -1,8 +1,8 @@
 #include "PerlinNoise.hpp"
 #include "core/PrecompiledHeader.hpp"
 
-uint8_t PerlinNoise::perm[PerlinNoise::PERM_SIZE * 2];
-uint32_t PerlinNoise::seed = 0;
+#define ENABLE_LOGGING
+#include <common/log.hpp>
 
 void PerlinNoise::initPermutationTable(uint32_t seed) {
     std::vector<uint8_t> p(PERM_SIZE);
@@ -33,29 +33,35 @@ float PerlinNoise::fade(float t) {
     return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-// optimized approach to producing gradients. Uses bitwise operations to create
-// psuedo random gradients without direction vectors.
 float PerlinNoise::grad(int hash, float x, float z) const {
-    int h = hash & 15;
-    float u = (h < 8) ? x : z;
-    float v = (h < 4) ? z : ((h == 12 || h == 14) ? x : 0);
-    return ((h & 1) ? -u : u) + ((h & 2) ? -v : v);
+    int h = hash & 3;  // Keep only last 2 bits for 4 directions
+    switch(h) {
+        case 0: return  x + z;
+        case 1: return -x + z;
+        case 2: return  x - z;
+        case 3: return -x - z;
+    }
+    return 0;
 }
 
 void PerlinNoise::setSeed(uint32_t newSeed) {
     seed = newSeed;
+    LOG("SEED SET: " << seed << std::endl);
     initPermutationTable(seed);
 }
 
 float PerlinNoise::perlin2D(float x, float z) {
+    int origX = static_cast<int>(x);
+    int origZ = static_cast<int>(z);
+
     int X = static_cast<int>(std::floor(x)) & 255;
     int Z = static_cast<int>(std::floor(z)) & 255;
 
-    x -= std::floor(x);
-    z -= std::floor(z);
+    float xf = x - std::floor(x);
+    float zf = z - std::floor(z);
 
-    float u = fade(x);
-    float w = fade(z);
+    float u = fade(xf);
+    float w = fade(zf);
 
     int A  = perm[X] + Z;
     int AA = perm[A];
@@ -64,18 +70,34 @@ float PerlinNoise::perlin2D(float x, float z) {
     int BA = perm[B];
     int BB = perm[B + 1];
 
+    float gAA = grad(perm[AA], xf, zf);
+    float gBA = grad(perm[BA], xf - 1, zf);
+    float gAB = grad(perm[AB], xf, zf - 1);
+    float gBB = grad(perm[BB], xf - 1, zf - 1);
 
-    float result = lerp(w, lerp(u, grad(perm[AA]    , x, z),
-                            grad(perm[BA], x-1, z)),
-                    lerp(u, grad(perm[AB], x, z-1),
-                            grad(perm[BB], x-1, z-1)));
+    float lerpX1 = lerp(gAA, gBA, u);
+    float lerpX2 = lerp(gAB, gBB, u);
+    float result = lerp(lerpX1, lerpX2, w);
+    result = std::max(-1.0f, std::min(1.0f, result));
 
-    result = std::max(-1.0f, std::min(1.0f, result));  // clamp strictly to [-1,1]
+    // // Logging
+    // LOG("=== Perlin2D Debug ===");
+    // LOG("Input coords: (" << x << ", " << z << ")");
+    // LOG("Floor coords: (" << X << ", " << Z << ")");
+    // LOG("Fractional: (" << xf << ", " << zf << ")");
+    // LOG("Fade: u = " << u << ", w = " << w);
+    // LOG("Perm indices: A = " << A << ", B = " << B);
+    // LOG("AA = " << AA << ", AB = " << AB << ", BA = " << BA << ", BB = " << BB);
+    // LOG("Gradients:");
+    // LOG("  grad(AA): " << gAA << ", grad(BA): " << gBA);
+    // LOG("  grad(AB): " << gAB << ", grad(BB): " << gBB);
+    // LOG("LerpX1 = " << lerpX1 << ", LerpX2 = " << lerpX2);
+    // LOG("Final noise = " << result);
+    // LOG("======================");
 
-    // std::cout << "noise for x: " << x << ", z: " << z << " is " << result << std::endl;
-    
     return result;
 }
+
 
 float cubicInterpolate(float p0, float p1, float p2, float p3, float t) {
     float a0 = p3 - p2 - p0 + p1;

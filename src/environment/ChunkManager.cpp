@@ -79,11 +79,12 @@ void ChunkManager::lookAhead() {
             float chunkMaxX = chunkMinX + gridSize;
             float chunkMaxZ = chunkMinZ + gridSize;
 
-            float closestX = std::clamp(cameraPosition.x, chunkMinX, chunkMaxX - 1);
-            float closestZ = std::clamp(cameraPosition.z, chunkMinZ, chunkMaxZ - 1);
+            float closestX = std::clamp(cameraPosition.x, chunkMinX, chunkMaxX);
+            float closestZ = std::clamp(cameraPosition.z, chunkMinZ, chunkMaxZ);
             float distance = glm::distance(glm::vec2(cameraPosition.x, cameraPosition.z), glm::vec2(closestX, closestZ));
-            // consider adding + chunkDiagonal (using pythogoras)
-            if (distance <= lookUpRadius * gridSize - 1) {
+
+            if (distance <= lookUpRadius * gridSize || distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))) {
+                LOG("Creating new chunk at gridCoords " << currentGrid.x << " " << currentGrid.y << std::endl);
                 taskQueue.push_back(ChunkTask(currentGrid, glm::vec2(closestX, closestZ)));
                 processingChunks.insert(currentGrid);
             }
@@ -92,28 +93,28 @@ void ChunkManager::lookAhead() {
 }
 
 void ChunkManager::processTaskQueue() {
-    
-    std::cout << "task size " << taskQueue.size() << std::endl;
-    
-    if (futures.size() > 16) return;
-
+        
     while (!taskQueue.empty()) {
         ChunkTask task = taskQueue.front();
         taskQueue.pop_front();
 
         futures.emplace_back(std::async(std::launch::async, [this, task]() {
-                        return loadChunkAtPosition(glm::vec3(task.closestCoords.x, 0.0f, task.closestCoords.y));
+                        return loadChunkAtPosition(glm::ivec2(task.gridCoords.x, task.gridCoords.y));
         }));
     }
 }
-Chunk* ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
-
-        glm::ivec2 gridCoords = Chunk::worldToChunkIndex(position);
+Chunk* ChunkManager::loadChunkAtPosition(const glm::ivec2& gridCoords) {
 
         int minX = gridCoords.x * gridSize;
         int maxX = minX + gridSize;
         int minZ = gridCoords.y * gridSize;
         int maxZ = minZ + gridSize;
+
+
+    LOG("GridCoords: (" << gridCoords.x << ", " << gridCoords.y << ")\n");
+    // LOG("gridSize: " << gridSize << "\n");
+    // LOG("minX: " << minX << ", maxX: " << maxX << "\n");
+    // LOG("minZ: " << minZ << ", maxZ: " << maxZ << "\n");
 
         TerrainMeshData meshData = terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
         Chunk* newChunk = new Chunk(meshData, minX, minZ);
@@ -171,8 +172,6 @@ void ChunkManager::sendTerrainToRenderer(Chunk* chunk) {
             batchNumber,
             Display.getTerrainShader()
         );
-
-        LOG("created batch: " << batchNumber << std::endl);
         
         
         Display.getBatchRenderer().addGlobalUniforms(

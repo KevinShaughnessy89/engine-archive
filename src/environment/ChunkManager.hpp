@@ -101,7 +101,7 @@ class ChunkManager {
         uint32_t hash(uint32_t x);
         bool checkGridFlags();
     private:
-        Chunk* loadChunkAtPosition(const glm::vec3& position);
+        Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
         bool chunkExists(const glm::ivec2& gridCoords);
         void processTaskQueue();
         TerrainMeshGenerator* terrainMeshGenerator;
@@ -112,11 +112,6 @@ class ChunkManager {
          // Index based
         int triangleCount = 150;
         bool useTriangleStrips = false;
-        // UPDATE THIS WHEN CHUNKS START GETTING ADDED DYNAMICALLY
-        glm::vec2 worldMin = glm::vec2(0.0f, 0.0f);
-        glm::vec2 worldMax = glm::vec2(gridSize * 2, gridSize * 2);
-        float viewDistance = 12.0f;
-        float offset = 1.0f;
         int currentGridX_CAMERA;
         int currentGridZ_CAMERA;
         Terrain* currentTerrain;

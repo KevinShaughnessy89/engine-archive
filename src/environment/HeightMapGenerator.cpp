@@ -1,18 +1,13 @@
-#include "HeightMapGenerator.hpp"
+#define ENABLE_LOGGING
 
+#include "HeightMapGenerator.hpp"
+#include "common/log.hpp"
 
 HeightMapGenerator::HeightMapGenerator(uint32_t seed) {
     float maxHeight = -std::numeric_limits<float>::max();
     float minHeight = std::numeric_limits<float>::max();
     perlinNoise.setSeed(seed);
     biomeMapGenerator.generateBiomeMap();
-}
-
-std::vector<std::vector<float>> HeightMapGenerator::generate(int gridSize) {
-    auto heightMap = generateHeightMap(gridSize);
-    laplacianSmooth(heightMap, 25, 0.50f);
-
-    return heightMap;
 }
 
 float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeight, BiomeType biome, const BiomeSettings& settings) {
@@ -87,25 +82,31 @@ float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeig
  */
 
 
-std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSize) {
+std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSize, int minX, int minZ) {
+    // Log the chunk being generated
+    // LOG("Generate chunk - minX: " << minX << " minZ: " << minZ << std::endl);
 
     std::vector<std::vector<float>> heightMap;
     heightMap.resize(gridSize + 1, std::vector<float>(gridSize + 1, 0.0f));
 
     for (int localX = 0; localX <= gridSize; ++localX) {
         for (int localZ = 0; localZ <= gridSize; ++localZ) {
+            int worldX = minX + localX;
+            int worldZ = minZ + localZ;
+            // LOG("WorldX: " << worldX << " WorldZ: " << worldZ << std::endl);
 
-            BiomeType biome = biomeMapGenerator.getBiomeTypeAt(localX, localZ);
+            BiomeType biome = biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
             BiomeSettings settings = biomeMapGenerator.biomeSettings[biome];
 
-            float noiseValue = generateOctaveNoise(
-                localX, localZ, settings.octaves, settings.baseFrequency, settings.persistence, settings.lacunarity) * settings.heightScale;
-            
-            noiseValue = std::max(0.0f, noiseValue);
+            // LOG("BiomeType : " << static_cast<int>(biome) << std::endl);
 
-            // std::cout << "original noiseValue: " << noiseValue << std::endl;
+            float noiseValue = generateOctaveNoise(
+                worldX, worldZ, settings.octaves, settings.baseFrequency, settings.persistence, settings.lacunarity) * settings.heightScale;
 
             heightMap[localX][localZ] = noiseValue;
+
+            // Log the generated height for this position
+            // LOG("Height at (" << localX << "," << localZ << ") = " << noiseValue << std::endl);
 
             if (heightMap[localX][localZ] > maxHeight) {
                 maxHeight = heightMap[localX][localZ];
@@ -113,14 +114,12 @@ std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSi
             if (heightMap[localX][localZ] < minHeight) {
                 minHeight = heightMap[localX][localZ];
             }
-
-            // std::cout << "heightMap[" << worldX << "][" << localZ << "]: " << noiseValue << std::endl;
         }
     }
+    // laplacianSmooth(heightMap, 25, 0.50f);
 
     return heightMap;
 }
-
 /*
  * float frequency = baseFrequency;
  *   - Sets the initial noise frequency (scale) for the first octave.
@@ -146,8 +145,7 @@ float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, flo
         float scaledZ = rawZ * frequency;
 
         float rawNoise = perlinNoise.perlin2D(scaledX, scaledZ);
-
-        // std::cout << "Raw noise at (" << scaledX << ", " << scaledZ << "): " << rawNoise << std::endl;
+    // LOG("Raw noise at (" << rawX << ", " << rawZ << ")" << " = " << rawNoise);
 
         float scaledNoise = rawNoise * amplitude;
 
@@ -164,17 +162,42 @@ float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, flo
     return result;
 
 }
-float HeightMapGenerator::heightMapAt(std::vector<std::vector<float>> heightMap, float x, float z, int minX, int minZ) { // input is world coordinates
-    int heightMapX = static_cast<int>(x - minX);
-    int heightMapZ = static_cast<int>(z - minZ);
 
-    heightMapX = std::clamp(heightMapX, 0, static_cast<int>(heightMap.size() - 1));
-    heightMapZ = std::clamp(heightMapZ, 0, static_cast<int>(heightMap[0].size() - 1));
-
-    float height = heightMap[heightMapX][heightMapZ];
-
-    // std::cout << "Height at (" << x << ", " << z << ") is " << height << std::endl;
-
+float HeightMapGenerator::heightMapAt(const std::vector<std::vector<float>>& heightMap, float x, float z, int minX, int minZ) {
+    // Convert world coordinates to heightmap space
+    float heightMapX = x - minX;
+    float heightMapZ = z - minZ;
+    
+    // Get the integer coordinates of the bottom-left texel
+    int x0 = static_cast<int>(std::floor(heightMapX));
+    int z0 = static_cast<int>(std::floor(heightMapZ));
+    int x1 = x0 + 1;
+    int z1 = z0 + 1;
+    
+    // Clamp coordinates to valid heightmap bounds
+    x0 = std::clamp(x0, 0, static_cast<int>(heightMap.size() - 1));
+    x1 = std::clamp(x1, 0, static_cast<int>(heightMap.size() - 1));
+    z0 = std::clamp(z0, 0, static_cast<int>(heightMap[0].size() - 1));
+    z1 = std::clamp(z1, 0, static_cast<int>(heightMap[0].size() - 1));
+    
+    // Calculate fractional offsets (0.0 to 1.0)
+    float fx = heightMapX - std::floor(heightMapX);
+    float fz = heightMapZ - std::floor(heightMapZ);
+    
+    // Sample the four corner heights
+    float h00 = heightMap[x0][z0]; // bottom-left
+    float h10 = heightMap[x1][z0]; // bottom-right
+    float h01 = heightMap[x0][z1]; // top-left
+    float h11 = heightMap[x1][z1]; // top-right
+    
+    // Bilinear interpolation
+    // First interpolate along X axis
+    float h0 = h00 * (1.0f - fx) + h10 * fx; // bottom edge
+    float h1 = h01 * (1.0f - fx) + h11 * fx; // top edge
+    
+    // Then interpolate along Z axis
+    float height = h0 * (1.0f - fz) + h1 * fz;
+    
     return height;
 }
 

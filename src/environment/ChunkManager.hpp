@@ -5,6 +5,8 @@
 #include "rendering/Model.hpp"
 #include "environment/Terrain.hpp"
 #include <future>
+#include <atomic>
+#include <mutex>
 
 class ShaderProgram;
 class TerrainTriangle;
@@ -17,6 +19,13 @@ struct PairHash_1 {
         auto hash2 = std::hash<int>{}(p.y);
         return hash1 ^ (hash2 << 1);
     }
+};
+
+struct ChunkTask {
+    glm::ivec2 gridCoords = glm::ivec2(0);
+    glm::vec2 closestCoords = glm::vec2(0.0f);
+
+    ChunkTask(glm::ivec2 gridCoords, glm::vec2 closestCoords) : gridCoords(gridCoords), closestCoords(closestCoords) {}
 };
 
 struct Chunk {
@@ -92,14 +101,15 @@ class ChunkManager {
         uint32_t hash(uint32_t x);
         bool checkGridFlags();
     private:
-        void loadChunkAtPosition(const glm::vec3& position);
-        void unloadDistantChunks(const glm::vec3& cameraPosition);
+        Chunk* loadChunkAtPosition(const glm::vec3& position);
         bool chunkExists(const glm::ivec2& gridCoords);
+        void processTaskQueue();
         TerrainMeshGenerator* terrainMeshGenerator;
         std::vector<glm::vec2> globalUVs;
 
         int gridSize = 32;
-        int lookUpRadius = 2; // Index based
+        int lookUpRadius = 2;
+         // Index based
         int triangleCount = 150;
         bool useTriangleStrips = false;
         // UPDATE THIS WHEN CHUNKS START GETTING ADDED DYNAMICALLY
@@ -113,13 +123,13 @@ class ChunkManager {
         bool changeGridX;
         bool changeGridZ;
 
-        std::vector<std::future<void>> futures;
+        std::vector<std::future<Chunk*>> futures;
+        std::unordered_set<glm::ivec2, PairHash_1> processingChunks;
+
 
         glm::vec2 currentGridMax;
         glm::vec2 currentGridMin;
 
-        int queuedChunks = 0;
-
         std::unordered_map<glm::ivec2, Chunk*, PairHash_1> chunkGrid;
-        std::unordered_map<glm::ivec2, Chunk*, PairHash_1> loadingChunks;
+        std::deque<ChunkTask> taskQueue;
 };

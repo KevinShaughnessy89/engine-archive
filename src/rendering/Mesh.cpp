@@ -154,7 +154,6 @@ void Mesh::setupMesh() {
     glBindVertexArray(0);
 
     meshSetup = true;
-    std::cout << "Mesh setup complete." << std::endl;
 }
 
 void Mesh::render(ShaderProgram* shader, int firstFreeTextureId) {

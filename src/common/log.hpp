@@ -8,13 +8,15 @@ inline std::mutex cout_mutex;
 
 #ifdef ENABLE_LOGGING
 
+#define __FILENAME__ (__builtin_strrchr(__FILE__, '/') ? __builtin_strrchr(__FILE__, '/') + 1 : __FILE__)
+
 #define CONCAT_IMPL(a,b) a##b
 #define CONCAT(a,b) CONCAT_IMPL(a,b)
 
 #define LOG(msg) \
     { \
         std::lock_guard<std::mutex> lock(cout_mutex); \
-        std::cout << "[LOG] " << msg << std::endl; \
+        std::cout << "[LOG] " << msg << " - " << __FILE__ << ":" << __LINE__ << std::endl; \
     }
 
 #define LOG_SKIP(msg, seconds) \
@@ -26,7 +28,7 @@ inline std::mutex cout_mutex;
         if (duration >= (seconds)) { \
             CONCAT(_last_print_time_, __LINE__) = now; \
             std::lock_guard<std::mutex> lock(cout_mutex); \
-            std::cout << "[LOG] " << msg << std::endl; \
+            std::cout << "[LOG] " << msg << " - " << __FILE__ << ":" << __LINE__ << std::endl; \
         } \
     } while (0)
 #else

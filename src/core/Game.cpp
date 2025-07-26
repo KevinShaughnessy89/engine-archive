@@ -19,6 +19,7 @@
 #include "core/SystemUtilities.hpp"
 #include "gui/MainMenu.hpp"
 #include "core/ModuleManager.hpp"
+#include "imgui.h"
 
 GameState Game::state = GameState::MAIN_MENU;
 
@@ -37,7 +38,7 @@ void Game::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
 }
 
 void Game::focus_callback(GLFWwindow* window, int focused) {
-    if (focused && Game::state == GameState::RUNNING) {
+    if (focused) {
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     } else {
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);

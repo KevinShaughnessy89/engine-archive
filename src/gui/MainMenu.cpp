@@ -5,6 +5,8 @@ GameState MainMenu::render() {
     ImGui_ImplGlfw_NewFrame();
 
     ImGui::NewFrame();
+    
+    ImGui::GetIO().MouseDrawCursor = true;
 
     ImGui::SetNextWindowBgAlpha(1.0f); // Fully opaque
 

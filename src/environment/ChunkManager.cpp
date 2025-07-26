@@ -10,6 +10,8 @@
 #include "environment/HeightMapGenerator.hpp"
 #include "common/log.hpp"
 #include <ctime>
+#include <condition_variable>
+#include <thread>
 
 std::vector<TerrainTriangle*> Chunk::getTerrainTriangles() {
     return terrain->getTerrainTriangles();
@@ -32,66 +34,82 @@ void ChunkManager::init() {
 void ChunkManager::update() {
 
 
-    for (const auto [gridCoords, chunk] : loadingChunks) {
-        if (chunk->isNew) {
-            bool success = chunk->generateTerrain(terrainMeshGenerator);
-            if (success) {
-                chunkGrid[gridCoords] = chunk;
-                sendTerrainToRenderer(chunk);
-                loadingChunks.erase(gridCoords);
-            }
-            
+    if (!taskQueue.empty()) {
+        processTaskQueue();
+    }
+
+    for (auto it = futures.begin(); it != futures.end(); ) {
+        if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            Chunk* chunk = it->get();
+            chunk->generateTerrain(terrainMeshGenerator);
+            chunkGrid[chunk->index] = chunk;
+            sendTerrainToRenderer(chunk);
+            processingChunks.erase(glm::ivec2(chunk->index.x, chunk->index.y));
+            it = futures.erase(it);
+        } else {
+            ++it;
         }
     }
 
-    if (queuedChunks > 4) return;
 
     lookAhead();
 }
 
 void ChunkManager::lookAhead() {
-    
+
     glm::vec3 cameraPosition = Camera.getCameraPosition();
-
+    // std::cout << "Camera Postion: " << cameraPosition.x << " " << cameraPosition.y << " " << cameraPosition.z << std::endl;
     glm::ivec2 initialGridCoords = Chunk::worldToChunkIndex(cameraPosition);
-
-    bool chunksCreated = false;
-    for (int x = initialGridCoords.x - lookUpRadius; x < initialGridCoords.x + lookUpRadius; x++) {
-        for (int z = initialGridCoords.y - lookUpRadius; z < initialGridCoords.y + lookUpRadius; z++) {
+    // std::cout << "initialGridCoords: " << initialGridCoords.x << " " << initialGridCoords.y << std::endl;
+    // Should be <= for symmetry?
+    for (int x = initialGridCoords.x - lookUpRadius; x <= initialGridCoords.x + lookUpRadius; x++) {
+        for (int z = initialGridCoords.y - lookUpRadius; z <= initialGridCoords.y + lookUpRadius; z++) {
         
-        glm::ivec2 currentGrid = glm::ivec2(x,z);
+            glm::ivec2 currentGrid = glm::ivec2(x,z);
+    // std::cout << "currentGrid: " << currentGrid.x << " " << currentGrid.y << std::endl;
 
-        bool existingChunk = chunkExists(currentGrid);
+            bool existingChunk = chunkExists(currentGrid);
 
-        if (existingChunk || loadingChunks.count(currentGrid) > 0) {
-            continue;
-        }
+            if (existingChunk) {
+                continue;
+            }
 
-        float chunkMinX = x * gridSize;
-        float chunkMinZ = z * gridSize;
-        float chunkMaxX = chunkMinX + gridSize;
-        float chunkMaxZ = chunkMinZ + gridSize;
+            float chunkMinX = x * gridSize;
+            float chunkMinZ = z * gridSize;
+            float chunkMaxX = chunkMinX + gridSize;
+            float chunkMaxZ = chunkMinZ + gridSize;
 
-        float closestX = std::clamp(cameraPosition.x, chunkMinX, chunkMaxX);
-        float closestZ = std::clamp(cameraPosition.z, chunkMinZ, chunkMaxZ);
-        float distance = glm::distance(glm::vec2(cameraPosition.x, cameraPosition.z), glm::vec2(closestX, closestZ));
-
+            float closestX = std::clamp(cameraPosition.x, chunkMinX, chunkMaxX - 1);
+            float closestZ = std::clamp(cameraPosition.z, chunkMinZ, chunkMaxZ - 1);
+            float distance = glm::distance(glm::vec2(cameraPosition.x, cameraPosition.z), glm::vec2(closestX, closestZ));
             // consider adding + chunkDiagonal (using pythogoras)
-            if (distance <= lookUpRadius) {
-                queuedChunks++;
-                futures.emplace_back(std::async(std::launch::async, [this, closestX, closestZ]() {
-                    loadChunkAtPosition(glm::vec3(closestX, 0.0f, closestZ));
-                }));
+            if (distance <= lookUpRadius * gridSize - 1) {
+                taskQueue.push_back(ChunkTask(currentGrid, glm::vec2(closestX, closestZ)));
+                processingChunks.insert(currentGrid);
             }
         }
     }
 }
 
-void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
+void ChunkManager::processTaskQueue() {
+    
+    std::cout << "task size " << taskQueue.size() << std::endl;
+    
+    if (futures.size() > 16) return;
 
-    glm::ivec2 gridCoords = Chunk::worldToChunkIndex(position);
+    while (!taskQueue.empty()) {
+        ChunkTask task = taskQueue.front();
+        taskQueue.pop_front();
 
-    if (!chunkExists({gridCoords.x, gridCoords.y})) {
+        futures.emplace_back(std::async(std::launch::async, [this, task]() {
+                        return loadChunkAtPosition(glm::vec3(task.closestCoords.x, 0.0f, task.closestCoords.y));
+        }));
+    }
+}
+Chunk* ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
+
+        glm::ivec2 gridCoords = Chunk::worldToChunkIndex(position);
+
         int minX = gridCoords.x * gridSize;
         int maxX = minX + gridSize;
         int minZ = gridCoords.y * gridSize;
@@ -100,15 +118,13 @@ void ChunkManager::loadChunkAtPosition(const glm::vec3& position) {
         TerrainMeshData meshData = terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
         Chunk* newChunk = new Chunk(meshData, minX, minZ);
         
-        loadingChunks[{gridCoords.x, gridCoords.y}] = newChunk;
-
-    } else {
-        return;
-    }
+        return newChunk;
 }
 
 bool ChunkManager::chunkExists(const glm::ivec2& gridCoords) {
-    return chunkGrid.find({gridCoords.x, gridCoords.y}) != chunkGrid.end();
+    return std::any_of(taskQueue.begin(), taskQueue.end(), [gridCoords](const ChunkTask& task) {
+        return task.gridCoords.x == gridCoords.x && task.gridCoords.y == gridCoords.y;
+    }) || chunkGrid.find(gridCoords) != chunkGrid.end() || processingChunks.contains(gridCoords);
 }
 
 Terrain* ChunkManager::changeTerrain() {
@@ -174,6 +190,5 @@ void ChunkManager::sendTerrainToRenderer(Chunk* chunk) {
         );
 
         chunk->isNew = false;
-        queuedChunks--;
     }
 }

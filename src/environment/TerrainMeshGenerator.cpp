@@ -72,13 +72,6 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
 
     meshData.triangles = terrainTriangles;
 
-    LOG("Completed terrain mesh attribute generation.");
-    LOG("vertices:       " << vertices.size());
-    LOG("smoothNormals:  " << smoothNormals.size());
-    LOG("uvCoordinates:  " << uvCoordinates.size());
-    LOG("tangents:       " << tangents.size());
-    LOG("bitangents:     " << bitangents.size());
-
     return meshData;
 }
 
@@ -260,6 +253,7 @@ std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(std
 std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(
    const std::vector<std::vector<float>>& heightMap, int minX, int maxX, int minZ, int maxZ
 ) {
+    LOG("GENERATING FROM minX " << minX << " maxX " << maxX << " minZ " << minZ << " maxZ " << maxZ << std::endl);
     std::vector<glm::vec3> vertices;
 
     for (int z = 0; z <= triangleCount; z++) {
@@ -276,8 +270,7 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(
         }
 
     }
-        LOG("LOOP COMPELETE" << std::endl);
-
+    
     return vertices;
 }
 

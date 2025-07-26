@@ -232,13 +232,11 @@ void Model::createMesh(
             }
             
             // Create new mesh on heap and store pointer
-            std::cout << "creating mesh..." << std::endl;
             Mesh* newMesh = new Mesh(
                 std::move(vertices),
                 std::move(indices),
                 std::move(textures)
             );
-            std::cout << "mesh created" <<std::endl;
             
             this->meshes.push_back(newMesh);
 }

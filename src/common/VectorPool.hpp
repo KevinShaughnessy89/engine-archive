@@ -1,28 +1,31 @@
-#pragma once
-
-#include "core/PrecompiledHeader.hpp"
-
-template <typename T, size_t initialSize = 32>
+template<typename T>
 class VectorPool {
-    private:
-        std::vector<std::vector<T>> vectorPool;
-    public:
-        VectorPool() { vectorPool.reserve(initialSize); }
-
-        std::vector<T>* get() {
-            if (vectorPool.empty()) {
-                return new std::vector<T>();
-            }
-            std::vector<T>* vec = &vectorPool.back();
-            vectorPool.pop_back();
+    std::queue<std::unique_ptr<std::vector<T>>> available;
+    size_t expectedSize;
+    size_t numVectors = 0;
+    
+public:
+    VectorPool(size_t expectedSize, size_t numVectors) : expectedSize(expectedSize), numVectors(numVectors) {
+        for (int i = 0; i < numVectors; i++) {
+            auto vec = std::make_unique<std::vector<T>>();
+            vec->reserve(expectedSize);
+            available.push(vec);
+        }
+    }
+    
+    std::unique_ptr<std::vector<T>> get() {
+        if (available.empty()) {
+            auto vec = std::make_unique<std::vector<T>>();
+            vec->reserve(expectedSize);
             return vec;
         }
-
-        bool reclaim(std::vector<T>* vec) {
-            if (vec == nullptr) return false;
-            vec->clear();
-            vectorPool.push_back(std::move(vec));
-            vec = nullptr;
-            return true;
-        }    
-}
+        auto vec = std::move(available.front());
+        available.pop();
+        vec->clear(); // Keeps capacity
+        return vec;
+    }
+    
+    void release(std::unique_ptr<std::vector<T>> vec) {
+        available.push(std::move(vec));
+    }
+};

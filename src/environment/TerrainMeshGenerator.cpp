@@ -27,7 +27,7 @@ TerrainMeshGenerator::TerrainMeshGenerator(int triangleCount, bool useTriangleSt
 
 TerrainMeshData TerrainMeshGenerator::calculateMeshData(
     const std::vector<TerrainTriangle*>& terrainTriangles, 
-    const std::vector<glm::vec3>& vertices, 
+    const std::vector<float>& vertices, 
     const std::vector<std::vector<float>>& heightMap,
     int minX, int minZ, int maxX, int maxZ) 
 {
@@ -35,37 +35,55 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
 
     std::vector<unsigned int> stripIndices = generateStripIndices();
     std::vector<unsigned int> quadIndices = generateQuadIndices();
-    std::vector<glm::vec3> smoothNormals = calculateSmoothNormals(terrainTriangles);
-    std::vector<glm::vec2> uvCoordinates = generateNormalizedUVs(vertices);
-    std::vector<glm::vec3> tangents = calculateTangents(quadIndices, vertices, uvCoordinates);
-    std::vector<glm::vec3> bitangents = calculateBitangents(tangents, vertices, quadIndices, uvCoordinates);
+    std::vector<float> smoothNormals = calculateSmoothNormals(terrainTriangles);
+    std::vector<float> uvCoordinates = generateNormalizedUVs(vertices);
+    std::vector<float> tangents = calculateTangents(quadIndices, vertices, uvCoordinates);
+    std::vector<float> bitangents = calculateBitangents(tangents, vertices, quadIndices, uvCoordinates);
 
     GLuint biomeMapTexture = this->heightMapGenerator->biomeMapGenerator.getBiomeTexture();
     Texture* biomeTexture = new Texture2D(biomeMapTexture, "biomeTexture", "2D", "");
     Textures.addTexture("biomeMapTexture", biomeTexture);
 
-
-
     std::vector<glm::vec3> normalMapData = generateNormalMap(heightMap, minX, minZ, maxX, maxZ);
-    GLuint normalMapTextureValue = generateNormalMapTexture(normalMapData, minX, minZ, maxX, maxZ);
-
-
-    Texture* geometryNormalMap = new Texture2D(normalMapTextureValue, "geometryNormalMap", "2D", "");
+    meshData.normalMapData = normalMapData;
+    std::cout << "creating geometry normal map" << std::endl;
     Texture* detailNormalDirt = Textures.getTextureAs("normal_dirt", "detailNormalDirt");
     Texture* detailNormalGrass = Textures.getTextureAs("normal_grass", "detailNormalGrass");
 
-    meshData.textures = { geometryNormalMap, biomeTexture, detailNormalDirt, detailNormalGrass };
+    meshData.textures = { biomeTexture, detailNormalDirt, detailNormalGrass };
 
-    meshData.meshVertices.reserve(vertices.size());
+    int vertexCount = vertices.size() / 4;
+    meshData.positions.reserve(vertexCount * 4);  // 4 floats per position (x,y,z,w)
+    meshData.normals.reserve(vertexCount * 3);    // 3 floats per normal
+    meshData.texCoords.reserve(vertexCount * 2);  // 2 floats per texCoord
+    meshData.tangents.reserve(vertexCount * 3);   // 3 floats per tangent
+    meshData.bitangents.reserve(vertexCount * 3); // 3 floats per bitangent
 
-    for (size_t i = 0; i < vertices.size(); i++) {
-        meshData.meshVertices.emplace_back(
-            glm::vec4(vertices[i], 1.0f),
-            smoothNormals[i],
-            uvCoordinates[i],
-            tangents[i],
-            bitangents[i]
-        );
+    for (int i = 0; i < vertexCount; i++) {
+        // Position (x, y, z, w)
+        meshData.positions.push_back(vertices[i*3]);
+        meshData.positions.push_back(vertices[i*3+1]);
+        meshData.positions.push_back(vertices[i*3+2]);
+        meshData.positions.push_back(1.0f);
+        
+        // Normal (x, y, z)
+        meshData.normals.push_back(smoothNormals[i*3]);
+        meshData.normals.push_back(smoothNormals[i*3+1]);
+        meshData.normals.push_back(smoothNormals[i*3+2]);
+        
+        // Texture coordinates (u, v)
+        meshData.texCoords.push_back(uvCoordinates[i*2]);
+        meshData.texCoords.push_back(uvCoordinates[i*2+1]);
+        
+        // Tangent (x, y, z)
+        meshData.tangents.push_back(tangents[i*3]);
+        meshData.tangents.push_back(tangents[i*3+1]);
+        meshData.tangents.push_back(tangents[i*3+2]);
+        
+        // Bitangent (x, y, z)
+        meshData.bitangents.push_back(bitangents[i*3]);
+        meshData.bitangents.push_back(bitangents[i*3+1]);
+        meshData.bitangents.push_back(bitangents[i*3+2]);
     }
 
     meshData.indices = useTriangleStrips ? stripIndices : quadIndices;
@@ -75,12 +93,21 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
     return meshData;
 }
 
-Model* TerrainMeshGenerator::createModelFromMeshData(const TerrainMeshData& meshData) {
+Model* TerrainMeshGenerator::createModelFromMeshData(
+    TerrainMeshData meshData
+
+) {
+
     Model* terrainModel = new Model(
-        meshData.meshVertices,
-        meshData.indices,
+        std::move(meshData.positions),
+        std::move(meshData.indices),
+        std::move(meshData.texCoords),
+        std::move(meshData.normals),
+        std::move(meshData.tangents),
+        std::move(meshData.bitangents),
         meshData.textures
     );
+
 
     terrainModel->useTriangleStrips(useTriangleStrips);
 
@@ -91,7 +118,7 @@ TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, i
 
     auto heightMap = this->heightMapGenerator->generateHeightMap(gridSize, minX, minZ);
 
-    std::vector<glm::vec3> vertices = generateVertices(heightMap, minX, maxX, minZ, maxZ);
+    std::vector<float> vertices = generateVertices(heightMap, minX, maxX, minZ, maxZ);
 
     std::vector<TerrainTriangle*> terrainTriangles = generateTerrainTriangles(vertices);
 
@@ -139,6 +166,7 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateNormalMap(
 }
 
 
+
 GLuint TerrainMeshGenerator::generateNormalMapTexture(const std::vector<glm::vec3>& normalMap, int minX, int minZ, int maxX, int maxZ) {
 
     GLuint normalMapTexture;
@@ -180,7 +208,8 @@ GLuint TerrainMeshGenerator::generateNormalMapTexture(const std::vector<glm::vec
 }
 
 
-std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(std::vector<glm::vec3>& vertices) {
+
+std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(std::vector<float>& vertices) {
     std::vector<std::vector<TerrainTriangle*>> triangleGrid((triangleCount - 1) * 2, std::vector<TerrainTriangle*>(triangleCount - 1));
 
     std::vector<TerrainTriangle*> triangles;
@@ -190,10 +219,14 @@ std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(std
     for (int z = 0; z < triangleCount - 1; z++) {
         for (int x = 0; x < triangleCount - 1; x++) {
             // First triangle of the quad
+            int idx1 = (z * triangleCount + x) * 3;
+            int idx2 = (z * triangleCount + (x + 1)) * 3;
+            int idx3 = ((z + 1) * triangleCount + x) * 3;
+            
             TerrainTriangle* triangle1 = new TerrainTriangle(
-                vertices[z * triangleCount + x],
-                vertices[z * triangleCount + (x + 1)],
-                vertices[(z + 1) * triangleCount + x],
+                glm::vec3(vertices[idx1], vertices[idx1+1], vertices[idx1+2]),
+                glm::vec3(vertices[idx2], vertices[idx2+1], vertices[idx2+2]),
+                glm::vec3(vertices[idx3], vertices[idx3+1], vertices[idx3+2]),
                 z * triangleCount + x,
                 z * triangleCount + (x + 1),
                 (z + 1) * triangleCount + x
@@ -202,10 +235,14 @@ std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(std
             triangleGrid[z * 2][x] = triangle1;
 
             // Second triangle of the quad
+            int idx4 = (z * triangleCount + (x + 1)) * 3;
+            int idx5 = ((z + 1) * triangleCount + (x + 1)) * 3;
+            int idx6 = ((z + 1) * triangleCount + x) * 3;
+            
             TerrainTriangle* triangle2 = new TerrainTriangle(
-                vertices[z * triangleCount + (x + 1)],
-                vertices[(z + 1) * triangleCount + (x + 1)],
-                vertices[(z + 1) * triangleCount + x],
+                glm::vec3(vertices[idx4], vertices[idx4+1], vertices[idx4+2]),
+                glm::vec3(vertices[idx5], vertices[idx5+1], vertices[idx5+2]),
+                glm::vec3(vertices[idx6], vertices[idx6+1], vertices[idx6+2]),
                 z * triangleCount + (x + 1),
                 (z + 1) * triangleCount + (x + 1),
                 (z + 1) * triangleCount + x
@@ -250,10 +287,11 @@ std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(std
 
 
 
-std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(
+std::vector<float> TerrainMeshGenerator::generateVertices(
    const std::vector<std::vector<float>>& heightMap, int minX, int maxX, int minZ, int maxZ
 ) {
-    std::vector<glm::vec3> vertices;
+    std::vector<float> vertices;
+    vertices.reserve((triangleCount + 1) * (triangleCount + 1) * 4);
 
     for (int z = 0; z <= triangleCount; z++) {
         for (int x = 0; x <= triangleCount; x++) {
@@ -264,8 +302,10 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(
             float posZ = minZ + t_z * (maxZ - minZ);
             float posY = this->heightMapGenerator->heightMapAt(heightMap, posX, posZ, minX, minZ);
 
-            glm::vec3 vertex = glm::vec3(posX, posY, posZ);
-            vertices.emplace_back(vertex);
+            vertices.push_back(posX);
+            vertices.push_back(posY);
+            vertices.push_back(posZ);
+            vertices.push_back(1.0f); // w
         }
 
     }
@@ -322,63 +362,52 @@ std::vector<unsigned int> TerrainMeshGenerator::generateQuadIndices() {
     return quadIndices;
 }
 
-std::vector<glm::vec2> TerrainMeshGenerator::generateNormalizedUVs(const std::vector<glm::vec3>& vertices) {
-    std::vector<glm::vec2> uvCoordinates;
-    uvCoordinates.reserve(vertices.size());
+std::vector<float> TerrainMeshGenerator::generateNormalizedUVs(const std::vector<float>& vertices) {
+    std::vector<float> uvCoordinates;
+    int vertexCount = vertices.size() / 3;
+    uvCoordinates.reserve(vertexCount * 2);
 
     for (int x = 0; x <= triangleCount; x++) {
         for (int z = 0; z <= triangleCount; z++) {
             float u = (float)x / (float)triangleCount;  // 0.0 to 1.0
             float v = (float)z / (float)triangleCount;  // 0.0 to 1.0
-            uvCoordinates.push_back(glm::vec2(u, v));
+            uvCoordinates.push_back(u);
+            uvCoordinates.push_back(v);
         }
     }
 
     return uvCoordinates;
 }
 
-std::vector<glm::vec3> TerrainMeshGenerator::calculateTangents(
-   const std::vector<unsigned int>& quadIndices, const std::vector<glm::vec3>& vertices, const  std::vector<glm::vec2>& uvCoordinates
+std::vector<float> TerrainMeshGenerator::calculateTangents(
+   const std::vector<unsigned int>& quadIndices, const std::vector<float>& vertices, const std::vector<float>& uvCoordinates
 ) {
-    std::vector<glm::vec3> tangents(vertices.size(), glm::vec3(0.0f));
-    std::vector<int> vertexContributions(vertices.size(), 0);
+    int vertexCount = vertices.size() / 3;
+    std::vector<float> tangents(vertexCount * 3, 0.0f);
+    std::vector<int> vertexContributions(vertexCount, 0);
 
     for (size_t i = 0; i < quadIndices.size(); i += 3) {
         unsigned int i0 = quadIndices[i];
         unsigned int i1 = quadIndices[i + 1];
         unsigned int i2 = quadIndices[i + 2];
 
-    if (i0 >= vertices.size() || i1 >= vertices.size() || i2 >= vertices.size()) {
-        std::cerr << "Index out of bounds for vertices: " << i0 << ", " << i1 << ", " << i2 << std::endl;
-        continue;
-    }
+        if (i0 >= vertexCount || i1 >= vertexCount || i2 >= vertexCount) {
+            std::cerr << "Index out of bounds for vertices: " << i0 << ", " << i1 << ", " << i2 << std::endl;
+            continue;
+        }
 
-    if (i0 >= uvCoordinates.size() || i1 >= uvCoordinates.size() || i2 >= uvCoordinates.size()) {
-        std::cerr << "Index out of bounds for uvCoordinates: " << i0 << ", " << i1 << ", " << i2 << std::endl;
-        continue;
-    }
-
-        glm::vec3 p0 = vertices[i0], p1 = vertices[i1], p2 = vertices[i2];
-        glm::vec2 uv0 = uvCoordinates[i0], uv1 = uvCoordinates[i1], uv2 = uvCoordinates[i2];
-        // std::cout << "p0: " << p0.x << ", " << p0.y << ", " << p0.z << std::endl;
-        // std::cout << "p1: " << p1.x << ", " << p1.y << ", " << p1.z << std::endl;
-        // std::cout << "p2: " << p2.x << ", " << p2.y << ", " << p2.z << std::endl;
-        // std::cout << "uv0: " << uv0.x << ", " << uv0.y << std::endl;
-        // std::cout << "uv1: " << uv1.x << ", " << uv1.y << std::endl;
-        // std::cout << "uv2: " << uv2.x << ", " << uv2.y << std::endl;
-
+        glm::vec3 p0(vertices[i0*3], vertices[i0*3+1], vertices[i0*3+2]);
+        glm::vec3 p1(vertices[i1*3], vertices[i1*3+1], vertices[i1*3+2]);
+        glm::vec3 p2(vertices[i2*3], vertices[i2*3+1], vertices[i2*3+2]);
+        
+        glm::vec2 uv0(uvCoordinates[i0*2], uvCoordinates[i0*2+1]);
+        glm::vec2 uv1(uvCoordinates[i1*2], uvCoordinates[i1*2+1]);
+        glm::vec2 uv2(uvCoordinates[i2*2], uvCoordinates[i2*2+1]);
 
         glm::vec3 edge1 = p1 - p0, edge2 = p2 - p0;
         glm::vec2 deltaUV1 = uv1 - uv0, deltaUV2 = uv2 - uv0;
 
-        // std::cout << "edge1: " << edge1.x << ", " << edge1.y << ", " << edge1.z << std::endl;
-        // std::cout << "edge2: " << edge2.x << ", " << edge2.y << ", " << edge2.z << std::endl;
-        // std::cout << "deltaUV1: " << deltaUV1.x << ", " << deltaUV1.y << std::endl;
-        // std::cout << "deltaUV2: " << deltaUV2.x << ", " << deltaUV2.y << std::endl;
-
-
         float f = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y);
-        // std::cout <<  "denom (f): " << f << std::endl;
 
         glm::vec3 tangent(
             f * (deltaUV2.y * edge1.x - deltaUV1.y * edge2.x),
@@ -386,18 +415,26 @@ std::vector<glm::vec3> TerrainMeshGenerator::calculateTangents(
             f * (deltaUV2.y * edge1.z - deltaUV1.y * edge2.z)
         );
 
-
         for (int j = 0; j < 3; ++j) {
             unsigned int idx = quadIndices[i + j];
-            tangents[idx] += tangent;
+            tangents[idx*3] += tangent.x;
+            tangents[idx*3+1] += tangent.y;
+            tangents[idx*3+2] += tangent.z;
             vertexContributions[idx]++;
         }
     }
 
-    for (size_t i = 0; i < vertices.size(); ++i) {
+    for (int i = 0; i < vertexCount; ++i) {
         if (vertexContributions[i] > 0) {
-            tangents[i] /= static_cast<float>(vertexContributions[i]);
-            tangents[i] = glm::normalize(tangents[i]);
+            tangents[i*3] /= static_cast<float>(vertexContributions[i]);
+            tangents[i*3+1] /= static_cast<float>(vertexContributions[i]);
+            tangents[i*3+2] /= static_cast<float>(vertexContributions[i]);
+            
+            glm::vec3 tangent(tangents[i*3], tangents[i*3+1], tangents[i*3+2]);
+            tangent = glm::normalize(tangent);
+            tangents[i*3] = tangent.x;
+            tangents[i*3+1] = tangent.y;
+            tangents[i*3+2] = tangent.z;
         }
     }
 
@@ -405,20 +442,26 @@ std::vector<glm::vec3> TerrainMeshGenerator::calculateTangents(
 }
 
 
-std::vector<glm::vec3> TerrainMeshGenerator::calculateBitangents(
-    const std::vector<glm::vec3>& tangents, const std::vector<glm::vec3>& vertices,
-    const std::vector<unsigned int>& quadIndices, const std::vector<glm::vec2>& uvCoordinates
+std::vector<float> TerrainMeshGenerator::calculateBitangents(
+    const std::vector<float>& tangents, const std::vector<float>& vertices,
+    const std::vector<unsigned int>& quadIndices, const std::vector<float>& uvCoordinates
 ) {
-    std::vector<glm::vec3> bitangents(vertices.size(), glm::vec3(0.0f));
-    std::vector<int> vertexContributions(vertices.size(), 0);
+    int vertexCount = vertices.size() / 3;
+    std::vector<float> bitangents(vertexCount * 3, 0.0f);
+    std::vector<int> vertexContributions(vertexCount, 0);
 
     for (size_t i = 0; i < quadIndices.size(); i += 3) {
         unsigned int i0 = quadIndices[i];
         unsigned int i1 = quadIndices[i + 1];
         unsigned int i2 = quadIndices[i + 2];
 
-        glm::vec3 p0 = vertices[i0], p1 = vertices[i1], p2 = vertices[i2];
-        glm::vec2 uv0 = uvCoordinates[i0], uv1 = uvCoordinates[i1], uv2 = uvCoordinates[i2];
+        glm::vec3 p0(vertices[i0*3], vertices[i0*3+1], vertices[i0*3+2]);
+        glm::vec3 p1(vertices[i1*3], vertices[i1*3+1], vertices[i1*3+2]);
+        glm::vec3 p2(vertices[i2*3], vertices[i2*3+1], vertices[i2*3+2]);
+        
+        glm::vec2 uv0(uvCoordinates[i0*2], uvCoordinates[i0*2+1]);
+        glm::vec2 uv1(uvCoordinates[i1*2], uvCoordinates[i1*2+1]);
+        glm::vec2 uv2(uvCoordinates[i2*2], uvCoordinates[i2*2+1]);
 
         glm::vec3 edge1 = p1 - p0, edge2 = p2 - p0;
         glm::vec2 deltaUV1 = uv1 - uv0, deltaUV2 = uv2 - uv0;
@@ -433,47 +476,67 @@ std::vector<glm::vec3> TerrainMeshGenerator::calculateBitangents(
 
         for (int j = 0; j < 3; ++j) {
             unsigned int idx = quadIndices[i + j];
-            bitangents[idx] += bitangent;
+            bitangents[idx*3] += bitangent.x;
+            bitangents[idx*3+1] += bitangent.y;
+            bitangents[idx*3+2] += bitangent.z;
             vertexContributions[idx]++;
         }
     }
 
-    for (size_t i = 0; i < vertices.size(); ++i) {
+    for (int i = 0; i < vertexCount; ++i) {
         if (vertexContributions[i] > 0) {
-            bitangents[i] /= static_cast<float>(vertexContributions[i]);
-            bitangents[i] = glm::normalize(bitangents[i]);
-        }
+            bitangents[i*3] /= static_cast<float>(vertexContributions[i]);
+            bitangents[i*3+1] /= static_cast<float>(vertexContributions[i]);
+            bitangents[i*3+2] /= static_cast<float>(vertexContributions[i]);
+            
+            glm::vec3 bitangent(bitangents[i*3], bitangents[i*3+1], bitangents[i*3+2]);
+            bitangent = glm::normalize(bitangent);
 
-        // Optional: orthogonalize and flip for right-handed system
-        glm::vec3 normal = glm::normalize(glm::cross(tangents[i], bitangents[i]));
-        bitangents[i] = glm::normalize(bitangents[i]);
-        if (glm::dot(glm::cross(normal, tangents[i]), bitangents[i]) < 0.0f) {
-            bitangents[i] = -bitangents[i];
+            // Optional: orthogonalize and flip for right-handed system
+            glm::vec3 tangent(tangents[i*3], tangents[i*3+1], tangents[i*3+2]);
+            glm::vec3 normal = glm::normalize(glm::cross(tangent, bitangent));
+            bitangent = glm::normalize(bitangent);
+            if (glm::dot(glm::cross(normal, tangent), bitangent) < 0.0f) {
+                bitangent = -bitangent;
+            }
+            
+            bitangents[i*3] = bitangent.x;
+            bitangents[i*3+1] = bitangent.y;
+            bitangents[i*3+2] = bitangent.z;
         }
     }
 
     return bitangents;
 }
 
-std::vector<glm::vec3> TerrainMeshGenerator::calculateSmoothNormals(const std::vector<TerrainTriangle*>& triangles) {
+std::vector<float> TerrainMeshGenerator::calculateSmoothNormals(const std::vector<TerrainTriangle*>& triangles) {
 
-    int dimensions = (triangleCount +1 ) * (triangleCount + 1);
-    std::vector<int> contributionCount(dimensions);
-    std::vector<glm::vec3> smoothNormals(dimensions, glm::vec3(0.0f) );
+    int vertexCount = (triangleCount + 1) * (triangleCount + 1);
+    std::vector<int> contributionCount(vertexCount);
+    std::vector<float> smoothNormals(vertexCount * 3, 0.0f);
 
     for (const auto& triangle : triangles) {
         for (int i = 0; i < 3; i++) {
             unsigned int index = triangle->indices[i];
             glm::vec3 normal = triangle->normal;
-            smoothNormals[index] += normal;
+            smoothNormals[index*3] += normal.x;
+            smoothNormals[index*3+1] += normal.y;
+            smoothNormals[index*3+2] += normal.z;
             contributionCount[index]++;
-
         }
     }
 
-    for (int i = 0; i < smoothNormals.size(); i++) {
+    for (int i = 0; i < vertexCount; i++) {
         if (contributionCount[i] > 0) {
-            smoothNormals[i] = glm::normalize(smoothNormals[i]);
+            smoothNormals[i*3] /= contributionCount[i];
+            smoothNormals[i*3+1] /= contributionCount[i];
+            smoothNormals[i*3+2] /= contributionCount[i];
+            
+            glm::vec3 normal(smoothNormals[i*3], smoothNormals[i*3+1], smoothNormals[i*3+2]);
+            normal = glm::normalize(normal);
+            smoothNormals[i*3] = normal.x;
+            smoothNormals[i*3+1] = normal.y;
+            smoothNormals[i*3+2] = normal.z;
         }
     }
     return smoothNormals;

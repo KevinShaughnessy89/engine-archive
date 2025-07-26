@@ -107,30 +107,30 @@ glm::mat4 DisplayManager::getShaderViewMatrix() {
 
 void DisplayManager::createCrosshairMesh() {
 
-  std::vector<MeshVertex> crosshairVertices = {
-      // Position                           // Normal                 // TexCoords       // Tangent        // Bitangent
-      {glm::vec4(-10.0f, 0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
-      {glm::vec4(10.0f, 0.0f, 0.0f, 1.0f),  glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
-      {glm::vec4(0.0f, -10.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
-      {glm::vec4(0.0f, 10.0f, 0.0f, 1.0f),  glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)}
-  };
+//   std::vector<MeshVertex> crosshairVertices = {
+//       // Position                           // Normal                 // TexCoords       // Tangent        // Bitangent
+//       {glm::vec4(-10.0f, 0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
+//       {glm::vec4(10.0f, 0.0f, 0.0f, 1.0f),  glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
+//       {glm::vec4(0.0f, -10.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)},
+//       {glm::vec4(0.0f, 10.0f, 0.0f, 1.0f),  glm::vec3(0.0f, 1.0f, 0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f)}
+//   };
 
-    crosshairModel = new Model(crosshairVertices);
+//     crosshairModel = new Model(crosshairVertices);
 
-    Display.getBatchRenderer().createBatch("crosshair", modelShader);
+//     Display.getBatchRenderer().createBatch("crosshair", modelShader);
 
-    Display.getBatchRenderer().addGlobalUniforms(
-      "crosshair", 
-      std::make_pair(std::string("projection"), orthographicMatrix),
-      std::make_pair(std::string("view"), glm::mat4(1.0f)),
-      std::make_pair(std::string("inverseTranspose"), glm::mat3(1.0f)));
+//     Display.getBatchRenderer().addGlobalUniforms(
+//       "crosshair", 
+//       std::make_pair(std::string("projection"), orthographicMatrix),
+//       std::make_pair(std::string("view"), glm::mat4(1.0f)),
+//       std::make_pair(std::string("inverseTranspose"), glm::mat3(1.0f)));
 
-    Display.getBatchRenderer().addModelUniforms(
-        "crosshair",
-        crosshairModel,
-        std::make_pair(
-            std::string("model"), glm::translate(glm::mat4(1.0f), glm::vec3(Config::SCREEN_WIDTH / 2, Config::SCREEN_HEIGHT / 2, 0.0f)
-        )));
+//     Display.getBatchRenderer().addModelUniforms(
+//         "crosshair",
+//         crosshairModel,
+//         std::make_pair(
+//             std::string("model"), glm::translate(glm::mat4(1.0f), glm::vec3(Config::SCREEN_WIDTH / 2, Config::SCREEN_HEIGHT / 2, 0.0f)
+//         )));
 }
 
 void DisplayManager::setOrthographicProjection() {

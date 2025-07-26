@@ -19,31 +19,50 @@ Model::Model(std::string modelPath)
     calculateGeometricData();
 }
 
-Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, std::vector<Texture*> textures) : Model() {
-    createMesh(vertices, indices, textures);
+Model::Model(std::vector<float>&& vertices, std::vector<unsigned int>&& indices,
+             std::vector<float>&& texCoords, std::vector<float>&& normals,
+             std::vector<float>&& tangents, std::vector<float>&& bitangents,
+             std::vector<Texture*> textures)
+    : Model() {
+    createMesh(
+        std::move(vertices),
+        std::move(indices),
+        std::move(texCoords),
+        std::move(normals),
+        std::move(tangents),
+        std::move(bitangents),
+        textures
+    );
 }
 
-Model::Model(std::vector<MeshVertex> vertices) : Model()
-{
-    meshes.push_back(new Mesh(std::move(vertices)));
-    calculateGeometricData();
-}
-
-Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
+Model::Model(std::vector<float>&& vertices, std::vector<unsigned int>&& indices,
+             std::vector<float>&& texCoords, std::vector<float>&& normals,
+             std::vector<float>&& tangents, std::vector<float>&& bitangents,
              Texture* texture)
-    :   modelPath(""), modelMatrix(glm::mat4(1.0f)),
-        inverseTranspose(glm::mat3(1.0f)), modelID(Model::getNextID())
+    : modelPath(""),
+      modelMatrix(glm::mat4(1.0f)),
+      inverseTranspose(glm::mat3(1.0f)),
+      modelID(Model::getNextID())
 {
     if (texture == nullptr) {
         std::cout << "Warning: Texture is null for model creation." << std::endl;
         return;
     }
 
-    std::cout << "Creating Model with texture: " << texture->name << std::endl;
-    std::vector<Texture*> textures{texture};
-    createMesh(vertices, indices, textures);
-    calculateGeometricData();
+    std::vector<Texture*> textures;
+    textures.push_back(texture);
+
+    createMesh(
+        std::move(vertices),
+        std::move(indices),
+        std::move(texCoords),
+        std::move(normals),
+        std::move(tangents),
+        std::move(bitangents),
+        textures
+    );
 }
+
 
 // Destructor to clean up mesh pointers
 Model::~Model() {
@@ -122,107 +141,108 @@ void Model::processNode(aiNode *node, const aiScene *scene) {
 }
 
 void Model::processMesh(aiMesh *mesh, const aiScene *scene) {
-    // data to fill
-    std::vector<MeshVertex> vertices;
+    std::vector<float> positions;
+    std::vector<float> normals;
+    std::vector<float> texCoords;
+    std::vector<float> tangents;
+    std::vector<float> bitangents;
     std::vector<unsigned int> indices;
     std::vector<Texture*> textures;
 
-    // walk through each of the mesh's vertices
-    for(unsigned int i = 0; i < mesh->mNumVertices; i++)
-    {
-        MeshVertex vertex;
-        glm::vec3 vector; // we declare a placeholder vector since assimp uses its own vector class that doesn't directly convert to glm's vec3 class so we transfer the data to this placeholder glm::vec3 first.
-        // positions
-        vector.x = mesh->mVertices[i].x;
-        vector.y = mesh->mVertices[i].y;
-        vector.z = mesh->mVertices[i].z;
+    positions.reserve(mesh->mNumVertices * 4);   // vec4
+    if (mesh->HasNormals()) normals.reserve(mesh->mNumVertices * 3);
+    if (mesh->mTextureCoords[0]) {
+        texCoords.reserve(mesh->mNumVertices * 2);
+        tangents.reserve(mesh->mNumVertices * 3);
+        bitangents.reserve(mesh->mNumVertices * 3);
+    }
 
-        // Get OBB values (min/max on each axis)
+    for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
+        float x = mesh->mVertices[i].x;
+        float y = mesh->mVertices[i].y;
+        float z = mesh->mVertices[i].z;
+        float w = 1.0f;
+
+        // Position
+        positions.emplace_back(x);
+        positions.emplace_back(y);
+        positions.emplace_back(z);
+        positions.emplace_back(w);
+
+        // OBB Min/Max
         if (min[0] == std::numeric_limits<float>::infinity()) {
-        min[0] = max[0] = vector.x;
-        min[1] = max[1] = vector.y;
-        min[2] = max[2] = vector.z;
+            min[0] = max[0] = x;
+            min[1] = max[1] = y;
+            min[2] = max[2] = z;
         } else {
-        // Update min/max for subsequent vertices
-        min[0] = std::min(min[0], vector.x);
-        max[0] = std::max(max[0], vector.x);
-        min[1] = std::min(min[1], vector.y);
-        max[1] = std::max(max[1], vector.y);
-        min[2] = std::min(min[2], vector.z);
-        max[2] = std::max(max[2], vector.z);
+            min[0] = std::min(min[0], x); max[0] = std::max(max[0], x);
+            min[1] = std::min(min[1], y); max[1] = std::max(max[1], y);
+            min[2] = std::min(min[2], z); max[2] = std::max(max[2], z);
         }
-        
-        vertex.position = glm::vec4(vector, 1.0);
-        // normals
-        if (mesh->HasNormals())
-        {
-            vector.x = mesh->mNormals[i].x;
-            vector.y = mesh->mNormals[i].y;
-            vector.z = mesh->mNormals[i].z;
-            vertex.normal = vector;
-        }
-        // texture coordinates
-        if(mesh->mTextureCoords[0]) // does the mesh contain texture coordinates?
-        {
-            glm::vec2 vec;
-            // a vertex can contain up to 8 different texture coordinates. We thus make the assumption that we won't 
-            // use models where a vertex can have multiple texture coordinates so we always take the first set (0).
-            vec.x = mesh->mTextureCoords[0][i].x; 
-            vec.y = mesh->mTextureCoords[0][i].y;
-            vertex.texCoords = vec;
-            // tangent
-            vector.x = mesh->mTangents[i].x;
-            vector.y = mesh->mTangents[i].y;
-            vector.z = mesh->mTangents[i].z;
-            vertex.tangent = vector;
-            // bitangent
-            vector.x = mesh->mBitangents[i].x;
-            vector.y = mesh->mBitangents[i].y;
-            vector.z = mesh->mBitangents[i].z;
-            vertex.bitangent = vector;
-        }
-        else
-            vertex.texCoords = glm::vec2(0.0f, 0.0f);
 
-        vertices.push_back(vertex);
+        // Normal
+        if (mesh->HasNormals()) {
+            normals.emplace_back(mesh->mNormals[i].x);
+            normals.emplace_back(mesh->mNormals[i].y);
+            normals.emplace_back(mesh->mNormals[i].z);
+        }
+
+        // UVs, Tangents, Bitangents
+        if (mesh->mTextureCoords[0]) {
+            texCoords.emplace_back(mesh->mTextureCoords[0][i].x);
+            texCoords.emplace_back(mesh->mTextureCoords[0][i].y);
+
+            tangents.emplace_back(mesh->mTangents[i].x);
+            tangents.emplace_back(mesh->mTangents[i].y);
+            tangents.emplace_back(mesh->mTangents[i].z);
+
+            bitangents.emplace_back(mesh->mBitangents[i].x);
+            bitangents.emplace_back(mesh->mBitangents[i].y);
+            bitangents.emplace_back(mesh->mBitangents[i].z);
+        }
     }
-    // now wak through each of the mesh's faces (a face is a mesh its triangle) and retrieve the corresponding vertex indices.
-    for(unsigned int i = 0; i < mesh->mNumFaces; i++)
-    {
+
+    // Indices
+    for (unsigned int i = 0; i < mesh->mNumFaces; i++) {
         aiFace face = mesh->mFaces[i];
-        // retrieve all indices of the face and store them in the indices vector
-        for(unsigned int j = 0; j < face.mNumIndices; j++)
-            indices.push_back(face.mIndices[j]);        
+        for (unsigned int j = 0; j < face.mNumIndices; j++)
+            indices.push_back(face.mIndices[j]);
     }
-    // process materials
-    aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];    
-    // we assume a convention for sampler names in the shaders. Each diffuse texture should be named
-    // as 'texture_diffuseN' where N is a sequential number ranging from 1 to MAX_SAMPLER_NUMBER. 
-    // Same applies to other texture as the following list summarizes:
-    // diffuse: texture_diffuseN
-    // specular: texture_specularN
-    // normal: texture_normalN
 
-    // 1. diffuse maps
+    // Materials (unchanged)
+    aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
     std::vector<Texture*> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse");
     textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
-    // 2. specular maps
+
     std::vector<Texture*> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular");
     textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
-    // 3. normal maps
+
     std::vector<Texture*> normalMaps = loadMaterialTextures(material, aiTextureType_HEIGHT, "texture_normal");
     textures.insert(textures.end(), normalMaps.begin(), normalMaps.end());
-    // 4. height maps
+
     std::vector<Texture*> heightMaps = loadMaterialTextures(material, aiTextureType_AMBIENT, "texture_height");
     textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
-    
-    // return a mesh object created from the extracted mesh data
-    createMesh(vertices, indices, textures);
+
+    // Mesh creation (you must update this function to accept new vectors)
+    createMesh(
+        std::move(positions),
+        std::move(indices),
+        std::move(texCoords),
+        std::move(normals),
+        std::move(tangents),
+        std::move(bitangents),
+        textures
+    );
 }
 
 void Model::createMesh(
-        std::vector<MeshVertex>& vertices, std::vector<unsigned int>& indices, 
-        std::vector<Texture*>& textures) {
+    std::vector<float>&& vertices,
+    std::vector<unsigned int>&& indices,
+    std::vector<float>&& texCoords,
+    std::vector<float>&& normals,
+    std::vector<float>&& tangents,
+    std::vector<float>&& bitangents,
+    std::vector<Texture*> textures) {
 
             if (std::any_of(textures.begin(), textures.end(), [](Texture* t) {
                 return t == nullptr;
@@ -231,11 +251,14 @@ void Model::createMesh(
                 return;
             }
             
-            // Create new mesh on heap and store pointer
             Mesh* newMesh = new Mesh(
                 std::move(vertices),
                 std::move(indices),
-                std::move(textures)
+                std::move(texCoords),
+                std::move(normals),
+                std::move(tangents),
+                std::move(bitangents),
+                textures
             );
             
             this->meshes.push_back(newMesh);
@@ -256,81 +279,81 @@ std::vector<Texture*> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType
 }
 
 glm::vec3 Model::calculateCentroid(const std::vector<Mesh*>& meshes) {
-    if (meshes.empty()) {
-        return glm::vec3(1.0f);
-    }
+    // if (meshes.empty()) {
+    //     return glm::vec3(1.0f);
+    // }
 
-    // get rows for MatrixXd
-    int rowCount = 0;
-    for (size_t i = 0; i < meshes.size(); i++) {
-            rowCount += meshes[i]->vertices.size();
-    }
+    // // get rows for MatrixXd
+    // int rowCount = 0;
+    // for (size_t i = 0; i < meshes.size(); i++) {
+    //         rowCount += meshes[i]->vertices.size();
+    // }
 
-    // Convert vertices to Eigen format
-    Eigen::MatrixXd points(rowCount, 3);
-    int matrixCount = 0;
-    for (size_t i = 0; i < meshes.size(); i++) {
-        for (size_t j = 0; j < meshes[i]->vertices.size(); ++j) {
-            points.row(matrixCount++) << meshes[i]->vertices[j].position.x, meshes[i]->vertices[j].position.y, meshes[i]->vertices[j].position.z;
-        }
-    }
+    // // Convert vertices to Eigen format
+    // Eigen::MatrixXd points(rowCount, 3);
+    // int matrixCount = 0;
+    // for (size_t i = 0; i < meshes.size(); i++) {
+    //     for (size_t j = 0; j < meshes[i]->vertices.size(); ++j) {
+    //         points.row(matrixCount++) << meshes[i]->vertices[j].position.x, meshes[i]->vertices[j].position.y, meshes[i]->vertices[j].position.z;
+    //     }
+    // }
 
-    // Calculate centroid
-    Eigen::Vector3d centroid = points.colwise().mean();
+    // // Calculate centroid
+    // Eigen::Vector3d centroid = points.colwise().mean();
 
-    return glm::vec3(
-            static_cast<float>(centroid.x()),
-            static_cast<float>(centroid.y()),
-            static_cast<float>(centroid.z()));
+    // return glm::vec3(
+    //         static_cast<float>(centroid.x()),
+    //         static_cast<float>(centroid.y()),
+    //         static_cast<float>(centroid.z()));
             
 }
 
-glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh*>& meshes) {
-    if (meshes.empty()) {
-        return glm::mat3(1.0f);
-    }
+// glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh*>& meshes) {
+//     if (meshes.empty()) {
+//         return glm::mat3(1.0f);
+//     }
 
-    // get rows for MatrixXd
-    int rowCount = 0;
-    for (size_t i = 0; i < meshes.size(); i++) {
-            rowCount += meshes[i]->vertices.size();
-    }
+//     // get rows for MatrixXd
+//     int rowCount = 0;
+//     for (size_t i = 0; i < meshes.size(); i++) {
+//             rowCount += meshes[i]->vertices.size();
+//     }
 
-    // Convert vertices to Eigen format
-    Eigen::MatrixXd points(rowCount, 3);
-    int matrixCount = 0;
-    for (size_t i = 0; i < meshes.size(); i++) {
-        for (size_t j = 0; j < meshes[i]->vertices.size(); ++j) {
-            points.row(matrixCount++) << meshes[i]->vertices[j].position.x, meshes[i]->vertices[j].position.y, meshes[i]->vertices[j].position.z;
-        }
-    }
+//     // Convert vertices to Eigen format
+//     Eigen::MatrixXd points(rowCount, 3);
+//     int matrixCount = 0;
+//     for (size_t i = 0; i < meshes.size(); i++) {
+//         for (size_t j = 0; j < meshes[i]->vertices.size(); ++j) {
+//             points.row(matrixCount++) << meshes[i]->vertices[j].position.x, meshes[i]->vertices[j].position.y, meshes[i]->vertices[j].position.z;
+//         }
+//     }
 
-    // Calculate centroid
-    Eigen::Vector3d centroid = points.colwise().mean();
+//     // Calculate centroid
+//     Eigen::Vector3d centroid = points.colwise().mean();
 
-    // Center the points
-    points.rowwise() -= centroid.transpose();
+//     // Center the points
+//     points.rowwise() -= centroid.transpose();
 
-    // Compute covariance matrix
-    Eigen::Matrix3d covariance = (points.transpose() * points) / double(points.rows() - 1);
+//     // Compute covariance matrix
+//     Eigen::Matrix3d covariance = (points.transpose() * points) / double(points.rows() - 1);
 
-    // Perform eigendecomposition
-    Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eigensolver(covariance);
+//     // Perform eigendecomposition
+//     Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eigensolver(covariance);
 
-    // Return eigenvectors (columns are the principal axes)
-    Eigen::Matrix3d principleAxes = eigensolver.eigenvectors().rowwise().reverse();
+//     // Return eigenvectors (columns are the principal axes)
+//     Eigen::Matrix3d principleAxes = eigensolver.eigenvectors().rowwise().reverse();
 
-    glm::mat3 output;
+//     glm::mat3 output;
     
-    for (int i = 0; i < 3; ++i) {
-        for (int j = 0; j < 3; ++j) {
-            // Note: Eigen is column-major by default, same as GLM
-            output[j][i] = static_cast<float>(principleAxes(i, j));
-        }
-    }
+//     for (int i = 0; i < 3; ++i) {
+//         for (int j = 0; j < 3; ++j) {
+//             // Note: Eigen is column-major by default, same as GLM
+//             output[j][i] = static_cast<float>(principleAxes(i, j));
+//         }
+//     }
 
-    return output;
-}
+//     return output;
+// }
 
 size_t Model::getNextID() {
     static int id = 1;
@@ -356,16 +379,16 @@ glm::mat3 Model::calculateInverseTranspose() {
 
 GeometricData Model::calculateGeometricData() {
     GeometricData geoData;
-    geoData.min = getMinCoordinates();
-    geoData.max = getMaxCoordinates();
-    if (meshes.size() > 1) {
-        for (int i = 0; i < meshes.size(); ++i) {
-            const auto* mesh = meshes[i];
-            for (const auto& vertex : mesh->vertices) {
-                geoData.pointCloud.push_back(quickhull::Vector3(vertex.position.x, vertex.position.y, vertex.position.z));
-            }
-        }
-    }
+    // geoData.min = getMinCoordinates();
+    // geoData.max = getMaxCoordinates();
+    // if (meshes.size() > 1) {
+    //     for (int i = 0; i < meshes.size(); ++i) {
+    //         const auto* mesh = meshes[i];
+    //         for (const auto& vertex : mesh->vertices) {
+    //             geoData.pointCloud.push_back(quickhull::Vector3(vertex.position.x, vertex.position.y, vertex.position.z));
+    //         }
+    //     }
+    // }
     return geoData;
 }
 

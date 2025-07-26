@@ -26,14 +26,22 @@ public:
         std::cout << "Model copy constructor called" << std::endl;
     }
     Model(std::string path);
-    Model(std::vector<MeshVertex> vertices);
-    Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
-         Texture* texture); 
-    Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
-         std::vector<Texture*> textures); 
+    Model(std::vector<float>&& vertices, std::vector<unsigned int>&& indices,
+        std::vector<float>&& texCoords, std::vector<float>&& normals,
+        std::vector<float>&& tangents, std::vector<float>&& bitangents,
+        Texture* texture);
+
+    Model(std::vector<float>&& vertices, std::vector<unsigned int>&& indices,
+        std::vector<float>&& texCoords, std::vector<float>&& normals,
+        std::vector<float>&& tangents, std::vector<float>&& bitangents,
+        std::vector<Texture*> textures);
+
     ~Model();
     void render(ShaderProgram* shader, int firstFreeTextureId);
     void useTriangleStrips(bool value);
+    void addTexture(Texture* texture) { for (const auto& mesh : meshes) {
+        mesh->textures.push_back(texture); 
+    }}
     void calculatRenderData();
     void loadModel();
     glm::mat3 calculateInverseTranspose();
@@ -49,9 +57,15 @@ public:
 private:
     void processNode(aiNode *node, const aiScene *scene);
     void processMesh(aiMesh *mesh, const aiScene *scene);
-    void createMesh(
-        std::vector<MeshVertex>& vertices, std::vector<unsigned int>& indices, 
-        std::vector<Texture*>& textures);
+ void createMesh(
+    std::vector<float>&& vertices,
+    std::vector<unsigned int>&& indices,
+    std::vector<float>&& texCoords,
+    std::vector<float>&& normals,
+    std::vector<float>&& tangents,
+    std::vector<float>&& bitangents,
+    std::vector<Texture*> textures);
+
     unsigned int TextureFromFile(const char *path, const std::string &directory, bool gamma = false);
     std::vector<Texture*> loadMaterialTextures(aiMaterial *mat, aiTextureType type, std::string typeName);
     glm::vec3 calculateCentroid(const std::vector<Mesh*>& meshes);

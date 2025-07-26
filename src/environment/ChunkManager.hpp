@@ -29,23 +29,28 @@ struct ChunkTask {
 };
 
 struct Chunk {
-    glm::ivec2 index;   // (chunkX, chunkZ)
-    glm::vec3 origin;   // (worldX, worldZ)
+    glm::ivec2 gridCoords;   // (chunkX, chunkZ)
+    int minX = 0;
+    int maxX = 0;
+    int minZ = 0;
+    int maxZ = 0;
     Terrain* terrain = nullptr;
     static constexpr int size = 32;
     int triangleCount = 150;
     bool isNew = true;
     TerrainMeshData meshData;
 
-    Chunk(TerrainMeshData meshData, int chunkX, int chunkZ)
-        : meshData(meshData), index(chunkX, chunkZ), origin(chunkX * size, 0, chunkZ * size), terrain(terrain) {}
+    Chunk(TerrainMeshData meshData, glm::ivec2 gridCoords, int minX, int maxX, int minZ, int maxZ)
+        : meshData(meshData), gridCoords(gridCoords), minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ), terrain(terrain) {}
 
 
     std::vector<TerrainTriangle*> getTerrainTriangles();
     
     bool generateTerrain(TerrainMeshGenerator* meshGenerator) {
         Model* terrainModel = meshGenerator->createModelFromMeshData(meshData);
-        this->terrain = new Terrain(terrainModel, meshData.triangles, size, index.x * size, index.x * size + size, index.y * size, index.y * size + size, triangleCount);
+        this->terrain = new Terrain(
+            terrainModel, meshData.triangles, size, gridCoords.x * size, gridCoords.x * size + size, gridCoords.y * size, gridCoords.y * size + size, triangleCount
+        );
 
         if (terrainModel && terrain) return true;
         return false;
@@ -67,20 +72,20 @@ struct Chunk {
 
     glm::ivec2 worldToLocal(glm::vec3 worldCoordinates) {
         return {
-            static_cast<int>(worldCoordinates.x - origin.x),
-            static_cast<int>(worldCoordinates.z - origin.z)
+            static_cast<int>(worldCoordinates.x - minX),
+            static_cast<int>(worldCoordinates.z - minZ)
         };
     }
 
     glm::vec2 localToWorld(glm::vec3 localCoordinates) const {
         return {
-            origin.x + localCoordinates.x,
-            origin.z + localCoordinates.z
+            minX + localCoordinates.x,
+            minZ + localCoordinates.z
         };
     }
 
     std::string getKey() const {
-        return std::to_string(index.x) + "," + std::to_string(index.y);
+        return std::to_string(gridCoords.x) + "," + std::to_string(gridCoords.y);
     }
 };
 

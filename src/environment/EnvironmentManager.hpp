@@ -11,7 +11,6 @@ class ParticleSystem;
 class ChunkManager;
 class Mesh;
 class CollisionManager;
-struct MeshVertex;
 
 class EnvironmentManager {
     public:

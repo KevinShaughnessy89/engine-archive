@@ -73,6 +73,7 @@ bool Game::init(int argc, char **argv) {
     std::cout << "Making context current...\n";
     glfwMakeContextCurrent(window);
 
+
     std::cout << "Initializing GLEW...\n";
     glewExperimental = GL_TRUE;
     GLenum glewError = glewInit();
@@ -97,6 +98,7 @@ bool Game::init(int argc, char **argv) {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEBUG_OUTPUT);
     std::cout << "OpenGL state initialized.\n";
+    setupOpenGLDebug();
 
     std::cout << glGetString(GL_VERSION) << std:: endl;
     

@@ -9,9 +9,14 @@ class Terrain;
 class HeightMapGenerator;
 
 struct TerrainMeshData {
-    std::vector<MeshVertex> meshVertices;
+    std::vector<float> positions;
+    std::vector<float> normals;
+    std::vector<float> texCoords;
+    std::vector<float> tangents;
+    std::vector<float> bitangents;
     std::vector<unsigned int> indices;
     std::vector<Texture*> textures;
+    std::vector<glm::vec3> normalMapData;
     std::vector<TerrainTriangle*> triangles;
 };
 
@@ -26,7 +31,6 @@ struct ChunkData {
 class TerrainMeshGenerator {
 public:
     std::vector<ChunkData> chunkData;
-    std::vector<glm::vec2> globalUVs;
     int triangleCount;
     bool useTriangleStrips = true;
     uint32_t currentSeed = 0;
@@ -38,11 +42,11 @@ public:
 
     TerrainMeshGenerator(int triangleCount, bool useTriangleStrips = true);
 
-    Model* createModelFromMeshData(const TerrainMeshData& meshData);
+    Model* createModelFromMeshData(TerrainMeshData meshData);
 
     TerrainMeshData calculateMeshData(
         const std::vector<TerrainTriangle*>& terrainTriangles, 
-        const std::vector<glm::vec3>& vertices, 
+        const std::vector<float>& vertices, 
         const std::vector<std::vector<float>>& heightMap,
         int minX, int minZ, int maxX, int maxZ
     );
@@ -56,27 +60,27 @@ public:
 
     void generateSeed();
 
-    std::vector<glm::vec3> generateVertices(
+    std::vector<float> generateVertices(
         const std::vector<std::vector<float>>& heightMap, 
         int minX, int maxX, int minZ, int maxZ
     );
 
     std::vector<unsigned int> generateStripIndices();
     std::vector<unsigned int> generateQuadIndices();
-    std::vector<glm::vec3> calculateSmoothNormals(const std::vector<TerrainTriangle*>& terrainTriangles);
-    std::vector<glm::vec2> generateNormalizedUVs(const std::vector<glm::vec3>& vertices);
+    std::vector<float> calculateSmoothNormals(const std::vector<TerrainTriangle*>& terrainTriangles);
+    std::vector<float> generateNormalizedUVs(const std::vector<float>& vertices);
 
-    std::vector<glm::vec3> calculateTangents(
+    std::vector<float> calculateTangents(
         const std::vector<unsigned int>& indices, 
-        const std::vector<glm::vec3>& vertices, 
-        const std::vector<glm::vec2>& uvs
+        const std::vector<float>& vertices, 
+        const std::vector<float>& uvs
     );
 
-    std::vector<glm::vec3> calculateBitangents(
-        const std::vector<glm::vec3>& tangents,
-        const std::vector<glm::vec3>& vertices,
+    std::vector<float> calculateBitangents(
+        const std::vector<float>& tangents,
+        const std::vector<float>& vertices,
         const std::vector<unsigned int>& indices,
-        const std::vector<glm::vec2>& uvs
+        const std::vector<float>& uvs
     );
 
     std::vector<glm::vec3> generateNormalMap(
@@ -89,7 +93,7 @@ public:
         int minX, int minZ, int maxX, int maxZ
     );
 
-    std::vector<TerrainTriangle*> generateTerrainTriangles(std::vector<glm::vec3>& vertices);
+    std::vector<TerrainTriangle*> generateTerrainTriangles(std::vector<float>& vertices);
 
     bool triangleContainsVertex(TerrainTriangle* searchTriangle, unsigned int index);
 };

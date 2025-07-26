@@ -42,9 +42,13 @@ void ChunkManager::update() {
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             Chunk* chunk = it->get();
             chunk->generateTerrain(terrainMeshGenerator);
-            chunkGrid[chunk->index] = chunk;
+            chunkGrid[chunk->gridCoords] = chunk;
+            GLuint normalMapTextureValue = terrainMeshGenerator->generateNormalMapTexture(
+                chunk->meshData.normalMapData, chunk->minX, chunk->minZ, chunk->maxX, chunk->maxZ);
+            Texture* geometryNormalMap = new Texture2D(normalMapTextureValue, "geometryNormalMap", "2D", "");
+            chunk->terrain->getModel()->addTexture(geometryNormalMap);
             sendTerrainToRenderer(chunk);
-            processingChunks.erase(glm::ivec2(chunk->index.x, chunk->index.y));
+            processingChunks.erase(chunk->gridCoords);
             it = futures.erase(it);
         } else {
             ++it;
@@ -117,7 +121,7 @@ Chunk* ChunkManager::loadChunkAtPosition(const glm::ivec2& gridCoords) {
     // LOG("minZ: " << minZ << ", maxZ: " << maxZ << "\n");
 
         TerrainMeshData meshData = terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
-        Chunk* newChunk = new Chunk(meshData, minX, minZ);
+        Chunk* newChunk = new Chunk(meshData, gridCoords, minX, maxX, minZ, maxZ);
         
         return newChunk;
 }

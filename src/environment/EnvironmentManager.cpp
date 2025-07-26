@@ -59,16 +59,72 @@ void EnvironmentManager::renderSkyBox() {
 
 void EnvironmentManager::createSkyBoxModel() {
 
-    LOG("IN CREATE SKYBOX");
-    std::vector<MeshVertex> skyboxVertices = {
-        {{-100.0f, 100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{-100.0f, -100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{100.0f, -100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{100.0f, 100.0f, -100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{-100.0f, 100.0f, 100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{-100.0f, -100.0f, 100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{100.0f, -100.0f, 100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},
-        {{100.0f, 100.0f, 100.0f, 100.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}}
+    std::vector<float> skyboxPositions = {
+        // Vertex 0: {-100.0f, 100.0f, -100.0f, 100.0f}
+        -100.0f, 100.0f, -100.0f, 100.0f,
+        // Vertex 1: {-100.0f, -100.0f, -100.0f, 100.0f}
+        -100.0f, -100.0f, -100.0f, 100.0f,
+        // Vertex 2: {100.0f, -100.0f, -100.0f, 100.0f}
+        100.0f, -100.0f, -100.0f, 100.0f,
+        // Vertex 3: {100.0f, 100.0f, -100.0f, 100.0f}
+        100.0f, 100.0f, -100.0f, 100.0f,
+        // Vertex 4: {-100.0f, 100.0f, 100.0f, 100.0f}
+        -100.0f, 100.0f, 100.0f, 100.0f,
+        // Vertex 5: {-100.0f, -100.0f, 100.0f, 100.0f}
+        -100.0f, -100.0f, 100.0f, 100.0f,
+        // Vertex 6: {100.0f, -100.0f, 100.0f, 100.0f}
+        100.0f, -100.0f, 100.0f, 100.0f,
+        // Vertex 7: {100.0f, 100.0f, 100.0f, 100.0f}
+        100.0f, 100.0f, 100.0f, 100.0f
+    };
+
+
+    std::vector<float> skyboxNormals = {
+        // 8 vertices * 3 components each = 24 floats (all zeros)
+        0, 0, 0,  // Vertex 0
+        0, 0, 0,  // Vertex 1
+        0, 0, 0,  // Vertex 2
+        0, 0, 0,  // Vertex 3
+        0, 0, 0,  // Vertex 4
+        0, 0, 0,  // Vertex 5
+        0, 0, 0,  // Vertex 6
+        0, 0, 0   // Vertex 7
+    };
+
+    std::vector<float> skyboxTexCoords = {
+        // 8 vertices * 2 components each = 16 floats (all zeros)
+        0, 0,  // Vertex 0
+        0, 0,  // Vertex 1
+        0, 0,  // Vertex 2
+        0, 0,  // Vertex 3
+        0, 0,  // Vertex 4
+        0, 0,  // Vertex 5
+        0, 0,  // Vertex 6
+        0, 0   // Vertex 7
+    };
+
+    std::vector<float> skyboxTangents = {
+        // 8 vertices * 3 components each = 24 floats (all zeros)
+        0, 0, 0,  // Vertex 0
+        0, 0, 0,  // Vertex 1
+        0, 0, 0,  // Vertex 2
+        0, 0, 0,  // Vertex 3
+        0, 0, 0,  // Vertex 4
+        0, 0, 0,  // Vertex 5
+        0, 0, 0,  // Vertex 6
+        0, 0, 0   // Vertex 7
+    };
+
+    std::vector<float> skyboxBitangents = {
+        // 8 vertices * 3 components each = 24 floats (all zeros)
+        0, 0, 0,  // Vertex 0
+        0, 0, 0,  // Vertex 1
+        0, 0, 0,  // Vertex 2
+        0, 0, 0,  // Vertex 3
+        0, 0, 0,  // Vertex 4
+        0, 0, 0,  // Vertex 5
+        0, 0, 0,  // Vertex 6
+        0, 0, 0   // Vertex 7
     };
 
     std::vector<unsigned int> skyboxIndices = {
@@ -85,12 +141,18 @@ void EnvironmentManager::createSkyBoxModel() {
         // Bottom
         6, 5, 1, 1, 2, 6
     };
+    Texture* skyboxTexture = Textures.getTexture("skyboxTexture");
 
     skyBoxModel = new Model(
-        skyboxVertices,
-        skyboxIndices,
-        Textures.getTexture("skyboxTexture")
+        std::move(skyboxPositions),
+        std::move(skyboxIndices),
+        std::move(skyboxTexCoords),
+        std::move(skyboxNormals),
+        std::move(skyboxTangents),
+        std::move(skyboxBitangents),
+        std::move(skyboxTexture)
     );
+
 
     Display.getBatchRenderer().createBatch("skybox", Display.getSkyShader());
     Display.getBatchRenderer().addGlobalUniforms(

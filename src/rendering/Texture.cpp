@@ -3,24 +3,29 @@
 
 Texture::Texture(const std::string& name, const std::string& type,
                  const std::string& uniform)     
-    :   name(name), type(type), uniform(uniform) {}
+    :   name(name), type(type), uniform(uniform) {
+            std::cout << "loading texture " << name << std::endl;
+    }
 
 
 Texture2D::Texture2D(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type, const std::string& uniform) 
     :   Texture(name, type, uniform)
 {
+    std::cout << "loading texture " << name << std::endl;
     loadTexture(textureData);
 }
 
 TextureCube::TextureCube(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type, const std::string& uniform)
     :   Texture(name, type, uniform) 
 {
+        std::cout << "loading texture " << name << std::endl;
     loadTexture(textureData);
 }
 
 TextureNormalMap::TextureNormalMap(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type, const std::string& uniform)
     :   Texture(name, type, uniform) 
 {
+        std::cout << "loading texture " << name << std::endl;
     loadTexture(textureData);
 }
 
@@ -76,6 +81,9 @@ void TextureNormalMap::loadTexture(std::vector<TextureData*>& textureData) {
     GLfloat aniso = 0.0f;
     glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &aniso);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso);
+
+        std::cout << "Binding texture: " << this->name << " textureID: " << textureID << std::endl;
+
 }
 
 void TextureNormalMap::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
@@ -103,27 +111,29 @@ void Texture2D::loadTexture(std::vector<TextureData*>& textureData)
     // Load image
     unsigned char* data = textureData[0]->data;
     if (data) {
-    GLenum format = 0;
-    switch(textureData[0]->nrChannels) {
-        case 1: format = GL_RED; break;
-        case 3: format = GL_RGB; break;
-        case 4: format = GL_RGBA; break;
-        default:
-            std::cerr << "Unsupported nrChannels: " << textureData[0]->nrChannels << std::endl;
-            return;
-    }
-    glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0]->width, textureData[0]->height, 0, format, GL_UNSIGNED_BYTE, textureData[0]->data);
-    glGenerateMipmap(GL_TEXTURE_2D);
-   
-    if (textureData[0]->wasCached) {
-        delete[] data;
+        GLenum format = 0;
+        switch(textureData[0]->nrChannels) {
+            case 1: format = GL_RED; break;
+            case 3: format = GL_RGB; break;
+            case 4: format = GL_RGBA; break;
+            default:
+                std::cerr << "Unsupported nrChannels: " << textureData[0]->nrChannels << std::endl;
+                return;
+        }
+        glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0]->width, textureData[0]->height, 0, format, GL_UNSIGNED_BYTE, textureData[0]->data);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    
+        if (textureData[0]->wasCached) {
+            delete[] data;
+        } else {
+            stbi_image_free(data);
+        }
     } else {
-        stbi_image_free(data);
+            std::cout << "Binding texture: " << this->name << std::endl;
     }
 
-    } else {
-        std::cout << "Failed to load texture" << std::endl;
-    }
+    std::cout << "Binding texture: " << this->name << " textureID: " << textureID << std::endl;
+
     // glBindVertexArray(0);
 
     // Set texture wrapping and filtering options
@@ -187,6 +197,8 @@ void TextureCube::loadTexture(std::vector<TextureData*>& textureData)
             std::cout << "Cubemap tex failed to load" << std::endl;
         }
     }
+
+        std::cout << "Binding texture: " << this->name << " textureID: " << textureID << std::endl;
 
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

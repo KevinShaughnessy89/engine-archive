@@ -201,6 +201,25 @@ class BatchRenderer {
         void updateUniform(UniformData& uniform, ShaderProgram* shader);
         void setCrosshairUniforms(const ShaderBatch& batch);
 
+        void init();
+        void initializeFramebuffer();
+        void initializeQuad();
+        void drawQuad();
+        void renderWithBlur();
+        void extractBright();
+        void combine();
+        void blur();
+        int windowWidth;
+        int windowHeight;
+        GLuint rbo;
+        GLuint quadVAO, quadVBO;
+        GLuint sceneFBO, brightFBO, sceneTex, brightTex;
+        GLuint pingpongFBO[2], pingpongTex[2];
+        bool horizontal = true;
+
+        void setWindowHeight(int height) { this->windowHeight = height; };
+        void setWindowWidth(int width) { this->windowWidth = width; };
+
         int textureId = 0;
 
     private:

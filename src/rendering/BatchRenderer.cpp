@@ -13,6 +13,11 @@ void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
     batches.emplace_back(batchID, shader, ModelUniformVector{}, std::vector<UniformData>{});
 }
 
+void BatchRenderer::init() {
+    initializeFramebuffer();
+    initializeQuad();
+}
+
 void BatchRenderer::updateCameraUniforms(const glm::mat4& viewMatrix, const glm::vec3& cameraForward) {
     for (auto& batch : batches) {
         for (auto uniform : batch.globalUniforms) {
@@ -133,6 +138,12 @@ void BatchRenderer::setCrosshairUniforms(const ShaderBatch& batch) {
 
 void BatchRenderer::renderBatches() {
 
+glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);   
+glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
+glEnable(GL_DEPTH_TEST);
+glViewport(0, 0, windowWidth, windowHeight);
+
+
     for (auto& batch : batches) {
 
         batch.shader->use();
@@ -208,6 +219,23 @@ void BatchRenderer::renderBatches() {
             }
         }
     }
+
+    // ShaderProgram* pass = Display.getPassThroughShader();
+
+    // pass->use();
+    // glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    // glViewport(0, 0, windowWidth, windowHeight);
+    // glClear(GL_COLOR_BUFFER_BIT);
+    // glDisable(GL_DEPTH_TEST);
+
+    // glActiveTexture(GL_TEXTURE0);
+    // glBindTexture(GL_TEXTURE_2D, sceneTex); // or whatever texture you want to display
+    // pass->setInt("screenTex", 0);
+    // drawQuad();
+
+    // glDisable(GL_BLEND);
+    renderWithBlur();
+    // glEnable(GL_BLEND);
 }
 
 void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader) {
@@ -253,4 +281,164 @@ void BatchRenderer::updateTextureUniform(TextureUniformData uniform, ShaderProgr
         std::cout << "OpenGL Error: " << err << std::endl;
     }   
 
+}
+
+void BatchRenderer::initializeQuad() {
+    float quadVertices[] = {
+        // positions   // texCoords
+        -1.0f,  1.0f,   0.0f, 1.0f,
+        -1.0f, -1.0f,   0.0f, 0.0f,
+        1.0f, -1.0f,   1.0f, 0.0f,
+
+        -1.0f,  1.0f,   0.0f, 1.0f,
+        1.0f, -1.0f,   1.0f, 0.0f,
+        1.0f,  1.0f,   1.0f, 1.0f
+    };
+
+    glGenVertexArrays(1, &quadVAO);
+    glGenBuffers(1, &quadVBO);
+
+    glBindVertexArray(quadVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), quadVertices, GL_STATIC_DRAW);
+
+    // Positions
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    // Texture Coords
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    glBindVertexArray(0); // Unbind
+
+}
+
+void BatchRenderer::drawQuad() {
+    glBindVertexArray(quadVAO);
+
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glBindVertexArray(0);
+}
+
+
+void BatchRenderer::initializeFramebuffer() {
+    // Scene framebuffer - just stores the rendered scene
+    glGenFramebuffers(1, &sceneFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
+
+    glGenTextures(1, &sceneTex);
+    glBindTexture(GL_TEXTURE_2D, sceneTex);
+    std::cout << "window: " << windowWidth << " " << windowHeight << std::endl;
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, windowWidth, windowHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, sceneTex, 0);
+
+    GLenum err = glGetError();
+    if (err != GL_NO_ERROR) {
+        std::cout << "OpenGL error after texture setup: " << std::hex << err << std::endl;
+    }
+    // Add depth for scene rendering
+    glGenRenderbuffers(1, &rbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, windowWidth, windowHeight);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+
+    GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    if (status != GL_FRAMEBUFFER_COMPLETE) {
+        std::cout << "Framebuffer incomplete! Status code: 0x" << std::hex << status << std::endl;
+    } else{ 
+        std::cout << "Framebuffer status code: 0x" << std::hex << status << std::endl;
+    }
+
+    // Bright extraction framebuffer - stores extracted bright parts
+    glGenFramebuffers(1, &brightFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, brightFBO);
+
+    glGenTextures(1, &brightTex);
+    glBindTexture(GL_TEXTURE_2D, brightTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, windowWidth, windowHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, brightTex, 0);
+
+    glGenFramebuffers(2, pingpongFBO);
+    glGenTextures(2, pingpongTex);
+    for (int i = 0; i < 2; ++i) {
+        glBindFramebuffer(GL_FRAMEBUFFER, pingpongFBO[i]);
+        glBindTexture(GL_TEXTURE_2D, pingpongTex[i]);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pingpongTex[i], 0);
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void BatchRenderer::renderWithBlur() {
+    extractBright();
+    blur();
+    combine();
+}
+
+void BatchRenderer::extractBright() {
+
+    glBindFramebuffer(GL_FRAMEBUFFER, brightFBO);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glViewport(0, 0, windowWidth, windowHeight);
+
+    ShaderProgram* extractBrightShader = Display.getExtractBrightShader();
+
+    extractBrightShader->use();
+    // 3. Bind input HDR color texture from scene
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, sceneTex);
+    extractBrightShader->setInt("sceneTex", 0);
+
+    drawQuad();
+}
+
+void BatchRenderer::blur() {
+
+    ShaderProgram* blurShader = Display.getBlurShader();
+
+    blurShader->use();
+
+    bool firstIteration = true;
+    int blurPasses = 10;
+    for (int i = 0; i < blurPasses; ++i) {
+        glBindFramebuffer(GL_FRAMEBUFFER, pingpongFBO[horizontal]);
+        glViewport(0, 0, windowWidth, windowHeight);
+        glClear(GL_COLOR_BUFFER_BIT);
+        blurShader->setBool("horizontal", horizontal);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, firstIteration ? brightTex : pingpongTex[!horizontal]);
+        blurShader->setInt("image", 0);
+        drawQuad(); // draws with current shader and texture
+
+        horizontal = !horizontal;
+        if (firstIteration) firstIteration = false;
+    }
+
+}
+
+void BatchRenderer::combine() {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glViewport(0, 0, windowWidth, windowHeight);
+
+    ShaderProgram* combineShader = Display.getCombineShader();
+    combineShader->use();
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, sceneTex); // original scene
+    combineShader->setInt("sceneTex", 0);
+
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, pingpongTex[!horizontal]); // final blurred bloom
+    combineShader->setInt("bloomBlur", 1);
+
+    drawQuad();
 }

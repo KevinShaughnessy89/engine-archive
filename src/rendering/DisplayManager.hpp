@@ -26,6 +26,8 @@ class DisplayManager {
         ShaderProgram* getSkyShader();
         ShaderProgram* getParticleShader();
         BatchRenderer& getBatchRenderer() { return batchRenderer; }
+        void setRendererWindowHeight(int height) { batchRenderer.setWindowHeight(height); }
+        void setRendererWindowWidth(int width) { batchRenderer.setWindowWidth(width); }
         void createCrosshairMesh();
         void loadShaders();
         void useModelShader();
@@ -33,6 +35,13 @@ class DisplayManager {
         void useTerrainShader();
         void useSkyShader();
         void useParticleShader();
+        void useBlurShader();
+        void useCombineShader();
+        void useExtractBrightShader();
+        ShaderProgram* getBlurShader() { return blurShader; }
+        ShaderProgram* getCombineShader() { return combineShader; }
+        ShaderProgram* getExtractBrightShader() { return extractBrightShader; }
+        ShaderProgram* getPassThroughShader() { return passThroughShader; }
         void init();
         void render();
         void renderCrosshair();
@@ -55,6 +64,10 @@ class DisplayManager {
         ShaderProgram* terrainShader;
         ShaderProgram* skyShader;
         ShaderProgram* particleShader;
+        ShaderProgram* blurShader;
+        ShaderProgram* combineShader;
+        ShaderProgram* passThroughShader;
+        ShaderProgram* extractBrightShader;
         glm::mat4 orthographicMatrix;
         glm::mat4 perspectiveMatrix;
         glm::mat4 getPerspectiveMatrix() { return perspectiveMatrix; }

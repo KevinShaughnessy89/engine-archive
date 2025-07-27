@@ -19,6 +19,7 @@ DisplayManager::DisplayManager() {
 
 void DisplayManager::init() {
   batchRenderer.updateDisplayUniforms(perspectiveMatrix);
+  batchRenderer.init();
 }
 
 void DisplayManager::updateProjectionMatrices(int screenWidth, int screenHeight) {
@@ -38,7 +39,11 @@ void DisplayManager::loadShaders() {
   terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath);
   skyShader = new ShaderProgram(Config::skyVertexPath, Config::skyFragmentPath);
   particleShader = new ShaderProgram(Config::particleVertexPath, Config::particleFragmentPath);
-  createCrosshairMesh();
+  combineShader = new ShaderProgram(Config::combineVertexPath, Config::combineFragmentPath);
+  blurShader = new ShaderProgram(Config::blurVertexPath, Config::blurFragmentPath);
+  extractBrightShader = new ShaderProgram(Config::extractBrightVertexPath, Config::extractBrightFragmentPath);
+  passThroughShader = new ShaderProgram(Config::passThroughVertexPath, Config::passThroughFragmentPath);
+
 }
 
 ShaderProgram* DisplayManager::getSkyShader() {
@@ -72,6 +77,19 @@ void DisplayManager::useModelShader() {
 
 void DisplayManager::useLightShader() {
   lightShader->use();
+}
+
+void DisplayManager::useBlurShader() {
+  blurShader->use();
+}
+
+void DisplayManager::useExtractBrightShader() {
+  extractBrightShader->use();
+}
+
+
+void DisplayManager::useCombineShader() {
+  combineShader->use();
 }
 
 void DisplayManager::useTerrainShader() {

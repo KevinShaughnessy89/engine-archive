@@ -112,7 +112,8 @@ bool Game::init(int argc, char **argv) {
     // DISPLAY
     Display.loadShaders();
     Display.setAspectValues(framebufferWidth, framebufferHeight);
-    Display.init();
+
+
     // EVENT HANDLING
     Input.addKeyObserver(&Camera);
     Input.addMouseObserver(&Projectiles);
@@ -155,6 +156,10 @@ bool Game::init(int argc, char **argv) {
     // Main context GL calls
     Textures.loadTextures(); // Environment.init() depends on textures being done
     Environment.init();
+    
+    Display.setRendererWindowHeight(framebufferHeight);
+    Display.setRendererWindowWidth(framebufferWidth);
+    Display.init();
     return true;
 }
 
@@ -167,7 +172,6 @@ void Game::update(float deltaTime) {
     if (Game::state == GameState::MAIN_MENU) {
         Game::state = mainMenu.render();
     } else if (state == GameState::RUNNING && isInitializationComplete) {
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         // Core::Audio().update();
         //Collision.ProcessCollisions(deltaTime); // maybe run before integration
         //Physics.runPhysics(deltaTime); 

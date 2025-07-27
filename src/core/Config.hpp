@@ -14,6 +14,16 @@ namespace Config {
         extern const std::string skyFragmentPath;
         extern const std::string particleVertexPath;
         extern const std::string particleFragmentPath;
+        extern const std::string blurVertexPath;
+        extern const std::string blurFragmentPath;
+        extern const std::string combineVertexPath;
+        extern const std::string combineFragmentPath;
+        extern const std::string extractBrightVertexPath;
+        extern const std::string extractBrightFragmentPath;
+        extern const std::string passThroughFragmentPath;
+        extern const std::string passThroughVertexPath;
+
+
         extern const std::string ObjectPath;
         extern const std::string ProjectilePath;
         extern const std::string LightPath;

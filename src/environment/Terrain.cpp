@@ -10,28 +10,32 @@
 #include "environment/BiomeMapGenerator.hpp"
 
 Terrain::Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles, int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount)
-    : terrainModel(terrainModel), triangles(triangles) {
+    : triangles(triangles), minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ) {
     triangleGrid = new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), triangles);
+    this->shouldRender = true;
+    this->model = terrainModel;
 }
 
 
-float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const TerrainTriangle* startTriangle) {
+std::pair<const TerrainTriangle*, float> Terrain::getTerrainHeight(const glm::vec3& worldPosition, const TerrainTriangle* startTriangle) {
     std::queue<const TerrainTriangle*> triangleQueue;
     std::unordered_set<const TerrainTriangle*> visitedTriangles;
     
     triangleQueue.push(startTriangle);
     visitedTriangles.insert(startTriangle);
+    
+    int iterations = 0;
 
-    while (!triangleQueue.empty()) {
+    while (!triangleQueue.empty() && iterations < 10) {
         const TerrainTriangle* currentTriangle = triangleQueue.front();
         triangleQueue.pop();
+        iterations++;
 
         glm::vec3 barycentric = TriangleGeometry::worldToBarycentric(currentTriangle, worldPosition);
         
         if (TriangleGeometry::isPointInTriangleBarycentric(currentTriangle, barycentric)) {
-            return interpolateHeight(currentTriangle, barycentric);
+            return std::make_pair(currentTriangle, interpolateHeight(currentTriangle, barycentric));
         }
-
 
         for (int i = 0; i < 3; ++i) {
             const TerrainTriangle* adjacent = currentTriangle->adjacentTriangles[i];
@@ -43,21 +47,21 @@ float Terrain::getTerrainHeight(const glm::vec3& worldPosition, const TerrainTri
     }
 
     // No valid intersection found
-    return std::numeric_limits<float>::lowest();
+    return std::make_pair(nullptr, 0.f);
 }
 
 float Terrain::interpolateHeight(const TerrainTriangle* terrainTriangle, const glm::vec3& barycentric) const {
     float height = barycentric.x * terrainTriangle->vertices[0].y +
             barycentric.y *  terrainTriangle->vertices[1].y +
             barycentric.z *  terrainTriangle->vertices[2].y;
-    // std::cout << "interpolated height: " << height << std::endl;
+    std::cout << "interpolated height: " << height << std::endl;
     return height;
 }
 
 glm::mat4 Terrain::getModelMatrix() { 
-    return terrainModel->modelMatrix; 
+    return model->modelMatrix; 
 }
 
 Model* Terrain::getModel() {
-    return terrainModel; 
+    return model; 
 }

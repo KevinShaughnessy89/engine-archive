@@ -9,11 +9,16 @@ class ContactResolver;
 struct ContactPoint;
 class PhysicsObject;
 class Terrain;
+class TerrainTriangle;
 class CollisionObject;
 class OctTree;
 // struct OctTree::Node;
 class AABB;
 class CollisionResult;
+
+#include <thread>
+#include <queue>
+#include <condition_variable>
 
 enum class CollisionLevel{ 
     ONE, 
@@ -40,20 +45,39 @@ struct CollisionPair {
     ~CollisionPair();                                           // Destructor
 };
 
+
+
 class CollisionManager {
 
     public:
         OctTree* octTree;
         std::vector<CollisionPair> previousFrameCollisions;
-        CollisionManager() {}
+        std::thread workerThread;
+        std::mutex taskMutex;
+        std::condition_variable taskCV;
+        std::queue<std::function<void()>> taskQueue;
+        const TerrainTriangle* lastTerrainTriangle;
+        CollisionManager() {
+            workerThread = std::thread(&CollisionManager::processTaskQueue, this);
+        }
+        void processTaskQueue();
         void initOctTree();
         void updateOctTree();
-        void ProcessCollisions(float duration);
+        void processCollisions(float duration);
         std::vector<CollisionPair> checkIntersections();
         void checkProjectileCollisions();
         void checkCameraTerrainCollisions();
         bool redundantCheck(std::vector<CollisionPair> pair, CollisionObject* obj1, CollisionObject* obj2);
     private:
+        float footRadius = 0.3f;
+        std::vector<glm::vec3> rayOffsets = {
+        glm::vec3( 0.0f, 0.0f,  0.0f),        // center
+        glm::vec3( footRadius, 0.0f,  0.0f),  // right
+        glm::vec3(-footRadius, 0.0f,  0.0f),  // left
+        glm::vec3( 0.0f, 0.0f,  footRadius),  // forward
+        glm::vec3( 0.0f, 0.0f, -footRadius),  // backward
+    };
+
         // std::unordered_map<std::pair<std::string,std::string>, ContactManifold, PairHash> contactManifolds;
 };
 

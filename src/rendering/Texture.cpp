@@ -166,11 +166,8 @@ void TextureCube::loadTexture(std::vector<TextureData*>& textureData)
             return data->name == face;
         });
 
-        std::cout << "reading face " << face << std::endl;
-
         if (it != textureData.end())
         {
-            std::cout << "found texture named " << (*it)->name << std::endl;
             GLenum internalFormat = ((*it)->nrChannels == 3) ? GL_RGB8 : GL_RGBA8;
             GLenum format = ((*it)->nrChannels == 3) ? GL_RGB : GL_RGBA;
             glTexImage2D(faceText[i], 0, internalFormat, (*it)->width, (*it)->height, 0, format, GL_UNSIGNED_BYTE, (*it)->data);

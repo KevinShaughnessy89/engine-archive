@@ -29,6 +29,11 @@ Model::Model(std::vector<MeshVertex> vertices) : Model()
     calculateGeometricData();
 }
 
+Model::Model(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices) : Model()
+{
+    meshes.push_back(new Mesh(std::move(vertices), std::move(indices)));
+}
+
 Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
              Texture* texture)
     :   modelPath(""), modelMatrix(glm::mat4(1.0f)),

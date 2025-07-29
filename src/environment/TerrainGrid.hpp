@@ -14,8 +14,10 @@ class TerrainGrid {
         std::vector<std::vector<GridCell>> grid;
         float gridSize;
         glm::vec2 worldMin, worldMax;
-        int numCellsX, numCellsZ;
+        float numCellsX, numCellsZ;
+        glm::vec2 globalMax, globalMin;
         float width, depth;
+        float resolution = 64;
 
         TerrainGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, std::vector<TerrainTriangle*>& triangles);
         void insertTriangle(TerrainTriangle* triangle);

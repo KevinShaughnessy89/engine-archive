@@ -18,7 +18,6 @@ class DisplayManager {
             delete terrainShader;
         }
         BatchRenderer batchRenderer;
-        Model* crosshairModel;
         ShaderProgram* getShader(const std::string shaderType);
         ShaderProgram* getModelShader();
         ShaderProgram* getLightShader();
@@ -28,7 +27,6 @@ class DisplayManager {
         BatchRenderer& getBatchRenderer() { return batchRenderer; }
         void setRendererWindowHeight(int height) { batchRenderer.setWindowHeight(height); }
         void setRendererWindowWidth(int width) { batchRenderer.setWindowWidth(width); }
-        void createCrosshairMesh();
         void loadShaders();
         void useModelShader();
         void useLightShader();
@@ -41,7 +39,7 @@ class DisplayManager {
         ShaderProgram* getBlurShader() { return blurShader; }
         ShaderProgram* getCombineShader() { return combineShader; }
         ShaderProgram* getExtractBrightShader() { return extractBrightShader; }
-        ShaderProgram* getPassThroughShader() { return passThroughShader; }
+        ShaderProgram* getSunShader() { return sunShader; }
         void init();
         void render();
         void renderCrosshair();
@@ -66,7 +64,7 @@ class DisplayManager {
         ShaderProgram* particleShader;
         ShaderProgram* blurShader;
         ShaderProgram* combineShader;
-        ShaderProgram* passThroughShader;
+        ShaderProgram* sunShader;
         ShaderProgram* extractBrightShader;
         glm::mat4 orthographicMatrix;
         glm::mat4 perspectiveMatrix;

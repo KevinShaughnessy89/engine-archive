@@ -71,9 +71,16 @@ bool TriangleGeometry::isPointInTriangle(const Triangle* triangle, const glm::ve
 }
 
 bool TriangleGeometry::isPointInTriangleBarycentric(const Triangle* triangle, const glm::vec3& barycentric) {
-    return barycentric.x >= 0 && barycentric.y >= 0 && barycentric.z >= 0 &&
-            std::abs(barycentric.x + barycentric.y + barycentric.z - 1.0f) < 1e-6f;
+    constexpr float epsilon = 1e-9f;
+    std::cout << "Triangle " << barycentric << std::endl;
+    bool result = barycentric.x >= -epsilon &&
+           barycentric.y >= -epsilon &&
+           barycentric.z >= -epsilon &&
+           std::abs(barycentric.x + barycentric.y + barycentric.z - 1.0f) < epsilon;
+    std::cout << "result: " << result << std::endl;
+    return result;
 }
+
 
 bool TriangleGeometry::isPointOnTriangleEdge(const Triangle* triangle, const glm::vec3& point) {
     const float EPSILON = 1e-6f; // Adjust as needed
@@ -160,6 +167,11 @@ glm::vec3 TriangleGeometry::worldToBarycentric(const Triangle* triangle, const g
     return glm::vec3(u, v, w);
 }
 
+float TriangleGeometry::getBarycentricHeightFromWorld(const Triangle* triangle, const glm::vec3& worldPoint) {
+    glm::vec3 bary = TriangleGeometry::worldToBarycentric(triangle, worldPoint);
+    return bary.x * triangle->vertices[0].y + bary.y * triangle->vertices[1].y + bary.z * triangle->vertices[2].y;
+}
+
 glm::vec3 TriangleGeometry::barycentricToWorld(const Triangle* triangle, const glm::vec3& barycentric) {
     return triangle->vertices[0] * barycentric.x +
             triangle->vertices[1] * barycentric.y +
@@ -190,34 +202,35 @@ bool TriangleGeometry::checkVertexIntersection(const Ray* ray, const glm::vec3& 
     }
 }
 
+
 bool TriangleGeometry::checkEdgeIntersection(const Ray* ray, const glm::vec3& v1, const glm::vec3& v2, float epsilon) {
     // Calculate edge vector
-    glm::vec3 edge = v2 - v1;
+    glm::vec3 edge = glm::normalize(v2 - v1);
     
     // Calculate vector from ray origin to first vertex
-    glm::vec3 w0 = ray->origin - v1;
+    glm::vec3 rayToVertex = ray->origin - v1;
     
     // Calculate cross products
     glm::vec3 a = glm::cross(ray->direction, edge);
-    glm::vec3 b = glm::cross(w0, edge);
     
     // Calculate parameters
     float denom = glm::dot(a, a);
     
-    // Check if ray is parallel to edge
+    // Check if ray is parallel to edge (non-coincident only, assumes all parallel rays are non intersecting)
     if (denom < epsilon) {
-        // std::cout << "checkEdgeIntersection - the ray is parallel to the edge (probably a fucking lie)" << std::endl;
         return false;
     }
+
+    glm::vec3 b = glm::cross(rayToVertex, edge);
+
     // Calculate and check parameters
     float t = glm::dot(b, a) / denom;
-    float u = glm::dot(w0, a) / denom;
+    float u = glm::dot(rayToVertex, a) / denom;
     
     // Check if intersection point is on the edge
-    if (t >= 0 && u >= 0 && u <= 1) {
+    if (t >= -epsilon && u >= -epsilon && u <= 1 + epsilon) {
         return true;
     } else {
-        // std::cout << "checkEdgeIntersection: t >= 0 and u >= 0, and u <= 1 are all false" << std::endl;
         return false;
     }
 }

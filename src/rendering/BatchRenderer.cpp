@@ -10,7 +10,7 @@
 #include "common/log.hpp"
 
 void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
-    batches.emplace_back(batchID, shader, ModelUniformVector{}, std::vector<UniformData>{});
+    batches[batchID] = ShaderBatch(batchID, shader);
 }
 
 void BatchRenderer::init() {
@@ -18,26 +18,7 @@ void BatchRenderer::init() {
     initializeQuad();
 }
 
-void BatchRenderer::updateCameraUniforms(const glm::mat4& viewMatrix, const glm::vec3& cameraForward) {
-    for (auto& batch : batches) {
-        for (auto uniform : batch.globalUniforms) {
-            if (uniform.name == "view") uniform.value = viewMatrix;
-            if (uniform.name == "viewPos") uniform.value = cameraForward;
-        }
-    }
-}
-
-void BatchRenderer::updateDisplayUniforms(const glm::mat4& projectionMatrix) {
-        for (auto& batch : batches) {
-        for (auto uniform : batch.globalUniforms) {
-            if (uniform.name == "projection") uniform.value = projectionMatrix;
-        }
-    }
-}
-
 void debug() {
-
-
     float vertices[] = {
     -0.5f, -0.5f, 0.0f,
      0.5f, -0.5f, 0.0f,
@@ -67,96 +48,72 @@ void debug() {
 }
 
 void printVariant(const std::string& name, const UniformValue& value) {
-    std::ostringstream oss;
-    oss << "Updating " << name << " : ";
+    std::cout << "Updating " << name << " : ";
 
     if (std::holds_alternative<int>(value)) {
-        int v = std::get<int>(value);
-        oss << v;
+        std::cout << std::get<int>(value);
     }
     else if (std::holds_alternative<float>(value)) {
-        float v = std::get<float>(value);
-        oss << v;
+        std::cout << std::get<float>(value);
     }
     else if (std::holds_alternative<glm::vec2>(value)) {
         glm::vec2 v = std::get<glm::vec2>(value);
-        oss << v.x << ", " << v.y;
+        std::cout << v.x << ", " << v.y;
     }
     else if (std::holds_alternative<glm::vec3>(value)) {
         glm::vec3 v = std::get<glm::vec3>(value);
-        oss << v.x << ", " << v.y << ", " << v.z;
+        std::cout << v.x << ", " << v.y << ", " << v.z;
     }
     else if (std::holds_alternative<glm::vec4>(value)) {
         glm::vec4 v = std::get<glm::vec4>(value);
-        oss << v.x << ", " << v.y << ", " << v.z << ", " << v.w;
+        std::cout << v.x << ", " << v.y << ", " << v.z << ", " << v.w;
     }
     else if (std::holds_alternative<glm::mat3>(value)) {
         glm::mat3 m = std::get<glm::mat3>(value);
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 3; ++col) {
-                oss << m[col][row];
-                if (col < 2) oss << ", ";
+                std::cout << m[col][row];
+                if (col < 2) std::cout << ", ";
             }
-            if (row < 2) oss << " | ";
+            if (row < 2) std::cout << " | ";
         }
     }
     else if (std::holds_alternative<glm::mat4>(value)) {
         glm::mat4 m = std::get<glm::mat4>(value);
         for (int row = 0; row < 4; ++row) {
             for (int col = 0; col < 4; ++col) {
-                oss << m[col][row];
-                if (col < 3) oss << ", ";
+                std::cout << m[col][row];
+                if (col < 3) std::cout << ", ";
             }
-            if (row < 3) oss << " | ";
+            if (row < 3) std::cout << " | ";
         }
     }
     else {
-        oss << "Unknown type";
+        std::cout << "Unknown type";
     }
 
-    LOG_SKIP(oss.str(), 1);  // unified single call with full message
+    std::cout << std::endl;
 }
 
-
-void BatchRenderer::setCrosshairUniforms(const ShaderBatch& batch) {
-
-    bool printVariantToggle = false;
-
-    for (const auto& uniform : batch.globalUniforms) {
-        UniformData newData = UniformData(uniform.name, uniform.value);
-        if (printVariantToggle) printVariant(uniform.name, uniform.value);
-        updateUniform(newData, batch.shader);
-    }
-    for (const auto& modelUniform : batch.modelRenderData) {
-        for (const auto& entry : modelUniform.uniforms) {
-            UniformData newData = UniformData(entry.name, entry.value);
-            if (printVariantToggle) printVariant(entry.name, entry.value);
-            updateUniform(newData, batch.shader);
-        }
-    }
-}
 
 void BatchRenderer::renderBatches() {
 
-glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);   
-glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
-glEnable(GL_DEPTH_TEST);
-glViewport(0, 0, windowWidth, windowHeight);
+    glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);   
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
+    glEnable(GL_DEPTH_TEST);
+    glViewport(0, 0, windowWidth, windowHeight);
 
 
-    for (auto& batch : batches) {
+    GLuint attachments[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+    glDrawBuffers(2, attachments);  // Enable MRT for this draw call
 
+    for (const auto& batchID : renderOrder) {
+        
+        auto& batch = batches[batchID];
+        
         batch.shader->use();
 
-        LOG_SKIP("Batch ID: " << batch.batchID << std::endl, 3);
-
-        if (batch.batchID == "crosshair") {
-            glDisable(GL_DEPTH_TEST);
-            setCrosshairUniforms(batch);
-            batch.modelRenderData[0].model->render(batch.shader, this->textureId);
-            glEnable(GL_DEPTH_TEST);
-            continue;
-        }
+        // std::cout << "Batch ID: " << batch.batchID << std::endl;
 
         // GLOBAL UNIFORMS
         for (const auto& uniform : batch.globalUniforms) {
@@ -182,57 +139,24 @@ glViewport(0, 0, windowWidth, windowHeight);
         }
 
         // GLOBAL TEXTURES
-        textureId = 0;
+        firstFreeTextureID = 0;
         for (const auto& texture : batch.globalTextures) {
             updateTextureUniform(texture, batch.shader);
         }
 
-        if (batch.batchID == "dynamicObjects" || (batch.batchID.substr(0, 7) == "terrain" || batch.batchID == "skybox")) {
-            for (const auto& modelUniform : batch.modelRenderData) {
-                for (const auto& entry : modelUniform.uniforms) {
-                    if (entry.name == "inverseTranspose") {
-                        modelUniform.model->calculateInverseTranspose();
-                        UniformData newInverseTranspose = UniformData(entry.name, modelUniform.model->getInverseTranspose()); 
-                        updateUniform(newInverseTranspose, batch.shader);
-                    }
-                    if (entry.name == "model") {
-                        UniformData newModelMatrix;
-                        if (batch.batchID == "skybox") {
-                            newModelMatrix = UniformData(entry.name, modelUniform.model->getModelMatrix());
-                        } else {
-                            newModelMatrix = UniformData(entry.name, modelUniform.model->getModelMatrix());
-                        }
-                        updateUniform(newModelMatrix, batch.shader);
-                    }
+        // MODELS
+        for (auto model : batch.models) {
+            std::vector<UniformData> uniforms = model->update();
+                for (auto& uniform : uniforms) {
+                    updateUniform(uniform, batch.shader);
                 }
-                // debug(); 
-                if (batch.batchID == "skybox") {
-                    glDepthFunc(GL_LEQUAL);
-                    glDisable(GL_CULL_FACE);
-                    modelUniform.model->render(batch.shader, this->textureId);
-                    glEnable(GL_CULL_FACE);
-                    glDepthFunc(GL_LESS);
-                    continue;
+                if (model->shouldRender == true) {
+                        model->render(batch.shader, this->firstFreeTextureID);
                 }
-
-                modelUniform.model->render(batch.shader, this->textureId);       
             }
         }
-    }
-
-    // ShaderProgram* pass = Display.getPassThroughShader();
-
-    // pass->use();
-    // glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    // glViewport(0, 0, windowWidth, windowHeight);
-    // glClear(GL_COLOR_BUFFER_BIT);
-    // glDisable(GL_DEPTH_TEST);
-
-    // glActiveTexture(GL_TEXTURE0);
-    // glBindTexture(GL_TEXTURE_2D, sceneTex); // or whatever texture you want to display
-    // pass->setInt("screenTex", 0);
-    // drawQuad();
-
+    
+    
     // glDisable(GL_BLEND);
     renderWithBlur();
     // glEnable(GL_BLEND);
@@ -240,7 +164,7 @@ glViewport(0, 0, windowWidth, windowHeight);
 
 void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader) {
    
-    printVariant(uniform.name, uniform.value);
+    // printVariant(uniform.name, uniform.value);
 
     if (std::holds_alternative<float>(uniform.value)) {
             shader->setFloat(uniform.name, std::get<float>(uniform.value));
@@ -271,10 +195,10 @@ void BatchRenderer::updateTextureUniform(TextureUniformData uniform, ShaderProgr
     // std::cout << "Texture value: " << uniform.value << std::endl;
     // std::cout << "Shader ID: " << shader->ID << std::endl;
 
-    glActiveTexture(GL_TEXTURE0 + this->textureId);
+    glActiveTexture(GL_TEXTURE0 + this->firstFreeTextureID);
     glBindTexture(GL_TEXTURE_2D, uniform.value);
-    shader->setInt(uniform.name, this->textureId);
-    this->textureId++;
+    shader->setInt(uniform.name, this->firstFreeTextureID);
+    this->firstFreeTextureID++;
 
     GLenum err = glGetError();
     if (err != GL_NO_ERROR) {
@@ -329,11 +253,24 @@ void BatchRenderer::initializeFramebuffer() {
 
     glGenTextures(1, &sceneTex);
     glBindTexture(GL_TEXTURE_2D, sceneTex);
-    std::cout << "window: " << windowWidth << " " << windowHeight << std::endl;
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, windowWidth, windowHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, sceneTex, 0);
+
+    glGenTextures(1, &brightTex);
+    glBindTexture(GL_TEXTURE_2D, brightTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, brightTex, 0);
+
+    GLuint attachments[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+    glDrawBuffers(2, attachments);
 
     GLenum err = glGetError();
     if (err != GL_NO_ERROR) {
@@ -346,31 +283,49 @@ void BatchRenderer::initializeFramebuffer() {
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
 
     GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-    if (status != GL_FRAMEBUFFER_COMPLETE) {
-        std::cout << "Framebuffer incomplete! Status code: 0x" << std::hex << status << std::endl;
-    } else{ 
-        std::cout << "Framebuffer status code: 0x" << std::hex << status << std::endl;
+    std::string statusString;
+
+    switch (status) {
+        case GL_FRAMEBUFFER_COMPLETE:
+            statusString = "GL_FRAMEBUFFER_COMPLETE";
+            break;
+        case GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT:
+            statusString = "GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT";
+            break;
+        case GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT:
+            statusString = "GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT";
+            break;
+        case GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER:
+            statusString = "GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER";
+            break;
+        case GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER:
+            statusString = "GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER";
+            break;
+        case GL_FRAMEBUFFER_UNSUPPORTED:
+            statusString = "GL_FRAMEBUFFER_UNSUPPORTED";
+            break;
+        case GL_FRAMEBUFFER_INCOMPLETE_MULTISAMPLE:
+            statusString = "GL_FRAMEBUFFER_INCOMPLETE_MULTISAMPLE";
+            break;
+        case GL_FRAMEBUFFER_INCOMPLETE_LAYER_TARGETS:
+            statusString = "GL_FRAMEBUFFER_INCOMPLETE_LAYER_TARGETS";
+            break;
+        default:
+            statusString = "UNKNOWN_STATUS";
+            break;
     }
-
-    // Bright extraction framebuffer - stores extracted bright parts
-    glGenFramebuffers(1, &brightFBO);
-    glBindFramebuffer(GL_FRAMEBUFFER, brightFBO);
-
-    glGenTextures(1, &brightTex);
-    glBindTexture(GL_TEXTURE_2D, brightTex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, windowWidth, windowHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, brightTex, 0);
 
     glGenFramebuffers(2, pingpongFBO);
     glGenTextures(2, pingpongTex);
     for (int i = 0; i < 2; ++i) {
         glBindFramebuffer(GL_FRAMEBUFFER, pingpongFBO[i]);
         glBindTexture(GL_TEXTURE_2D, pingpongTex[i]);
+        glDrawBuffer(GL_COLOR_ATTACHMENT0);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pingpongTex[i], 0);
     }
 
@@ -378,26 +333,8 @@ void BatchRenderer::initializeFramebuffer() {
 }
 
 void BatchRenderer::renderWithBlur() {
-    extractBright();
     blur();
     combine();
-}
-
-void BatchRenderer::extractBright() {
-
-    glBindFramebuffer(GL_FRAMEBUFFER, brightFBO);
-    glClear(GL_COLOR_BUFFER_BIT);
-    glViewport(0, 0, windowWidth, windowHeight);
-
-    ShaderProgram* extractBrightShader = Display.getExtractBrightShader();
-
-    extractBrightShader->use();
-    // 3. Bind input HDR color texture from scene
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, sceneTex);
-    extractBrightShader->setInt("sceneTex", 0);
-
-    drawQuad();
 }
 
 void BatchRenderer::blur() {

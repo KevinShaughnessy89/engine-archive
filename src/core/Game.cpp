@@ -173,7 +173,7 @@ void Game::update(float deltaTime) {
         Game::state = mainMenu.render();
     } else if (state == GameState::RUNNING && isInitializationComplete) {
         // Core::Audio().update();
-        //Collision.ProcessCollisions(deltaTime); // maybe run before integration
+        Collision.processCollisions(deltaTime); // maybe run before integration
         //Physics.runPhysics(deltaTime); 
         //Projectiles.integrateGlobal(deltaTime);
         Input.processContinuousKeyboardInput(deltaTime);

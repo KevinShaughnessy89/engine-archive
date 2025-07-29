@@ -21,6 +21,7 @@ class Sphere : public CollisionShape {
         Sphere(glm::vec3 center, float radius);        
         void defineBoundingVolume(GeometricData geoData) override;
         void update(Model* model) override;
+        void update(const glm::vec3& newPosition);
         void render(const ShaderProgram* shader) override;
 
         CollisionResult* collideWith(const CollisionShape* other) const override;

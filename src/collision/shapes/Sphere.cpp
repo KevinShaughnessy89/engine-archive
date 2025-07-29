@@ -40,6 +40,10 @@ void Sphere::update(Model* model) {
     this->currentCenter = glm::vec3(model->modelMatrix * glm::vec4(this->initialCenter, 1.0f));
 }
 
+void Sphere::update(const glm::vec3& newPosition) {
+    this->currentCenter = newPosition;
+}
+
 void Sphere::render(const ShaderProgram* shader) {
     
 }

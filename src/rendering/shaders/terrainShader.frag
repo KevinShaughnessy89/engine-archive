@@ -1,13 +1,14 @@
 #version 420 core
 
+layout(location = 0) out vec4 FragColor;      // Final scene color
+layout(location = 1) out vec4 BrightColor;    // Only emissive parts
+
 in vec3 FragPos; // world-space position
 in vec3 N;
 in vec3 B;
 in vec3 T;
 in vec2 TexCoords;
 in vec3 ViewPos;
-
-out vec4 FragColor;
 
 uniform usampler2D biomeTexture;
 uniform sampler2D geometryNormalMap;
@@ -114,5 +115,7 @@ void main() {
     vec3 baseColor = getBiomeColor(biomeId, height);
 
     vec3 result = (baseColor + specular) * (diffuse + ambient);
-    FragColor = vec4(result, 1.0); // Boost the visualization
+
+    FragColor = vec4(result, 1.0); 
+    BrightColor = vec4(0.0);
 }

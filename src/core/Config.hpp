@@ -18,10 +18,8 @@ namespace Config {
         extern const std::string blurFragmentPath;
         extern const std::string combineVertexPath;
         extern const std::string combineFragmentPath;
-        extern const std::string extractBrightVertexPath;
-        extern const std::string extractBrightFragmentPath;
-        extern const std::string passThroughFragmentPath;
-        extern const std::string passThroughVertexPath;
+        extern const std::string sunFragmentPath;
+        extern const std::string sunVertexPath;
 
 
         extern const std::string ObjectPath;

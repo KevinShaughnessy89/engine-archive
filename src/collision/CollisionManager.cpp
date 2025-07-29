@@ -175,51 +175,110 @@ CollisionPair::~CollisionPair() {
 //     }
 // }
 
-// void CollisionManager::checkCameraTerrainCollisions() {
+void CollisionManager::checkCameraTerrainCollisions() {
+    static size_t missCount = 0;
+    
+    glm::vec3 cameraPosition = Camera.getCameraPosition();
 
-//     Terrain* currentTerrain = Chunks.getCurrentTerrain();
-//     glm::vec3 cameraPosition = Camera.getCameraPosition();
+    Terrain* currentTerrain = Chunks.getTerrainAt(cameraPosition);
 
-//     glm::vec2 cameraMin = glm::vec2(
-//         cameraPosition.x - 1,
-//         cameraPosition.z - 1
-//     );
-//    glm::vec2 cameraMax = glm::vec2(
-//         cameraPosition.x + 1,
-//         cameraPosition.z + 1
-//     );
+    if (currentTerrain == nullptr) {
+        return;
+    }
 
-//     std::vector<TerrainTriangle*> contactTriangles = currentTerrain->triangleGrid->getTrianglesInArea(cameraMin, cameraMax);
-//     bool collisionDetected = false;
-//     for (const auto& triangle : contactTriangles) {
+    glm::vec2 cameraMin = glm::vec2( // Grid coordinates
+        cameraPosition.x - 1,
+        cameraPosition.z - 1
+    );
+    glm::vec2 cameraMax = glm::vec2(
+        cameraPosition.x + 1,
+        cameraPosition.z + 1
+    );
 
-//         CollisionResult* result = triangle->collideWithSphere(Camera.getSphere());
-//         if (result->collided) {
-//             Camera.setTerrainHeight(currentTerrain->getTerrainHeight(cameraPosition, triangle));
-//             collisionDetected = true;
-//             delete result;
-//             result = nullptr;
-//             break;
-//         }
+    bool isGrounded = false;
+    float terrainHeight = 0.0f;
+    float cameraHeight = Camera.getHeadHeight(); // Assuming this method exists
 
-//         delete result;
-//         result = nullptr;
-//     }
+    // Try easy pass first if we have a previous triangle
+    if (lastTerrainTriangle != nullptr) {
+        Ray ray(cameraPosition, glm::vec3(0.0f, -1.0f, 0.0f));
+        CollisionResult* result = lastTerrainTriangle->intersectRay(&ray);
+        
+        if (result->collided) {
+            float distance = glm::distance(cameraPosition, result->intersectionPoint);
+                isGrounded = true;
+                terrainHeight = TriangleGeometry::getBarycentricHeightFromWorld(lastTerrainTriangle, result->intersectionPoint);
+                std::cout << "from last triangle:  " << terrainHeight << std::endl;
+        }
 
-//     Camera.setGroundedStatus(collisionDetected);
-// }
+        delete result;
+    }
 
-// void CollisionManager::ProcessCollisions(float duration)  {
-//     static int iteration = 0;
-//     if (iteration == 3) {
-//         checkIntersections();
-//         checkProjectileCollisions();
-//         checkCameraTerrainCollisions();
-//         iteration = 0;  
-//     } else {
-//         iteration++;
-//     }
-// }
+    if (!isGrounded) {
+        std::vector<TerrainTriangle*> contactTriangles = currentTerrain->triangleGrid->getTrianglesInArea(cameraMin, cameraMax);
+        
+        for (const auto& triangle : contactTriangles) {
+            // if (triangle == lastTerrainTriangle) continue; // Skip if we already checked this one
+            
+            Ray ray(cameraPosition, glm::vec3(0.f, -1.f, 0.f));
+            CollisionResult* result = triangle->intersectRay(&ray);
+            
+            if (result->collided) {
+                glm::vec3 rayOrigin = cameraPosition; cameraPosition.y += 0.5f;
+                isGrounded = true;
+                // if (result->intersectionPoint.y > terrainHeight) { std::cout << "found a higher one" << std::endl; }
+                terrainHeight = TriangleGeometry::getBarycentricHeightFromWorld(triangle, result->intersectionPoint);
+                std::cout << "intersection " << result->intersectionPoint.x << ", " << result->intersectionPoint.y << ", " << result->intersectionPoint.z << std::endl;
+                std::cout << "found height " << terrainHeight << std::endl;
+                lastTerrainTriangle = triangle;
+            }
+                
+            delete result;
+        }
+    }
+
+    // Set the camera's grounded status and terrain height
+    if (isGrounded) {
+        missCount = 0;
+        Camera.setGroundedStatus(true);
+        Camera.setTerrainHeight(terrainHeight);
+    } else if (!isGrounded && missCount < 5) {
+        missCount++;
+    } else if (!isGrounded && missCount > 5) {
+        Camera.setGroundedStatus(false);
+    }
+}
+
+void CollisionManager::processCollisions(float duration)  {
+    // static int iteration = 0;
+    // if (iteration % 0 == 0) {
+        // checkIntersections();
+        // checkProjectileCollisions();
+        {
+            std::lock_guard lock(taskMutex);
+            taskQueue.push([this](){this->checkCameraTerrainCollisions();});
+            taskCV.notify_one();
+        }
+    // } else {
+    //     iteration++;
+    // }
+}
+
+void CollisionManager::processTaskQueue() {
+    while (true) {
+        std::function<void()> task;
+        {
+            std::unique_lock lock(taskMutex);
+            taskCV.wait(lock, [this]() {
+                return !taskQueue.empty();
+            });
+
+            task = taskQueue.front();
+            taskQueue.pop();
+            task();
+        }
+    }
+}
 
 // bool CollisionManager::redundantCheck(std::vector<CollisionPair> pair, CollisionObject* obj1, CollisionObject* obj2) {
 //     for (const auto& p : pair) {

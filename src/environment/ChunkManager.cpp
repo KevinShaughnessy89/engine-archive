@@ -1,13 +1,12 @@
 #define ENABLE_LOGGING
 
 #include "ChunkManager.hpp"
-#include "rendering/ShaderProgram.hpp"
 #include "environment/TerrainTriangle.hpp"
 #include "core/Core.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
-#include "rendering/Model.hpp"
-#include "environment/HeightMapGenerator.hpp"
+#include "environment/Terrain.hpp"
+#include "environment/TerrainMeshGenerator.hpp"
 #include "common/log.hpp"
 #include <ctime>
 #include <condition_variable>
@@ -17,6 +16,13 @@ std::vector<TerrainTriangle*> Chunk::getTerrainTriangles() {
     return terrain->getTerrainTriangles();
 }
 
+bool Chunk::generateTerrain(TerrainMeshGenerator* meshGenerator) {
+    Model* terrainModel = meshGenerator->createModelFromMeshData(meshData);
+    this->terrain = new Terrain(terrainModel, meshData.triangles, size, minX, maxX, minZ, maxZ, triangleCount);
+
+    if (terrainModel && terrain) return true;
+    return false;
+}
 
 uint32_t ChunkManager::hash(uint32_t x) {
     x ^= x >> 16;
@@ -29,6 +35,14 @@ uint32_t ChunkManager::hash(uint32_t x) {
 
 void ChunkManager::init() {
     terrainMeshGenerator = new TerrainMeshGenerator(triangleCount, useTriangleStrips);
+
+    Display.getBatchRenderer().createBatch("terrain", Display.getTerrainShader());
+    Display.getBatchRenderer().addGlobalUniforms("terrain",
+        std::make_pair<std::string, glm::vec3>("viewPos", glm::vec3(0.0f)),
+        std::make_pair(std::string("model"), glm::mat4(1.0f)),
+        std::make_pair(std::string("projection"), glm::mat4(1.0f)),
+        std::make_pair(std::string("view"), glm::mat4(1.0f))
+    );
 }
 
 void ChunkManager::update() {
@@ -42,9 +56,9 @@ void ChunkManager::update() {
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             Chunk* chunk = it->get();
             chunk->generateTerrain(terrainMeshGenerator);
-            chunkGrid[chunk->index] = chunk;
+            chunkGrid[chunk->gridCoords] = chunk;
             sendTerrainToRenderer(chunk);
-            processingChunks.erase(glm::ivec2(chunk->index.x, chunk->index.y));
+            processingChunks.erase(chunk->gridCoords);
             it = futures.erase(it);
         } else {
             ++it;
@@ -84,7 +98,7 @@ void ChunkManager::lookAhead() {
             float distance = glm::distance(glm::vec2(cameraPosition.x, cameraPosition.z), glm::vec2(closestX, closestZ));
 
             if (distance <= lookUpRadius * gridSize || distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))) {
-                LOG("Creating new chunk at gridCoords " << currentGrid.x << " " << currentGrid.y << std::endl);
+                // LOG("Creating new chunk at gridCoords " << currentGrid.x << " " << currentGrid.y << std::endl);
                 taskQueue.push_back(ChunkTask(currentGrid, glm::vec2(closestX, closestZ)));
                 processingChunks.insert(currentGrid);
             }
@@ -111,13 +125,13 @@ Chunk* ChunkManager::loadChunkAtPosition(const glm::ivec2& gridCoords) {
         int maxZ = minZ + gridSize;
 
 
-    LOG("GridCoords: (" << gridCoords.x << ", " << gridCoords.y << ")\n");
+    // LOG("GridCoords: (" << gridCoords.x << ", " << gridCoords.y << ")\n");
     // LOG("gridSize: " << gridSize << "\n");
     // LOG("minX: " << minX << ", maxX: " << maxX << "\n");
     // LOG("minZ: " << minZ << ", maxZ: " << maxZ << "\n");
 
         TerrainMeshData meshData = terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
-        Chunk* newChunk = new Chunk(meshData, minX, minZ);
+        Chunk* newChunk = new Chunk(meshData, gridCoords);
         
         return newChunk;
 }
@@ -161,32 +175,10 @@ Terrain* ChunkManager::getCurrentTerrain() {
     return currentTerrain;
 }
 
-void ChunkManager::sendTerrainToRenderer(Chunk* chunk) {
-    static int chunkCount = 0;
-    
+void ChunkManager::sendTerrainToRenderer(Chunk* chunk) {    
     if (chunk->isNew) {
 
-        std::string batchNumber = std::string("terrain") + std::to_string(++chunkCount);
-                
-        Display.getBatchRenderer().createBatch(
-            batchNumber,
-            Display.getTerrainShader()
-        );
-        
-        
-        Display.getBatchRenderer().addGlobalUniforms(
-            batchNumber,
-            std::make_pair(std::string("view"), Camera.getViewMatrix()),
-            std::make_pair(std::string("projection"), Display.getPerspectiveMatrix()),
-            std::make_pair(std::string("viewPos"), Camera.getCameraPosition())
-        );
-
-        Display.getBatchRenderer().addModelUniforms(
-            batchNumber,
-            chunk->terrain->getModel(),
-            std::make_pair(std::string("model"), chunk->terrain->getModelMatrix()),
-            std::make_pair(std::string("inverseTranspose"), chunk->terrain->getModel()->getInverseTranspose())
-        );
+        Display.getBatchRenderer().addModelToBatch("terrain", chunk->terrain);
 
         chunk->isNew = false;
     }

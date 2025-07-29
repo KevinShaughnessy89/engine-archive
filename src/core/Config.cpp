@@ -1,24 +1,23 @@
 #include "Config.hpp"
 
 
-const std::string Config::modelVertexPath = "src/rendering/shaders/modelShader.vx";
-const std::string Config::modelFragmentPath = "src/rendering/shaders/modelShader.fg";
-const std::string Config::lightVertexPath = "src/rendering/shaders/lightShader.vx";
-const std::string Config::lightFragmentPath = "src/rendering/shaders/lightShader.fg";
-const std::string Config::terrainVertexPath = "src/rendering/shaders/terrainShader.vx";
-const std::string Config::terrainFragmentPath = "src/rendering/shaders/terrainShader.fg";
-const std::string Config::skyVertexPath = "src/rendering/shaders/skyShader.vx";
-const std::string Config::skyFragmentPath = "src/rendering/shaders/skyShader.fg";
-const std::string Config::particleVertexPath = "src/rendering/shaders/particleShader.vx";
-const std::string Config::particleFragmentPath = "src/rendering/shaders/particleShader.fg";
-const std::string Config::blurVertexPath = "src/rendering/shaders/passThrough.vx";
-const std::string Config::blurFragmentPath = "src/rendering/shaders/blur.fg";
-const std::string Config::combineVertexPath = "src/rendering/shaders/passThrough.vx";
-const std::string Config::combineFragmentPath = "src/rendering/shaders/combine.fg";
-const std::string Config::extractBrightFragmentPath = "src/rendering/shaders/extractBright.fg";
-const std::string Config::extractBrightVertexPath = "src/rendering/shaders/passThrough.vx";
-const std::string Config::passThroughFragmentPath = "src/rendering/shaders/passThrough.fg";
-const std::string Config::passThroughVertexPath = "src/rendering/shaders/passThrough.vx";
+const std::string Config::modelVertexPath = "src/rendering/shaders/modelShader.vert";
+const std::string Config::modelFragmentPath = "src/rendering/shaders/modelShader.frag";
+const std::string Config::lightVertexPath = "src/rendering/shaders/lightShader.vert";
+const std::string Config::lightFragmentPath = "src/rendering/shaders/lightShader.frag";
+const std::string Config::terrainVertexPath = "src/rendering/shaders/terrainShader.vert";
+const std::string Config::terrainFragmentPath = "src/rendering/shaders/terrainShader.frag";
+const std::string Config::skyVertexPath = "src/rendering/shaders/skyShader.vert";
+const std::string Config::skyFragmentPath = "src/rendering/shaders/skyShader.frag";
+const std::string Config::particleVertexPath = "src/rendering/shaders/particleShader.vert";
+const std::string Config::particleFragmentPath = "src/rendering/shaders/particleShader.frag";
+const std::string Config::blurVertexPath = "src/rendering/shaders/blur.vert";
+const std::string Config::blurFragmentPath = "src/rendering/shaders/blur.frag";
+const std::string Config::combineVertexPath = "src/rendering/shaders/blur.vert";
+const std::string Config::combineFragmentPath = "src/rendering/shaders/combine.frag";
+const std::string Config::sunVertexPath = "src/rendering/shaders/sun.vert";
+const std::string Config::sunFragmentPath = "src/rendering/shaders/sun.frag";
+
 const std::string Config::ObjectPath = "assets/objects.json";
 const std::string Config::ProjectilePath = "assets/projectiles.json";
 const std::string Config::LightPath = "assets/lights.json";

@@ -18,16 +18,9 @@ class EnvironmentManager {
         EnvironmentManager();
         ~EnvironmentManager();
         void init();
-        void draw();
-        void update(float deltaTime);
-        void renderSkyBox();
-        void createSkyBoxModel();
+        void createBatches();
     private:
         ParticleSystem* m_ParticleSystem;
-        ShaderProgram* terrainShader;
-        ShaderProgram* skyShader;
-        ShaderProgram* particleShader;
-        Model* skyBoxModel;
 
 };
 

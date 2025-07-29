@@ -12,10 +12,9 @@
 
 CollisionShape::CollisionShape(glm::vec3 initialCenter)
     :   initialCenter(initialCenter),
-        currentCenter(glm::vec3(0.0f)),
+        currentCenter(initialCenter),
         min(glm::vec3(0.0f)),
         max(glm::vec3(0.0f)) {
-            currentCenter = initialCenter;
         }
 
 CollisionType CollisionShape::createType(const std::string& typeStr) {

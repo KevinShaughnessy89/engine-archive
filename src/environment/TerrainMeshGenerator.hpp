@@ -1,27 +1,12 @@
 #pragma once
 
 #include "rendering/Model.hpp"
-
+#include "environment/TerrainMeshGeneratorStructs.hpp"
 class TerrainTriangle;
 class Texture;
 class Model;
 class Terrain;
 class HeightMapGenerator;
-
-struct TerrainMeshData {
-    std::vector<MeshVertex> meshVertices;
-    std::vector<unsigned int> indices;
-    std::vector<Texture*> textures;
-    std::vector<TerrainTriangle*> triangles;
-};
-
-struct ChunkData {
-    int triangleCount; // Number of triangles per side (chunk resolution)
-    int minX, maxX, minZ, maxZ;
-
-    ChunkData(int triangleCount, int minX, int maxX, int minZ, int maxZ)
-        : triangleCount(triangleCount), minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ) {}
-};
 
 class TerrainMeshGenerator {
 public:

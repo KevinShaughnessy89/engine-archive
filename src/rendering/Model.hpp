@@ -27,6 +27,7 @@ public:
     }
     Model(std::string path);
     Model(std::vector<MeshVertex> vertices);
+    Model(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices);
     Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
          Texture* texture); 
     Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,

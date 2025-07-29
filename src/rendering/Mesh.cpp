@@ -34,10 +34,16 @@ Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indic
     setupMesh();
 }
 
-Mesh::Mesh(std::vector<MeshVertex> vertices)
- : vertices(vertices), VAO(0), VBO(0), EBO(0), meshSetup(false) {
+Mesh::Mesh(std::vector<MeshVertex>&& vertices)
+ : vertices(std::move(vertices)), VAO(0), VBO(0), EBO(0), meshSetup(false) {
     setupMesh();
 }
+
+Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices)
+ : vertices(std::move(vertices)), indices(std::move(indices)), VAO(0), VBO(0), EBO(0), meshSetup(false) {
+    setupMesh();
+}
+
 
 void Mesh::addVertex(glm::vec3 position, glm::vec3 normal, glm::vec2 texCoords, glm::vec3 tangent, glm::vec3 bitangent) {
     vertices.emplace_back(

@@ -15,14 +15,14 @@ const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
 const glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, 1.0f);
 
 void CameraManager::toggleFreelook(float deltaTime) {
-	std::cout << "TOGGLE TOGGLE" << std::endl;
 	if (cameraMode == FIXED) {
 		cameraMode = FREE;
+        std::cout << "cameraMode " << "FREE" << std::endl;
 	}
 	else {
+        std::cout << "cameraMode " << "FIXED" << std::endl;
 		cameraMode = FIXED;
 	}
-	std::cout << "cameraMode " << cameraMode << std::endl;
 }
 
 void CameraManager::insertCallbackFunction(int key, void(CameraManager::*function)(float)) { 
@@ -101,13 +101,13 @@ CameraManager:: CameraManager() {
     terminalVelocity = -12.0f;
     gravity = -3.0f;
     verticalVelocity = 0.0f;
-    sphereRadius = 2.0f;
+    sphereRadius = 7.5f;
     setCameraKeyBindings();
-    cameraSphere = new Sphere(cameraPosition, sphereRadius);
+    cameraSphere = new Sphere(
+        {cameraPosition.x, cameraPosition.y + sphereRadius / 2.f, cameraPosition.z}, sphereRadius);
 }
 
 void CameraManager::init() {
-    Display.getBatchRenderer().updateCameraUniforms(viewMatrix, cameraForward);
 }
 
 void CameraManager::Update(float deltaTime) {
@@ -124,37 +124,38 @@ void CameraManager::Update(float deltaTime) {
 	cameraRight = glm::cross(cameraForward, WORLD_UP_AXIS);
 	cameraUp = glm::cross(cameraRight, cameraForward);
     
-    // if (cameraMode == FIXED) {
-    //     if (!isGrounded) {
-    //         wasGrounded = false;
-    //         verticalVelocity += gravity * (deltaTime / 10);
-    //         verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
-    //         cameraPosition.y += verticalVelocity * (deltaTime / 10);
-    //         cameraTarget.y += verticalVelocity * (deltaTime / 10);
-    //     }
+    if (cameraMode == FIXED) {
+        if (!isGrounded) {
+            // std::cout << "not grounded" << std::endl;
+            wasGrounded = false;
+            verticalVelocity += gravity * (deltaTime / 10);
+            verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
+            cameraPosition.y += verticalVelocity * (deltaTime / 10);
+            cameraTarget.y += verticalVelocity * (deltaTime / 10);
+        }
 
-    //     if (isGrounded && !wasGrounded) {
-    //         verticalVelocity = 0.0f;
-    //         cameraPosition = cameraPosition;
-    //         cameraTarget = cameraPosition;
-    //         wasGrounded = true;
-    //     }
+        if (isGrounded && !wasGrounded) {
+            verticalVelocity = 0.0f;
+            cameraPosition = cameraPosition;
+            cameraTarget = cameraPosition;
+            wasGrounded = true;
+        }
 
-    //     if (isGrounded && wasGrounded) {
-    //         cameraTarget += deltaCameraPOS;
-    //         cameraTarget.y = terrainHeight + headHeight;
-    //         if (glm::length(cameraTarget - cameraPosition) > stopThreshold) {
-    //             cameraPosition = glm::mix(cameraPosition, cameraTarget, lerpFactor);
-    //         }            
-    //     }
-    // } 
-    // else {
-    //         cameraPosition += deltaCameraPOS;
-    // }
-
-    cameraPosition += deltaCameraPOS;
+        if (isGrounded && wasGrounded) {
+            cameraTarget += deltaCameraPOS;
+            cameraTarget.y = terrainHeight + headHeight;
+            // std::cout << "grounded" << std::endl;
+            if (glm::length(cameraTarget - cameraPosition) > stopThreshold) {
+                cameraPosition = glm::mix(cameraPosition, cameraTarget, lerpFactor);
+            }            
+        }
+    } 
+    else {
+            cameraPosition += deltaCameraPOS;
+    }
 
     cameraLookAt = cameraPosition + cameraForward;
+    cameraSphere->update({cameraPosition.x, cameraPosition.y + sphereRadius / 2.f, cameraPosition.z});
 
     // std::cout << "Camera Forward (x): " << cameraForward.x << std::endl;
     // std::cout << "Camera height: " << cameraPosition.y << std::endl;
@@ -169,7 +170,7 @@ void CameraManager::Update(float deltaTime) {
 
 	viewMatrix = glm::lookAt(cameraPosition, cameraLookAt, WORLD_UP_AXIS);
 
-    //DEBUGVARIABLES_CAMERA();
+    // DEBUGVARIABLES_CAMERA();
 }
 
 void CameraManager::setTerrainHeight(float newHeight) {

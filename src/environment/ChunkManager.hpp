@@ -1,15 +1,16 @@
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
-#include "environment/TerrainMeshGenerator.hpp"
-#include "rendering/Model.hpp"
-#include "environment/Terrain.hpp"
+#include "environment/TerrainMeshGeneratorStructs.hpp"
 #include <future>
 #include <atomic>
 #include <mutex>
+#include <deque>
 
 class ShaderProgram;
 class TerrainTriangle;
+class Terrain;
+class TerrainMeshGenerator;
 class HeightMapGenerator;
 
 struct PairHash_1 {
@@ -29,27 +30,28 @@ struct ChunkTask {
 };
 
 struct Chunk {
-    glm::ivec2 index;   // (chunkX, chunkZ)
-    glm::vec3 origin;   // (worldX, worldZ)
+    glm::ivec2 gridCoords;
     Terrain* terrain = nullptr;
     static constexpr int size = 32;
-    int triangleCount = 150;
+    int triangleCount = 16;
     bool isNew = true;
+    int minX, maxX, minZ, maxZ;
     TerrainMeshData meshData;
 
-    Chunk(TerrainMeshData meshData, int chunkX, int chunkZ)
-        : meshData(meshData), index(chunkX, chunkZ), origin(chunkX * size, 0, chunkZ * size), terrain(terrain) {}
+    Chunk(TerrainMeshData meshData, glm::ivec2 gridCoords)
+        : meshData(meshData), gridCoords(gridCoords), terrain(terrain) {
+
+        minX = gridCoords.x * size;
+        maxX = gridCoords.x * size + size;
+        minZ = gridCoords.y * size;
+        maxZ = gridCoords.y * size + size;
+
+    }
 
 
     std::vector<TerrainTriangle*> getTerrainTriangles();
     
-    bool generateTerrain(TerrainMeshGenerator* meshGenerator) {
-        Model* terrainModel = meshGenerator->createModelFromMeshData(meshData);
-        this->terrain = new Terrain(terrainModel, meshData.triangles, size, index.x * size, index.x * size + size, index.y * size, index.y * size + size, triangleCount);
-
-        if (terrainModel && terrain) return true;
-        return false;
-    }
+    bool generateTerrain(TerrainMeshGenerator* meshGenerator);
 
     static glm::ivec2 worldToChunkIndex(glm::vec3 worldCoordinates) {
         return {
@@ -67,20 +69,20 @@ struct Chunk {
 
     glm::ivec2 worldToLocal(glm::vec3 worldCoordinates) {
         return {
-            static_cast<int>(worldCoordinates.x - origin.x),
-            static_cast<int>(worldCoordinates.z - origin.z)
+            static_cast<int>(worldCoordinates.x - minX),
+            static_cast<int>(worldCoordinates.z - minZ)
         };
     }
 
     glm::vec2 localToWorld(glm::vec3 localCoordinates) const {
         return {
-            origin.x + localCoordinates.x,
-            origin.z + localCoordinates.z
+            minX + localCoordinates.x,
+            minX + localCoordinates.z
         };
     }
 
     std::string getKey() const {
-        return std::to_string(index.x) + "," + std::to_string(index.y);
+        return std::to_string(gridCoords.x) + "," + std::to_string(gridCoords.y);
     }
 };
 

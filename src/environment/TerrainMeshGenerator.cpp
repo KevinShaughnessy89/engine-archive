@@ -181,6 +181,7 @@ GLuint TerrainMeshGenerator::generateNormalMapTexture(const std::vector<glm::vec
 
 
 std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(std::vector<glm::vec3>& vertices) {
+    // Grid of [2 * numRows][numCols] where each pair of rows corresponds to the two triangles per quad row
     std::vector<std::vector<TerrainTriangle*>> triangleGrid((triangleCount - 1) * 2, std::vector<TerrainTriangle*>(triangleCount - 1));
 
     std::vector<TerrainTriangle*> triangles;

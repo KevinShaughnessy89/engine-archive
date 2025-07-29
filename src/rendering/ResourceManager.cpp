@@ -212,35 +212,35 @@ void ResourceManager::buildObjects() {
 
     for (const auto& object : ObjectRegistry) {    
       
-      Model* model = nullptr;
+    //   Model* model = nullptr;
 
-      if (object.filePath.compare("null") != 0) {
-          model = new Model(object.filePath);
-          Display.getBatchRenderer().addModelUniforms(
-            "dynamicObjects",
-            model,
-            std::make_pair(std::string("model"), model->modelMatrix),
-            std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
-            );
-      }
+    //   if (object.filePath.compare("null") != 0) {
+    //       model = new Model(object.filePath);
+    //       Display.getBatchRenderer().addModelUniforms(
+    //         "dynamicObjects",
+    //         model,
+    //         std::make_pair(std::string("model"), model->modelMatrix),
+    //         std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
+    //         );
+    //   }
       
-      switch (object.staticFlag) {
-          case 0: {
-              DynamicObject* objectInst = new DynamicObject(object.UID, model, object.position, object.boundingVolume);
-              Physics.addDynamicObject(objectInst);
-              // Remember to delete objectInst when done
-              break;
-          }
-          case 1: {
-              StaticObject* objectInst = new StaticObject(object.UID, model, object.position, object.boundingVolume);
-              Physics.addStaticObject(objectInst);
-              // Remember to delete objectInst when done
-              break;
-          }
-          default:
-              std::cout << "check static flag for object " << object.UID << std::endl;
-              break;
-      }
+    //   switch (object.staticFlag) {
+    //       case 0: {
+    //           DynamicObject* objectInst = new DynamicObject(object.UID, model, object.position, object.boundingVolume);
+    //           Physics.addDynamicObject(objectInst);
+    //           // Remember to delete objectInst when done
+    //           break;
+    //       }
+    //       case 1: {
+    //           StaticObject* objectInst = new StaticObject(object.UID, model, object.position, object.boundingVolume);
+    //           Physics.addStaticObject(objectInst);
+    //           // Remember to delete objectInst when done
+    //           break;
+    //       }
+    //       default:
+    //           std::cout << "check static flag for object " << object.UID << std::endl;
+    //           ``break;
+    //   }
     }
 }
 
@@ -255,29 +255,18 @@ void ResourceManager::buildProjectiles() {
 
 void ResourceManager::buildLightSources() {
 
-    Display.getBatchRenderer().addGlobalUniforms(
-      "lights",
-      std::make_pair(std::string("view"), Camera.getViewMatrix()),
-      std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
-    );
+  //   Display.getBatchRenderer().addGlobalUniforms(
+  //     "lights",
+  //     std::make_pair(std::string("view"), Camera.getViewMatrix()),
+  //     std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
+  //   );
 
-  for (const auto& light : LightSourceRegistry) {
-    Model* model = nullptr;
+  // for (const auto& light : LightSourceRegistry) {
 
-    if (light.filePath.compare("null") != 0) {
-        model = new Model(light.filePath);
-        Display.getBatchRenderer().addModelUniforms(
-            std::string("lights"),
-            model,
-            std::make_pair(std::string("model"), model->modelMatrix),
-            std::make_pair(std::string("inverseTranspose"), model->inverseTranspose)
-        );
-    }
-
-    LightSource* lightInst = new LightSource(light.UID, model, light.type, light.position, light.direction, light.ambient, light.diffuse, light.specular, light.constant, light.linear,
-                      light.quadratic, light.cutOff, light.outerCutOff);
-    Light.addLightSource(lightInst);
-  }
+  //   LightSource* lightInst = new LightSource(light.UID, model, light.type, light.position, light.direction, light.ambient, light.diffuse, light.specular, light.constant, light.linear,
+  //                     light.quadratic, light.cutOff, light.outerCutOff);
+  //   Light.addLightSource(lightInst);
+  // }
 }
 
 // void ResourceManager::buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager) {

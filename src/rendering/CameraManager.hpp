@@ -51,7 +51,8 @@ std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
 		float maxPitchRate;
         float terrainHeight;
         float MAX_STEP_SIZE = 0.5;
-        const float headHeight = 1.80f;
+        const float headHeight = 1.f;
+        float getHeadHeight() { return headHeight; }
         int cameraMode = FIXED;
         float cameraSpeed = 0.05f;
 		float mouseSensitivity = 0.1f;

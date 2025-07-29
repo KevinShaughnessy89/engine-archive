@@ -26,4 +26,5 @@ class TriangleGeometry : public GeometryObject {
         static glm::vec3 worldToBarycentric(const Triangle* triangle, const glm::vec3& worldPoint);
         static glm::vec3 barycentricToWorld(const Triangle* triangle, const glm::vec3& barycentric);
         glm::vec3 getBarycentricCoordinates(const Triangle* triangle, const glm::vec3& cameraPosition);
+        static float getBarycentricHeightFromWorld(const Triangle* triangle, const glm::vec3& worldPoint);
 };

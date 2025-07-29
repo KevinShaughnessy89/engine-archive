@@ -1,5 +1,6 @@
 #include "TerrainGrid.hpp"
 #include "environment/TerrainTriangle.hpp"
+#include <algorithm>
 
 TerrainGrid::TerrainGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax, 
                          std::vector<TerrainTriangle*>& triangles) :
@@ -8,35 +9,45 @@ TerrainGrid::TerrainGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
     worldMax(worldMax) {
         width = worldMax.x - worldMin.x;
         depth = worldMax.y - worldMin.y;
-        numCellsX = static_cast<int>(width / gridSize);
-        numCellsZ = static_cast<int>(depth / gridSize);
+        numCellsX = resolution;
+        numCellsZ = resolution;
+
+        float cellWidth = width / numCellsX;
+        float cellDepth = depth / numCellsZ;
+
         grid.resize(numCellsX, std::vector<GridCell>(numCellsZ));
             
     for (int x = 0; x < numCellsX; ++x) {
         for (int z = 0; z < numCellsZ; ++z) {
-            grid[x][z].minCoord = worldMin + glm::vec2(x * gridSize, z * gridSize);
-            grid[x][z].maxCoord = grid[x][z].minCoord + glm::vec2(gridSize, gridSize);
+            grid[x][z].maxCoord = worldMin + glm::vec2(x * cellWidth + cellWidth, z * cellDepth + cellDepth);
+            grid[x][z].minCoord = worldMin + glm::vec2(x * cellWidth, z * cellDepth);
         }
     }
 
     for (const auto& triangle : triangles) {
         insertTriangle(triangle);
     }
+    
 }
 
 void TerrainGrid::insertTriangle(TerrainTriangle* triangle) {
 
     // Convert world coordinates to grid indices
-    int minGridX = static_cast<int>((triangle->min.x - worldMin.x) / gridSize);
-    int minGridZ = static_cast<int>((triangle->min.z - worldMin.y) / gridSize);
-    int maxGridX = static_cast<int>((triangle->max.x - worldMin.x) / gridSize);
-    int maxGridZ = static_cast<int>((triangle->max.z - worldMin.y) / gridSize);
+    float normalizedMinX = (triangle->min.x - worldMin.x) / (worldMax.x - worldMin.x);
+    float normalizedMinZ = (triangle->min.z - worldMin.y) / (worldMax.y - worldMin.y);
+    float normalizedMaxX = (triangle->max.x - worldMin.x) / (worldMax.x - worldMin.x);
+    float normalizedMaxZ = (triangle->max.z - worldMin.y) / (worldMax.y - worldMin.y);
+
+    int minGridX = static_cast<int>(normalizedMinX * numCellsX);
+    int minGridZ = static_cast<int>(normalizedMinZ * numCellsZ);
+    int maxGridX = static_cast<int>(normalizedMaxX * numCellsX);
+    int maxGridZ = static_cast<int>(normalizedMaxX * numCellsZ);
 
     // Clamp grid indices to valid range
-    minGridX = std::max(0, std::min(minGridX, numCellsX - 1));
-    minGridZ = std::max(0, std::min(minGridZ, numCellsZ - 1));
-    maxGridX = std::max(0, std::min(maxGridX, numCellsX - 1));
-    maxGridZ = std::max(0, std::min(maxGridZ, numCellsZ - 1));
+    minGridX = std::max(0, std::min(minGridX, (int)numCellsX - 1));
+    minGridZ = std::max(0, std::min(minGridZ, (int)numCellsZ - 1));
+    maxGridX = std::max(0, std::min(maxGridX, (int)numCellsX - 1));
+    maxGridZ = std::max(0, std::min(maxGridZ, (int)numCellsZ - 1));
 
     // Insert triangle into grid cells
     for (int x = minGridX; x <= maxGridX; ++x) {
@@ -46,19 +57,27 @@ void TerrainGrid::insertTriangle(TerrainTriangle* triangle) {
     }    
 }
 
-std::vector<TerrainTriangle*> TerrainGrid::getTrianglesInArea(const glm::vec2& worldMin, const glm::vec2& worldMax) {
+std::vector<TerrainTriangle*> TerrainGrid::getTrianglesInArea(const glm::vec2& lookMin, const glm::vec2& lookMax) {
     std::vector<TerrainTriangle*> result;
     std::unordered_set<TerrainTriangle*> uniqueTriangles;
 
-    // Convert world coordinates to grid indices and clamp to grid bounds
-    int minGridX = std::max(0, std::min(static_cast<int>((worldMin.x - this->worldMin.x) / gridSize), numCellsX - 1));
-    int minGridY = std::max(0, std::min(static_cast<int>((worldMin.y - this->worldMin.y) / gridSize), numCellsZ - 1));
-    int maxGridX = std::max(0, std::min(static_cast<int>((worldMax.x - this->worldMin.x) / gridSize), numCellsX - 1));
-    int maxGridY = std::max(0, std::min(static_cast<int>((worldMax.y - this->worldMin.y) / gridSize), numCellsZ - 1));
+    float normalizedMinX = (lookMin.x - worldMin.x) / (worldMax.x - worldMin.x);
+    float normalizedMinZ = (lookMin.y - worldMin.y) / (worldMax.y - worldMin.y);
+    float normalizedMaxX = (lookMax.x - worldMin.x) / (worldMax.x - worldMin.x);
+    float normalizedMaxZ = (lookMax.y - worldMin.y) / (worldMax.y - worldMin.y);
 
-    // Collect unique triangles from the grid cells
+    int minGridX = static_cast<int>(normalizedMinX * numCellsX);
+    int minGridZ = static_cast<int>(normalizedMinZ * numCellsZ);
+    int maxGridX = static_cast<int>(normalizedMaxX * numCellsX);
+    int maxGridZ = static_cast<int>(normalizedMaxZ * numCellsZ);
+
+    minGridX = std::max(0, std::min(minGridX, (int)numCellsX - 1));
+    minGridZ = std::max(0, std::min(minGridZ, (int)numCellsZ - 1));
+    maxGridX = std::max(0, std::min(maxGridX, (int)numCellsX - 1));
+    maxGridZ = std::max(0, std::min(maxGridZ, (int)numCellsZ - 1));
+
     for (int x = minGridX; x <= maxGridX; ++x) {
-        for (int y = minGridY; y <= maxGridY; ++y) {
+        for (int y = minGridZ; y <= maxGridZ; ++y) {
             for (auto triangle : grid[x][y].triangles) {
                 uniqueTriangles.insert(triangle);
             }

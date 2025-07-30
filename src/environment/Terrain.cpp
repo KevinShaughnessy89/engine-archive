@@ -9,9 +9,8 @@
 #include "rendering/Mesh.hpp"
 #include "environment/BiomeMapGenerator.hpp"
 
-Terrain::Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles, int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount)
-    : triangles(triangles), minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ) {
-    triangleGrid = new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), triangles);
+Terrain::Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles, TerrainGrid* triangleGrid, int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount)
+    : triangles(triangles), triangleGrid(triangleGrid), minX(minX), maxX(maxX), minZ(minZ), maxZ(maxZ) {
     this->shouldRender = true;
     this->model = terrainModel;
 }

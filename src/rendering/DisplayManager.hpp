@@ -41,7 +41,7 @@ class DisplayManager {
         ShaderProgram* getExtractBrightShader() { return extractBrightShader; }
         ShaderProgram* getSunShader() { return sunShader; }
         void init();
-        void render();
+        void render(float currentTime);
         void renderCrosshair();
         void updateViewMatrix();
         void setAspectValues(float frameBufferWidth, float frameBufferHeight);

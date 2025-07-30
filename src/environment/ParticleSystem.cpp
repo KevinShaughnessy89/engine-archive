@@ -173,29 +173,29 @@ void ParticleSystem::update(float deltaTime) {
 
 void ParticleSystem::render(ShaderProgram* particleShader) {
 
-    // Bind VAO
-    glBindVertexArray(quadVAO);
+    // // Bind VAO
+    // glBindVertexArray(quadVAO);
 
-    // Update VBO with current particle data
-    glBindBuffer(GL_ARRAY_BUFFER, instancedVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, particles.size() * sizeof(Particle), particles.data());
-    glBindTexture(GL_TEXTURE_2D, textureID);
-    particleShader->setInt("rainTexture", 0);
-    particleShader->setVec3("cameraPosition", Camera.getCameraPosition());
-    particleShader->setMat4("projection", Display.getPerspectiveMatrix());
-    particleShader->setMat4("view", Camera.getViewMatrix());
-    // Enable blending for transparency
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    // // Update VBO with current particle data
+    // glBindBuffer(GL_ARRAY_BUFFER, instancedVBO);
+    // glBufferSubData(GL_ARRAY_BUFFER, 0, particles.size() * sizeof(Particle), particles.data());
+    // glBindTexture(GL_TEXTURE_2D, textureID);
+    // particleShader->setInt("rainTexture", 0);
+    // particleShader->setVec3("cameraPosition", Camera.getCameraPosition());
+    // particleShader->setMat4("projection", Display.getPerspectiveMatrix());
+    // particleShader->setMat4("view", Camera.getViewMatrix());
+    // // Enable blending for transparency
+    // glEnable(GL_BLEND);
+    // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    // Draw particles
-    glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0, particles.size());
+    // // Draw particles
+    // glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0, particles.size());
 
-    // Clean up
-    glDisable(GL_BLEND);
-    glDisable(GL_PROGRAM_POINT_SIZE);
-    glBindVertexArray(0);
-    glUseProgram(0);
+    // // Clean up
+    // glDisable(GL_BLEND);
+    // glDisable(GL_PROGRAM_POINT_SIZE);
+    // glBindVertexArray(0);
+    // glUseProgram(0);
 }
 
 void ParticleSystem::setParticleLifetime(float minLifetime, float maxLifetime) {

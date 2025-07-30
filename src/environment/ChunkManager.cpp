@@ -7,6 +7,7 @@
 #include "rendering/DisplayManager.hpp"
 #include "environment/Terrain.hpp"
 #include "environment/TerrainMeshGenerator.hpp"
+#include "environment/TerrainGrid.hpp"
 #include "common/log.hpp"
 #include <ctime>
 #include <condition_variable>
@@ -18,7 +19,7 @@ std::vector<TerrainTriangle*> Chunk::getTerrainTriangles() {
 
 bool Chunk::generateTerrain(TerrainMeshGenerator* meshGenerator) {
     Model* terrainModel = meshGenerator->createModelFromMeshData(meshData);
-    this->terrain = new Terrain(terrainModel, meshData.triangles, size, minX, maxX, minZ, maxZ, triangleCount);
+    this->terrain = new Terrain(terrainModel, meshData.triangles, terrainGrid, size, minX, maxX, minZ, maxZ, triangleCount);
 
     if (terrainModel && terrain) return true;
     return false;
@@ -131,7 +132,8 @@ Chunk* ChunkManager::loadChunkAtPosition(const glm::ivec2& gridCoords) {
     // LOG("minZ: " << minZ << ", maxZ: " << maxZ << "\n");
 
         TerrainMeshData meshData = terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
-        Chunk* newChunk = new Chunk(meshData, gridCoords);
+        TerrainGrid* terrainGrid = new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), meshData.triangles);
+        Chunk* newChunk = new Chunk(meshData, terrainGrid, gridCoords);
         
         return newChunk;
 }

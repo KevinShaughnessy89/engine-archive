@@ -25,6 +25,7 @@
 
 #include "BatchRendererStructs.hpp"
 #include "ModelUpdateable.hpp"
+#include "core/PrecompiledHeader.hpp"
 
 struct ShaderBatch {
     std::string batchID;
@@ -122,7 +123,7 @@ class BatchRenderer {
         }
         
         
-        void renderBatches();
+        void renderBatches(float currentTime);
         void updateTextureUniform(TextureUniformData uniform, ShaderProgram* shader);
         void updateUniform(UniformData& uniform, ShaderProgram* shader);
         void setCrosshairUniforms(const ShaderBatch& batch);

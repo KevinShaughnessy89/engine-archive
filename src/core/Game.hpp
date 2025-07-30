@@ -17,9 +17,9 @@ class Game : public KeyObserver {
         Game();
         bool init(int argc, char **argv);
         void run();
-        void update(float duration);
+        void update(float deltaTime, float currentTime);
         void onKeyEvent(int key, int scancode, int action, int mods) override;
-        void onContinuousInput(float deltaTime, const KeyHandling& keyHandler) override;
+        void onContinuousInput(float currentTime, const KeyHandling& keyHandler) override;
         static void focus_callback(GLFWwindow* window, int focused);
         GLenum glCheckError_(const char *file, int line);
         static GameState state;

@@ -205,9 +205,9 @@ void ResourceManager::buildObjects() {
 
     Display.getBatchRenderer().addGlobalUniforms(
       "dynamicObjects",
-      std::make_pair(std::string("view"), Camera.getViewMatrix()),
-      std::make_pair(std::string("viewPos"), Camera.getCameraForward()),
-      std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())
+      std::make_pair(std::string("view"), glm::mat4(1.0f)),
+      std::make_pair(std::string("viewPos"), glm::vec3(1.0f)),
+      std::make_pair(std::string("projection"), glm::mat4(1.0f))
     );
 
     for (const auto& object : ObjectRegistry) {    

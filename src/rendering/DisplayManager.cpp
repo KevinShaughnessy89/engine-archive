@@ -129,9 +129,9 @@ void DisplayManager::setPerspectiveProjection() {
   modelShader->setMat4("projection", this->perspectiveMatrix);
 }
 
-void DisplayManager::render() {  
+void DisplayManager::render(float currentTime) {  
     
-    Display.getBatchRenderer().renderBatches();
+    Display.getBatchRenderer().renderBatches(currentTime);
 
 }
 

@@ -56,3 +56,17 @@
 inline std::ostream& operator<<(std::ostream& os, const glm::vec3& v) {
     return os << "(" << v.x << ", " << v.y << ", " << v.z << ")";
 }
+
+inline std::ostream& operator<<(std::ostream& os, const glm::mat4& mat) {
+    os << "mat4(\n";
+    for (int row = 0; row < 4; ++row) {
+        os << "  ";
+        for (int col = 0; col < 4; ++col) {
+            os << mat[col][row]; // GLM is column-major
+            if (col < 3) os << ", ";
+        }
+        os << "\n";
+    }
+    os << ")";
+    return os;
+}

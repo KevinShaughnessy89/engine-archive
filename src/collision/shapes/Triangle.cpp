@@ -67,14 +67,13 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     const float EDGE_EPSILON = 0.01f;
     CollisionResult* result = new CollisionResult();
 
-    // Define triangle vertices (do NOT normalize — they are positions)
+    // Define triangle vertices
     glm::vec3 v1 = this->vertices[0];
     glm::vec3 v2 = this->vertices[1];
     glm::vec3 v3 = this->vertices[2];
 
     glm::vec3 rayDir = glm::normalize(ray->direction);
 
-    // Check if ray is parallel to any edge
     for (int i = 0; i < 3; ++i) {
         glm::vec3 a = (i == 0) ? v1 : (i == 1) ? v2 : v3;
         glm::vec3 b = (i == 0) ? v2 : (i == 1) ? v3 : v1;
@@ -86,7 +85,7 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
             // Check if it intersects
             if (TriangleGeometry::checkEdgeIntersection(ray, a, b, EPSILON)) { // If proj(a,b) exists
                 glm::vec3 rayToEdge = a - ray->origin;
-                float t = glm::dot(rayToEdge, rayDir) / glm::dot(rayDir, rayDir);
+                float t = glm::dot(rayToEdge, rayDir); // / glm::dot(rayDir, rayDir); - already = 1 since rayDir is normalized
                 result->intersectionPoint = ray->origin + rayDir * t;
                 result->collided = true;
                 return result;
@@ -98,11 +97,11 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     glm::vec3 edge2 = v3 - v1;
 
     // scalar triple product, defines volume of parallelepiped, 0 if all 3 points coplanar
-    glm::vec3 h = glm::cross(rayDir, edge2); // Area of parallelepiped
-    float a = glm::dot(edge1, h); // if 0, none of this vector exists outside of the plane defined by h // length of parallelepiped
+    glm::vec3 s = glm::cross(rayDir, edge2); // Area of parallelepiped
+    float det = glm::dot(edge1, s); // if 0, none of this vector exists outside of the plane defined by h // length of parallelepiped
 
     // CASE - 3 points coplanar
-    if (std::abs(a) < EPSILON) { // 3 points coplanar
+    if (std::abs(det) < EPSILON) { // 3 points coplanar
         // Ray is parallel to entire triangle
         for (int i = 0; i < 3; ++i) {
             glm::vec3 a = (i == 0) ? v1 : (i == 1) ? v2 : v3;
@@ -130,24 +129,25 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
         return result;
     }
 
-    float f = 1.0f / a; // inverse of dot from triple product
-    glm::vec3 s = ray->origin - v1; // distance from ray origin to vertex
-    float u = f * glm::dot(s, h); // dot product of triple product area and distance, 
+    // a measures spatial volume of ray triangle group
+    float invDet = 1.0f / det; // inverse of scalar triple product, if f is large
+    glm::vec3 rayToVertex = ray->origin - v1; // distance from ray origin to vertex
+    float u = invDet * glm::dot(rayToVertex, s); // dot product of triple product area and distance, 
 
     bool outsideU = (u < -EPSILON || u > 1.0f + EPSILON);
     if (outsideU) {
         return result;
     }
 
-    glm::vec3 q = glm::cross(s, edge1);
-    float v = f * glm::dot(rayDir, q);
+    glm::vec3 q = glm::cross(rayToVertex, edge1);
+    float v = invDet * glm::dot(rayDir, q);
 
     bool outsideV = (v < 0.0f - EDGE_EPSILON || u + v > 1.0f + EDGE_EPSILON);
     if (outsideV) {
         return result;
     }
 
-    float t = f * glm::dot(edge2, q);
+    float t = invDet * glm::dot(edge2, q);
 
     if (t > -EPSILON) {
         result->collided = true;

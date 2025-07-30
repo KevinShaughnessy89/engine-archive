@@ -96,7 +96,7 @@ void printVariant(const std::string& name, const UniformValue& value) {
 }
 
 
-void BatchRenderer::renderBatches() {
+void BatchRenderer::renderBatches(float currentTime) {
 
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);   
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
@@ -130,7 +130,7 @@ void BatchRenderer::renderBatches() {
                 newData.value = Display.getPerspectiveMatrix();
             }
             else if (uniform.name == "view") {
-                newData.value = Camera.getViewMatrix();
+                newData.value = Camera.getViewMatrix(currentTime);
             }
             else {
                 newData.value = uniform.value;

@@ -11,6 +11,7 @@ class ShaderProgram;
 class TerrainTriangle;
 class Terrain;
 class TerrainMeshGenerator;
+class TerrainGrid;
 class HeightMapGenerator;
 
 struct PairHash_1 {
@@ -32,14 +33,15 @@ struct ChunkTask {
 struct Chunk {
     glm::ivec2 gridCoords;
     Terrain* terrain = nullptr;
+    TerrainGrid* terrainGrid = nullptr;
     static constexpr int size = 32;
     int triangleCount = 16;
     bool isNew = true;
     int minX, maxX, minZ, maxZ;
     TerrainMeshData meshData;
 
-    Chunk(TerrainMeshData meshData, glm::ivec2 gridCoords)
-        : meshData(meshData), gridCoords(gridCoords), terrain(terrain) {
+    Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 gridCoords)
+        : meshData(meshData), gridCoords(gridCoords), terrainGrid(terrainGrid) {
 
         minX = gridCoords.x * size;
         maxX = gridCoords.x * size + size;
@@ -122,7 +124,6 @@ class ChunkManager {
 
         std::vector<std::future<Chunk*>> futures;
         std::unordered_set<glm::ivec2, PairHash_1> processingChunks;
-
 
         glm::vec2 currentGridMax;
         glm::vec2 currentGridMin;

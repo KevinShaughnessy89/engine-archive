@@ -5,8 +5,6 @@
 #include "rendering/CameraManagerStructs.hpp"
 
 struct CameraUpdateMessage {
-    double logicalTime = 0.f;
-
     // Position and movement
     glm::vec3 originalCameraPosition = glm::vec3(0.0f);
     glm::vec3 updatedCameraPosition = glm::vec3(0.0f);
@@ -32,7 +30,7 @@ struct CameraUpdateMessage {
 
     // Existing members
     CameraMode mode;
-    float deltaTime = 0.0f;
+    double deltaTime = 0.0f;
     bool isComplete = false;
     uint64_t frameNumber = Global::frameCounter;
 
@@ -52,7 +50,6 @@ struct CameraUpdateMessage {
           yaw(other.yaw),
           pitch(other.pitch),
           wasGrounded(other.wasGrounded),
-          logicalTime(other.logicalTime),
           isGrounded(other.isGrounded),
           verticalVelocity(other.verticalVelocity),
           mode(other.mode),

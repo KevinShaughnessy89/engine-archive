@@ -1,13 +1,14 @@
-//#define ENABLE_LOGGING
+// #define ENABLE_LOGGING
 
 #include "BatchRenderer.hpp"
-#include "rendering/ShaderProgram.hpp"
-#include "rendering/Model.hpp"
+
+#include "common/log.hpp"
 #include "core/Core.hpp"
+#include "environment/ChunkManager.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
-#include "environment/ChunkManager.hpp"
-#include "common/log.hpp"
+#include "rendering/Model.hpp"
+#include "rendering/ShaderProgram.hpp"
 
 void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
     batches[batchID] = ShaderBatch(batchID, shader);
@@ -19,11 +20,7 @@ void BatchRenderer::init() {
 }
 
 void debug() {
-    float vertices[] = {
-    -0.5f, -0.5f, 0.0f,
-     0.5f, -0.5f, 0.0f,
-     0.0f,  0.5f, 0.0f
-    };
+    float vertices[] = {-0.5f, -0.5f, 0.0f, 0.5f, -0.5f, 0.0f, 0.0f, 0.5f, 0.0f};
 
     GLuint vao, vbo;
     glGenVertexArrays(1, &vao);
@@ -44,7 +41,6 @@ void debug() {
     // Optional: clean up immediately
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
-
 }
 
 void printVariant(const std::string& name, const UniformValue& value) {
@@ -52,23 +48,18 @@ void printVariant(const std::string& name, const UniformValue& value) {
 
     if (std::holds_alternative<int>(value)) {
         std::cout << std::get<int>(value);
-    }
-    else if (std::holds_alternative<float>(value)) {
+    } else if (std::holds_alternative<float>(value)) {
         std::cout << std::get<float>(value);
-    }
-    else if (std::holds_alternative<glm::vec2>(value)) {
+    } else if (std::holds_alternative<glm::vec2>(value)) {
         glm::vec2 v = std::get<glm::vec2>(value);
         std::cout << v.x << ", " << v.y;
-    }
-    else if (std::holds_alternative<glm::vec3>(value)) {
+    } else if (std::holds_alternative<glm::vec3>(value)) {
         glm::vec3 v = std::get<glm::vec3>(value);
         std::cout << v.x << ", " << v.y << ", " << v.z;
-    }
-    else if (std::holds_alternative<glm::vec4>(value)) {
+    } else if (std::holds_alternative<glm::vec4>(value)) {
         glm::vec4 v = std::get<glm::vec4>(value);
         std::cout << v.x << ", " << v.y << ", " << v.z << ", " << v.w;
-    }
-    else if (std::holds_alternative<glm::mat3>(value)) {
+    } else if (std::holds_alternative<glm::mat3>(value)) {
         glm::mat3 m = std::get<glm::mat3>(value);
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 3; ++col) {
@@ -77,8 +68,7 @@ void printVariant(const std::string& name, const UniformValue& value) {
             }
             if (row < 2) std::cout << " | ";
         }
-    }
-    else if (std::holds_alternative<glm::mat4>(value)) {
+    } else if (std::holds_alternative<glm::mat4>(value)) {
         glm::mat4 m = std::get<glm::mat4>(value);
         for (int row = 0; row < 4; ++row) {
             for (int col = 0; col < 4; ++col) {
@@ -87,30 +77,25 @@ void printVariant(const std::string& name, const UniformValue& value) {
             }
             if (row < 3) std::cout << " | ";
         }
-    }
-    else {
+    } else {
         std::cout << "Unknown type";
     }
 
     std::cout << std::endl;
 }
 
-
-void BatchRenderer::renderBatches(float currentTime) {
-
-    glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);   
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
+void BatchRenderer::renderBatches(double currentTime) {
+    glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
     glViewport(0, 0, windowWidth, windowHeight);
 
-
-    GLuint attachments[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+    GLuint attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDrawBuffers(2, attachments);  // Enable MRT for this draw call
 
     for (const auto& batchID : renderOrder) {
-        
         auto& batch = batches[batchID];
-        
+
         batch.shader->use();
 
         // std::cout << "Batch ID: " << batch.batchID << std::endl;
@@ -121,18 +106,14 @@ void BatchRenderer::renderBatches(float currentTime) {
             newData.name = uniform.name;
             if (uniform.name == "biomeType") {
                 newData.value = uniform.value;
-           }
-            else if (uniform.name == "viewPos") {
+            } else if (uniform.name == "viewPos") {
                 glm::vec3 cameraPos = Camera.getCameraPosition();
                 newData.value = cameraPos;
-            }
-            else if (uniform.name == "projection") {
+            } else if (uniform.name == "projection") {
                 newData.value = Display.getPerspectiveMatrix();
-            }
-            else if (uniform.name == "view") {
+            } else if (uniform.name == "view") {
                 newData.value = Camera.getViewMatrix(currentTime);
-            }
-            else {
+            } else {
                 newData.value = uniform.value;
             }
             updateUniform(newData, batch.shader);
@@ -147,45 +128,43 @@ void BatchRenderer::renderBatches(float currentTime) {
         // MODELS
         for (auto model : batch.models) {
             std::vector<UniformData> uniforms = model->update();
-                for (auto& uniform : uniforms) {
-                    updateUniform(uniform, batch.shader);
-                }
-                if (model->shouldRender == true) {
-                        model->render(batch.shader, this->firstFreeTextureID);
-                }
+            for (auto& uniform : uniforms) {
+                updateUniform(uniform, batch.shader);
+            }
+            if (model->shouldRender == true) {
+                model->render(batch.shader, this->firstFreeTextureID);
             }
         }
-    
-    
+    }
+
     // glDisable(GL_BLEND);
     renderWithBlur();
     // glEnable(GL_BLEND);
 }
 
 void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader) {
-   
     // printVariant(uniform.name, uniform.value);
 
     if (std::holds_alternative<float>(uniform.value)) {
-            shader->setFloat(uniform.name, std::get<float>(uniform.value));
+        shader->setFloat(uniform.name, std::get<float>(uniform.value));
     }
     if (std::holds_alternative<int>(uniform.value)) {
-            shader->setInt(uniform.name, std::get<int>(uniform.value));
-    }        
+        shader->setInt(uniform.name, std::get<int>(uniform.value));
+    }
     if (std::holds_alternative<glm::vec2>(uniform.value)) {
-            shader->setVec2(uniform.name, std::get<glm::vec2>(uniform.value));
-    }        
+        shader->setVec2(uniform.name, std::get<glm::vec2>(uniform.value));
+    }
     if (std::holds_alternative<glm::vec3>(uniform.value)) {
-            shader->setVec3(uniform.name, std::get<glm::vec3>(uniform.value));
-    }        
+        shader->setVec3(uniform.name, std::get<glm::vec3>(uniform.value));
+    }
     if (std::holds_alternative<glm::vec4>(uniform.value)) {
-            shader->setVec4(uniform.name, std::get<glm::vec4>(uniform.value));
-    }        
+        shader->setVec4(uniform.name, std::get<glm::vec4>(uniform.value));
+    }
     if (std::holds_alternative<glm::mat3>(uniform.value)) {
-            shader->setMat3(uniform.name, std::get<glm::mat3>(uniform.value));  
+        shader->setMat3(uniform.name, std::get<glm::mat3>(uniform.value));
     }
     if (std::holds_alternative<glm::mat4>(uniform.value)) {
-            shader->setMat4(uniform.name, std::get<glm::mat4>(uniform.value));  
+        shader->setMat4(uniform.name, std::get<glm::mat4>(uniform.value));
     }
 }
 
@@ -203,21 +182,15 @@ void BatchRenderer::updateTextureUniform(TextureUniformData uniform, ShaderProgr
     GLenum err = glGetError();
     if (err != GL_NO_ERROR) {
         std::cout << "OpenGL Error: " << err << std::endl;
-    }   
-
+    }
 }
 
 void BatchRenderer::initializeQuad() {
     float quadVertices[] = {
         // positions   // texCoords
-        -1.0f,  1.0f,   0.0f, 1.0f,
-        -1.0f, -1.0f,   0.0f, 0.0f,
-        1.0f, -1.0f,   1.0f, 0.0f,
+        -1.0f, 1.0f, 0.0f, 1.0f, -1.0f, -1.0f, 0.0f, 0.0f, 1.0f, -1.0f, 1.0f, 0.0f,
 
-        -1.0f,  1.0f,   0.0f, 1.0f,
-        1.0f, -1.0f,   1.0f, 0.0f,
-        1.0f,  1.0f,   1.0f, 1.0f
-    };
+        -1.0f, 1.0f, 0.0f, 1.0f, 1.0f,  -1.0f, 1.0f, 0.0f, 1.0f, 1.0f,  1.0f, 1.0f};
 
     glGenVertexArrays(1, &quadVAO);
     glGenBuffers(1, &quadVBO);
@@ -234,8 +207,7 @@ void BatchRenderer::initializeQuad() {
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
-    glBindVertexArray(0); // Unbind
-
+    glBindVertexArray(0);  // Unbind
 }
 
 void BatchRenderer::drawQuad() {
@@ -245,7 +217,6 @@ void BatchRenderer::drawQuad() {
     glBindVertexArray(0);
 }
 
-
 void BatchRenderer::initializeFramebuffer() {
     // Scene framebuffer - just stores the rendered scene
     glGenFramebuffers(1, &sceneFBO);
@@ -253,7 +224,8 @@ void BatchRenderer::initializeFramebuffer() {
 
     glGenTextures(1, &sceneTex);
     glBindTexture(GL_TEXTURE_2D, sceneTex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT,
+                 NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -262,14 +234,15 @@ void BatchRenderer::initializeFramebuffer() {
 
     glGenTextures(1, &brightTex);
     glBindTexture(GL_TEXTURE_2D, brightTex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT,
+                 nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, brightTex, 0);
 
-    GLuint attachments[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+    GLuint attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDrawBuffers(2, attachments);
 
     GLenum err = glGetError();
@@ -321,12 +294,14 @@ void BatchRenderer::initializeFramebuffer() {
         glBindFramebuffer(GL_FRAMEBUFFER, pingpongFBO[i]);
         glBindTexture(GL_TEXTURE_2D, pingpongTex[i]);
         glDrawBuffer(GL_COLOR_ATTACHMENT0);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT,
+                     nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pingpongTex[i], 0);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pingpongTex[i],
+                               0);
     }
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -338,7 +313,6 @@ void BatchRenderer::renderWithBlur() {
 }
 
 void BatchRenderer::blur() {
-
     ShaderProgram* blurShader = Display.getBlurShader();
 
     blurShader->use();
@@ -353,12 +327,11 @@ void BatchRenderer::blur() {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, firstIteration ? brightTex : pingpongTex[!horizontal]);
         blurShader->setInt("image", 0);
-        drawQuad(); // draws with current shader and texture
+        drawQuad();  // draws with current shader and texture
 
         horizontal = !horizontal;
         if (firstIteration) firstIteration = false;
     }
-
 }
 
 void BatchRenderer::combine() {
@@ -370,11 +343,11 @@ void BatchRenderer::combine() {
     combineShader->use();
 
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, sceneTex); // original scene
+    glBindTexture(GL_TEXTURE_2D, sceneTex);  // original scene
     combineShader->setInt("sceneTex", 0);
 
     glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, pingpongTex[!horizontal]); // final blurred bloom
+    glBindTexture(GL_TEXTURE_2D, pingpongTex[!horizontal]);  // final blurred bloom
     combineShader->setInt("bloomBlur", 1);
 
     drawQuad();

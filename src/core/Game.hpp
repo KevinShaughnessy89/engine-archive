@@ -1,6 +1,7 @@
 #ifndef _GAME
 #define _GAME
 
+#include "core/FixedRateClock.hpp"
 #include "core/KeyObserver.hpp"
 #include "gui/MainMenu.hpp"
 
@@ -9,24 +10,23 @@ class Core;
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
 
 class Game : public KeyObserver {
+   private:
+    GLFWwindow* window;
+    Core* systemCore;
 
-    private:
-        GLFWwindow* window;
-        Core* systemCore;
-    public:
-        Game();
-        bool init(int argc, char **argv);
-        void run();
-        void update(float deltaTime, float currentTime);
-        void onKeyEvent(int key, int scancode, int action, int mods) override;
-        void onContinuousInput(float currentTime, const KeyHandling& keyHandler) override;
-        static void focus_callback(GLFWwindow* window, int focused);
-        GLenum glCheckError_(const char *file, int line);
-        static GameState state;
-        MainMenu mainMenu;
-        bool isInitializationComplete = false;
-
-
+   public:
+    Game();
+    bool init(int argc, char** argv);
+    void run();
+    void update(double deltaTime, double currentTime);
+    void onKeyEvent(int key, int scancode, int action, int mods) override;
+    void onContinuousInput(double currentTime, const KeyHandling& keyHandler) override;
+    static void focus_callback(GLFWwindow* window, int focused);
+    GLenum glCheckError_(const char* file, int line);
+    static GameState state;
+    MainMenu mainMenu;
+    FixedRateClock* clock;
+    bool isInitializationComplete = false;
 };
 
 #endif

@@ -1,28 +1,31 @@
 #include "DisplayManager.hpp"
-#include "rendering/CameraManager.hpp"
-#include "ShaderProgram.hpp"
+
 #include "Model.hpp"
-#include "environment/EnvironmentManager.hpp"
-#include "rendering/LightManager.hpp"
-#include "physics/PhysicsManager.hpp"
-#include "physics/ProjectileManager.hpp"
+#include "ShaderProgram.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
+#include "environment/EnvironmentManager.hpp"
+#include "physics/PhysicsManager.hpp"
+#include "physics/ProjectileManager.hpp"
 #include "rendering/BatchRenderer.hpp"
+#include "rendering/CameraManager.hpp"
+#include "rendering/LightManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/Texture.hpp"
 
 DisplayManager::DisplayManager() {
-  orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f, (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
-  perspectiveMatrix = glm::perspective(glm::radians(perspectiveFOV), aspect, nearPlane, farPlane);
+    orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f,
+                                    (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
+    perspectiveMatrix = glm::perspective(glm::radians(perspectiveFOV), aspect, nearPlane, farPlane);
 }
 
 void DisplayManager::init() {
-  batchRenderer.init();
+    batchRenderer.init();
 }
 
 void DisplayManager::updateProjectionMatrices(int screenWidth, int screenHeight) {
-    orthographicMatrix = glm::ortho(0.0f, (float)screenWidth, 0.0f, (float)screenHeight, -1.0f, 1.0f);
+    orthographicMatrix =
+        glm::ortho(0.0f, (float)screenWidth, 0.0f, (float)screenHeight, -1.0f, 1.0f);
     perspectiveMatrix = glm::perspective(glm::radians(perspectiveFOV), aspect, nearPlane, farPlane);
 }
 
@@ -30,87 +33,85 @@ void DisplayManager::setAspectValues(float frameBufferWidth, float frameBufferHe
     this->screenWidth = frameBufferWidth;
     this->screenHeight = frameBufferHeight;
     this->aspect = frameBufferWidth / frameBufferHeight;
-    updateProjectionMatrices(screenWidth, screenHeight);}
+    updateProjectionMatrices(screenWidth, screenHeight);
+}
 
 void DisplayManager::loadShaders() {
-  modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);
-  lightShader = new ShaderProgram(Config::lightVertexPath, Config::lightFragmentPath);
-  terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath);
-  skyShader = new ShaderProgram(Config::skyVertexPath, Config::skyFragmentPath);
-  particleShader = new ShaderProgram(Config::particleVertexPath, Config::particleFragmentPath);
-  combineShader = new ShaderProgram(Config::combineVertexPath, Config::combineFragmentPath);
-  blurShader = new ShaderProgram(Config::blurVertexPath, Config::blurFragmentPath);
-  sunShader = new ShaderProgram(Config::sunVertexPath, Config::sunFragmentPath);
+    modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);
+    lightShader = new ShaderProgram(Config::lightVertexPath, Config::lightFragmentPath);
+    terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath);
+    skyShader = new ShaderProgram(Config::skyVertexPath, Config::skyFragmentPath);
+    particleShader = new ShaderProgram(Config::particleVertexPath, Config::particleFragmentPath);
+    combineShader = new ShaderProgram(Config::combineVertexPath, Config::combineFragmentPath);
+    blurShader = new ShaderProgram(Config::blurVertexPath, Config::blurFragmentPath);
+    sunShader = new ShaderProgram(Config::sunVertexPath, Config::sunFragmentPath);
 }
 
 ShaderProgram* DisplayManager::getSkyShader() {
-  std::cout << "getSkyShader called" << std::endl;
-  return skyShader;
+    std::cout << "getSkyShader called" << std::endl;
+    return skyShader;
 }
 
 ShaderProgram* DisplayManager::getModelShader() {
-  std::cout << "getModelShader called" << std::endl;
-  return modelShader;
+    std::cout << "getModelShader called" << std::endl;
+    return modelShader;
 }
 
 ShaderProgram* DisplayManager::getLightShader() {
-  std::cout << "getLightShader called" << std::endl;
-  return lightShader;
+    std::cout << "getLightShader called" << std::endl;
+    return lightShader;
 }
 
 ShaderProgram* DisplayManager::getTerrainShader() {
-  std::cout << "getTerrainShader called" << std::endl;
-  return terrainShader;
+    std::cout << "getTerrainShader called" << std::endl;
+    return terrainShader;
 }
 
 ShaderProgram* DisplayManager::getParticleShader() {
-  std::cout << "getParticleShader called" << std::endl;
-  return particleShader;
+    std::cout << "getParticleShader called" << std::endl;
+    return particleShader;
 }
 
 void DisplayManager::useModelShader() {
-  modelShader->use();
+    modelShader->use();
 }
 
 void DisplayManager::useLightShader() {
-  lightShader->use();
+    lightShader->use();
 }
 
 void DisplayManager::useBlurShader() {
-  blurShader->use();
+    blurShader->use();
 }
 
 void DisplayManager::useExtractBrightShader() {
-  extractBrightShader->use();
+    extractBrightShader->use();
 }
 
-
 void DisplayManager::useCombineShader() {
-  combineShader->use();
+    combineShader->use();
 }
 
 void DisplayManager::useTerrainShader() {
-  terrainShader->use();
+    terrainShader->use();
 }
 
 void DisplayManager::useSkyShader() {
-  skyShader->use();
+    skyShader->use();
 }
 
 void DisplayManager::useParticleShader() {
-  particleShader->use();
+    particleShader->use();
 }
 
 void DisplayManager::setDummyInverseTranspose() {
-  modelShader->setMat3("inverseTranspose", glm::mat3(1.0f));
+    modelShader->setMat3("inverseTranspose", glm::mat3(1.0f));
 }
-
 
 glm::mat4 DisplayManager::getShaderViewMatrix() {
     GLint uniformLocation = glGetUniformLocation(modelShader->ID, "view");
-    
-    if (uniformLocation == -1)
-    {
+
+    if (uniformLocation == -1) {
         std::cerr << "Uniform " << "view" << " not found in shader." << std::endl;
         return glm::mat4(1.0f);
     }
@@ -120,19 +121,16 @@ glm::mat4 DisplayManager::getShaderViewMatrix() {
     return glm::make_mat4(matrixArray);
 }
 
-
 void DisplayManager::setOrthographicProjection() {
-  modelShader->setMat4("projection", this->orthographicMatrix);
+    modelShader->setMat4("projection", this->orthographicMatrix);
 }
 
 void DisplayManager::setPerspectiveProjection() {
-  modelShader->setMat4("projection", this->perspectiveMatrix);
+    modelShader->setMat4("projection", this->perspectiveMatrix);
 }
 
-void DisplayManager::render(float currentTime) {  
-    
+void DisplayManager::render(double currentTime) {
     Display.getBatchRenderer().renderBatches(currentTime);
-
 }
 
 constexpr uint64_t hash(std::string_view str) {
@@ -143,31 +141,29 @@ constexpr uint64_t hash(std::string_view str) {
     return hash;
 }
 
-ShaderProgram* DisplayManager::getShader(const std::string shaderType)
-{
+ShaderProgram* DisplayManager::getShader(const std::string shaderType) {
+    ShaderProgram* shader = nullptr;
 
-  ShaderProgram* shader = nullptr;
-
-  switch (hash(shaderType)) {
-    case hash("model"):
-        shader = getModelShader();
-        break;
-    case hash("light"):
-        shader = getLightShader();
-        break;
-    case hash("terrain"):
-        shader = getTerrainShader();
-        break;
-    case hash("sky"):
-        shader = getSkyShader();
-        break;
-    case hash("particle"):
-        shader = getParticleShader();
-        break;
-    default:
-        std::cout << "Cannot find shader " << shaderType << std::endl;
-        break;
-  }
+    switch (hash(shaderType)) {
+        case hash("model"):
+            shader = getModelShader();
+            break;
+        case hash("light"):
+            shader = getLightShader();
+            break;
+        case hash("terrain"):
+            shader = getTerrainShader();
+            break;
+        case hash("sky"):
+            shader = getSkyShader();
+            break;
+        case hash("particle"):
+            shader = getParticleShader();
+            break;
+        default:
+            std::cout << "Cannot find shader " << shaderType << std::endl;
+            break;
+    }
 
     return shader;
 }

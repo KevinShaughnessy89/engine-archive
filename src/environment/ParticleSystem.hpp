@@ -13,13 +13,13 @@ struct Particle {
 };
 
 class ParticleSystem {
-public:
+   public:
     ParticleSystem();
     ~ParticleSystem() = default;
 
     void initGL();
     void loadTexture(const char* texturePath);
-    void update(float deltaTime);
+    void update(double deltaTime);
     void render(ShaderProgram* particleShader);
 
     void emit(unsigned int count);
@@ -27,7 +27,7 @@ public:
     void setParticleSize(float minSize, float maxSize);
     void setParticleColor(const glm::vec4& startColor, const glm::vec4& endColor);
 
-private:
+   private:
     std::vector<Particle> particles;
     unsigned int maxParticles;
 

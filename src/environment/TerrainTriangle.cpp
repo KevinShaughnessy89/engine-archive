@@ -1,20 +1,20 @@
 #include "TerrainTriangle.hpp"
-#include "rendering/Texture.hpp"
+
 #include "rendering/Model.hpp"
+#include "rendering/Texture.hpp"
 
 TerrainTriangle::TerrainTriangle() : CollisionObject(CollisionType::Triangle) {
-
 }
 
 TerrainTriangle::TerrainTriangle(glm::vec3 vertexA, glm::vec3 vertexB, glm::vec3 vertexC,
-                                 int indexA, int indexB, int indexC) :
-    CollisionObject(CollisionType::Triangle),
-    Triangle(vertexA, vertexB, vertexC, indexA, indexB, indexC) {
-        adjacentTriangles[0] = nullptr;
-        adjacentTriangles[1] = nullptr;
-        adjacentTriangles[2] = nullptr;
+                                 int indexA, int indexB, int indexC)
+    : CollisionObject(CollisionType::Triangle),
+      Triangle(vertexA, vertexB, vertexC, indexA, indexB, indexC) {
+    adjacentTriangles[0] = nullptr;
+    adjacentTriangles[1] = nullptr;
+    adjacentTriangles[2] = nullptr;
 
-        initCollisionObject(calculateGeometricData());
+    initCollisionObject(calculateGeometricData());
 }
 
 void TerrainTriangle::initCollisionObject(GeometricData geoData) {

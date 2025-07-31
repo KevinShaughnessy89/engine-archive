@@ -35,7 +35,7 @@ void Game::onKeyEvent(int key, int scancode, int action, int mods) {
     }
 }
 
-void Game::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
+void Game::onContinuousInput(double deltaTime, const KeyHandling& keyHandler) {
 }
 
 void Game::focus_callback(GLFWwindow* window, int focused) {
@@ -114,6 +114,13 @@ bool Game::init(int argc, char** argv) {
     Display.loadShaders();
     Display.setAspectValues(framebufferWidth, framebufferHeight);
 
+    // Register clock callbacks
+    clock = new FixedRateClock(120);
+    Camera.setClock(clock);
+    Collision.setClock(clock);
+    clock->registerCallback([](float deltaTime) { Collision.processCollisions(deltaTime); });
+    clock->registerCallback([](float deltaTime) { Camera.processUpdateQueue(deltaTime); });
+
     // EVENT HANDLING
     Input.addKeyObserver(&Camera);
     Input.addMouseObserver(&Projectiles);
@@ -161,10 +168,13 @@ bool Game::init(int argc, char** argv) {
     Display.setRendererWindowHeight(framebufferHeight);
     Display.setRendererWindowWidth(framebufferWidth);
     Display.init();
+
+    clock->start();
+
     return true;
 }
 
-void Game::update(float deltaTime, float currentTime) {
+void Game::update(double deltaTime, double currentTime) {
     if (!isInitializationComplete) {
         isInitializationComplete = Modules.areAllModulesReady();
     }
@@ -177,7 +187,6 @@ void Game::update(float deltaTime, float currentTime) {
         // Projectiles.integrateGlobal(deltaTime);
         Input.processContinuousKeyboardInput(deltaTime);
         Camera.Update(deltaTime);
-        Collision.processCollisions(deltaTime);  // maybe run before integration
         // Projectiles.setLastFrameTime(deltaTime);
         // Core::Contact().updateAverageTime(deltaTime);
         Chunks.update();
@@ -188,8 +197,8 @@ void Game::update(float deltaTime, float currentTime) {
 void Game::run() {
     float lastFrameTime = 0.0f;
     while (!glfwWindowShouldClose(window)) {
-        float currentTime = glfwGetTime();
-        float deltaTime = currentTime - lastFrameTime;
+        double currentTime = glfwGetTime();
+        double deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
         update(deltaTime, currentTime);
         if (Game::state == GameState::RUNNING && isInitializationComplete) {

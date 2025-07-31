@@ -7,15 +7,17 @@
 #include "collision/shapes/Triangle.hpp"
 #include "core/Core.hpp"
 #include "core/EventManager.hpp"
+#include "core/FixedRateClock.hpp"
+#include "core/Game.hpp"
 #include "core/KeyHandling.hpp"
 #include "environment/Terrain.hpp"
 #include "rendering/DisplayManager.hpp"
 
-const glm::vec3 WORLD_RIGHT_AXIS = glm::vec3(1.0f, 0.0f, 0.0f);
-const glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
-const glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, 1.0f);
+glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
+glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, -1.0f);
+glm::vec3 WORLD_RIGHT_AXIS = glm::cross(WORLD_FORWARD_AXIS, WORLD_UP_AXIS);
 
-void CameraManager::toggleFreelook(float deltaTime) {
+void CameraManager::toggleFreelook(double deltaTime) {
     if (cameraMode == CameraMode::FIXED) {
         cameraMode = CameraMode::FREE;
         std::cout << "cameraMode " << "CameraMode::FREE" << std::endl;
@@ -25,9 +27,9 @@ void CameraManager::toggleFreelook(float deltaTime) {
     }
 }
 
-void CameraManager::insertCallbackFunction(int key, void (CameraManager::*function)(float)) {
+void CameraManager::insertCallbackFunction(int key, void (CameraManager::*function)(double)) {
     cameraKeyBindings.emplace(key,
-                              [this, function](float deltaTime) { (this->*function)(deltaTime); });
+                              [this, function](double deltaTime) { (this->*function)(deltaTime); });
 }
 
 void CameraManager::setCameraKeyBindings() {
@@ -43,7 +45,7 @@ void CameraManager::onKeyEvent(int key, int scancode, int action, int mods) {
     // Update();
 }
 
-void CameraManager::onContinuousInput(float deltaTime, const KeyHandling& keyHandler) {
+void CameraManager::onContinuousInput(double deltaTime, const KeyHandling& keyHandler) {
     for (const auto& [key, func] : cameraKeyBindings) {
         if (keyHandler.isKeyPressed(key)) {
             func(deltaTime);
@@ -63,15 +65,18 @@ void CameraManager::mouseCursorEvent(double xposIn, double yposIn) {
         firstMouse = false;
     }
 
-    float xoffset = lastX - xpos;
-    float yoffset = lastY - ypos;
+    float xOffset = xpos - lastX;
+    float yOffset = lastY - ypos;  // reversed for typical "screen up is positive pitch"
 
     lastX = xpos;
     lastY = ypos;
 
-    float pitchFactor = cos(glm::abs(xoffset));
-    setYaw(yaw + glm::radians(xoffset));
-    setPitch(pitch + glm::radians(yoffset));
+    // float newYaw = yaw + glm::radians(xOffset);
+    // std::cout << "xOffset: " << xOffset << " radians: " << glm::radians(xOffset)
+    //           << " newYaw: " << newYaw << std::endl;
+
+    setYaw(glm::radians(xOffset));
+    setPitch(glm::radians(yOffset));
 
     // update Front, Right and Up Vectors using the updated Euler angles
 }
@@ -80,7 +85,6 @@ CameraManager::~CameraManager() {
 }
 
 CameraManager::CameraManager() {
-    workerThread = std::thread(&CameraManager::processUpdateQueue, this);
     cameraPosition = glm::vec3(0.0f, 0.0f, 0.0f);
     cameraVelocity = glm::vec3(0.0f);
     cameraAcceleration = glm::vec3(0.0f);
@@ -111,10 +115,59 @@ CameraManager::CameraManager() {
 void CameraManager::init() {
 }
 
-void CameraManager::Update(float deltaTime) {
+void CameraManager::Update(double deltaTime) {
     float stopThreshold = 0.01f;
     float lerpFactor = 0.1f;
 
+    // Update orientation based on pitch/yaw changes
+    glm::quat yawQuat = glm::angleAxis(yaw, WORLD_UP_AXIS);
+    glm::vec3 localRight = glm::rotate(yawQuat, WORLD_RIGHT_AXIS);  // camera's local X after yaw
+    glm::quat pitchQuat = glm::angleAxis(pitch, localRight);
+
+    // std::cout << "pitch (deg): " << glm::degrees(pitch) << ", yaw (deg): " << glm::degrees(yaw)
+    //           << std::endl;
+
+    orientation = glm::normalize(pitchQuat * yawQuat);
+
+    cameraForward = glm::normalize(glm::rotate(orientation, WORLD_FORWARD_AXIS));
+    cameraRight = glm::normalize(glm::rotate(orientation, WORLD_RIGHT_AXIS));
+    cameraUp = glm::normalize(glm::cross(cameraRight, cameraForward));
+
+    if (cameraMode == CameraMode::FIXED) {
+        if (!isGrounded) {
+            wasGrounded = false;
+            verticalVelocity += gravity * (deltaTime / 10);
+            verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
+            cameraPosition.y += verticalVelocity * (deltaTime / 10);
+            cameraTarget.y += verticalVelocity * (deltaTime / 10);
+        }
+
+        if (isGrounded && !wasGrounded) {
+            verticalVelocity = 0.0f;
+            cameraPosition = cameraPosition;
+            cameraTarget = cameraPosition;
+            wasGrounded = true;
+        }
+
+        if (isGrounded && wasGrounded) {
+            cameraTarget = cameraPosition + deltaCameraPOS;
+            cameraTarget.y = terrainHeight + headHeight;
+
+            if (glm::length(cameraTarget - cameraPosition) > stopThreshold) {
+                cameraPosition = glm::mix(cameraPosition, cameraTarget, lerpFactor);
+            } else {
+                cameraPosition = cameraPosition;
+            }
+        }
+    } else {
+        cameraPosition = cameraPosition + deltaCameraPOS;
+    }
+
+    cameraLookAt = cameraPosition + cameraForward;
+
+    deltaCameraPOS = deltaCameraPOS * 0.75f;
+
+    // Create update message with current state
     CameraUpdateMessage updateMsg;
     updateMsg.originalCameraPosition = cameraPosition;
     updateMsg.cameraVelocity = cameraVelocity;
@@ -133,58 +186,6 @@ void CameraManager::Update(float deltaTime) {
     updateMsg.mode = cameraMode;
     updateMsg.deltaTime = deltaTime;
 
-    // Calculate new orientation
-    glm::quat pitchQuat = glm::angleAxis(updateMsg.pitch, updateMsg.cameraRight);
-    glm::quat yawQuat = glm::angleAxis(updateMsg.yaw, WORLD_UP_AXIS);
-
-    updateMsg.orientation = pitchQuat * yawQuat;
-    updateMsg.orientation = glm::normalize(updateMsg.orientation);
-
-    updateMsg.cameraForward = glm::rotate(updateMsg.orientation, updateMsg.cameraForward);
-    updateMsg.cameraRight = glm::cross(updateMsg.cameraForward, WORLD_UP_AXIS);
-    updateMsg.cameraUp = glm::cross(updateMsg.cameraRight, updateMsg.cameraForward);
-
-    if (updateMsg.mode == CameraMode::FIXED) {
-        if (!updateMsg.isGrounded) {
-            updateMsg.wasGrounded = false;
-            updateMsg.verticalVelocity += gravity * (deltaTime / 10);
-            updateMsg.verticalVelocity =
-                std::clamp(updateMsg.verticalVelocity, 0.0f, terminalVelocity);
-            updateMsg.updatedCameraPosition.y =
-                updateMsg.originalCameraPosition.y + updateMsg.verticalVelocity * (deltaTime / 10);
-            updateMsg.cameraTarget.y += updateMsg.verticalVelocity * (deltaTime / 10);
-        }
-
-        if (updateMsg.isGrounded && !updateMsg.wasGrounded) {
-            updateMsg.verticalVelocity = 0.0f;
-            updateMsg.updatedCameraPosition = updateMsg.originalCameraPosition;
-            updateMsg.cameraTarget = updateMsg.originalCameraPosition;
-            updateMsg.wasGrounded = true;
-        }
-
-        if (updateMsg.isGrounded && updateMsg.wasGrounded) {
-            updateMsg.cameraTarget = updateMsg.originalCameraPosition + deltaCameraPOS;
-            updateMsg.cameraTarget.y = terrainHeight + headHeight;
-
-            if (glm::length(updateMsg.cameraTarget - updateMsg.originalCameraPosition) >
-                stopThreshold) {
-                updateMsg.updatedCameraPosition =
-                    glm::mix(updateMsg.originalCameraPosition, updateMsg.cameraTarget, lerpFactor);
-            } else {
-                updateMsg.updatedCameraPosition = updateMsg.originalCameraPosition;
-            }
-        }
-    } else {
-        updateMsg.updatedCameraPosition = updateMsg.originalCameraPosition + deltaCameraPOS;
-    }
-
-    updateMsg.cameraLookAt = updateMsg.updatedCameraPosition + updateMsg.cameraForward;
-
-    // Apply damping to the message values
-    updateMsg.yaw *= 0.75f;
-    updateMsg.pitch *= 0.75f;
-    deltaCameraPOS = deltaCameraPOS * 0.75f;
-
     // std::cout << "update sent: " << glfwGetTime() << std::endl;
 
     requestUpdate(updateMsg);
@@ -192,116 +193,58 @@ void CameraManager::Update(float deltaTime) {
     // DEBUGVARIABLES_CAMERA();
 }
 
-void CameraManager::processUpdateQueue() {
-    while (true) {
-        {
-            std::unique_lock<std::mutex> lock(taskMutex);
+void CameraManager::processUpdateQueue(float deltaTime) {
+    // Process the most recent task (discard older ones if backed up)
+    CameraUpdateMessage message;
+    bool success = getCompletedUpdate(message);
 
-            taskCV.wait(lock, [this]() { return !updateQueue.noCompleted(); });
-
-            auto now = Clock::now();
-
-            double timeSinceLastUpdate = glfwGetTime() - lastUpdateTime;
-
-            if (timeSinceLastUpdate < MIN_UPDATE_INTERVAL) {
-                // Too soon - wait for the remaining time
-                double remainingWait = MIN_UPDATE_INTERVAL - timeSinceLastUpdate;
-                auto wakeTime = now + std::chrono::duration<double>(remainingWait);
-
-                // Wait until it's time, but also wake up if new tasks arrive
-                taskCV.wait_until(lock, wakeTime);
-            }
-
-            // Process the most recent task (discard older ones if backed up)
-            CameraUpdateMessage message;
-            while (!updateQueue.noCompleted()) {
-                bool success = getCompletedUpdate(message);
-
-                // If there are more tasks, skip older ones
-                if (success && !updateQueue.noCompleted()) {
-                    std::cout << "Skipping stale camera task\n";
-                    continue;
-                }
-            }
-
-            processCompletedCollision(message);
-        }
-    }
+    if (message.isComplete) processCompletedCollision(message);
 }
+
 void CameraManager::processCompletedCollision(CameraUpdateMessage newUpdate) {
-    if (newUpdate.isComplete == true) {
-        // std::cout << "update arrived: " << glfwGetTime() << std::endl;
-        lastUpdateTime = currentUpdateTime;
-        currentUpdateTime = newUpdate.logicalTime;
+    // std::cout << "update arrived: " << glfwGetTime() << std::endl;
 
-        CameraState newState;
+    CameraState newState;
 
-        // Position and movement
-        newState.cameraPosition = newUpdate.updatedCameraPosition;
-        newState.cameraVelocity = newUpdate.cameraVelocity;
-        newState.cameraAcceleration = newUpdate.cameraAcceleration;
-
-        // Orientation vectors
-        newState.cameraForward = newUpdate.cameraForward;
-        newState.cameraRight = newUpdate.cameraRight;
-        newState.cameraUp = newUpdate.cameraUp;
-        newState.cameraTarget = newUpdate.cameraTarget;
-        newState.cameraLookAt = newUpdate.cameraLookAt;
-
-        // Rotation
-        newState.orientation = newUpdate.orientation;
-        newState.yaw = newUpdate.yaw;
-        newState.pitch = newUpdate.pitch;
-
-        // Physics state
-        newState.wasGrounded = newUpdate.wasGrounded;
-        newState.isGrounded = newUpdate.isGrounded;
-        newState.verticalVelocity = newUpdate.verticalVelocity;
-
-        // Existing members
-        newState.isValid = true;
-
-        previousState = previousState.isValid ? currentState : newState;
-        setCurrentState(newState);
-    }
-}
-
-void CameraManager::setCurrentState(CameraState state) {
     // Position and movement
-    cameraPosition = state.cameraPosition;
-    cameraVelocity = state.cameraVelocity;
-    cameraAcceleration = state.cameraAcceleration;
+    newState.cameraPosition = newUpdate.updatedCameraPosition;
+    newState.cameraVelocity = newUpdate.cameraVelocity;
+    newState.cameraAcceleration = newUpdate.cameraAcceleration;
 
     // Orientation vectors
-    cameraForward = state.cameraForward;
-    cameraRight = state.cameraRight;
-    cameraUp = state.cameraUp;
-    cameraTarget = state.cameraTarget;
-    cameraLookAt = state.cameraLookAt;
+    newState.cameraForward = newUpdate.cameraForward;
+    newState.cameraRight = newUpdate.cameraRight;
+    newState.cameraUp = newUpdate.cameraUp;
+    newState.cameraTarget = newUpdate.cameraTarget;
+    newState.cameraLookAt = newUpdate.cameraLookAt;
 
     // Rotation
-    orientation = state.orientation;
-    yaw = state.yaw;
-    pitch = state.pitch;
+    newState.orientation = newUpdate.orientation;
+    newState.yaw = newUpdate.yaw;
+    newState.pitch = newUpdate.pitch;
 
     // Physics state
-    wasGrounded = state.wasGrounded;
-    isGrounded = state.isGrounded;
-    verticalVelocity = state.verticalVelocity;
+    newState.wasGrounded = newUpdate.wasGrounded;
+    newState.isGrounded = newUpdate.isGrounded;
+    newState.verticalVelocity = newUpdate.verticalVelocity;
 
-    // Special positions
-    cameraBarycentricPosition = state.cameraBarycentricPosition;
+    // Existing members
+    newState.isValid = true;
 
-    // Update current state
-    currentState = state;
-    currentState.isValid = true;
+    cameraStates[0] = cameraStates[1].isValid ? cameraStates[1] : newState;
+    cameraStates[1] = cameraStates[2].isValid ? cameraStates[2] : newState;
+    cameraStates[2] = newState;
+
+    this->isGrounded = newState.isGrounded;
+    this->wasGrounded = newState.wasGrounded;
+    this->cameraPosition.y = newState.cameraPosition.y;
 }
 
 void CameraManager::setTerrainHeight(float newHeight) {
     terrainHeight = newHeight;
 }
 
-void CameraManager::moveForward(float deltaTime) {
+void CameraManager::moveForward(double deltaTime) {
     glm::vec3 movementVector;
 
     if (cameraMode == CameraMode::FREE) {
@@ -315,14 +258,14 @@ void CameraManager::moveForward(float deltaTime) {
             movementVector = lastValidMovementDirection;
     }
 
-    deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
+    deltaCameraPOS += movementVector * cameraSpeed * (float)deltaTime;
 
     if (cameraMode == CameraMode::FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;
     }
 }
 
-void CameraManager::moveBackward(float deltaTime) {
+void CameraManager::moveBackward(double deltaTime) {
     glm::vec3 movementVector;
 
     if (cameraMode == CameraMode::FREE) {
@@ -336,7 +279,7 @@ void CameraManager::moveBackward(float deltaTime) {
             movementVector = lastValidMovementDirection;
     }
 
-    deltaCameraPOS -= movementVector * cameraSpeed * deltaTime * 1.0f;
+    deltaCameraPOS -= movementVector * cameraSpeed * (float)deltaTime * 1.0f;
 
     if (cameraMode == CameraMode::FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;
@@ -344,7 +287,7 @@ void CameraManager::moveBackward(float deltaTime) {
 }
 
 // doesn't work very well near 90 degrees of pitch
-void CameraManager::moveRight(float deltaTime) {
+void CameraManager::moveRight(double deltaTime) {
     glm::vec3 movementVector;
 
     if (cameraMode == CameraMode::FREE) {
@@ -360,7 +303,7 @@ void CameraManager::moveRight(float deltaTime) {
         }
     }
 
-    deltaCameraPOS += movementVector * cameraSpeed * deltaTime;
+    deltaCameraPOS += movementVector * cameraSpeed * (float)deltaTime;
 
     if (cameraMode == CameraMode::FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;
@@ -368,7 +311,7 @@ void CameraManager::moveRight(float deltaTime) {
 }
 
 // doesn't work very well near 90 degrees of pitch
-void CameraManager::moveLeft(float deltaTime) {
+void CameraManager::moveLeft(double deltaTime) {
     glm::vec3 movementVector;
 
     if (cameraMode == CameraMode::FREE) {
@@ -383,81 +326,87 @@ void CameraManager::moveLeft(float deltaTime) {
         }
     }
 
-    deltaCameraPOS -= movementVector * cameraSpeed * deltaTime;
+    deltaCameraPOS -= movementVector * cameraSpeed * (float)deltaTime;
 
     if (cameraMode == CameraMode::FIXED && glm::length(movementVector) > 0.001f) {
         lastValidMovementDirection = movementVector;
     }
 }
+
+float wrapAngle(float angle) {
+    const float TWO_PI = glm::two_pi<float>();
+    angle = fmod(angle, TWO_PI);
+    if (angle < 0.0f) angle += TWO_PI;
+    return angle;
+}
+
 void CameraManager::setPitch(float radians) {
-    radians = glm::clamp(radians, -glm::radians(maxPitchRate), glm::radians(maxPitchRate));
-    pitch += radians;
+    float delta = radians * mouseSensitivity;
+    delta = glm::clamp(delta, -glm::radians(maxPitchRate), glm::radians(maxPitchRate));
+    pitch += delta;
     pitch = glm::clamp(pitch, glm::radians(-89.0f), glm::radians(89.0f));
 }
 
 void CameraManager::setYaw(float radians) {
-    radians = glm::clamp(radians, -maxYawRate, maxYawRate);
-    yaw += radians;
+    float delta = -radians * mouseSensitivity;
+    delta = glm::clamp(delta, -maxYawRate, maxYawRate);
+    yaw += delta;
 
-    // keeps yaw value from being excessive
-    if (yaw > glm::radians(360.0f))
-        yaw -= glm::radians(360.0f);
-    else if (yaw < glm::radians((-360.0f)))
-        yaw += glm::radians(360.0f);
+    yaw = wrapAngle(yaw);
 }
 
-glm::mat4 CameraManager::getViewMatrix(float currentTime) {
-    bool toggleDebug = false;  // Set to false to disable debug output
+glm::mat4 CameraManager::getViewMatrix(double currentTime) {
+    bool toggleDebug = false;
 
-    // Early return if state is invalid
-    if (!previousState.isValid || !currentState.isValid) {
+    const CameraState& stateA = cameraStates[0];  // Older state (interpolation start)
+    const CameraState& stateB = cameraStates[1];  // Newer state (interpolation end)
+
+    if (!stateA.isValid || !stateB.isValid) {
         if (toggleDebug) {
-            std::cout << "Invalid state: previousState.isValid=" << previousState.isValid
-                      << ", currentState.isValid=" << currentState.isValid << std::endl;
+            std::cout << "Invalid state: stateA.isValid=" << stateA.isValid
+                      << ", stateB.isValid=" << stateB.isValid << std::endl;
         }
         return viewMatrix;
     }
 
-    if (glm::length(currentState.cameraPosition - previousState.cameraPosition) < 1e-5 &&
-        glm::length(currentState.cameraLookAt - previousState.cameraLookAt) < 1e-5) {
-        return glm::lookAt(currentState.cameraPosition, currentState.cameraLookAt, WORLD_UP_AXIS);
+    if (glm::length(stateB.cameraPosition - stateA.cameraPosition) < 1e-3 &&
+        glm::length(stateB.cameraLookAt - stateA.cameraLookAt) < 1e-3) {
+        return glm::lookAt(stateB.cameraPosition, stateB.cameraLookAt, WORLD_UP_AXIS);
     }
 
-    // Compute alpha [0,1] between updates
-    std::cout << "currentTime: " << currentTime << std::endl;
-    std::cout << "lastUpdateDate: " << lastUpdateTime << std::endl;
-    std::cout << "currentUpdaetTime: " << currentUpdateTime << std::endl;
+    double alpha = std::clamp(clock->getAlpha(currentTime), 0.0, 1.0);
+    // if (alpha > 0.90) std::cout << "Computed alpha: " << alpha << std::endl;
 
-    double alpha = (currentTime - lastUpdateTime) / (currentUpdateTime - lastUpdateTime);
-    std::cout << "Computed alpha (clamped): " << alpha << std::endl;
-    alpha = std::clamp(alpha, 0.0, 1.0);
-    // Interpolate position linearly
     glm::vec3 lerpPosition =
-        glm::mix(previousState.cameraPosition, currentState.cameraPosition, (float)alpha);
+        glm::mix(stateA.cameraPosition, stateB.cameraPosition, static_cast<float>(alpha));
 
-    // Interpolate rotation spherically
-    glm::vec3 lerpLookAt =
-        glm::mix(previousState.cameraLookAt, currentState.cameraLookAt, (float)alpha);
+    glm::quat q0 = glm::normalize(stateA.orientation);
+    glm::quat q1 = glm::normalize(stateB.orientation);
+    glm::quat slerpOrientation = glm::slerp(q0, q1, static_cast<float>(alpha));
 
-    glm::mat4 result = glm::lookAt(lerpPosition, lerpLookAt, WORLD_UP_AXIS);
+    glm::vec3 lerpCameraForward = glm::normalize(glm::rotate(slerpOrientation, WORLD_FORWARD_AXIS));
+    glm::vec3 lerpLookAt = lerpPosition + lerpCameraForward;
+
+    // std::cout << "rendering with cameraPosition: " << lerpPosition << std::endl;
+    // std::cout << "actual position: " << cameraPosition << std::endl;
+
+    glm::mat4 result = glm::lookAtRH(lerpPosition, lerpLookAt, WORLD_UP_AXIS);
 
     if (toggleDebug) {
-        std::cout << "Computed alpha (clamped): " << alpha << std::endl;
-
-        std::cout << "previousState.cameraPosition: "
-                  << glm::to_string(previousState.cameraPosition) << std::endl;
-        std::cout << "currentState.cameraPosition: " << glm::to_string(currentState.cameraPosition)
+        std::cout << "Computed alpha: " << alpha << std::endl;
+        std::cout << "stateA.cameraPosition: " << glm::to_string(stateA.cameraPosition)
+                  << std::endl;
+        std::cout << "stateB.cameraPosition: " << glm::to_string(stateB.cameraPosition)
                   << std::endl;
         std::cout << "lerpPosition: " << glm::to_string(lerpPosition) << std::endl;
 
-        std::cout << "previousState.cameraLookAt: " << glm::to_string(previousState.cameraLookAt)
-                  << std::endl;
-        std::cout << "currentState.cameraLookAt: " << glm::to_string(currentState.cameraLookAt)
-                  << std::endl;
+        std::cout << "stateA.cameraLookAt: " << glm::to_string(stateA.cameraLookAt) << std::endl;
+        std::cout << "stateB.cameraLookAt: " << glm::to_string(stateB.cameraLookAt) << std::endl;
         std::cout << "lerpLookAt: " << glm::to_string(lerpLookAt) << std::endl;
 
         std::cout << "viewMatrix (lookAt result): " << glm::to_string(result) << std::endl;
     }
+
     return result;
 }
 

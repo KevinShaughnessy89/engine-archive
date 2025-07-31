@@ -10,6 +10,8 @@
 #include "collision/shapes/Sphere.hpp"
 #include "core/Core.hpp"
 #include "core/EventManager.hpp"
+#include "core/FixedRateClock.hpp"
+#include "core/Game.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "environment/Terrain.hpp"
@@ -201,9 +203,10 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
     float heightGradient = 0.f;
 
     CameraUpdateMessage completedUpdate = CameraUpdateMessage(pendingUpdate);
-    completedUpdate.logicalTime = logicalTime;
 
     glm::vec3 cameraPosition = pendingUpdate.originalCameraPosition;
+    completedUpdate.updatedCameraPosition =
+        cameraPosition;  // default for cases of terrain but no update
 
     if (gradientQueue.size() > 2) {
         for (int i = 0; i < gradientQueue.size(); i++) {
@@ -262,6 +265,13 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
                         isGrounded = true;
                         float lerpHeight = TriangleGeometry::getBarycentricHeightFromWorld(
                             triangle, result->intersectionPoint);
+                        std::cout << "cameraOriginalPosition: " << cameraPosition << std::endl;
+                        std::cout << "Triangle vertices: " << std::endl;
+                        std::cout << triangle->vertices[0] << std::endl;
+                        std::cout << triangle->vertices[1] << std::endl;
+                        std::cout << triangle->vertices[2] << std::endl;
+                        std::cout << "[Collision] Received " << cameraPosition << std::endl;
+                        std::cout << "height: " << lerpHeight << std::endl;
                         terrainHeight += lerpHeight;
                         lastTerrainTriangle = triangle;
                     }
@@ -278,6 +288,7 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
                 glm::vec3(cameraPosition.x, terrainHeight, cameraPosition.z);
             completedUpdate.isGrounded = true;
             missCount = 0;
+            // std::cout << "hieght: " << terrainHeight << std::endl;
             gradientQueue.push({terrainHeight, duration});
         } else if (!isGrounded && missCount < 5) {
             missCount++;
@@ -286,6 +297,7 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
         }
     } else {
         // No terrain available - set default values
+
         completedUpdate.isComplete = true;
         completedUpdate.isGrounded = false;
         completedUpdate.updatedCameraPosition = pendingUpdate.originalCameraPosition;
@@ -295,57 +307,37 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 }
 
 void CollisionManager::processCollisions(float duration) {
-    // static int iteration = 0;
-    // if (iteration % 0 == 0) {
-    // checkIntersections();
-    // checkProjectileCollisions();
-    {
-        std::lock_guard lock(taskMutex);
-        CameraUpdateMessage pendingUpdate;
-        bool updateAvailable =
-            Camera.getPendingUpdate(pendingUpdate);  // returns last pushed pending update;
-        if (updateAvailable) {
-            taskQueue.push([duration, pendingUpdate, this]() {
-                this->checkCameraTerrainCollisions(duration, pendingUpdate);
-            });
-            taskCV.notify_one();
-        }
+    std::unique_lock lock(taskMutex);
+
+    CameraUpdateMessage pendingUpdate;
+
+    bool updateAvailable =
+        Camera.getPendingUpdate(pendingUpdate);  // returns last pushed pending update;
+
+    collisionProcessed = false;
+
+    if (updateAvailable) {
+        taskQueue.push([duration, pendingUpdate, this]() {
+            this->checkCameraTerrainCollisions(duration, pendingUpdate);
+        });
+        taskCV.notify_one();
+
+        taskCV.wait(lock, [this]() { return collisionProcessed.load(); });
+    } else {
+        return;
     }
-    // } else {
-    //     iteration++;
-    // }
 }
 
 void CollisionManager::processTaskQueue() {
-    initialize();
-
     while (true) {
+        std::function<void()> task;
         {
             std::unique_lock<std::mutex> lock(taskMutex);
 
             // Wait for tasks to arrive
             taskCV.wait(lock, [this]() { return !taskQueue.empty(); });
 
-            // Check if enough time has passed since last update
-            auto now = std::chrono::high_resolution_clock::now();
-            double timeSinceLastUpdate =
-                std::chrono::duration<double>(now - lastUpdateTime).count();
-
-            if (timeSinceLastUpdate < MIN_UPDATE_INTERVAL) {
-                // Too soon - wait for the remaining time
-                double remainingWait = MIN_UPDATE_INTERVAL - timeSinceLastUpdate;
-                auto wakeTime = now + std::chrono::duration<double>(remainingWait);
-
-                // Wait until it's time, but also wake up if new tasks arrive
-                taskCV.wait_until(lock, wakeTime);
-
-                // Update the time check
-                now = std::chrono::high_resolution_clock::now();
-                timeSinceLastUpdate = std::chrono::duration<double>(now - lastUpdateTime).count();
-            }
-
             // Process the most recent task (discard older ones if backed up)
-            std::function<void()> task;
             while (!taskQueue.empty()) {
                 task = taskQueue.front();
                 taskQueue.pop();
@@ -356,13 +348,14 @@ void CollisionManager::processTaskQueue() {
                     continue;
                 }
             }
+        }
 
-            // Process collision with time limit
-            task();
+        task();
 
-            // Update timing for next iteration
-            lastUpdateTime = now;
-            logicalTime = glfwGetTime() + MIN_UPDATE_INTERVAL;
+        {
+            std::unique_lock<std::mutex> lock(taskMutex);
+            collisionProcessed = true;
+            taskCV.notify_one();
         }
     }
 }

@@ -13,9 +13,12 @@ class UpdateQueue {
     std::mutex completedMutex;
 
    public:
-    // Enqueue a new update
+    // Enqueue a new update (replacing any existing one)
     void requestUpdate(const T& message) {
         std::lock_guard<std::mutex> lock(pendingMutex);
+        if (!pendingUpdates.empty()) {
+            pendingUpdates.pop();  // discard old
+        }
         pendingUpdates.push(message);
     }
 
@@ -29,9 +32,12 @@ class UpdateQueue {
         return true;
     }
 
-    // Submit a completed update
+    // Submit a completed update (replacing any existing one)
     void submitCompletedUpdate(const T& message) {
         std::lock_guard<std::mutex> lock(completedMutex);
+        if (!completedUpdates.empty()) {
+            completedUpdates.pop();  // discard old
+        }
         completedUpdates.push(message);
     }
 

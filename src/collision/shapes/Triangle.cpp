@@ -1,14 +1,15 @@
-#include "collision/shapes/Sphere.hpp"
 #include "collision/shapes/Triangle.hpp"
-#include "collision/shapes/OBB.hpp"
+
+#include "collision/ContactResolver.hpp"
 #include "collision/shapes/AABB.hpp"
 #include "collision/shapes/ConvexHull.hpp"
+#include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Plane.hpp"
-#include "collision/ContactResolver.hpp"
 #include "collision/shapes/Ray.hpp"
-#include "rendering/ShaderProgram.hpp"
+#include "collision/shapes/Sphere.hpp"
 #include "collision/shapes/contact/TriangleContactDetails.hpp"
 #include "collision/shapes/geometry/TriangleGeometry.hpp"
+#include "rendering/ShaderProgram.hpp"
 
 int Triangle::triangleIndex = 0;
 
@@ -20,17 +21,12 @@ Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm
     TriangleGeometry::calculateTriangleMinMax(this);
 }
 
-Triangle::Triangle(
-    const glm::vec3& vertexA, 
-    const glm::vec3& vertexB, 
-    const glm::vec3& vertexC,
-    int indexA, 
-    int indexB, 
-    int indexC
-) : Triangle(vertexA, vertexB, vertexC) {
-        this->indices[0] = indexA;
-        this->indices[1] = indexB;
-        this->indices[2] = indexC;
+Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC,
+                   int indexA, int indexB, int indexC)
+    : Triangle(vertexA, vertexB, vertexC) {
+    this->indices[0] = indexA;
+    this->indices[1] = indexB;
+    this->indices[2] = indexC;
 }
 
 void Triangle::defineBoundingVolume(GeometricData geoData) {
@@ -39,11 +35,9 @@ void Triangle::defineBoundingVolume(GeometricData geoData) {
 }
 
 void Triangle::update(Model* model) {
-
 }
 
 void Triangle::render(const ShaderProgram* shader) {
-    
 }
 
 CollisionResult* Triangle::collideWith(const CollisionShape* other) const {
@@ -83,9 +77,11 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
         glm::vec3 cross_product = glm::cross(rayDir, glm::normalize(edge));
         if (glm::length(cross_product) < EPSILON) {
             // Check if it intersects
-            if (TriangleGeometry::checkEdgeIntersection(ray, a, b, EPSILON)) { // If proj(a,b) exists
+            if (TriangleGeometry::checkEdgeIntersection(ray, a, b,
+                                                        EPSILON)) {  // If proj(a,b) exists
                 glm::vec3 rayToEdge = a - ray->origin;
-                float t = glm::dot(rayToEdge, rayDir); // / glm::dot(rayDir, rayDir); - already = 1 since rayDir is normalized
+                float t = glm::dot(rayToEdge, rayDir);  // / glm::dot(rayDir, rayDir); - already = 1
+                                                        // since rayDir is normalized
                 result->intersectionPoint = ray->origin + rayDir * t;
                 result->collided = true;
                 return result;
@@ -97,11 +93,12 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     glm::vec3 edge2 = v3 - v1;
 
     // scalar triple product, defines volume of parallelepiped, 0 if all 3 points coplanar
-    glm::vec3 s = glm::cross(rayDir, edge2); // Area of parallelepiped
-    float det = glm::dot(edge1, s); // if 0, none of this vector exists outside of the plane defined by h // length of parallelepiped
+    glm::vec3 s = glm::cross(rayDir, edge2);  // Area of parallelepiped
+    float det = glm::dot(edge1, s);  // if 0, none of this vector exists outside of the plane
+                                     // defined by h // length of parallelepiped
 
     // CASE - 3 points coplanar
-    if (std::abs(det) < EPSILON) { // 3 points coplanar
+    if (std::abs(det) < EPSILON) {  // 3 points coplanar
         // Ray is parallel to entire triangle
         for (int i = 0; i < 3; ++i) {
             glm::vec3 a = (i == 0) ? v1 : (i == 1) ? v2 : v3;
@@ -130,9 +127,10 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     }
 
     // a measures spatial volume of ray triangle group
-    float invDet = 1.0f / det; // inverse of scalar triple product, if f is large
-    glm::vec3 rayToVertex = ray->origin - v1; // distance from ray origin to vertex
-    float u = invDet * glm::dot(rayToVertex, s); // dot product of triple product area and distance, 
+    float invDet = 1.0f / det;                 // inverse of scalar triple product, if f is large
+    glm::vec3 rayToVertex = ray->origin - v1;  // distance from ray origin to vertex
+    float u =
+        invDet * glm::dot(rayToVertex, s);  // dot product of triple product area and distance,
 
     bool outsideU = (u < -EPSILON || u > 1.0f + EPSILON);
     if (outsideU) {
@@ -187,7 +185,7 @@ CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
         if (glm::length(ray->origin - this->vertices[i]) < EPSILON) {
             // std::cout << "Ray origin very close to vertex " << i << std::endl;
             result->collided = true;
-            result->intersectionPoint =this->vertices[i];
+            result->intersectionPoint = this->vertices[i];
             return result;
         }
     }
@@ -203,7 +201,8 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
     CollisionResult* result = new CollisionResult();
 
     // Compute the closest point on the triangle to the sphere center
-    glm::vec3 closestPoint = TriangleGeometry::findClosestPointOnTriangle(this, sphere->currentCenter);
+    glm::vec3 closestPoint =
+        TriangleGeometry::findClosestPointOnTriangle(this, sphere->currentCenter);
 
     // Compute the vector from closest point to the sphere center
     glm::vec3 diff = sphere->currentCenter - closestPoint;
@@ -247,7 +246,8 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
 
         if (result->collided) {
             std::cout << "Collision Detected!" << std::endl;
-            std::cout << "Intersection Point: " << glm::to_string(result->intersectionPoint) << std::endl;
+            std::cout << "Intersection Point: " << glm::to_string(result->intersectionPoint)
+                      << std::endl;
             std::cout << "Penetration Depth: " << result->penetrationDepth << std::endl;
             std::cout << "Collision Normal: " << glm::to_string(result->normal) << std::endl;
         } else {
@@ -265,18 +265,27 @@ CollisionResult* Triangle::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
 }
 
-void Triangle::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void Triangle::populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
+                                       const CollisionResult* result,
+                                       ContactResolver& contactResolver) const {
     // Implementation
 }
 
-void Triangle::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void Triangle::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
+                                               const CollisionResult* result,
+                                               ContactResolver& contactResolver) const {
     // Implementation
 }
 
-void Triangle::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void Triangle::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
+                                                const CollisionResult* result,
+                                                ContactResolver& contactResolver) const {
     // Implementation
 }
 
-void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHull,
+                                                     ContactManifold& manifold,
+                                                     const CollisionResult* result,
+                                                     ContactResolver& contactResolver) const {
     // Implementation
 }

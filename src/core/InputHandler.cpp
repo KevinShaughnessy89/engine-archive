@@ -1,7 +1,7 @@
 #include "core/InputHandler.hpp"
+
 #include "core/KeyHandling.hpp"
 #include "core/MouseHandling.hpp"
-
 
 GLFWmousebuttonfun InputHandler::g_ImGuiMouseButtonCallback = nullptr;
 GLFWcursorposfun InputHandler::g_ImGuiCursorPosCallback = nullptr;
@@ -11,15 +11,15 @@ InputHandler::InputHandler() {
     m_MouseHandler = new MouseHandling();
 }
 
-void InputHandler::processContinuousKeyboardInput(float deltaTime) {
+void InputHandler::processContinuousKeyboardInput(double deltaTime) {
     m_KeyHandler->processContinousInput(deltaTime);
 }
 
-void InputHandler::keyboard_callback_(GLFWwindow* window, int key, int scancode, int action, int mods) {
+void InputHandler::keyboard_callback_(GLFWwindow* window, int key, int scancode, int action,
+                                      int mods) {
     InputHandler* inputHandler = static_cast<InputHandler*>(glfwGetWindowUserPointer(window));
     inputHandler->keyboard_callback(key, scancode, action, mods);
 }
-
 
 void InputHandler::mouseButton_callback_(GLFWwindow* window, int button, int action, int mods) {
     InputHandler* inputHandler = static_cast<InputHandler*>(glfwGetWindowUserPointer(window));
@@ -32,8 +32,7 @@ void InputHandler::mouseButton_callback_(GLFWwindow* window, int button, int act
 }
 
 void InputHandler::mouseCursor_callback_(GLFWwindow* window, double xposIn, double yposIn) {
-
-        if (g_ImGuiCursorPosCallback) {
+    if (g_ImGuiCursorPosCallback) {
         g_ImGuiCursorPosCallback(window, xposIn, yposIn);
     }
 

@@ -14,8 +14,10 @@ class CollisionObject;
 class OctTree;
 // struct OctTree::Node;
 class AABB;
+class FixedRateClock;
 class CollisionResult;
 
+#include <atomic>
 #include <condition_variable>
 #include <deque>
 #include <queue>
@@ -77,31 +79,16 @@ struct HeightGradient {
 
 class CollisionManager {
    public:
-    static constexpr double MIN_UPDATE_INTERVAL = 1.0 / 60.0;  // 16.67ms minimum between updates
-    static constexpr double MAX_PROCESSING_TIME = 0.010;       // 10ms max processing time
-
-    bool running = true;
-    double currentTime = 0.0;
-    double accumulator = 0.0;
-
-    std::chrono::high_resolution_clock::time_point startTime;
-    std::chrono::high_resolution_clock::time_point lastFrameTime;
-    std::chrono::high_resolution_clock::time_point lastUpdateTime;
-    double logicalTime = 0.0;  // Simulated fixed timestep for interpolation
-
-    void initialize() {
-        startTime = std::chrono::high_resolution_clock::now();
-        lastFrameTime = startTime;
-        currentTime = 0.0;
-        accumulator = 0.0;
-    }
     OctTree* octTree;
     std::vector<CollisionPair> previousFrameCollisions;
     std::thread workerThread;
     std::mutex taskMutex;
     std::condition_variable taskCV;
     std::queue<std::function<void()>> taskQueue;
-    const TerrainTriangle* lastTerrainTriangle;
+    std::atomic<bool> collisionProcessed;
+    FixedRateClock* clock = nullptr;
+    void setClock(FixedRateClock* clock) { this->clock = clock; }
+    TerrainTriangle* lastTerrainTriangle;
     CollisionManager() { workerThread = std::thread(&CollisionManager::processTaskQueue, this); }
     FixedQueue<HeightGradient> gradientQueue = FixedQueue<HeightGradient>(10);
     void processTaskQueue();

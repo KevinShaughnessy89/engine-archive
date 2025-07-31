@@ -1,16 +1,20 @@
 #include "TriangleGeometry.hpp"
-#include "rendering/Model.hpp"
-#include "physics/PhysicsObject.hpp"
+
 #include "collision/shapes/Ray.hpp"
 #include "collision/shapes/Triangle.hpp"
+#include "physics/PhysicsObject.hpp"
+#include "rendering/Model.hpp"
 
 void TriangleGeometry::calculateNormal(Triangle* triangle) {
     for (int i = 0; i < 3; ++i) {
         glm::vec3 edge1 = triangle->vertices[1] - triangle->vertices[0];
         glm::vec3 edge2 = triangle->vertices[2] - triangle->vertices[0];
 
-        if ( std::isnan(edge1.x) || std::isnan(edge1.y) || std::isnan(edge1.z || std::isnan(edge2.x) || std::isnan(edge2.y) || std::isnan(edge2.z)) ) {
-            std::cerr << "Error: One of the triangle or terrain triangle edges is NaN." << std::endl;
+        if (std::isnan(edge1.x) || std::isnan(edge1.y) ||
+            std::isnan(edge1.z || std::isnan(edge2.x) || std::isnan(edge2.y) ||
+                       std::isnan(edge2.z))) {
+            std::cerr << "Error: One of the triangle or terrain triangle edges is NaN."
+                      << std::endl;
             triangle->normal = glm::vec3(0.0f);
             return;
         }
@@ -33,9 +37,9 @@ void TriangleGeometry::calculateTriangleMinMax(Triangle* triangle) {
         maxPoint.y = std::max(maxPoint.y, triangle->vertices[i].y);
         maxPoint.z = std::max(maxPoint.z, triangle->vertices[i].z);
     }
-        // Set triangle min/max
-        triangle->min = minPoint;
-        triangle->max = maxPoint;
+    // Set triangle min/max
+    triangle->min = minPoint;
+    triangle->max = maxPoint;
 }
 
 bool TriangleGeometry::isPointOnTriangleFace(const Triangle* triangle, const glm::vec3& point) {
@@ -70,27 +74,30 @@ bool TriangleGeometry::isPointInTriangle(const Triangle* triangle, const glm::ve
     return u >= 0.0f && v >= 0.0f && w >= 0.0f && (u + v + w <= 1.0f);
 }
 
-bool TriangleGeometry::isPointInTriangleBarycentric(const Triangle* triangle, const glm::vec3& barycentric) {
+bool TriangleGeometry::isPointInTriangleBarycentric(const Triangle* triangle,
+                                                    const glm::vec3& barycentric) {
     constexpr float epsilon = 1e-9f;
-    std::cout << "Triangle " << barycentric << std::endl;
-    bool result = barycentric.x >= -epsilon &&
-           barycentric.y >= -epsilon &&
-           barycentric.z >= -epsilon &&
-           std::abs(barycentric.x + barycentric.y + barycentric.z - 1.0f) < epsilon;
-    std::cout << "result: " << result << std::endl;
+    // std::cout << "Triangle " << barycentric << std::endl;
+    bool result = barycentric.x >= -epsilon && barycentric.y >= -epsilon &&
+                  barycentric.z >= -epsilon &&
+                  std::abs(barycentric.x + barycentric.y + barycentric.z - 1.0f) < epsilon;
+    // std::cout << "result: " << result << std::endl;
     return result;
 }
 
-
 bool TriangleGeometry::isPointOnTriangleEdge(const Triangle* triangle, const glm::vec3& point) {
-    const float EPSILON = 1e-6f; // Adjust as needed
-    return (glm::distance2(point, GeometryObject::closestPointOnLine(point, triangle->vertices[0], triangle->vertices[1])) < EPSILON ||
-            glm::distance2(point, GeometryObject::closestPointOnLine(point, triangle->vertices[1], triangle->vertices[2])) < EPSILON ||
-            glm::distance2(point, GeometryObject::closestPointOnLine(point, triangle->vertices[2], triangle->vertices[0])) < EPSILON);
+    const float EPSILON = 1e-6f;  // Adjust as needed
+    return (
+        glm::distance2(point, GeometryObject::closestPointOnLine(
+                                  point, triangle->vertices[0], triangle->vertices[1])) < EPSILON ||
+        glm::distance2(point, GeometryObject::closestPointOnLine(
+                                  point, triangle->vertices[1], triangle->vertices[2])) < EPSILON ||
+        glm::distance2(point, GeometryObject::closestPointOnLine(point, triangle->vertices[2],
+                                                                 triangle->vertices[0])) < EPSILON);
 }
 
-
-glm::vec3 TriangleGeometry::findClosestPointOnTriangle(const Triangle* triangle, const glm::vec3& point) {
+glm::vec3 TriangleGeometry::findClosestPointOnTriangle(const Triangle* triangle,
+                                                       const glm::vec3& point) {
     glm::vec3 ab = triangle->vertices[1] - triangle->vertices[0];
     glm::vec3 ac = triangle->vertices[2] - triangle->vertices[0];
     glm::vec3 ap = point - triangle->vertices[0];
@@ -112,7 +119,7 @@ glm::vec3 TriangleGeometry::findClosestPointOnTriangle(const Triangle* triangle,
     }
 
     // Check if P in edge region of AB, if so return projection of P onto AB
-    float vc = d1*d4 - d3*d2;
+    float vc = d1 * d4 - d3 * d2;
     if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f) {
         float v = d1 / (d1 - d3);
         return triangle->vertices[0] + v * ab;
@@ -127,14 +134,14 @@ glm::vec3 TriangleGeometry::findClosestPointOnTriangle(const Triangle* triangle,
     }
 
     // Check if P in edge region of AC, if so return projection of P onto AC
-    float vb = d5*d2 - d1*d6;
+    float vb = d5 * d2 - d1 * d6;
     if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f) {
         float w = d2 / (d2 - d6);
         return triangle->vertices[0] + w * ac;
     }
 
     // Check if P in edge region of BC, if so return projection of P onto BC
-    float va = d3*d6 - d5*d4;
+    float va = d3 * d6 - d5 * d4;
     glm::vec3 bc = triangle->vertices[2] - triangle->vertices[1];
     if (va <= 0.0f && (d4 - d3) >= 0.0f && (d5 - d6) >= 0.0f) {
         float w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
@@ -148,7 +155,8 @@ glm::vec3 TriangleGeometry::findClosestPointOnTriangle(const Triangle* triangle,
     return triangle->vertices[0] + ab * v + ac * w;
 }
 
-glm::vec3 TriangleGeometry::worldToBarycentric(const Triangle* triangle, const glm::vec3& worldPoint) {
+glm::vec3 TriangleGeometry::worldToBarycentric(const Triangle* triangle,
+                                               const glm::vec3& worldPoint) {
     glm::vec3 v0 = triangle->vertices[1] - triangle->vertices[0];
     glm::vec3 v1 = triangle->vertices[2] - triangle->vertices[0];
     glm::vec3 v2 = worldPoint - triangle->vertices[0];
@@ -167,56 +175,63 @@ glm::vec3 TriangleGeometry::worldToBarycentric(const Triangle* triangle, const g
     return glm::vec3(u, v, w);
 }
 
-float TriangleGeometry::getBarycentricHeightFromWorld(const Triangle* triangle, const glm::vec3& worldPoint) {
+float TriangleGeometry::getBarycentricHeightFromWorld(const Triangle* triangle,
+                                                      const glm::vec3& worldPoint) {
     glm::vec3 bary = TriangleGeometry::worldToBarycentric(triangle, worldPoint);
-    return bary.x * triangle->vertices[0].y + bary.y * triangle->vertices[1].y + bary.z * triangle->vertices[2].y;
+    return bary.x * triangle->vertices[0].y + bary.y * triangle->vertices[1].y +
+           bary.z * triangle->vertices[2].y;
 }
 
-glm::vec3 TriangleGeometry::barycentricToWorld(const Triangle* triangle, const glm::vec3& barycentric) {
-    return triangle->vertices[0] * barycentric.x +
-            triangle->vertices[1] * barycentric.y +
-            triangle->vertices[2] * barycentric.z;
+glm::vec3 TriangleGeometry::barycentricToWorld(const Triangle* triangle,
+                                               const glm::vec3& barycentric) {
+    return triangle->vertices[0] * barycentric.x + triangle->vertices[1] * barycentric.y +
+           triangle->vertices[2] * barycentric.z;
 }
 
-bool TriangleGeometry::checkVertexIntersection(const Ray* ray, const glm::vec3& vertex, float epsilon) {
+bool TriangleGeometry::checkVertexIntersection(const Ray* ray, const glm::vec3& vertex,
+                                               float epsilon) {
     // Calculate the vector from ray origin to vertex
     glm::vec3 v = vertex - ray->origin;
-    
+
     // Project this vector onto the ray direction
     float t = glm::dot(v, ray->direction);
-    
+
     // If t is negative, the vertex is behind the ray origin
     if (t < 0) {
-        // std::cout << "checkVertexIntersection: t is negative, the vertex is behind the ray origin" << std::endl;
+        // std::cout << "checkVertexIntersection: t is negative, the vertex is behind the ray
+        // origin" << std::endl;
         return false;
     }
     // Calculate the closest point on the ray to the vertex
     glm::vec3 closestPoint = ray->origin + t * ray->direction;
-    
+
     // Check if this point is close enough to the vertex
     bool distanceCheck = glm::distance(closestPoint, vertex) < epsilon;
-    if (distanceCheck) return distanceCheck;
+    if (distanceCheck)
+        return distanceCheck;
     else {
-        // std::cout << "failed at distanceCheck - the closest point on ray is too far from the vertex" << std::endl;
+        // std::cout << "failed at distanceCheck - the closest point on ray is too far from the
+        // vertex" << std::endl;
         return distanceCheck;
     }
 }
 
-
-bool TriangleGeometry::checkEdgeIntersection(const Ray* ray, const glm::vec3& v1, const glm::vec3& v2, float epsilon) {
+bool TriangleGeometry::checkEdgeIntersection(const Ray* ray, const glm::vec3& v1,
+                                             const glm::vec3& v2, float epsilon) {
     // Calculate edge vector
     glm::vec3 edge = glm::normalize(v2 - v1);
-    
+
     // Calculate vector from ray origin to first vertex
     glm::vec3 rayToVertex = ray->origin - v1;
-    
+
     // Calculate cross products
     glm::vec3 a = glm::cross(ray->direction, edge);
-    
+
     // Calculate parameters
     float denom = glm::dot(a, a);
-    
-    // Check if ray is parallel to edge (non-coincident only, assumes all parallel rays are non intersecting)
+
+    // Check if ray is parallel to edge (non-coincident only, assumes all parallel rays are non
+    // intersecting)
     if (denom < epsilon) {
         return false;
     }
@@ -226,7 +241,7 @@ bool TriangleGeometry::checkEdgeIntersection(const Ray* ray, const glm::vec3& v1
     // Calculate and check parameters
     float t = glm::dot(b, a) / denom;
     float u = glm::dot(rayToVertex, a) / denom;
-    
+
     // Check if intersection point is on the edge
     if (t >= -epsilon && u >= -epsilon && u <= 1 + epsilon) {
         return true;
@@ -236,41 +251,40 @@ bool TriangleGeometry::checkEdgeIntersection(const Ray* ray, const glm::vec3& v1
 }
 
 float TriangleGeometry::getDistanceAlongNormal(const Triangle* triangle, const Ray* ray) {
-
     glm::vec3 edge1 = triangle->vertices[1] - triangle->vertices[0];
     glm::vec3 edge2 = triangle->vertices[2] - triangle->vertices[0];
 
     glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
 
     float normalDotProduct = glm::dot(normal, ray->direction);
-    
+
     // ensure distance is always measured from the ray origin along the ray direction
     if (normalDotProduct > 0) {
         normal = -normal;
     }
 
     float d = -glm::dot(normal, triangle->vertices[0]);
-    
+
     float relativeDistance = glm::dot(ray->origin, normal) + d;
-    
+
     return relativeDistance;
 }
 
-glm::vec3 TriangleGeometry::getBarycentricCoordinates( const Triangle* triangle, const glm::vec3& cameraPosition) {
-
+glm::vec3 TriangleGeometry::getBarycentricCoordinates(const Triangle* triangle,
+                                                      const glm::vec3& cameraPosition) {
     // Extract x and z coordinates for calculation
     float x = cameraPosition.x;
     float z = cameraPosition.z;
     float x1 = triangle->vertices[1].x;
     float z1 = triangle->vertices[1].z;
-    float x2 =  triangle->vertices[2].x; 
-    float z2 =  triangle->vertices[2].z;
-    float x3 =  triangle->vertices[3].x;
-    float z3 =  triangle->vertices[3].z;
+    float x2 = triangle->vertices[2].x;
+    float z2 = triangle->vertices[2].z;
+    float x3 = triangle->vertices[3].x;
+    float z3 = triangle->vertices[3].z;
 
     // Calculate barycentric coordinates
     float denominator = ((z2 - z3) * (x1 - x3) + (x3 - x2) * (z1 - z3));
-     
+
     float u = ((z2 - z3) * (x - x3) + (x3 - x2) * (z - z3)) / denominator;
     float v = ((z3 - z1) * (x - x3) + (x1 - x3) * (z - z3)) / denominator;
     float w = 1.0f - u - v;

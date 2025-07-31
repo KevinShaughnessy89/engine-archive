@@ -1,7 +1,8 @@
 #include "core/KeyHandling.hpp"
-#include "rendering/CameraManager.hpp"
-#include "physics/ProjectileManager.hpp"
+
 #include "core/KeyObserver.hpp"
+#include "physics/ProjectileManager.hpp"
+#include "rendering/CameraManager.hpp"
 
 void KeyHandling::addObserver(KeyObserver* observer) {
     observers.push_back(observer);
@@ -11,7 +12,7 @@ void KeyHandling::removeObserver(KeyObserver* observer) {
     observers.erase(std::remove(observers.begin(), observers.end(), observer), observers.end());
 }
 
-void KeyHandling::processContinousInput(float deltaTime) {
+void KeyHandling::processContinousInput(double deltaTime) {
     for (KeyObserver* observer : observers) {
         observer->onContinuousInput(deltaTime, *this);
     }
@@ -28,7 +29,7 @@ void KeyHandling::keyboard_callback(int key, int scancode, int action, int mods)
     } else if (action == GLFW_RELEASE) {
         keyStates[key] = false;
     }
-    
+
     for (KeyObserver* observer : observers) {
         observer->onKeyEvent(key, scancode, action, mods);
     }

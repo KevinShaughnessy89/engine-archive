@@ -6,18 +6,18 @@
 class KeyObserver;
 
 class KeyHandling {
-  public:
+   public:
     void addObserver(KeyObserver* observer);
     void removeObserver(KeyObserver* observer);
-    void processContinousInput(float deltaTime);
+    void processContinousInput(double deltaTime);
     bool isKeyPressed(int key) const;
     void keyboard_callback(int key, int scancode, int action, int mods);
 
     void printObservers();
 
-  private:
+   private:
     std::vector<KeyObserver*> observers;
-    std::unordered_map<int,bool> keyStates;
+    std::unordered_map<int, bool> keyStates;
 };
 
 #endif

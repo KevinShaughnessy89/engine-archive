@@ -1,13 +1,14 @@
 #include "ParticleSystem.hpp"
-#include "rendering/ShaderProgram.hpp"
+
 #include <glm/gtc/random.hpp>
-#include "core/Core.hpp"
-#include "rendering/DisplayManager.hpp"
-#include "rendering/CameraManager.hpp"
+
 #include "core/Config.hpp"
+#include "core/Core.hpp"
+#include "rendering/CameraManager.hpp"
+#include "rendering/DisplayManager.hpp"
+#include "rendering/ShaderProgram.hpp"
 
 ParticleSystem::ParticleSystem() {
-
     maxParticles = 2000;
     minLifetime = 3.0f;
     maxLifetime = 6.0f;
@@ -21,17 +22,10 @@ ParticleSystem::ParticleSystem() {
 
 void ParticleSystem::initGL() {
     // Quad vertices
-    float quadVertices[] = {
-        // positions   // texture coords
-        -0.5f,  0.5f,  0.0f, 1.0f,
-         0.5f,  0.5f,  1.0f, 1.0f,
-         0.5f, -0.5f,  1.0f, 0.0f,
-        -0.5f, -0.5f,  0.0f, 0.0f
-    };
-    unsigned int quadIndices[] = {
-        0, 1, 2,
-        2, 3, 0
-    };
+    float quadVertices[] = {// positions   // texture coords
+                            -0.5f, 0.5f,  0.0f, 1.0f, 0.5f,  0.5f,  1.0f, 1.0f,
+                            0.5f,  -0.5f, 1.0f, 0.0f, -0.5f, -0.5f, 0.0f, 0.0f};
+    unsigned int quadIndices[] = {0, 1, 2, 2, 3, 0};
 
     glGenVertexArrays(1, &quadVAO);
     glGenBuffers(1, &quadVBO);
@@ -59,17 +53,20 @@ void ParticleSystem::initGL() {
 
     // position (instanced)
     glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*)offsetof(Particle, position));
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Particle),
+                          (void*)offsetof(Particle, position));
     glVertexAttribDivisor(2, 1);
 
     // size (instanced)
     glEnableVertexAttribArray(3);
-    glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*)offsetof(Particle, size));
+    glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, sizeof(Particle),
+                          (void*)offsetof(Particle, size));
     glVertexAttribDivisor(3, 1);
 
     // color (instanced)
     glEnableVertexAttribArray(4);
-    glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*)offsetof(Particle, color));
+    glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, sizeof(Particle),
+                          (void*)offsetof(Particle, color));
     glVertexAttribDivisor(4, 1);
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -109,19 +106,15 @@ Particle ParticleSystem::createParticle() {
     Particle p;
 
     // Generate a random position relative to the camera
-    float radius = 25.0f; // Adjust this value to change the spawn area size
-    float height = 10.0f; // Height above the camera
+    float radius = 25.0f;  // Adjust this value to change the spawn area size
+    float height = 10.0f;  // Height above the camera
 
     // Generate random angles
     float theta = glm::radians(glm::linearRand(0.0f, 360.0f));
     float phi = glm::radians(glm::linearRand(0.0f, 360.0f));
 
     // Calculate offset from camera
-    glm::vec3 offset(
-        radius * sin(phi) * cos(theta),
-        height,
-        radius * sin(phi) * sin(theta)
-    );
+    glm::vec3 offset(radius * sin(phi) * cos(theta), height, radius * sin(phi) * sin(theta));
 
     // Transform offset to world space
     glm::vec3 right = glm::normalize(glm::cross(Camera.getCameraForward(), Camera.getCameraUp()));
@@ -130,11 +123,7 @@ Particle ParticleSystem::createParticle() {
     // Set particle position
     p.position = Camera.getCameraPosition() + offset;
     // Set a very small downward velocity
-    p.velocity = glm::vec3(
-        glm::linearRand(0.5f, 1.0f),
-        -0.01f,
-         glm::linearRand(0.5f, 1.0f)
-    );
+    p.velocity = glm::vec3(glm::linearRand(0.5f, 1.0f), -0.01f, glm::linearRand(0.5f, 1.0f));
 
     p.lifetime = glm::linearRand(minLifetime, maxLifetime);
     p.size = glm::linearRand(minSize, maxSize);
@@ -149,8 +138,7 @@ void ParticleSystem::emit(unsigned int count) {
     }
 }
 
-void ParticleSystem::update(float deltaTime) {
-
+void ParticleSystem::update(double deltaTime) {
     for (auto it = particles.begin(); it != particles.end();) {
         Particle& p = *it;
 
@@ -168,11 +156,10 @@ void ParticleSystem::update(float deltaTime) {
         }
     }
 
-     emit(10);
+    emit(10);
 }
 
 void ParticleSystem::render(ShaderProgram* particleShader) {
-
     // // Bind VAO
     // glBindVertexArray(quadVAO);
 

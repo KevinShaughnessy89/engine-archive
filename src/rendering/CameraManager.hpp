@@ -12,44 +12,31 @@
 #include "rendering/UpdateQueue.hpp"
 
 class KeyHandling;
+class FixedRateClock;
 class Terrain;
 struct Ray;
 struct CollisionResult;
 class Triangle;
 class Sphere;
 
-using Clock = std::chrono::high_resolution_clock;
-using Duration = std::chrono::duration<double>;  // double = seconds with fractional part
-
 class CameraManager : public KeyObserver, public MouseObserver {
-    std::unordered_map<int, std::function<void(float)>> cameraKeyBindings;
+    std::unordered_map<int, std::function<void(double)>> cameraKeyBindings;
 
    public:
     CameraManager();
     ~CameraManager();
-    std::thread workerThread;
-    std::mutex taskMutex;
-    std::condition_variable taskCV;
-
-    static constexpr double MIN_UPDATE_INTERVAL = 1.0 / 60.0;  // 16.67ms minimum between updates
-    static constexpr double MAX_PROCESSING_TIME = 0.010;       // 10ms max processing time
-
-    double currentTime = 0.0;
-    double accumulator = 0.0;
-    double currentUpdateTime = 0.0;
-    double lastUpdateTime = 0.0;
 
     Sphere* cameraSphere;
-    CameraState currentState;
-    CameraState previousState;
+    CameraState cameraStates[3];
+    FixedRateClock* clock = nullptr;
+    void setClock(FixedRateClock* clock) { this->clock = clock; };
     UpdateQueue<CameraUpdateMessage> updateQueue;
     Sphere* getSphere() { return cameraSphere; }
-    void notifyCompletedUpdate() { taskCV.notify_one(); }
     bool wasGrounded;
     float verticalVelocity;
     float terminalVelocity;
     float gravity;
-    void insertCallbackFunction(int key, void (CameraManager::*function)(float));
+    void insertCallbackFunction(int key, void (CameraManager::*function)(double));
     void setcameraKeyBindings();
     void setTerrainHeight(float distanceToGround);
     void setGroundedStatus(bool collisionDetected);
@@ -77,15 +64,15 @@ class CameraManager : public KeyObserver, public MouseObserver {
     float getHeadHeight() { return headHeight; }
     CameraMode cameraMode = CameraMode::FIXED;
     float cameraSpeed = 0.05f;
-    float mouseSensitivity = 0.1f;
+    float mouseSensitivity = 1.f;
     void onKeyEvent(int key, int scancode, int action, int mods) override;
-    void onContinuousInput(float deltaTime, const KeyHandling& keyHandler) override;
+    void onContinuousInput(double deltaTime, const KeyHandling& keyHandler) override;
     void mouseCursorEvent(double xPosIn, double yposIn);
-    void moveBackward(float deltaTime);
-    void moveForward(float deltaTime);
-    void moveLeft(float deltaTime);
-    void moveRight(float deltaTime);
-    void toggleFreelook(float deltaTime);
+    void moveBackward(double deltaTime);
+    void moveForward(double deltaTime);
+    void moveLeft(double deltaTime);
+    void moveRight(double deltaTime);
+    void toggleFreelook(double deltaTime);
     glm::vec3 lastValidMovementDirection;
     bool firstMouse;
     float sphereRadius;
@@ -108,15 +95,15 @@ class CameraManager : public KeyObserver, public MouseObserver {
     void setDirection(float x, float y, float z);
     void setCameraKeyBindings();
     void init();
-    void Update(float currentTime);
+    void Update(double currentTime);
     void setCurrentState(CameraState state);
-    void processCompletedCollision(CameraUpdateMessage newUpdate);
+    void processCompletedCollision(CameraUpdateMessage newMessage);
 
     void DEBUGVARIABLES_CAMERA();
 
-    glm::mat4 getViewMatrix(float currentTime);
+    glm::mat4 getViewMatrix(double currentTime);
     glm::vec3 getCameraForward();
-    void processUpdateQueue();
+    void processUpdateQueue(float deltaTime);
 
     void requestUpdate(CameraUpdateMessage message) { updateQueue.requestUpdate(message); }
 
@@ -126,7 +113,6 @@ class CameraManager : public KeyObserver, public MouseObserver {
 
     void submitCompletedUpdate(CameraUpdateMessage message) {
         updateQueue.submitCompletedUpdate(message);
-        taskCV.notify_one();
     }
 
     bool getCompletedUpdate(CameraUpdateMessage& message) {

@@ -1,33 +1,23 @@
 #include "MainMenu.hpp"
 
-GameState MainMenu::render() {
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
-
-    ImGui::NewFrame();
-    
+GameState MainMenu::renderMainMenu() {
     ImGui::GetIO().MouseDrawCursor = true;
 
-    ImGui::SetNextWindowBgAlpha(1.0f); // Fully opaque
+    ImGui::SetNextWindowBgAlpha(1.0f);  // Fully opaque
 
     ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->Pos);
     ImGui::SetNextWindowSize(viewport->Size);
-    
-    ImGui::Begin("Main Menu", nullptr,
-                 ImGuiWindowFlags_NoTitleBar |
-                 ImGuiWindowFlags_NoResize |
-                 ImGuiWindowFlags_NoMove |
-                 ImGuiWindowFlags_NoScrollbar |
-                 ImGuiWindowFlags_NoCollapse |
-                 ImGuiWindowFlags_NoBringToFrontOnFocus |
-                 ImGuiWindowFlags_NoNavFocus);
 
+    ImGui::Begin("Main Menu", nullptr,
+                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                     ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse |
+                     ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus);
 
     ImGui::Text("Engine");
 
     // Center the button using spacing
-    ImVec2 newWindowSize = ImGui::GetWindowSize(); // size of current ImGui window content area
+    ImVec2 newWindowSize = ImGui::GetWindowSize();  // size of current ImGui window content area
 
     ImVec2 buttonSize(200, 50);
     ImVec2 enterButtonCenter = newWindowSize;
@@ -36,27 +26,47 @@ GameState MainMenu::render() {
 
     ImGui::SetCursorPos(enterButtonCenter);
 
+    GameState returnType = GameState::MAIN_MENU;
 
     if (ImGui::Button("Enter Game", buttonSize)) {
-        return GameState::RUNNING;
+        returnType = GameState::LOADING;
     }
 
     float padding = 10.0f;
 
-    ImGui::SetCursorPos(
-        ImVec2(enterButtonCenter.x, enterButtonCenter.y + buttonSize.y + padding)
-    );
-    
+    ImGui::SetCursorPos(ImVec2(enterButtonCenter.x, enterButtonCenter.y + buttonSize.y + padding));
+
     if (ImGui::Button("Exit Game", buttonSize)) {
-        return GameState::QUIT;
+        returnType = GameState::QUIT;
     }
 
     ImGui::End();
 
-    ImGui::Render();
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-    
-    return GameState::MAIN_MENU;
+    return returnType;
+}
+
+GameState MainMenu::renderLoadingScreen(float loadingProgress) {
+    ImGui::GetIO().MouseDrawCursor = true;
+
+    ImGui::SetNextWindowBgAlpha(1.0f);  // Fully opaque
+
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->Pos);
+    ImGui::SetNextWindowSize(viewport->Size);
+
+    ImGui::Begin("Loading", nullptr,
+                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBackground);
+    ImGui::Text("Loading world...");
+    ImGui::ProgressBar(loadingProgress, ImVec2(-1.0f, 0), NULL);
+
+    ImGui::Text("%.0f%%", loadingProgress * 100.0f);
+    ImGui::End();
+
+    if (loadingProgress == 100.f)
+        return GameState::RUNNING;
+    else
+        return GameState::LOADING;
 }
 
 void MainMenu::init(GLFWwindow* window) {
@@ -70,6 +80,7 @@ void MainMenu::init(GLFWwindow* window) {
 }
 
 void MainMenu::close() {
+    std::cout << "CLOSE CALLED" << std::endl;
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();

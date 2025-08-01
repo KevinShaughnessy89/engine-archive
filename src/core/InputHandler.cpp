@@ -41,6 +41,17 @@ void InputHandler::mouseCursor_callback_(GLFWwindow* window, double xposIn, doub
 }
 
 void InputHandler::keyboard_callback(int key, int scancode, int action, int mods) {
+    auto now = std::chrono::steady_clock::now();
+
+    std::pair<int, int> keyPress = std::make_pair(key, action);
+
+    auto it = lastKeyTime.find(keyPress);
+    if (it != lastKeyTime.end() && now - it->second < debounceTime) {
+        return;
+    }
+
+    lastKeyTime[keyPress] = now;
+
     m_KeyHandler->keyboard_callback(key, scancode, action, mods);
 }
 

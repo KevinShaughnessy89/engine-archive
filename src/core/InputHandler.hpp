@@ -7,6 +7,14 @@ class MouseHandling;
 class KeyObserver;
 class MouseObserver;
 
+struct PairHash {
+    size_t operator()(const std::pair<int, int>& p) const noexcept {
+        // pack two 32-bit ints into one 64-bit value
+        uint64_t key = (uint64_t)(uint32_t)p.first << 32 | (uint32_t)p.second;
+        return (size_t)key;  // truncates on 32-bit size_t, keeps full on 64-bit
+    }
+};
+
 class InputHandler {
    public:
     InputHandler();
@@ -28,6 +36,9 @@ class InputHandler {
    private:
     KeyHandling* m_KeyHandler;
     MouseHandling* m_MouseHandler;
+    static constexpr auto debounceTime = std::chrono::milliseconds(50);
+    std::unordered_map<std::pair<int, int>, std::chrono::steady_clock::time_point, PairHash>
+        lastKeyTime;
 };
 
 #endif

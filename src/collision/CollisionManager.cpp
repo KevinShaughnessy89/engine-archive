@@ -14,6 +14,7 @@
 #include "core/Game.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
+#include "environment/HeightMapGenerator.hpp"
 #include "environment/Terrain.hpp"
 #include "environment/TerrainGrid.hpp"
 #include "environment/TerrainTriangle.hpp"
@@ -204,159 +205,121 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 
     CameraUpdateMessage completedUpdate = CameraUpdateMessage(pendingUpdate);
 
-    glm::vec3 cameraPosition = pendingUpdate.originalCameraPosition;
     completedUpdate.updatedCameraPosition =
-        cameraPosition;  // default for cases of terrain but no update
+        pendingUpdate.originalCameraPosition;  // default for cases of no meaningfull update
 
-    if (gradientQueue.size() > 2) {
-        for (int i = 0; i < gradientQueue.size(); i++) {
-            float dy = gradientQueue[i + 1].height - gradientQueue[i].height;
-            float dt = gradientQueue[i + 1].time - gradientQueue[i].time;
+    // if (lastCompletedUpdate.isComplete && pendingUpdate.isNearlyEqual(lastCompletedUpdate)) {
+    //     completedUpdate.isComplete = true;
+    //     Camera.submitCompletedUpdate(completedUpdate);
+    //     return;
+    // }
 
-            heightGradient += dy / dt;
-        }
-
-        heightGradient /= gradientQueue.size();
-    }
+    glm::vec3 cameraPosition = pendingUpdate.originalCameraPosition;
+    bool wasGrounded = pendingUpdate.isGrounded;
 
     static size_t missCount = 0;
 
     Terrain* currentTerrain = Chunks.getTerrainAt(cameraPosition);
+    Sphere* cameraSphere = Camera.getSphere();
+
+    bool collisionDetected = false;
+    bool fallbackCollision = false;
 
     if (currentTerrain != nullptr) {
-        glm::vec2 cameraMin = glm::vec2(  // Grid coordinates
+        glm::vec2 gridCoordsMax = glm::vec2(  // Grid coordinates
+            cameraPosition.x + 1, cameraPosition.z + 1);
+        glm::vec2 gridCoordsMin = glm::vec2(  // Grid coordinates
             cameraPosition.x - 1, cameraPosition.z - 1);
-        glm::vec2 cameraMax = glm::vec2(cameraPosition.x + 1, cameraPosition.z + 1);
+        glm::vec2 gridCoordsCenter = glm::vec2(cameraPosition.x, cameraPosition.z);
 
-        bool isGrounded = false;
-        float terrainHeight = 0.0f;
-        float cameraHeight = Camera.getHeadHeight();  // Assuming this method exists
+        float terrainHeight = std::numeric_limits<float>::min();
 
-        // Try easy pass first if we have a previous triangle
-        if (lastTerrainTriangle != nullptr) {
-            Ray ray(cameraPosition, glm::vec3(0.0f, -1.0f, 0.0f));
-            CollisionResult* result = lastTerrainTriangle->intersectRay(&ray);
+        std::vector<TerrainTriangle*> contactTriangles =
+            Chunks.getAdjacentGridTriangles(cameraPosition);
 
-            if (result->collided) {
-                float distance = glm::distance(cameraPosition, result->intersectionPoint);
-                isGrounded = true;
-                terrainHeight = TriangleGeometry::getBarycentricHeightFromWorld(
-                    lastTerrainTriangle, result->intersectionPoint);
+        // glm::vec3 rayDir = glm::vec3(0.f, -1.f, 0.f);
+        // glm::vec3 rayOrigin = cameraPosition;
+        // rayOrigin.y += 50.f;
+        // Ray ray(rayOrigin, rayDir);
+
+        CollisionResult* bestHit = nullptr;
+        float bestT = std::numeric_limits<float>::infinity();
+        TerrainTriangle* bestTriangle = nullptr;
+
+        for (const auto& triangle : contactTriangles) {
+            if (triangle == nullptr) continue;  // degenerate
+            CollisionResult* result = triangle->collideWithSphere(cameraSphere);
+            if (result->collided && result->t < bestT) {  // && result->t > 0 - for raycasting
+                if (bestHit) delete bestHit;
+                bestHit = result;
+                bestT = result->t;
+                bestTriangle = triangle;
+            } else {
+                delete result;
             }
-
-            delete result;
         }
 
-        if (!isGrounded) {
-            std::vector<TerrainTriangle*> contactTriangles =
-                currentTerrain->triangleGrid->getTrianglesInArea(cameraMin, cameraMax);
-
-            glm::vec3 forwardDir = 1.3f * glm::normalize(Camera.getCameraVelocity());
-            glm::vec3 rayDir = glm::vec3(0.f, -1.f, 0.f);
-            glm::vec3 rayOrigin = cameraPosition;
-            rayOrigin.y += 50.f;
-            Ray rays[2] = {Ray(rayOrigin, rayDir), Ray(rayOrigin + forwardDir, rayDir)};
-
-            for (const auto& triangle : contactTriangles) {
-                for (const auto& ray : rays) {
-                    CollisionResult* result = triangle->intersectRay(&rays[0]);
-
-                    if (result->collided) {
-                        isGrounded = true;
-                        float lerpHeight = TriangleGeometry::getBarycentricHeightFromWorld(
-                            triangle, result->intersectionPoint);
-                        std::cout << "cameraOriginalPosition: " << cameraPosition << std::endl;
-                        std::cout << "Triangle vertices: " << std::endl;
-                        std::cout << triangle->vertices[0] << std::endl;
-                        std::cout << triangle->vertices[1] << std::endl;
-                        std::cout << triangle->vertices[2] << std::endl;
-                        std::cout << "[Collision] Received " << cameraPosition << std::endl;
-                        std::cout << "height: " << lerpHeight << std::endl;
-                        terrainHeight += lerpHeight;
-                        lastTerrainTriangle = triangle;
-                    }
-
-                    delete result;
-                }
-                if (isGrounded) terrainHeight *= 0.5f;
+        if (bestHit) {
+            collisionDetected = true;
+            terrainHeight = TriangleGeometry::getBarycentricHeightFromWorld(
+                bestTriangle, bestHit->intersectionPoint);
+            lastTerrainTriangle = bestTriangle;
+            delete bestHit;
+        } else {
+            std::cout << "miss" << std::endl;
+            auto chunk = Chunks.getChunk(cameraPosition);
+            float heightFromMap =
+                heightMapGenerator.heightMapAt(chunk->meshData.heightMap, cameraPosition.x,
+                                               cameraPosition.x, chunk->minX, chunk->minZ);
+            if (abs(heightFromMap - cameraPosition.y) < 0.3f) {
+                fallbackCollision = true;
             }
         }
 
         completedUpdate.isComplete = true;
-        if (isGrounded && pendingUpdate.mode == CameraMode::FIXED) {
+
+        // if (!collisionDetected) {
+        //     printf("Intersection failed at: (%.6f, %.6f)\n", cameraPosition.x, cameraPosition.z);
+        // }
+
+        smoothTerrainHeight(terrainHeight, fallbackCollision);
+
+        if ((collisionDetected || fallbackCollision) && pendingUpdate.mode == CameraMode::FIXED) {
             completedUpdate.updatedCameraPosition =
-                glm::vec3(cameraPosition.x, terrainHeight, cameraPosition.z);
+                glm::vec3(cameraPosition.x,
+                          terrainHeight == std::numeric_limits<float>::min()
+                              ? pendingUpdate.originalCameraPosition.y
+                              : terrainHeight,
+                          cameraPosition.z);
             completedUpdate.isGrounded = true;
             missCount = 0;
-            // std::cout << "hieght: " << terrainHeight << std::endl;
             gradientQueue.push({terrainHeight, duration});
-        } else if (!isGrounded && missCount < 5) {
+        } else if (!collisionDetected && missCount < 5) {
             missCount++;
-        } else if (!isGrounded && missCount > 5) {
+        } else if (!collisionDetected && missCount > 5) {
             completedUpdate.isGrounded = false;
         }
     } else {
         // No terrain available - set default values
-
         completedUpdate.isComplete = true;
         completedUpdate.isGrounded = false;
-        completedUpdate.updatedCameraPosition = pendingUpdate.originalCameraPosition;
     }
+
+    // std::cout << "sending updatedCameraPostions: " << completedUpdate.updatedCameraPosition
+    //           << std::endl;
+    lastCompletedUpdate = completedUpdate;
 
     Camera.submitCompletedUpdate(completedUpdate);
 }
 
 void CollisionManager::processCollisions(float duration) {
-    std::unique_lock lock(taskMutex);
-
     CameraUpdateMessage pendingUpdate;
 
     bool updateAvailable =
         Camera.getPendingUpdate(pendingUpdate);  // returns last pushed pending update;
 
-    collisionProcessed = false;
-
     if (updateAvailable) {
-        taskQueue.push([duration, pendingUpdate, this]() {
-            this->checkCameraTerrainCollisions(duration, pendingUpdate);
-        });
-        taskCV.notify_one();
-
-        taskCV.wait(lock, [this]() { return collisionProcessed.load(); });
-    } else {
-        return;
-    }
-}
-
-void CollisionManager::processTaskQueue() {
-    while (true) {
-        std::function<void()> task;
-        {
-            std::unique_lock<std::mutex> lock(taskMutex);
-
-            // Wait for tasks to arrive
-            taskCV.wait(lock, [this]() { return !taskQueue.empty(); });
-
-            // Process the most recent task (discard older ones if backed up)
-            while (!taskQueue.empty()) {
-                task = taskQueue.front();
-                taskQueue.pop();
-
-                // If there are more tasks, skip older ones
-                if (!taskQueue.empty()) {
-                    std::cout << "Skipping stale camera task\n";
-                    continue;
-                }
-            }
-        }
-
-        task();
-
-        {
-            std::unique_lock<std::mutex> lock(taskMutex);
-            collisionProcessed = true;
-            taskCV.notify_one();
-        }
+        checkCameraTerrainCollisions(duration, pendingUpdate);
     }
 }
 
@@ -369,3 +332,45 @@ void CollisionManager::processTaskQueue() {
 
 //     return false;
 // }
+
+void CollisionManager::smoothTerrainHeight(float& input, bool fallbackCollision) {
+    static std::vector<float> previousSmoothedInput(10);
+
+    if (previousSmoothedInput.size() < 2) {
+        previousSmoothedInput.push_back(input);
+        return;
+    }
+
+    static float lastAverageGrad = 0.f;
+    float previousSmoothed = previousSmoothedInput[previousSmoothedInput.size() - 1];
+    const float alpha = 0.1f;
+    int averageGradInterval = 20;
+    int elementsToUse = std::min(10, static_cast<int>(previousSmoothedInput.size()));
+    int startIndex = previousSmoothedInput.size() - elementsToUse;
+
+    float averageGrad = 0;
+    int gradCount = 0;
+
+    if (!fallbackCollision) {
+        for (int i = startIndex; i < startIndex + elementsToUse - 1; i++) {
+            float grad = previousSmoothedInput[i + 1] - previousSmoothedInput[i];
+            averageGrad += grad;
+            gradCount++;
+        }
+        averageGrad /= gradCount;
+        lastAverageGrad = averageGrad;
+    }
+
+    if (fallbackCollision) {
+        float newOutput = previousSmoothed + lastAverageGrad;
+        input = newOutput;
+        previousSmoothedInput.push_back(newOutput);
+        return;
+    }
+
+    float smoothedHeight = alpha * input + (1 - alpha) * previousSmoothed;
+
+    previousSmoothedInput.push_back(smoothedHeight);
+
+    input = smoothedHeight;
+}

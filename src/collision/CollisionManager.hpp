@@ -16,6 +16,7 @@ class OctTree;
 class AABB;
 class FixedRateClock;
 class CollisionResult;
+struct Ray;
 
 #include <atomic>
 #include <condition_variable>
@@ -23,6 +24,7 @@ class CollisionResult;
 #include <queue>
 #include <thread>
 
+#include "environment/HeightMapGenerator.hpp"
 #include "rendering/CameraUpdateMessage.hpp"
 
 enum class CollisionLevel { ONE, TWO, THREE };
@@ -81,25 +83,24 @@ class CollisionManager {
    public:
     OctTree* octTree;
     std::vector<CollisionPair> previousFrameCollisions;
-    std::thread workerThread;
-    std::mutex taskMutex;
-    std::condition_variable taskCV;
-    std::queue<std::function<void()>> taskQueue;
-    std::atomic<bool> collisionProcessed;
+    HeightMapGenerator heightMapGenerator;
     FixedRateClock* clock = nullptr;
+    CameraUpdateMessage lastCompletedUpdate;
     void setClock(FixedRateClock* clock) { this->clock = clock; }
-    TerrainTriangle* lastTerrainTriangle;
-    CollisionManager() { workerThread = std::thread(&CollisionManager::processTaskQueue, this); }
+    TerrainTriangle* lastTerrainTriangle = nullptr;
+    CollisionManager() {}
     FixedQueue<HeightGradient> gradientQueue = FixedQueue<HeightGradient>(10);
-    void processTaskQueue();
     void initOctTree();
     void updateOctTree();
     void processCollisions(float duration);
     std::vector<CollisionPair> checkIntersections();
     void checkProjectileCollisions();
+    bool testTrianglesRecursive(const TerrainTriangle* currentTriangle, glm::vec3 cameraPosition,
+                                float& terrainHeight, Ray& ray, int maxSteps = 20);
     void checkCameraTerrainCollisions(float duration, CameraUpdateMessage message);
     bool redundantCheck(std::vector<CollisionPair> pair, CollisionObject* obj1,
                         CollisionObject* obj2);
+    void smoothTerrainHeight(float& input, bool fallbackCollision);
 
    private:
     // std::unordered_map<std::pair<std::string,std::string>, ContactManifold,

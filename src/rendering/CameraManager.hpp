@@ -60,7 +60,7 @@ class CameraManager : public KeyObserver, public MouseObserver {
     float maxPitchRate;
     float terrainHeight;
     float MAX_STEP_SIZE = 0.5;
-    const float headHeight = 1.23f;
+    const float headHeight = 0.1f;
     float getHeadHeight() { return headHeight; }
     CameraMode cameraMode = CameraMode::FIXED;
     float cameraSpeed = 0.05f;
@@ -73,6 +73,7 @@ class CameraManager : public KeyObserver, public MouseObserver {
     void moveLeft(double deltaTime);
     void moveRight(double deltaTime);
     void toggleFreelook(double deltaTime);
+    void smoothYTransition(float& input);
     glm::vec3 lastValidMovementDirection;
     bool firstMouse;
     float sphereRadius;

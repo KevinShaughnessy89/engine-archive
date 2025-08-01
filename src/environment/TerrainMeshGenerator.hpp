@@ -1,7 +1,7 @@
 #pragma once
 
-#include "rendering/Model.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
+#include "rendering/Model.hpp"
 class TerrainTriangle;
 class Texture;
 class Model;
@@ -9,7 +9,7 @@ class Terrain;
 class HeightMapGenerator;
 
 class TerrainMeshGenerator {
-public:
+   public:
     std::vector<ChunkData> chunkData;
     std::vector<glm::vec2> globalUVs;
     int triangleCount;
@@ -25,12 +25,10 @@ public:
 
     Model* createModelFromMeshData(const TerrainMeshData& meshData);
 
-    TerrainMeshData calculateMeshData(
-        const std::vector<TerrainTriangle*>& terrainTriangles, 
-        const std::vector<glm::vec3>& vertices, 
-        const std::vector<std::vector<float>>& heightMap,
-        int minX, int minZ, int maxX, int maxZ
-    );
+    TerrainMeshData calculateMeshData(const std::vector<TerrainTriangle*>& terrainTriangles,
+                                      const std::vector<glm::vec3>& vertices,
+                                      const std::vector<std::vector<float>>& heightMap, int minX,
+                                      int minZ, int maxX, int maxZ);
 
     TerrainMeshData generateMeshData(int gridSize, int minX, int maxX, int minZ, int maxZ);
 
@@ -41,38 +39,29 @@ public:
 
     void generateSeed();
 
-    std::vector<glm::vec3> generateVertices(
-        const std::vector<std::vector<float>>& heightMap, 
-        int minX, int maxX, int minZ, int maxZ
-    );
+    std::vector<glm::vec3> generateVertices(const std::vector<std::vector<float>>& heightMap,
+                                            int minX, int maxX, int minZ, int maxZ);
 
     std::vector<unsigned int> generateStripIndices();
     std::vector<unsigned int> generateQuadIndices();
-    std::vector<glm::vec3> calculateSmoothNormals(const std::vector<TerrainTriangle*>& terrainTriangles);
+    std::vector<glm::vec3> calculateSmoothNormals(
+        const std::vector<TerrainTriangle*>& terrainTriangles);
     std::vector<glm::vec2> generateNormalizedUVs(const std::vector<glm::vec3>& vertices);
 
-    std::vector<glm::vec3> calculateTangents(
-        const std::vector<unsigned int>& indices, 
-        const std::vector<glm::vec3>& vertices, 
-        const std::vector<glm::vec2>& uvs
-    );
+    std::vector<glm::vec3> calculateTangents(const std::vector<unsigned int>& indices,
+                                             const std::vector<glm::vec3>& vertices,
+                                             const std::vector<glm::vec2>& uvs);
 
-    std::vector<glm::vec3> calculateBitangents(
-        const std::vector<glm::vec3>& tangents,
-        const std::vector<glm::vec3>& vertices,
-        const std::vector<unsigned int>& indices,
-        const std::vector<glm::vec2>& uvs
-    );
+    std::vector<glm::vec3> calculateBitangents(const std::vector<glm::vec3>& tangents,
+                                               const std::vector<glm::vec3>& vertices,
+                                               const std::vector<unsigned int>& indices,
+                                               const std::vector<glm::vec2>& uvs);
 
-    std::vector<glm::vec3> generateNormalMap(
-        const std::vector<std::vector<float>>& heightMap, 
-        int minX, int minZ, int maxX, int maxZ
-    );
+    std::vector<glm::vec3> generateNormalMap(const std::vector<std::vector<float>>& heightMap,
+                                             int minX, int minZ, int maxX, int maxZ);
 
-    GLuint generateNormalMapTexture(
-        const std::vector<glm::vec3>& normalMapData, 
-        int minX, int minZ, int maxX, int maxZ
-    );
+    GLuint generateNormalMapTexture(const std::vector<glm::vec3>& normalMapData, int minX, int minZ,
+                                    int maxX, int maxZ);
 
     std::vector<TerrainTriangle*> generateTerrainTriangles(std::vector<glm::vec3>& vertices);
 

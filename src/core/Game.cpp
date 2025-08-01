@@ -103,7 +103,8 @@ bool Game::init(int argc, char** argv) {
 
     int framebufferWidth, framebufferHeight;
     glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
-
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(1.0, 1.0);
     // Initialize core system
     std::cout << glCheckError() << std::endl;
     // MODULES
@@ -179,17 +180,30 @@ void Game::update(double deltaTime, double currentTime) {
         isInitializationComplete = Modules.areAllModulesReady();
     }
 
-    if (Game::state == GameState::MAIN_MENU) {
-        Game::state = mainMenu.render();
-    } else if (state == GameState::RUNNING && isInitializationComplete) {
+    if (Game::state != GameState::RUNNING) {
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+
+        if (state == GameState::MAIN_MENU) Game::state = mainMenu.renderMainMenu();
+        if (state == GameState::LOADING) {
+            Game::state = mainMenu.renderLoadingScreen(Chunks.getLoadingProgress());
+            Chunks.update();
+        }
+
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    } else if (state == GameState::RUNNING) {
         // Core::Audio().update();
         // Physics.runPhysics(deltaTime);
         // Projectiles.integrateGlobal(deltaTime);
         Input.processContinuousKeyboardInput(deltaTime);
         Camera.Update(deltaTime);
+        Chunks.update();
         // Projectiles.setLastFrameTime(deltaTime);
         // Core::Contact().updateAverageTime(deltaTime);
-        Chunks.update();
         Global::frameCounter++;
     }
 }

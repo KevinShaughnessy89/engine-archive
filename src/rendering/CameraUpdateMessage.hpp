@@ -56,4 +56,17 @@ struct CameraUpdateMessage {
           deltaTime(other.deltaTime),
           isComplete(other.isComplete),
           frameNumber(other.frameNumber) {}
+
+    bool isNearlyEqual(const CameraUpdateMessage& o, float posEps = 1e-3f,
+                       float angleEps = 1e-3f) const {
+        bool position = glm::all(glm::lessThanEqual(
+            glm::abs(originalCameraPosition - o.originalCameraPosition), glm::vec3(posEps)));
+
+        float dot = std::abs(glm::dot(orientation, o.orientation));
+        float angleDiff =
+            2.0f * std::acos(glm::clamp(dot, 0.0f, 1.0f));  // quat angle diff equation
+        bool orientation = angleDiff > angleEps;
+
+        return orientation && position;
+    }
 };

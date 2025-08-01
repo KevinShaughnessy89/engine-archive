@@ -57,119 +57,54 @@ CollisionResult* Triangle::collideWithTriangle(const Triangle* triangle) const {
 }
 
 CollisionResult* Triangle::intersectRay(const Ray* ray) const {
-    const float EPSILON = 0.0000001f;
-    const float EDGE_EPSILON = 0.01f;
+    const float EPSILON = 1e-6f;   // For determinant and t threshold
+    const float BARY_EPS = 1e-4f;  // For barycentric slack
+
     CollisionResult* result = new CollisionResult();
 
-    // Define triangle vertices
     glm::vec3 v1 = this->vertices[0];
     glm::vec3 v2 = this->vertices[1];
     glm::vec3 v3 = this->vertices[2];
 
     glm::vec3 rayDir = glm::normalize(ray->direction);
-
-    for (int i = 0; i < 3; ++i) {
-        glm::vec3 a = (i == 0) ? v1 : (i == 1) ? v2 : v3;
-        glm::vec3 b = (i == 0) ? v2 : (i == 1) ? v3 : v1;
-        glm::vec3 edge = b - a;
-
-        // CASE - Coplanar to single edge
-        glm::vec3 cross_product = glm::cross(rayDir, glm::normalize(edge));
-        if (glm::length(cross_product) < EPSILON) {
-            // Check if it intersects
-            if (TriangleGeometry::checkEdgeIntersection(ray, a, b,
-                                                        EPSILON)) {  // If proj(a,b) exists
-                glm::vec3 rayToEdge = a - ray->origin;
-                float t = glm::dot(rayToEdge, rayDir);  // / glm::dot(rayDir, rayDir); - already = 1
-                                                        // since rayDir is normalized
-                result->intersectionPoint = ray->origin + rayDir * t;
-                result->collided = true;
-                return result;
-            }
-        }
-    }
-
     glm::vec3 edge1 = v2 - v1;
     glm::vec3 edge2 = v3 - v1;
 
-    // scalar triple product, defines volume of parallelepiped, 0 if all 3 points coplanar
-    glm::vec3 s = glm::cross(rayDir, edge2);  // Area of parallelepiped
-    float det = glm::dot(edge1, s);  // if 0, none of this vector exists outside of the plane
-                                     // defined by h // length of parallelepiped
+    glm::vec3 s = glm::cross(rayDir, edge2);
+    float det = glm::dot(edge1, s);
 
-    // CASE - 3 points coplanar
-    if (std::abs(det) < EPSILON) {  // 3 points coplanar
-        // Ray is parallel to entire triangle
-        for (int i = 0; i < 3; ++i) {
-            glm::vec3 a = (i == 0) ? v1 : (i == 1) ? v2 : v3;
-            glm::vec3 b = (i == 0) ? v2 : (i == 1) ? v3 : v1;
-
-            if (TriangleGeometry::checkVertexIntersection(ray, a, EPSILON)) {
-                result->collided = true;
-                result->intersectionPoint = a;
-                return result;
-            }
-
-            if (TriangleGeometry::checkEdgeIntersection(ray, a, b, EPSILON)) {
-                result->collided = true;
-
-                // Compute actual intersection point on the edge
-                glm::vec3 edge = b - a;
-                glm::vec3 toOrigin = ray->origin - a;
-                float t = glm::dot(toOrigin, edge) / glm::dot(edge, edge);
-                t = glm::clamp(t, 0.0f, 1.0f);
-                result->intersectionPoint = a + t * edge;
-                return result;
-            }
-        }
-
-        return result;
+    if (std::abs(det) < EPSILON) {
+        // std::cout << "intersection failed: det too small (" << std::abs(det) << ")\n";
+        return result;  // Parallel ray or degenerate triangle
     }
 
-    // a measures spatial volume of ray triangle group
-    float invDet = 1.0f / det;                 // inverse of scalar triple product, if f is large
-    glm::vec3 rayToVertex = ray->origin - v1;  // distance from ray origin to vertex
-    float u =
-        invDet * glm::dot(rayToVertex, s);  // dot product of triple product area and distance,
+    float invDet = 1.0f / det;
+    glm::vec3 rayToVertex = ray->origin - v1;
+    float u = invDet * glm::dot(rayToVertex, s);
 
-    bool outsideU = (u < -EPSILON || u > 1.0f + EPSILON);
-    if (outsideU) {
+    if (u < -BARY_EPS || u > 1.0f + BARY_EPS) {
+        // std::cout << "intersection failed: u out of range (" << u << ")\n";
         return result;
     }
 
     glm::vec3 q = glm::cross(rayToVertex, edge1);
     float v = invDet * glm::dot(rayDir, q);
 
-    bool outsideV = (v < 0.0f - EDGE_EPSILON || u + v > 1.0f + EDGE_EPSILON);
-    if (outsideV) {
+    if (v < -BARY_EPS || (u + v) > 1.0f + BARY_EPS) {
+        // std::cout << "intersection failed: v or u+v out of range (v=" << v << ", u+v=" << u + v
+        //           << ")\n";
         return result;
     }
 
     float t = invDet * glm::dot(edge2, q);
 
-    if (t > -EPSILON) {
+    if (t > EPSILON) {
         result->collided = true;
         result->intersectionPoint = ray->origin + rayDir * t;
-        return result;
-    }
-
-    if (outsideU && outsideV) {
-        for (int i = 0; i < 3; ++i) {
-            glm::vec3 a = (i == 0) ? v1 : (i == 1) ? v2 : v3;
-            glm::vec3 b = (i == 0) ? v2 : (i == 1) ? v3 : v1;
-
-            if (TriangleGeometry::checkVertexIntersection(ray, a, EPSILON)) {
-                result->collided = true;
-                result->intersectionPoint = a;
-                return result;
-            }
-
-            if (TriangleGeometry::checkEdgeIntersection(ray, a, b, EPSILON)) {
-                result->collided = true;
-                // Optional: calculate exact intersection on the edge
-                return result;
-            }
-        }
+        result->t = t;
+        // std::cout << "intersection success: t = " << t << "\n";
+    } else {
+        // std::cout << "intersection failed: t too small or negative (" << t << ")\n";
     }
 
     return result;
@@ -214,6 +149,7 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
         result->intersectionPoint = closestPoint;
 
         float distance = std::sqrt(distanceSquared);
+        result->t = distance;
         result->penetrationDepth = sphere->radius - distance;
 
         if (distance > 0) {

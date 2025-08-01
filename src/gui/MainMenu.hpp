@@ -1,28 +1,20 @@
 #pragma once
 
-#include <imgui.h>
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
+#include <imgui.h>
+
 #include "core/PrecompiledHeader.hpp"
 
-enum class GameState {
-    MAIN_MENU,
-    RUNNING,
-    QUIT
-};
+enum class GameState { MAIN_MENU, RUNNING, LOADING, QUIT };
 
 class MainMenu {
+   public:
+    MainMenu() = default;
+    GameState renderMainMenu();
+    GameState renderLoadingScreen(float loadingProgress);
+    void init(GLFWwindow* window);
+    void close();
 
-
-    public:
-        MainMenu() = default;
-        GameState render();
-        void init(GLFWwindow* window);
-        void close();
-
-    private:
-
+   private:
 };
-
-
-

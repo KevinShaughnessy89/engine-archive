@@ -7,11 +7,13 @@
 #include "core/PrecompiledHeader.hpp"
 
 enum class GameState { MAIN_MENU, RUNNING, LOADING, QUIT };
+class GLFWwindow;
 
 class MainMenu {
    public:
     MainMenu() = default;
     GameState renderMainMenu();
+    GLFWwindow* window;
     GameState renderLoadingScreen(float loadingProgress);
     void init(GLFWwindow* window);
     void close();

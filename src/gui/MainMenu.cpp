@@ -29,6 +29,7 @@ GameState MainMenu::renderMainMenu() {
     GameState returnType = GameState::MAIN_MENU;
 
     if (ImGui::Button("Enter Game", buttonSize)) {
+        ImGui::GetIO().MouseDrawCursor = false;
         returnType = GameState::LOADING;
     }
 
@@ -46,7 +47,7 @@ GameState MainMenu::renderMainMenu() {
 }
 
 GameState MainMenu::renderLoadingScreen(float loadingProgress) {
-    ImGui::GetIO().MouseDrawCursor = true;
+    ImGui::GetIO().MouseDrawCursor = false;
 
     ImGui::SetNextWindowBgAlpha(1.0f);  // Fully opaque
 
@@ -63,7 +64,7 @@ GameState MainMenu::renderLoadingScreen(float loadingProgress) {
     ImGui::Text("%.0f%%", loadingProgress * 100.0f);
     ImGui::End();
 
-    if (loadingProgress == 100.f)
+    if (loadingProgress == 1.f)
         return GameState::RUNNING;
     else
         return GameState::LOADING;
@@ -77,6 +78,8 @@ void MainMenu::init(GLFWwindow* window) {
 
     ImGuiIO& io = ImGui::GetIO();
     ImGui::StyleColorsDark();
+
+    this->window = window;
 }
 
 void MainMenu::close() {

@@ -13,6 +13,7 @@
 #include "core/SystemUtilities.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
+#include "gui/ImGuiFrameScope.hpp"
 #include "gui/MainMenu.hpp"
 #include "imgui.h"
 #include "physics/PhysicsManager.hpp"
@@ -146,7 +147,6 @@ bool Game::init(int argc, char** argv) {
     // Camera.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
     // Collision.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
     // WINDOW AND CALLBACKS
-    Chunks.init();
     mainMenu.init(window);
 
     glfwSetWindowUserPointer(window, &Input);
@@ -175,36 +175,58 @@ bool Game::init(int argc, char** argv) {
     return true;
 }
 
-void Game::update(double deltaTime, double currentTime) {
-    if (!isInitializationComplete) {
-        isInitializationComplete = Modules.areAllModulesReady();
+void Game::runMainMenu() {
+    glClear(GL_COLOR_BUFFER_BIT);
+    ImGuiFrameScope imguiFrame;
+
+    switch (state) {
+        case GameState::MAIN_MENU:
+            state = updateMenu();
+            break;
+
+        case GameState::LOADING:
+            state = updateLoading();
+
+        case GameState::RUNNING:
+            glClear(GL_COLOR_BUFFER_BIT);
     }
+}
 
-    if (Game::state != GameState::RUNNING) {
-        glClear(GL_COLOR_BUFFER_BIT);
+GameState Game::updateLoading() {
+    Chunks.startIfNeeded();
+    Chunks.update();
+    return mainMenu.renderLoadingScreen(Chunks.getLoadingProgress());
+}
 
-        ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplGlfw_NewFrame();
-        ImGui::NewFrame();
+GameState Game::updateMenu() {
+    return mainMenu.renderMainMenu();
+}
 
-        if (state == GameState::MAIN_MENU) Game::state = mainMenu.renderMainMenu();
-        if (state == GameState::LOADING) {
-            Game::state = mainMenu.renderLoadingScreen(Chunks.getLoadingProgress());
-            Chunks.update();
-        }
+void Game::updateWorld(double deltaTime, double currentTime) {
+    // Core::Audio().update();
+    // Physics.runPhysics(deltaTime);
+    // Projectiles.integrateGlobal(deltaTime);
+    Input.processContinuousKeyboardInput(deltaTime);
+    Camera.Update(deltaTime);
+    Chunks.update();
+    // Projectiles.setLastFrameTime(deltaTime);
+    // Core::Contact().updateAverageTime(deltaTime);
+    Global::frameCounter++;
+}
 
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-    } else if (state == GameState::RUNNING) {
-        // Core::Audio().update();
-        // Physics.runPhysics(deltaTime);
-        // Projectiles.integrateGlobal(deltaTime);
-        Input.processContinuousKeyboardInput(deltaTime);
-        Camera.Update(deltaTime);
-        Chunks.update();
-        // Projectiles.setLastFrameTime(deltaTime);
-        // Core::Contact().updateAverageTime(deltaTime);
-        Global::frameCounter++;
+void Game::update(double deltaTime, double currentTime) {
+    switch (state) {
+        case GameState::MAIN_MENU:
+        case GameState::LOADING:
+            runMainMenu();
+            break;
+        case GameState::RUNNING:
+            updateWorld(deltaTime, currentTime);
+            Display.render(currentTime);
+            break;
+        case GameState::QUIT:
+            glfwTerminate();
+            break;
     }
 }
 
@@ -215,13 +237,6 @@ void Game::run() {
         double deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
         update(deltaTime, currentTime);
-        if (Game::state == GameState::RUNNING && isInitializationComplete) {
-            Display.render(currentTime);
-        }
-
-        if (Game::state == GameState::QUIT) {
-            glfwTerminate();
-        }
         glfwPollEvents();
         glfwSwapBuffers(window);
     }

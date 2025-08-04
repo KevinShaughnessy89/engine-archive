@@ -19,6 +19,10 @@ class Game : public KeyObserver {
     bool init(int argc, char** argv);
     void run();
     void update(double deltaTime, double currentTime);
+    void updateWorld(double deltaTime, double currentTime);
+    void runMainMenu();
+    GameState updateLoading();
+    GameState updateMenu();
     void onKeyEvent(int key, int scancode, int action, int mods) override;
     void onContinuousInput(double currentTime, const KeyHandling& keyHandler) override;
     static void focus_callback(GLFWwindow* window, int focused);

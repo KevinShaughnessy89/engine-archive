@@ -1,6 +1,6 @@
 #pragma once
 
-#include "SmoothMeshProcessor.hpp"
+#include "MeshWelder.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 #include "rendering/Model.hpp"
 
@@ -18,7 +18,7 @@ class TerrainMeshGenerator {
 
     // New member pointer for HeightMapGenerator
     HeightMapGenerator* heightMapGenerator = nullptr;
-    SmoothMeshProcessor smoothMeshProcessor;
+    MeshWelder welder;
     TerrainMeshGenerator(int triangleCount, bool useTriangleStrips = true);
 
     Model* createModelFromMeshData(const TerrainMeshData& meshData);

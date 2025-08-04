@@ -21,11 +21,7 @@ struct Chunk {
     int triangleCount = 16;
 
     bool attributeGenerationCompleted = false;
-    bool meshWeldingCompleted = false;
     bool addedToRenderer = false;
-    std::atomic<bool> seamRightWelded{false};    // +X
-    std::atomic<bool> seamForwardWelded{false};  // +Z (or +Y depending on your axis)
-    std::shared_mutex mutex;                     // protects chunk access if needed
 
     int minX, maxX, minZ, maxZ;
     TerrainMeshData meshData;
@@ -41,17 +37,7 @@ struct Chunk {
 
     std::vector<TerrainTriangle*> getTerrainTriangles();
 
-    bool Chunk::generateTerrain(TerrainMeshGenerator* meshGenerator) {
-        Model* terrainModel = meshGenerator->createModelFromMeshData(meshData);
-        this->terrain = new Terrain(terrainModel, meshData.triangles, terrainGrid, size, minX, maxX,
-                                    minZ, maxZ, triangleCount);
-
-        if (terrainModel && terrain) {
-            attributeGenerationCompleted = true;
-            return true;
-        }
-        return false;
-    }
+    bool generateTerrain(TerrainMeshGenerator* meshGenerator);
 
     static glm::ivec2 worldToChunkIndex(glm::vec3 worldCoordinates) {
         return {static_cast<int>(std::floor(worldCoordinates.x / size)),

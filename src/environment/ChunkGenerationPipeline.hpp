@@ -1,8 +1,8 @@
 #pragma once
 
+#include <deque>
 #include <future>
 
-#include "SmoothMeshProcessor.hpp"
 #include "core/PrecompiledHeader.hpp"
 
 // Forward declarations (define these properly in their own headers)
@@ -43,25 +43,15 @@ class ChunkGenerationPipeline {
     void processAttributeGenerationQueue();
     void runIfNeeded();
     bool chunkExists(const glm::ivec2& gridCoords) const;
-
+    void processesCompletedChunks();
+    void sendTerrainToRenderer(Chunk* chunk);
     Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
 
-    // kept public for inspection if original code relied on it
-    std::deque<ChunkTask> creationTaskQueue;
-
    private:
-    void processWeldingQueue();
-    void loadMeshWeldingQueue();
-    void completeMeshWeldingQueue();
-    void processWeldingQueue();
-
     std::deque<ChunkTask> attributeGenerationQueue;
-    std::deque<Chunk*> meshWeldingQueue;
-    std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& meshWeldingGrid;
 
    public:
-    std::vector<std::future<ChunkData*>> attributeGenerationFutures;
-    std::vector<std::future<Chunk*>> meshWeldingFutures;
+    std::vector<std::future<Chunk*>> attributeGenerationFutures;
     std::unordered_set<glm::ivec2, PairHash_1> processingChunks;
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid;
 
@@ -69,6 +59,7 @@ class ChunkGenerationPipeline {
 
     // State mirrored from original usage
     bool isLoading;
+    bool isLoaded;
     int totalChunksLoaded;
     int totalChunksLoading;
     float lookUpRadius;

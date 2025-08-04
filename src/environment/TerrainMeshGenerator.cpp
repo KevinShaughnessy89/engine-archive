@@ -33,13 +33,13 @@ TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, i
     // Generate base vertex grid and edge data
     generateVertices(meshData, minX, maxX, minZ, maxZ);
 
-    // Generate indices: either strip or quad
-    if (useTriangleStrips) {
-        std::vector<unsigned int> stripIndices = generateStripIndices();
-        meshData.indices = std::move(stripIndices);
-    } else {
-        generateQuadIndices(meshData);  // in-place
-    }
+    // // Generate indices: either strip or quad IGNORED DUE TO USE OF CANONICAL VERTEX BUFFER
+    // if (useTriangleStrips) {
+    //     std::vector<unsigned int> stripIndices = generateStripIndices();
+    //     meshData.indices = std::move(stripIndices);
+    // } else {
+    //     generateQuadIndices(meshData);  // in-place
+    // }
 
     // Generate triangle connectivity (fills meshData.triangles)
     generateTerrainTriangles(meshData);
@@ -74,7 +74,8 @@ TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, i
 }
 
 Model* TerrainMeshGenerator::createModelFromMeshData(const TerrainMeshData& meshData) {
-    Model* terrainModel = new Model(meshData.meshVertices, meshData.indices, meshData.textures);
+    Model* terrainModel =
+        new Model(meshData.meshVertices, meshData.localIndices, meshData.textures);
 
     terrainModel->useTriangleStrips(useTriangleStrips);
 
@@ -186,9 +187,9 @@ void TerrainMeshGenerator::generateTerrainTriangles(TerrainMeshData& data) {
             glm::vec3 edge2 = v3 - v1;
             float area = 0.5f * glm::length(glm::cross(edge1, edge2));
             if (area < DEGENERATE_AREA_EPS) {
-                std::cout << "[Degenerate] triangle1 at grid (" << x << "," << z << ") "
-                          << "area=" << area << " verts: [" << glm::to_string(v1) << ", "
-                          << glm::to_string(v2) << ", " << glm::to_string(v3) << "]\n";
+                //     std::cout << "[Degenerate] triangle1 at grid (" << x << "," << z << ") "
+                //               << "area=" << area << " verts: [" << glm::to_string(v1) << ", "
+                //               << glm::to_string(v2) << ", " << glm::to_string(v3) << "]\n";
                 triangleGrid[z * 2][x] = nullptr;
                 delete triangle1;  // avoid leak
             } else {
@@ -208,9 +209,9 @@ void TerrainMeshGenerator::generateTerrainTriangles(TerrainMeshData& data) {
             edge2 = v3 - v1;
             area = 0.5f * glm::length(glm::cross(edge1, edge2));
             if (area < DEGENERATE_AREA_EPS) {
-                std::cout << "[Degenerate] triangle2 at grid (" << x << "," << z << ") "
-                          << "area=" << area << " verts: [" << glm::to_string(v1) << ", "
-                          << glm::to_string(v2) << ", " << glm::to_string(v3) << "]\n";
+                // std::cout << "[Degenerate] triangle2 at grid (" << x << "," << z << ") "
+                //           << "area=" << area << " verts: [" << glm::to_string(v1) << ", "
+                //           << glm::to_string(v2) << ", " << glm::to_string(v3) << "]\n";
                 triangleGrid[z * 2 + 1][x] = nullptr;
                 delete triangle2;
             } else {
@@ -267,28 +268,35 @@ void TerrainMeshGenerator::generateVertices(TerrainMeshData& data, int minX, int
             glm::vec4 position = glm::vec4(posX, posY, posZ, 1.f);
 
             MeshVertex mv;
-            mv.position = position;  // adjust if your MeshVertex uses a different member name
-            data.meshVertices.emplace_back(mv);
+            mv.position = position;
 
-            int index = z * (triangleCount + 1) + x;
-            if (x == triangleCount) {  // Right edge
-                data.rightEdgeVertices.emplace_back(mv);
-                data.rightEdgeIndices.push_back(index);
-            }
-            if (z == triangleCount) {  // Bottom edge
-                data.bottomEdgeVertices.emplace_back(mv);
-                data.bottomEdgeIndices.push_back(index);
-            }
+            unsigned int globalIndex = welder.addVertex(mv);
 
-            if (z == 0) {  // Bottom edge
-                data.topEdgeVertices.emplace_back(mv);
-                data.topEdgeIndices.push_back(index);
+            auto [it, inserted] = data.globalToLocalIndex.try_emplace(
+                globalIndex, static_cast<unsigned int>(data.localIndices.size()));
+
+            if (inserted) {
+                auto snapped = welder.getVertex(it->second);
+                data.meshVertices.push_back(snapped);
             }
 
-            if (x == 0) {  // Bottom edge
-                data.leftEdgeVertices.emplace_back(mv);
-                data.leftEdgeIndices.push_back(index);
-            }
+            data.localIndices.push_back(it->second);
+
+            //     if (x == triangleCount) {  // Right edge
+            //         data.rightEdgeIndices.push_back(index);
+            //     }
+            //     if (z == triangleCount) {  // Bottom edge
+            //         data.bottomEdgeIndices.push_back(index);
+            //     }
+
+            //     if (z == 0) {  // Bottom edge
+            //         data.topEdgeIndices.push_back(index);
+            //     }
+
+            //     if (x == 0) {  // Bottom edge
+            //         data.leftEdgeIndices.push_back(index);
+            //     }
+            // }
         }
     }
 }
@@ -317,7 +325,7 @@ std::vector<unsigned int> TerrainMeshGenerator::generateStripIndices() {
 }
 
 void TerrainMeshGenerator::generateQuadIndices(TerrainMeshData& data) {
-    std::vector<unsigned int> indices(pow(triangleCount + 1, 2));
+    data.localIndices.reserve(pow(triangleCount + 1, 2));
 
     for (int z = 0; z < triangleCount; z++) {
         for (int x = 0; x < triangleCount; x++) {
@@ -329,18 +337,16 @@ void TerrainMeshGenerator::generateQuadIndices(TerrainMeshData& data) {
             unsigned int bottomRight = bottomLeft + 1;
 
             // First triangle
-            data.indices.push_back(topLeft);
-            data.indices.push_back(bottomLeft);
-            data.indices.push_back(topRight);
+            data.localIndices.push_back(topLeft);
+            data.localIndices.push_back(bottomLeft);
+            data.localIndices.push_back(topRight);
 
             // Second triangle
-            data.indices.push_back(topRight);
-            data.indices.push_back(bottomLeft);
-            data.indices.push_back(bottomRight);
+            data.localIndices.push_back(topRight);
+            data.localIndices.push_back(bottomLeft);
+            data.localIndices.push_back(bottomRight);
         }
     }
-
-    data.indices = indices;
 }
 
 void TerrainMeshGenerator::generateNormalizedUVs(TerrainMeshData& data) {
@@ -359,30 +365,27 @@ void TerrainMeshGenerator::generateNormalizedUVs(TerrainMeshData& data) {
 }
 
 void TerrainMeshGenerator::generateTangents(TerrainMeshData& data) {
-    size_t vertCount = data.meshVertices.size();
-    std::vector<glm::vec3> accumTangent(vertCount, glm::vec3(0.0f));
-    std::vector<int> contributionCount(vertCount, 0);
+    std::vector<glm::vec3> accumTangent(data.meshVertices.size(), glm::vec3(0.0f));
+    std::vector<int> contributionCount(data.meshVertices.size(), 0);
 
-    const auto& indices = data.indices;
+    for (size_t i = 0; i + 2 < data.localIndices.size(); i += 3) {
+        unsigned int i0 = data.localIndices[i];
+        unsigned int i1 = data.localIndices[i + 1];
+        unsigned int i2 = data.localIndices[i + 2];
 
-    for (size_t i = 0; i + 2 < indices.size(); i += 3) {
-        unsigned int i0 = indices[i];
-        unsigned int i1 = indices[i + 1];
-        unsigned int i2 = indices[i + 2];
+        MeshVertex v0 = data.meshVertices[i0];
+        MeshVertex v1 = data.meshVertices[i1];
+        MeshVertex v2 = data.meshVertices[i2];
 
-        if (i0 >= vertCount || i1 >= vertCount || i2 >= vertCount) {
-            std::cerr << "[generateTangents] index out of bounds: " << i0 << ", " << i1 << ", "
-                      << i2 << "\n";
-            continue;
-        }
+        glm::vec3 p1 = glm::vec3(v1.position);
+        glm::vec3 p2 = glm::vec3(v2.position);
+        glm::vec3 p0 = glm::vec3(v0.position);
 
-        const MeshVertex& v0 = data.meshVertices[i0];
-        const MeshVertex& v1 = data.meshVertices[i1];
-        const MeshVertex& v2 = data.meshVertices[i2];
+        // std::cout << "v1 " << v1.position << std::endl;
 
-        glm::vec3 p0 = v0.position;
-        glm::vec3 p1 = v1.position;
-        glm::vec3 p2 = v2.position;
+        // glm::vec3 p0 = glm::vec3(v0.position);
+        // glm::vec3 p1 = glm::vec3(v1.position);
+        // glm::vec3 p2 = glm::vec3(v2.position);
 
         glm::vec2 uv0 = v0.texCoords;
         glm::vec2 uv1 = v1.texCoords;
@@ -413,7 +416,7 @@ void TerrainMeshGenerator::generateTangents(TerrainMeshData& data) {
     }
 
     // Average and normalize, write back into meshVertices
-    for (size_t i = 0; i < vertCount; ++i) {
+    for (size_t i = 0; i < data.meshVertices.size(); ++i) {
         if (contributionCount[i] > 0) {
             glm::vec3 avg = accumTangent[i] / static_cast<float>(contributionCount[i]);
             avg = glm::normalize(avg);
@@ -429,26 +432,20 @@ void TerrainMeshGenerator::generateBitangents(TerrainMeshData& data) {
     std::vector<glm::vec3> accumBitangent(vertCount, glm::vec3(0.0f));
     std::vector<int> contributionCount(vertCount, 0);
 
-    const auto& indices = data.indices;
+    const auto& indices = data.localIndices;
 
     for (size_t i = 0; i + 2 < indices.size(); i += 3) {
         unsigned int i0 = indices[i];
         unsigned int i1 = indices[i + 1];
         unsigned int i2 = indices[i + 2];
 
-        if (i0 >= vertCount || i1 >= vertCount || i2 >= vertCount) {
-            std::cerr << "[generateBitangents] index out of bounds: " << i0 << ", " << i1 << ", "
-                      << i2 << "\n";
-            continue;
-        }
-
         const MeshVertex& v0 = data.meshVertices[i0];
         const MeshVertex& v1 = data.meshVertices[i1];
         const MeshVertex& v2 = data.meshVertices[i2];
 
-        glm::vec3 p0 = v0.position;
-        glm::vec3 p1 = v1.position;
-        glm::vec3 p2 = v2.position;
+        glm::vec3 p0 = glm::vec3(v0.position);
+        glm::vec3 p1 = glm::vec3(v1.position);
+        glm::vec3 p2 = glm::vec3(v2.position);
 
         glm::vec2 uv0 = v0.texCoords;
         glm::vec2 uv1 = v1.texCoords;

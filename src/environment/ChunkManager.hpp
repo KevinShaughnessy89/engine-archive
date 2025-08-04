@@ -13,7 +13,7 @@ class HeightMapGenerator;
 
 class ChunkManager {
    public:
-    ChunkManager() {}
+    ChunkManager() : genPipeline(chunkGrid, gridSize) {}
     ~ChunkManager() = default;
     uint32_t currentSeed;
     void update();
@@ -21,6 +21,7 @@ class ChunkManager {
     void sendTerrainToRenderer(Chunk* chunk);
     void lookAhead();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
+    bool getIsLoading() { return genPipeline.isLoading; }
 
     std::vector<TerrainTriangle*> getAdjacentGridTriangles(const glm::vec3 worldPosition);
     Terrain* getTerrainAt(const glm::vec3& position);
@@ -31,8 +32,8 @@ class ChunkManager {
 
     float getLoadingProgress() {
         // totalChunksLoading == total to load; totalChunksLoaded == finished
-        int total = totalChunksLoading;
-        int loaded = totalChunksLoaded;
+        int total = genPipeline.totalChunksLoading;
+        int loaded = genPipeline.totalChunksLoaded;
         if (total == 0) {
             return 1.0f;  // nothing to load → consider progress complete
         }
@@ -42,12 +43,12 @@ class ChunkManager {
     }
 
     void startIfNeeded() {
-        if (!isLoaded && !isLoading) {
+        if (!genPipeline.isLoaded && !genPipeline.isLoading) {
             init();
         }
     }
 
-    bool getIsLoaded() { return isLoaded; }
+    bool getIsLoaded() { return genPipeline.isLoaded; }
 
    private:
     Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
@@ -58,10 +59,6 @@ class ChunkManager {
     // Index based
     int triangleCount = 4;
     bool useTriangleStrips = false;
-    bool isLoaded = false;
-    bool isLoading = false;
-    int totalChunksLoading = 0;
-    int totalChunksLoaded = 0;
 
     Terrain* currentTerrain;
     glm::vec2 currentGridMax;

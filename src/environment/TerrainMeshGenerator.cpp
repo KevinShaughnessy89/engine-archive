@@ -2,6 +2,7 @@
 
 #include "TerrainMeshGenerator.hpp"
 
+#include "GlobalVertexPool.hpp"
 #include "common/log.hpp"
 #include "core/Core.hpp"
 #include "environment/HeightMapGenerator.hpp"
@@ -17,45 +18,30 @@ void TerrainMeshGenerator::generateSeed() {
     this->currentSeed = static_cast<uint32_t>(std::time(nullptr));
 }
 
-TerrainMeshGenerator::TerrainMeshGenerator(int triangleCount, bool useTriangleStrips)
-    : triangleCount(triangleCount), useTriangleStrips(useTriangleStrips) {
+TerrainMeshGenerator::TerrainMeshGenerator(GlobalVertexPool& vertexPool, int triangleCount,
+                                           bool useTriangleStrips)
+    : vertexPool(vertexPool), triangleCount(triangleCount), useTriangleStrips(useTriangleStrips) {
     generateSeed();
     heightMapGenerator = new HeightMapGenerator(currentSeed);
 }
 
-TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, int minZ, int maxX,
-                                                       int maxZ) {
-    TerrainMeshData meshData;
-
-    // populate height map early so other in-place funcs can use it
-    meshData.heightMap = this->heightMapGenerator->generateHeightMap(gridSize, minX, minZ);
-
-    // Generate base vertex grid and edge data
+void TerrainMeshGenerator::generateMeshData(TerrainMeshData& meshData, int minX, int minZ, int maxX,
+                                            int maxZ) {
     generateVertices(meshData, minX, maxX, minZ, maxZ);
 
-    // // Generate indices: either strip or quad IGNORED DUE TO USE OF CANONICAL VERTEX BUFFER
-    // if (useTriangleStrips) {
-    //     std::vector<unsigned int> stripIndices = generateStripIndices();
-    //     meshData.indices = std::move(stripIndices);
-    // } else {
-    //     generateQuadIndices(meshData);  // in-place
-    // }
+    generateQuadIndices(meshData, minX, minZ);
 
-    // Generate triangle connectivity (fills meshData.triangles)
-    generateTerrainTriangles(meshData);
+    generateTerrainTriangles(meshData, minX, maxX, minZ, maxZ);
 
-    // Generate UVs in-place
     generateNormalizedUVs(meshData);
 
-    // Smooth normals from triangles into meshVertices.normal
     generateSmoothNormals(meshData);
 
-    // Tangents & bitangents (writes into meshVertices.tangent / bitangent)
     generateTangents(meshData);
     generateBitangents(meshData);
 
-    // Normal map (into meshData.normalMap) and texture creation
     generateNormalMap(meshData, minX, minZ, maxX, maxZ);
+
     GLuint normalMapTextureValue =
         generateNormalMapTexture(meshData.normalMap, minX, minZ, maxX, maxZ);
 
@@ -69,13 +55,16 @@ TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, i
     Texture* detailNormalGrass = Textures.getTextureAs("normal_grass", "detailNormalGrass");
 
     meshData.textures = {geometryNormalMap, biomeTexture, detailNormalDirt, detailNormalGrass};
-
-    return meshData;
 }
 
 Model* TerrainMeshGenerator::createModelFromMeshData(const TerrainMeshData& meshData) {
-    Model* terrainModel =
-        new Model(meshData.meshVertices, meshData.localIndices, meshData.textures);
+    std::vector<MeshVertex>& globalVertices = vertexPool.getGlobalVertices();
+    const std::vector<unsigned int>& globalIndices = meshData.globalIndices;
+
+    std::cout << "vertices: " << globalVertices.size() << " indices " << globalIndices.size()
+              << std::endl;
+
+    Model* terrainModel = new Model(globalVertices, globalIndices, meshData.textures);
 
     terrainModel->useTriangleStrips(useTriangleStrips);
 
@@ -87,23 +76,19 @@ void TerrainMeshGenerator::generateNormalMap(TerrainMeshData& data, int minX, in
     int chunkWidth = maxX - minX;
     int chunkHeight = maxZ - minZ;
 
-    data.normalMap.resize(chunkWidth * chunkHeight);
+    data.normalMap.resize((worldMaxX - worldMinX + 1) * (worldMaxZ - worldMinZ + 1));
     float yScale = 1000.0f;
 
-    for (int x = 1; x < chunkWidth - 1; x++) {
-        for (int z = 1; z < chunkHeight - 1; z++) {
-            int worldX = x + minX;
-            int worldZ = z + minZ;
+    for (int x = minX; x < maxX - 1; x++) {
+        for (int z = minZ; z < maxZ - 1; z++) {
+            int worldX = x;
+            int worldZ = z;
 
             // sample neighbors properly
-            float left = this->heightMapGenerator->heightMapAt(data.heightMap, worldX - 1, worldZ,
-                                                               minX, minZ);
-            float right = this->heightMapGenerator->heightMapAt(data.heightMap, worldX + 1, worldZ,
-                                                                minX, minZ);
-            float down = this->heightMapGenerator->heightMapAt(data.heightMap, worldX, worldZ - 1,
-                                                               minX, minZ);
-            float up = this->heightMapGenerator->heightMapAt(data.heightMap, worldX, worldZ + 1,
-                                                             minX, minZ);
+            float left = this->heightMapGenerator->getHeightAt(worldX - 1, worldZ);
+            float right = this->heightMapGenerator->getHeightAt(worldX + 1, worldZ);
+            float down = this->heightMapGenerator->getHeightAt(worldX, worldZ - 1);
+            float up = this->heightMapGenerator->getHeightAt(worldX, worldZ + 1);
 
             glm::vec3 normal = glm::normalize(glm::vec3(right - left, yScale, up - down));
             normal = normal * 0.5f + glm::vec3(0.5f);  // remap to [0,1]
@@ -152,30 +137,45 @@ GLuint TerrainMeshGenerator::generateNormalMapTexture(const std::vector<glm::vec
     }
     return normalMapTexture;
 }
-void TerrainMeshGenerator::generateTerrainTriangles(TerrainMeshData& data) {
+
+void TerrainMeshGenerator::generateTerrainTriangles(TerrainMeshData& data, int minX, int minZ,
+                                                    int maxX, int maxZ) {
     const float DEGENERATE_AREA_EPS = 0.00005f;  // tune based on your terrain scale
 
-    // Clear any existing triangles
-    data.triangles.clear();
-
-    // Temporary grid to help wire up adjacency: (triangleCount - 1) * 2 rows, each with
-    // (triangleCount - 1) entries
     std::vector<std::vector<TerrainTriangle*>> triangleGrid(
-        (triangleCount - 1) * 2, std::vector<TerrainTriangle*>(triangleCount - 1, nullptr));
+        triangleCount * 2, std::vector<TerrainTriangle*>(triangleCount, nullptr));
+
+    data.triangles.reserve(data.triangles.size() + pow(triangleCount + 1, 2));
+
+    auto vertices = vertexPool.getGlobalVertices();
 
     auto getPosition = [&](int idx) -> glm::vec3 {
-        return data.meshVertices[idx]
-            .position;  // adjust if your MeshVertex uses a different field name
+        return vertices[idx].position;  // adjust if your MeshVertex uses a different field name
     };
 
-    for (int z = 0; z < triangleCount - 1; z++) {
-        for (int x = 0; x < triangleCount - 1; x++) {
-            int base = z * triangleCount;
+    // Calculate this chunk's position in the world grid
+    float chunkWidth = (maxX - minX);
+    float chunkHeight = (maxZ - minZ);
+    float worldWidth = (worldMaxX - worldMinX);
+    float worldHeight = (worldMaxZ - worldMinZ);
 
-            // First triangle of the quad: (x,z), (x+1,z), (x,z+1)
-            int idx0 = base + x;
-            int idx1 = base + (x + 1);
-            int idx2 = (z + 1) * triangleCount + x;
+    // Find which chunk this is (0, 1, 2, etc.) in each dimension
+    int chunkX = (int)round((minX - worldMinX) / chunkWidth);
+    int chunkZ = (int)round((minZ - worldMinZ) / chunkHeight);
+
+    // Calculate the vertex offset for this chunk
+    int offsetX = chunkX * triangleCount;
+    int offsetZ = chunkZ * triangleCount;
+
+    // Total row width across ALL chunks
+    int totalRowWidth = ((int)round(worldWidth / chunkWidth) * triangleCount) + 1;
+
+    for (int z = 0; z < triangleCount; z++) {
+        for (int x = 0; x < triangleCount; x++) {
+            // Add the offset to get global grid coordinates
+            int idx0 = (offsetZ + z) * totalRowWidth + (offsetX + x);
+            int idx1 = (offsetZ + z) * totalRowWidth + (offsetX + x + 1);
+            int idx2 = (offsetZ + z + 1) * totalRowWidth + (offsetX + x);
 
             TerrainTriangle* triangle1 = new TerrainTriangle(getPosition(idx0), getPosition(idx1),
                                                              getPosition(idx2), idx0, idx1, idx2);
@@ -198,7 +198,7 @@ void TerrainMeshGenerator::generateTerrainTriangles(TerrainMeshData& data) {
             }
 
             // Second triangle of the quad: (x+1,z), (x+1,z+1), (x,z+1)
-            int idx3 = (z + 1) * triangleCount + (x + 1);
+            int idx3 = (offsetZ + z + 1) * totalRowWidth + (offsetX + x + 1);
             TerrainTriangle* triangle2 = new TerrainTriangle(getPosition(idx1), getPosition(idx3),
                                                              getPosition(idx2), idx1, idx3, idx2);
 
@@ -253,50 +253,30 @@ void TerrainMeshGenerator::generateTerrainTriangles(TerrainMeshData& data) {
 
 void TerrainMeshGenerator::generateVertices(TerrainMeshData& data, int minX, int maxX, int minZ,
                                             int maxZ) {
-    // Reserve if you want (optional): total verts is (triangleCount+1)^2
-    data.meshVertices.reserve((triangleCount + 1) * (triangleCount + 1));
-
     for (int z = 0; z <= triangleCount; z++) {
         for (int x = 0; x <= triangleCount; x++) {
+            int worldX = minX + x;
+            int worldZ = minZ + z;
+
             float t_x = static_cast<float>(x) / triangleCount;
             float t_z = static_cast<float>(z) / triangleCount;
             float posX = minX + t_x * (maxX - minX);
             float posZ = minZ + t_z * (maxZ - minZ);
-            float posY =
-                this->heightMapGenerator->heightMapAt(data.heightMap, posX, posZ, minX, minZ);
+            float posY = this->heightMapGenerator->getHeightAt(posX, posZ);
 
             glm::vec4 position = glm::vec4(posX, posY, posZ, 1.f);
 
             MeshVertex mv;
             mv.position = position;
 
-            unsigned int globalIndex = welder.addVertex(mv);
+            unsigned int globalIndex = vertexPool.addVertex(mv);
 
-            auto [it, inserted] = data.globalToLocalIndex.try_emplace(
-                globalIndex, static_cast<unsigned int>(data.localIndices.size()));
+            vertexPool.addVertexRemap(worldX, worldZ, globalIndex);
 
-            if (inserted) {
-                auto snapped = welder.getVertex(it->second);
-                data.meshVertices.push_back(snapped);
-            }
-
-            data.localIndices.push_back(it->second);
-
-            //     if (x == triangleCount) {  // Right edge
-            //         data.rightEdgeIndices.push_back(index);
-            //     }
-            //     if (z == triangleCount) {  // Bottom edge
-            //         data.bottomEdgeIndices.push_back(index);
-            //     }
-
-            //     if (z == 0) {  // Bottom edge
-            //         data.topEdgeIndices.push_back(index);
-            //     }
-
-            //     if (x == 0) {  // Bottom edge
-            //         data.leftEdgeIndices.push_back(index);
-            //     }
-            // }
+            worldMinX = std::min(worldMinX, posX);
+            worldMaxX = std::max(worldMaxX, posX);
+            worldMinZ = std::min(worldMinZ, posZ);
+            worldMaxZ = std::max(worldMaxZ, posZ);
         }
     }
 }
@@ -324,68 +304,80 @@ std::vector<unsigned int> TerrainMeshGenerator::generateStripIndices() {
     return std::move(stripIndices);
 }
 
-void TerrainMeshGenerator::generateQuadIndices(TerrainMeshData& data) {
-    data.localIndices.reserve(pow(triangleCount + 1, 2));
-
+void TerrainMeshGenerator::generateQuadIndices(TerrainMeshData& data, int minX, int minZ) {
     for (int z = 0; z < triangleCount; z++) {
         for (int x = 0; x < triangleCount; x++) {
-            int index = z * (triangleCount + 1) + x;
+            int worldX = minX + x;
+            int worldZ = minZ + z;
 
-            unsigned int topLeft = z * (triangleCount + 1) + x;
-            unsigned int topRight = topLeft + 1;
-            unsigned int bottomLeft = (z + 1) * (triangleCount + 1) + x;
-            unsigned int bottomRight = bottomLeft + 1;
+            unsigned int topLeft = vertexPool.getVertexRemap(worldX, worldZ);
+            unsigned int topRight = vertexPool.getVertexRemap(worldX + 1, worldZ);
+            unsigned int bottomLeft = vertexPool.getVertexRemap(worldX, worldZ + 1);
+            unsigned int bottomRight = vertexPool.getVertexRemap(worldX + 1, worldZ + 1);
 
             // First triangle
-            data.localIndices.push_back(topLeft);
-            data.localIndices.push_back(bottomLeft);
-            data.localIndices.push_back(topRight);
+            data.globalIndices.push_back(topLeft);
+            data.globalIndices.push_back(bottomLeft);
+            data.globalIndices.push_back(topRight);
 
             // Second triangle
-            data.localIndices.push_back(topRight);
-            data.localIndices.push_back(bottomLeft);
-            data.localIndices.push_back(bottomRight);
+            data.globalIndices.push_back(topRight);
+            data.globalIndices.push_back(bottomLeft);
+            data.globalIndices.push_back(bottomRight);
         }
     }
 }
 
 void TerrainMeshGenerator::generateNormalizedUVs(TerrainMeshData& data) {
-    for (int z = 0; z <= triangleCount; z++) {
-        for (int x = 0; x <= triangleCount; x++) {
-            int index = z * (triangleCount + 1) + x;
+    auto vertices = vertexPool.getGlobalVertices();
 
-            float u = static_cast<float>(x) / static_cast<float>(triangleCount);
-            float v = static_cast<float>(z) / static_cast<float>(triangleCount);
-            int idx = z * (triangleCount + 1) + x;
+    int height = worldMaxZ - worldMinZ;
+    int depth = worldMaxX - worldMinX;
 
-            // Adjust if your MeshVertex has a different UV member name
-            data.meshVertices[index].texCoords = glm::vec2(u, v);
-        }
+    float lowerX = std::min(worldMinX, worldMaxX);
+    float upperX = std::max(worldMinX, worldMaxX);
+    float spanX = upperX - lowerX;
+    float invSpanX = (spanX > 0.f) ? 1.0f / spanX : 0.f;
+
+    float lowerZ = std::min(worldMinZ, worldMaxZ);
+    float upperZ = std::max(worldMinZ, worldMaxZ);
+    float spanZ = upperZ - lowerZ;
+    float invSpanZ = (spanZ > 0.f) ? 1.0f / spanZ : 0.f;
+
+    for (auto& vertex : vertices) {
+        float u = (vertex.position.x - worldMinX) * invSpanX;
+        float v = (vertex.position.z - worldMinZ) * invSpanZ;
+        vertex.texCoords = glm::vec2(u, v);
     }
 }
 
 void TerrainMeshGenerator::generateTangents(TerrainMeshData& data) {
-    std::vector<glm::vec3> accumTangent(data.meshVertices.size(), glm::vec3(0.0f));
-    std::vector<int> contributionCount(data.meshVertices.size(), 0);
+    auto vertices = vertexPool.getGlobalVertices();
 
-    for (size_t i = 0; i + 2 < data.localIndices.size(); i += 3) {
-        unsigned int i0 = data.localIndices[i];
-        unsigned int i1 = data.localIndices[i + 1];
-        unsigned int i2 = data.localIndices[i + 2];
+    std::vector<glm::vec3> accumTangent(vertices.size(), glm::vec3(0.0f));
+    std::vector<int> contributionCount(vertices.size(), 0);
 
-        MeshVertex v0 = data.meshVertices[i0];
-        MeshVertex v1 = data.meshVertices[i1];
-        MeshVertex v2 = data.meshVertices[i2];
+    size_t startIndex =
+        data.triangles.size() == 0 ? 0 : data.triangles.size() - pow(triangleCount, 2);
+
+    for (size_t i = startIndex; i < data.triangles.size(); i++) {
+        auto& triangle = data.triangles[i];
+
+        int index1 = triangle->indexA;
+        int index2 = triangle->indexB;
+        int index3 = triangle->indexC;
+
+        unsigned int i0 = data.globalIndices[index1];
+        unsigned int i1 = data.globalIndices[index2];
+        unsigned int i2 = data.globalIndices[index3];
+
+        MeshVertex v0 = vertices[i0];
+        MeshVertex v1 = vertices[i1];
+        MeshVertex v2 = vertices[i2];
 
         glm::vec3 p1 = glm::vec3(v1.position);
         glm::vec3 p2 = glm::vec3(v2.position);
         glm::vec3 p0 = glm::vec3(v0.position);
-
-        // std::cout << "v1 " << v1.position << std::endl;
-
-        // glm::vec3 p0 = glm::vec3(v0.position);
-        // glm::vec3 p1 = glm::vec3(v1.position);
-        // glm::vec3 p2 = glm::vec3(v2.position);
 
         glm::vec2 uv0 = v0.texCoords;
         glm::vec2 uv1 = v1.texCoords;
@@ -416,32 +408,39 @@ void TerrainMeshGenerator::generateTangents(TerrainMeshData& data) {
     }
 
     // Average and normalize, write back into meshVertices
-    for (size_t i = 0; i < data.meshVertices.size(); ++i) {
+    for (size_t i = 0; i < vertices.size(); ++i) {
         if (contributionCount[i] > 0) {
             glm::vec3 avg = accumTangent[i] / static_cast<float>(contributionCount[i]);
             avg = glm::normalize(avg);
-            data.meshVertices[i].tangent = avg;  // adjust field name if different
+            vertices[i].tangent = avg;  // adjust field name if different
         } else {
-            data.meshVertices[i].tangent = glm::vec3(0.0f);
+            vertices[i].tangent = glm::vec3(0.0f);
         }
     }
 }
 
 void TerrainMeshGenerator::generateBitangents(TerrainMeshData& data) {
-    size_t vertCount = data.meshVertices.size();
+    auto vertices = vertexPool.getGlobalVertices();
+
+    size_t vertCount = vertices.size();
     std::vector<glm::vec3> accumBitangent(vertCount, glm::vec3(0.0f));
     std::vector<int> contributionCount(vertCount, 0);
 
-    const auto& indices = data.localIndices;
+    const auto& indices = data.globalIndices;
 
-    for (size_t i = 0; i + 2 < indices.size(); i += 3) {
-        unsigned int i0 = indices[i];
-        unsigned int i1 = indices[i + 1];
-        unsigned int i2 = indices[i + 2];
+    size_t startIndex =
+        data.triangles.size() == 0 ? 0 : data.triangles.size() - pow(triangleCount, 2);
 
-        const MeshVertex& v0 = data.meshVertices[i0];
-        const MeshVertex& v1 = data.meshVertices[i1];
-        const MeshVertex& v2 = data.meshVertices[i2];
+    for (size_t i = startIndex; i < data.triangles.size(); i++) {
+        auto& triangle = data.triangles[i];
+
+        int index1 = triangle->indexA;
+        int index2 = triangle->indexB;
+        int index3 = triangle->indexC;
+
+        const MeshVertex& v0 = vertices[index1];
+        const MeshVertex& v1 = vertices[index2];
+        const MeshVertex& v2 = vertices[index3];
 
         glm::vec3 p0 = glm::vec3(v0.position);
         glm::vec3 p1 = glm::vec3(v1.position);
@@ -466,12 +465,12 @@ void TerrainMeshGenerator::generateBitangents(TerrainMeshData& data) {
                                         f * (-deltaUV2.x * edge1.y + deltaUV1.x * edge2.y),
                                         f * (-deltaUV2.x * edge1.z + deltaUV1.x * edge2.z));
 
-        accumBitangent[i0] += bitangent;
-        accumBitangent[i1] += bitangent;
-        accumBitangent[i2] += bitangent;
-        contributionCount[i0]++;
-        contributionCount[i1]++;
-        contributionCount[i2]++;
+        accumBitangent[index1] += bitangent;
+        accumBitangent[index2] += bitangent;
+        accumBitangent[index3] += bitangent;
+        contributionCount[index1]++;
+        contributionCount[index2]++;
+        contributionCount[index3]++;
     }
 
     for (size_t i = 0; i < vertCount; ++i) {
@@ -482,9 +481,8 @@ void TerrainMeshGenerator::generateBitangents(TerrainMeshData& data) {
         }
 
         // Optional: orthogonalize / fix handedness using stored tangent and normal
-        glm::vec3 tangent = data.meshVertices[i].tangent;
-        glm::vec3 normal =
-            data.meshVertices[i].normal;  // assume you have this; adjust if different
+        glm::vec3 tangent = vertices[i].tangent;
+        glm::vec3 normal = vertices[i].normal;  // assume you have this; adjust if different
         // Recompute a consistent bitangent: make it orthogonal to tangent
         bt = glm::normalize(bt - tangent * glm::dot(tangent, bt));
 
@@ -494,22 +492,26 @@ void TerrainMeshGenerator::generateBitangents(TerrainMeshData& data) {
             bt = -bt;
         }
 
-        data.meshVertices[i].bitangent = bt;  // adjust field name if different
+        vertices[i].bitangent = bt;  // adjust field name if different
     }
 }
 
 void TerrainMeshGenerator::generateSmoothNormals(TerrainMeshData& data) {
+    auto vertices = vertexPool.getGlobalVertices();
+
     size_t vertCount = static_cast<size_t>(triangleCount + 1) * (triangleCount + 1);
 
-    std::vector<int> contributionCount(vertCount, 0);
-    std::vector<glm::vec3> accumNormals(vertCount, glm::vec3(0.0f));
+    std::unordered_map<int, int> contributionCount;   // index to accumulation count
+    std::unordered_map<int, glm::vec3> accumNormals;  // index to average normal
 
-    for (const auto* triangle : data.triangles) {
-        if (!triangle) continue;
+    size_t startIndex =
+        data.triangles.size() == 0 ? 0 : data.triangles.size() - pow(triangleCount, 2);
+
+    for (size_t i = startIndex; i < data.triangles.size(); i++) {
+        auto& triangle = data.triangles[i];
         glm::vec3 triNormal = triangle->normal;
         for (int i = 0; i < 3; ++i) {
             unsigned int idx = triangle->indices[i];
-            if (idx >= vertCount) continue;
             accumNormals[idx] += triNormal;
             contributionCount[idx]++;
         }
@@ -520,7 +522,7 @@ void TerrainMeshGenerator::generateSmoothNormals(TerrainMeshData& data) {
         if (contributionCount[i] > 0) {
             smooth = glm::normalize(accumNormals[i]);
         }
-        data.meshVertices[i].normal = smooth;  // adjust field name if different
+        vertices[i].normal = smooth;  // adjust field name if different
     }
 }
 

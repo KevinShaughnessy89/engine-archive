@@ -3,6 +3,9 @@
 #include <deque>
 #include <future>
 
+#include "GLM_Hashmap.hpp"
+#include "GlobalVertexPool.hpp"
+#include "TerrainMeshGeneratorStructs.hpp"
 #include "core/PrecompiledHeader.hpp"
 
 // Forward declarations (define these properly in their own headers)
@@ -11,18 +14,7 @@ struct ChunkTask;
 class TerrainMeshGenerator;
 struct TerrainMeshData;
 class TerrainGrid;
-
-// Assume PairHash_1 is defined somewhere accessible
-// extern template struct PairHash_1; // if needed
-
-struct PairHash_1 {
-    std::size_t operator()(const glm::ivec2& p) const {
-        // Combine the hash of the first and second elements
-        auto hash1 = std::hash<int>{}(p.x);
-        auto hash2 = std::hash<int>{}(p.y);
-        return hash1 ^ (hash2 << 1);
-    }
-};
+class Terrain;
 
 struct ChunkTask {
     glm::ivec2 gridCoords = glm::ivec2(0);
@@ -44,18 +36,26 @@ class ChunkGenerationPipeline {
     void runIfNeeded();
     bool chunkExists(const glm::ivec2& gridCoords) const;
     void processesCompletedChunks();
-    void sendTerrainToRenderer(Chunk* chunk);
+    void sendTerrainToRenderer(Terrain* terrain);
+    void rebuildTerrain();
     Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
+
+    Terrain* getTerrain() { return terrain; }
+    TerrainMeshData& getMeshData() { return meshData; }
+    TerrainMeshGenerator* terrainMeshGenerator;
 
    private:
     std::deque<ChunkTask> attributeGenerationQueue;
 
    public:
     std::vector<std::future<Chunk*>> attributeGenerationFutures;
-    std::unordered_set<glm::ivec2, PairHash_1> processingChunks;
+    std::unordered_map<glm::ivec2, Chunk*, PairHash_1> processingChunks;
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid;
 
-    TerrainMeshGenerator* terrainMeshGenerator;
+    GlobalVertexPool vertexPool;
+    TerrainMeshData meshData;
+
+    Terrain* terrain;
 
     // State mirrored from original usage
     bool isLoading;
@@ -64,7 +64,7 @@ class ChunkGenerationPipeline {
     int totalChunksLoading;
     float lookUpRadius;
 
-    int gridSize;
+    int gridSize = 32;
     int triangleCount = 4;
     bool useTriangleStrips = false;
     int maxChunksPerIteration;

@@ -219,7 +219,7 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 
     static size_t missCount = 0;
 
-    Terrain* currentTerrain = Chunks.getTerrainAt(cameraPosition);
+    Terrain* currentTerrain = Chunks.getTerrain();
     Sphere* cameraSphere = Camera.getSphere();
 
     bool collisionDetected = false;
@@ -269,8 +269,7 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
             std::cout << "miss" << std::endl;
             auto chunk = Chunks.getChunk(cameraPosition);
             float heightFromMap =
-                heightMapGenerator.heightMapAt(chunk->meshData.heightMap, cameraPosition.x,
-                                               cameraPosition.x, chunk->minX, chunk->minZ);
+                Chunks.getHeightMapGenerator()->getHeightAt(cameraPosition.x, cameraPosition.z);
             if (abs(heightFromMap - cameraPosition.y) < 0.3f) {
                 fallbackCollision = true;
             }

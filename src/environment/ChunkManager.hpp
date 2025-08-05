@@ -2,6 +2,7 @@
 
 #include "Chunk.hpp"
 #include "ChunkGenerationPipeline.hpp"
+#include "GLM_Hashmap.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 
@@ -18,17 +19,17 @@ class ChunkManager {
     uint32_t currentSeed;
     void update();
     void init();
-    void sendTerrainToRenderer(Chunk* chunk);
     void lookAhead();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
     bool getIsLoading() { return genPipeline.isLoading; }
 
+    TerrainMeshData& getTerrainMeshData() { return genPipeline.meshData; }
+    HeightMapGenerator* getHeightMapGenerator();
+
     std::vector<TerrainTriangle*> getAdjacentGridTriangles(const glm::vec3 worldPosition);
-    Terrain* getTerrainAt(const glm::vec3& position);
-    Terrain* getCurrentTerrain();
+    Terrain* getTerrain();
     Chunk* getChunk(const glm::vec3& worldPosition);
     uint32_t hash(uint32_t x);
-    std::vector<std::vector<float>> getHeightMap(glm::vec3 worldPosition);
 
     float getLoadingProgress() {
         // totalChunksLoading == total to load; totalChunksLoaded == finished
@@ -38,7 +39,7 @@ class ChunkManager {
             return 1.0f;  // nothing to load → consider progress complete
         }
         float progress = (float)loaded / (float)total;
-        std::cout << "progress: " << progress << std::endl;
+
         return std::clamp(progress, 0.0f, 1.0f);
     }
 
@@ -60,7 +61,7 @@ class ChunkManager {
     int triangleCount = 4;
     bool useTriangleStrips = false;
 
-    Terrain* currentTerrain;
+    Terrain* terrain;
     glm::vec2 currentGridMax;
     glm::vec2 currentGridMin;
 

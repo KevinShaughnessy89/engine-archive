@@ -21,11 +21,10 @@ class HeightMapGenerator {
     std::vector<std::vector<float>> heightMap;
     std::vector<glm::vec3> normalMap;
     std::vector<std::vector<float>> getHeightMap() { return heightMap; }
-    std::vector<std::vector<float>> generateHeightMap(int gridSize, int minX, int minZ);
+    float getHeightAt(int worldX, int worldZ);
     float generateOctaveNoise(float x, float z, int octaves, float baseFrequency, float persistence,
                               float lacunarity);
     void laplacianSmooth(std::vector<std::vector<float>>& heightMap, int iterations, float lambda);
-    void applyBlurFilter();
     float heightMapAt(const std::vector<std::vector<float>>& heightMap, float x, float z, int minX,
                       int minZ);
     GLuint getNormalMapTexture() { return normalMapTexture; }

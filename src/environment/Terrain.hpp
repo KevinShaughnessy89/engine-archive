@@ -21,10 +21,10 @@ class HeightMapGenerator;
 class Terrain : public ModelUpdateable {
    public:
     TerrainGrid* triangleGrid;
-    std::vector<TerrainTriangle*> triangles;
+    std::vector<TerrainTriangle*>& triangles;
 
     Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles, TerrainGrid* triangleGrid,
-            int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount = 100);
+            int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount);
     ~Terrain() = default;
     int gridSize, minX, maxX, minZ, maxZ;
 

@@ -19,23 +19,8 @@ std::vector<TerrainTriangle*> ChunkManager::getAdjacentGridTriangles(
     const glm::vec3 worldPosition) {
     auto centerGrid = Chunk::worldToChunkIndex(worldPosition);
 
-    std::vector<TerrainTriangle*> result;
-
-    // Check 3x3 grid: center cell + 8 adjacent cells
-    for (int dx = -1; dx <= 1; ++dx) {
-        for (int dz = -1; dz <= 1; ++dz) {
-            glm::ivec2 grid = glm::ivec2(centerGrid.x + dx, centerGrid.y + dz);
-
-            if (chunkExistsDeployed(grid)) {
-                continue;
-            }
-
-            auto triangles = chunkGrid[grid]->getTerrainTriangles();
-
-            result.insert(result.end(), triangles.begin(), triangles.end());
-        }
-    }
-    return result;
+    return genPipeline.getTerrain()->triangleGrid->getTrianglesFromAdjacentGrids(
+        glm::vec2(worldPosition.x, worldPosition.z));
 }
 
 uint32_t ChunkManager::hash(uint32_t x) {
@@ -63,7 +48,7 @@ void ChunkManager::init() {
 }
 
 void ChunkManager::update() {
-    lookAhead();
+    // lookAhead();
 
     genPipeline.runIfNeeded();
 }
@@ -106,21 +91,14 @@ Chunk* ChunkManager::getChunk(const glm::vec3& worldPosition) {
     return chunkGrid[gridCoords];
 }
 
-std::vector<std::vector<float>> ChunkManager::getHeightMap(glm::vec3 worldPosition) {
-    glm::ivec2 gridCoords = Chunk::worldToChunkIndex(worldPosition);
-    auto heightMap = chunkGrid[gridCoords]->meshData.heightMap;
-}
-
-Terrain* ChunkManager::getTerrainAt(const glm::vec3& position) {
-    glm::ivec2 chunkIndices = Chunk::worldToChunkIndex(position);
-    auto it = chunkGrid.find(chunkIndices);
-    return (it != chunkGrid.end()) ? it->second->terrain : nullptr;
-}
-
-Terrain* ChunkManager::getCurrentTerrain() {
-    return currentTerrain;
+Terrain* ChunkManager::getTerrain() {
+    return terrain;
 }
 
 bool ChunkManager::chunkExistsDeployed(const glm::ivec2& gridCoords) const {
     return chunkGrid.find(gridCoords) != chunkGrid.end();
+}
+
+HeightMapGenerator* ChunkManager::getHeightMapGenerator() {
+    return genPipeline.terrainMeshGenerator->heightMapGenerator;
 }

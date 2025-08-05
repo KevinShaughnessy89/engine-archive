@@ -2,42 +2,39 @@
 
 #include <atomic>
 
+#include "TerrainMeshGeneratorStructs.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "environment/TerrainMeshGeneratorStructs.hpp"
-
-class TerrainTriangle;
-class Terrain;
-class TerrainMeshGenerator;
-class TerrainGrid;
 
 struct Chunk {
     glm::ivec2 gridCoords;
 
-    Terrain* terrain = nullptr;
-
-    TerrainGrid* terrainGrid = nullptr;
-
     static constexpr int size = 2;
     int triangleCount = 16;
+
+    int startIndex = 0;
+    int endIndex = 0;
+
+    TerrainMeshData meshData;
 
     bool attributeGenerationCompleted = false;
     bool addedToRenderer = false;
 
     int minX, maxX, minZ, maxZ;
-    TerrainMeshData meshData;
 
-    Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 gridCoords)
-        : meshData(meshData), gridCoords(gridCoords), terrainGrid(terrainGrid) {
+    Chunk(glm::ivec2 gridCoords) : gridCoords(gridCoords) {
         minX = gridCoords.x * size;
         maxX = gridCoords.x * size + size;
         minZ = gridCoords.y * size;
         maxZ = gridCoords.y * size + size;
-        attributeGenerationCompleted = true;
+        startIndex = (gridCoords.y * size + gridCoords.x) * pow(triangleCount + 1, 2);
+        endIndex = startIndex + pow(triangleCount + 1, 2);
     }
 
-    std::vector<TerrainTriangle*> getTerrainTriangles();
+    Chunk(TerrainMeshData meshData, glm::ivec2 gridCoords) : Chunk(gridCoords) {
+        this->meshData = meshData;
+    }
 
-    bool generateTerrain(TerrainMeshGenerator* meshGenerator);
+    void setMeshData(TerrainMeshData meshData) { this->meshData = meshData; }
 
     static glm::ivec2 worldToChunkIndex(glm::vec3 worldCoordinates) {
         return {static_cast<int>(std::floor(worldCoordinates.x / size)),

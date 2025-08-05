@@ -1,20 +1,20 @@
-#include "MeshWelder.hpp"
+#include "GlobalVertexPool.hpp"
 
 #include <glm/geometric.hpp>     // for normalize
 #include <glm/gtc/type_ptr.hpp>  // if needed for Vec conversions
 
 #include "rendering/MeshStructs.hpp"
 
-MeshWelder::MeshWelder(float eps) : epsilon(eps) {
+GlobalVertexPool::GlobalVertexPool(float eps) : epsilon(eps) {
 }
 
-WeldKey MeshWelder::quantize(const glm::vec4& worldPosition) const {
+WeldKey GlobalVertexPool::quantize(const glm::vec4& worldPosition) const {
     return WeldKey{static_cast<int64_t>(std::floor(worldPosition.x / epsilon)),
                    static_cast<int64_t>(std::floor(worldPosition.y / epsilon)),
                    static_cast<int64_t>(std::floor(worldPosition.z / epsilon)), 0, 0};
 }
 
-int MeshWelder::addVertex(const MeshVertex& meshVertex) {
+unsigned int GlobalVertexPool::addVertex(const MeshVertex& meshVertex) {
     std::lock_guard<std::mutex> lock(
         welderMutex);  // Many threads will contend for this, may become a bottleneck
 
@@ -22,7 +22,8 @@ int MeshWelder::addVertex(const MeshVertex& meshVertex) {
 
     auto it = snappedPositions.find(newKey);
     if (it != snappedPositions.end()) {
-        int existingIndex = static_cast<int>(it->second);
+        int existingIndex = static_cast<unsigned int>(it->second);
+        meshData.globalIndices.push_back(static_cast<unsigned int>(existingIndex));
 
         return existingIndex;
     }
@@ -35,32 +36,42 @@ int MeshWelder::addVertex(const MeshVertex& meshVertex) {
     MeshVertex newVertex = meshVertex;  // copy all attributes
     newVertex.position = snappedVertex;
 
-    int newIndex = static_cast<int>(uniqueVertices.size());
+    unsigned int newIndex = static_cast<unsigned int>(meshData.vertices.size());
     snappedPositions.try_emplace(newKey, static_cast<unsigned int>(newIndex));
-    uniqueVertices.emplace_back(newVertex);
+    meshData.vertices.emplace_back(newVertex);
     return newIndex;
 }
 
-MeshVertex MeshWelder::getVertex(const int index) {
+void GlobalVertexPool::addVertexRemap(int worldX, int worldZ, unsigned int globalIndex) {
     std::lock_guard<std::mutex> lock(welderMutex);
-    if (index > uniqueVertices.size()) {
+    vertexRemap[glm::vec2(worldX, worldZ)] = globalIndex;
+}
+
+unsigned int GlobalVertexPool::getVertexRemap(int worldX, int worldZ) {
+    std::lock_guard<std::mutex> lock(welderMutex);
+    return vertexRemap[glm::vec2(worldX, worldZ)];
+}
+
+MeshVertex GlobalVertexPool::getVertex(const int index) {
+    std::lock_guard<std::mutex> lock(welderMutex);
+    if (index < 0 || static_cast<size_t>(index) >= meshData.vertices.size()) {
         std::cerr << "Attempting to access out of bounds unique vertex." << std::endl;
         return MeshVertex();
     }
 
-    return uniqueVertices[index];
+    return meshData.vertices[index];
 }
 
-void MeshWelder::clear() {
+void GlobalVertexPool::clear() {
     snappedPositions.clear();
-    uniqueVertices.clear();
-    outputIndices.clear();
+    meshData.vertices.clear();
+    meshData.globalIndices.clear();
 }
 
-const std::vector<MeshVertex>& MeshWelder::getUniqueVertices() const {
-    return uniqueVertices;
+std::vector<MeshVertex>& GlobalVertexPool::getGlobalVertices() {
+    return meshData.vertices;
 }
 
-const std::vector<unsigned int>& MeshWelder::getIndices() const {
-    return outputIndices;
+std::vector<unsigned int>& GlobalVertexPool::getGlobalIndices() {
+    return meshData.globalIndices;
 }

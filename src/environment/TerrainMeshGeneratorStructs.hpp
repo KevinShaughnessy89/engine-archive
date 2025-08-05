@@ -7,19 +7,13 @@ class Texture;
 class TerrainTriangle;
 
 struct TerrainMeshData {
-    std::vector<MeshVertex> meshVertices;
-    std::vector<unsigned int> rightEdgeIndices;
-    std::vector<unsigned int> bottomEdgeIndices;
-    std::vector<unsigned int> topEdgeIndices;
-    std::vector<unsigned int> leftEdgeIndices;
+    std::vector<MeshVertex> vertices;
     std::vector<unsigned int> globalIndices;
-    std::vector<unsigned int> localIndices;
     std::vector<glm::vec3> normalMap;
     std::vector<bool> isBoundaryVertex;
     std::vector<std::vector<float>> heightMap;
     std::vector<Texture*> textures;
     std::vector<TerrainTriangle*> triangles;
-    std::unordered_map<unsigned int, unsigned int> globalToLocalIndex;
 };
 
 struct ChunkData {

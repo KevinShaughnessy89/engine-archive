@@ -28,6 +28,7 @@ class HeightMapGenerator {
     void applyBlurFilter();
     float heightMapAt(const std::vector<std::vector<float>>& heightMap, float x, float z, int minX,
                       int minZ);
+    float getHeightAt(int worldX, int worldZ);
     GLuint getNormalMapTexture() { return normalMapTexture; }
 
     GLuint normalMapTexture;

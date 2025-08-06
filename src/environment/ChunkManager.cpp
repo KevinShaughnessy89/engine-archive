@@ -32,7 +32,7 @@ std::vector<TerrainTriangle*> ChunkManager::getAdjacentGridTriangles(
         for (int dz = -1; dz <= 1; ++dz) {
             glm::ivec2 grid = glm::ivec2(centerGrid.x + dx, centerGrid.y + dz);
 
-            if (!genPipeline.chunkExistsDeployed(grid)) {
+            if (!chunkExistsDeployed(grid)) {
                 continue;
             }
 
@@ -54,9 +54,9 @@ uint32_t ChunkManager::hash(uint32_t x) {
 }
 
 void ChunkManager::init() {
-    if (isLoaded) return;
+    if (genPipeline.isLoaded) return;
 
-    isLoading = true;
+    genPipeline.isLoading = true;
 
     Display.getBatchRenderer().createBatch("terrain", Display.getTerrainShader());
     Display.getBatchRenderer().addGlobalUniforms(
@@ -102,7 +102,6 @@ void ChunkManager::lookAhead() {
                 distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))) {
                 genPipeline.addChunkCreationTask(
                     ChunkTask(currentGrid, glm::vec2(closestX, closestZ)));
-                if (isLoading) totalChunksLoading++;
             }
         }
     }

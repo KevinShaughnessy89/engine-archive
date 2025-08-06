@@ -140,7 +140,6 @@ void CameraManager::Update(double deltaTime) {
             verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
             cameraPosition.y += verticalVelocity * (deltaTime / 10);
             cameraTarget.y += verticalVelocity * (deltaTime / 10);
-            std::cout << "not grounded" << std::endl;
         }
 
         if (isGrounded && !wasGrounded) {

@@ -18,7 +18,6 @@ class ChunkManager {
     uint32_t currentSeed;
     void update();
     void init();
-    void sendTerrainToRenderer(Chunk* chunk);
     void lookAhead();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
 
@@ -30,27 +29,25 @@ class ChunkManager {
     std::vector<std::vector<float>> getHeightMap(glm::vec3 worldPosition);
 
     float getLoadingProgress() {
-        // totalChunksLoading == total to load; totalChunksLoaded == finished
-        int total = totalChunksLoading;
-        int loaded = totalChunksLoaded;
+        if (!genPipeline.isLoaded && !genPipeline.isLoading) return 0.f;
+        int total = genPipeline.totalChunksLoading;
+        int loaded = genPipeline.totalChunksLoaded;
         if (total == 0) {
             return 1.0f;  // nothing to load → consider progress complete
         }
         float progress = (float)loaded / (float)total;
-        std::cout << "progress: " << progress << std::endl;
         return std::clamp(progress, 0.0f, 1.0f);
     }
 
+    bool getIsLoading() { return genPipeline.isLoading; }
+
     void startIfNeeded() {
-        if (!isLoaded && !isLoading) {
+        if (!genPipeline.isLoaded && !genPipeline.isLoading) {
             init();
         }
     }
 
-    bool getIsLoaded() { return isLoaded; }
-
    private:
-    Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
     std::vector<glm::vec2> globalUVs;
 
     int gridSize = 2;
@@ -68,5 +65,5 @@ class ChunkManager {
     glm::vec2 currentGridMin;
 
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1> chunkGrid;
-    ChunkGenerationPipeline genPipeline;
+    ChunkGenerationPipeline genPipeline = ChunkGenerationPipeline(chunkGrid, gridSize);
 };

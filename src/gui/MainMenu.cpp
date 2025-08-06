@@ -47,7 +47,11 @@ GameState MainMenu::renderMainMenu() {
 }
 
 GameState MainMenu::renderLoadingScreen(float loadingProgress) {
+    float padding = 40.0f;
+    float progressBarHeight = 20.0f;
+
     ImGui::GetIO().MouseDrawCursor = false;
+    ImVec2 windowSize = ImGui::GetIO().DisplaySize;
 
     ImGui::SetNextWindowBgAlpha(1.0f);  // Fully opaque
 
@@ -58,10 +62,12 @@ GameState MainMenu::renderLoadingScreen(float loadingProgress) {
     ImGui::Begin("Loading", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBackground);
+
+    ImGui::SetCursorPosY(windowSize.y - progressBarHeight - padding);
+
     ImGui::Text("Loading world...");
     ImGui::ProgressBar(loadingProgress, ImVec2(-1.0f, 0), NULL);
 
-    ImGui::Text("%.0f%%", loadingProgress * 100.0f);
     ImGui::End();
 
     if (loadingProgress == 1.f)

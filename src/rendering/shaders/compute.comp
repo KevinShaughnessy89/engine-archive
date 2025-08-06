@@ -1,0 +1,43 @@
+#version 420
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(binding = 0) uniform sampler2D heightfield;
+
+layout(binding = 1, rgba8) uniform writeonly image2D normalMap;
+
+uniform float heightScale = 1.0;
+uniform vec2 texelSize;  // 1.0 / textureSize
+
+void main() {
+    ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 normalMapSize = imageSize(normalMap);
+
+    // Skip if outside bounds
+    if (coord.x >= normalMapSize.x || coord.y >= normalMapSize.y) {
+        return;
+    }
+
+    // Convert to UV coordinates for height sampling
+    // Note: We sample from the heightfield which includes border samples
+    vec2 uv = (vec2(coord) + 0.5) / vec2(normalMapSize);
+
+    // Sample neighboring height values
+    float heightL = texture(heightfield, uv + vec2(-texelSize.x, 0.0)).r;
+    float heightR = texture(heightfield, uv + vec2(texelSize.x, 0.0)).r;
+    float heightD = texture(heightfield, uv + vec2(0.0, -texelSize.y)).r;
+    float heightU = texture(heightfield, uv + vec2(0.0, texelSize.y)).r;
+
+    // Calculate gradients
+    vec3 va = vec3(2.0 * texelSize.x, 0.0, (heightR - heightL) * heightScale);
+    vec3 vb = vec3(0.0, 2.0 * texelSize.y, (heightU - heightD) * heightScale);
+
+    // Calculate normal via cross product
+    vec3 normal = normalize(cross(va, vb));
+
+    // Convert from [-1,1] to [0,1] range for storage
+    vec3 packedNormal = normal * 0.5 + 0.5;
+
+    // Write to normal map
+    imageStore(normalMap, coord, vec4(packedNormal, 1.0));
+}

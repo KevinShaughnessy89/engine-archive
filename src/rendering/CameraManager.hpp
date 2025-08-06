@@ -60,7 +60,7 @@ class CameraManager : public KeyObserver, public MouseObserver {
     float maxPitchRate;
     float terrainHeight;
     float MAX_STEP_SIZE = 0.5;
-    const float headHeight = 0.1f;
+    float headHeight;
     float getHeadHeight() { return headHeight; }
     CameraMode cameraMode = CameraMode::FIXED;
     float cameraSpeed = 0.05f;

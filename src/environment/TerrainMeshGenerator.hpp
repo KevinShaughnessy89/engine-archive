@@ -10,7 +10,6 @@ class HeightMapGenerator;
 
 class TerrainMeshGenerator {
    public:
-    std::vector<ChunkData> chunkData;
     std::vector<glm::vec2> globalUVs;
     int triangleCount;
     bool useTriangleStrips = true;
@@ -57,10 +56,9 @@ class TerrainMeshGenerator {
                                                const std::vector<unsigned int>& indices,
                                                const std::vector<glm::vec2>& uvs);
 
-    std::vector<glm::vec3> generateNormalMap(const std::vector<std::vector<float>>& heightMap,
-                                             int minX, int minZ, int maxX, int maxZ);
+    std::vector<float> generateHeightMap(int minX, int minZ, int maxX, int maxZ);
 
-    GLuint generateNormalMapTexture(const std::vector<glm::vec3>& normalMapData, int minX, int minZ,
+    GLuint generateHeightMapTexture(const std::vector<float>& heightMapData, int minX, int minZ,
                                     int maxX, int maxZ);
 
     std::vector<TerrainTriangle*> generateTerrainTriangles(std::vector<glm::vec3>& vertices);

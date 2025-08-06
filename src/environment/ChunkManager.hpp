@@ -48,12 +48,10 @@ class ChunkManager {
     }
 
    private:
-    std::vector<glm::vec2> globalUVs;
-
-    int gridSize = 2;
-    int lookUpRadius = 20;
+    int gridSize = 256;
+    int lookUpRadius = 4;
     // Index based
-    int triangleCount = 4;
+    int triangleCount = 256;
     bool useTriangleStrips = false;
     bool isLoaded = false;
     bool isLoading = false;

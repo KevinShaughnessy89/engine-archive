@@ -63,9 +63,12 @@ void ChunkManager::init() {
         "terrain", std::make_pair<std::string, glm::vec3>("viewPos", glm::vec3(0.0f)),
         std::make_pair(std::string("model"), glm::mat4(1.0f)),
         std::make_pair(std::string("projection"), glm::mat4(1.0f)),
-        std::make_pair(std::string("view"), glm::mat4(1.0f)));
+        std::make_pair(std::string("view"), glm::mat4(1.0f)),
+        std::make_pair(std::string("sunPosition"), glm::vec3(0.f)));
 
     lookAhead();
+
+    lookUpRadius /= 2;
 }
 
 void ChunkManager::update() {

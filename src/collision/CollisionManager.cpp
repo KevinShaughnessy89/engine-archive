@@ -265,16 +265,17 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
                 bestTriangle, bestHit->intersectionPoint);
             lastTerrainTriangle = bestTriangle;
             delete bestHit;
-        } else {
-            std::cout << "miss" << std::endl;
-            auto chunk = Chunks.getChunk(cameraPosition);
-            float heightFromMap =
-                heightMapGenerator.heightMapAt(chunk->meshData.heightMap, cameraPosition.x,
-                                               cameraPosition.x, chunk->minX, chunk->minZ);
-            if (abs(heightFromMap - cameraPosition.y) < 0.3f) {
-                fallbackCollision = true;
-            }
         }
+        // else {
+        //     std::cout << "miss" << std::endl;
+        //     auto chunk = Chunks.getChunk(cameraPosition);
+        //     float heightFromMap =
+        //         heightMapGenerator.heightMapAt(chunk->meshData.heightMap, cameraPosition.x,
+        //                                        cameraPosition.x, chunk->minX, chunk->minZ);
+        //     if (abs(heightFromMap - cameraPosition.y) < 0.3f) {
+        //         fallbackCollision = true;
+        //     }
+        // }
 
         completedUpdate.isComplete = true;
 

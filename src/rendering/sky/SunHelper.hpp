@@ -128,26 +128,27 @@ class SunHelper {
     }
 
     static void updateSunPosition(glm::vec3& sunPosition, glm::vec3& colour) {
-        float timeOfDay = calculateTimeOfDay();  // 0.0 → 1.0 (midnight → next midnight)
+        // float timeOfDay = calculateTimeOfDay();  // 0.0 → 1.0 (midnight → next midnight)
 
-        float theta = timeOfDay * 2.0f * M_PI;  // Full rotation over day
+        // float theta = timeOfDay * 2.0f * M_PI;  // Full rotation over day
 
-        float a = distance;         // horizontal range (east-west)
-        float b = distance * 0.8f;  // depth range (north-south), optional for tilt
-        float h = distance * 0.8f;  // height of arc
+        // float a = distance;         // horizontal range (east-west)
+        // float b = distance * 0.8f;  // depth range (north-south), optional for tilt
+        // float h = distance * 0.8f;  // height of arc
 
-        sunPosition.x = a * cos(theta);
-        sunPosition.y = h * sin(theta);  // highest at noon
-        sunPosition.z = b * sin(theta);
+        // sunPosition.x = a * cos(theta);
+        // sunPosition.y = h * sin(theta);  // highest at noon
+        // sunPosition.z = b * sin(theta);
 
+        sunPosition = glm::vec3(20.f, 100.f, 20.f);
         // Sun color based on height
-        float elevation = sunPosition.y / h;
-        if (elevation < 0.2f) {
-            float factor = elevation / 0.2f;
-            colour = glm::mix(glm::vec3(1.0f, 0.4f, 0.1f), glm::vec3(1.0f, 0.9f, 0.7f), factor);
-        } else {
-            colour = glm::vec3(1.0f, 0.9f, 0.7f);
-        }
+        // float elevation = sunPosition.y / h;
+        // if (elevation < 0.2f) {
+        //     float factor = elevation / 0.2f;
+        //     colour = glm::mix(glm::vec3(1.0f, 0.4f, 0.1f), glm::vec3(1.0f, 0.9f, 0.7f), factor);
+        // } else {
+        colour = glm::vec3(1.0f, 0.9f, 0.7f);
+        // }
     }
 
     static glm::mat4 calculateModelMatrix(const glm::vec3& sunPosition) {

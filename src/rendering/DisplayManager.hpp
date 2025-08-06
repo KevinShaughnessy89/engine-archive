@@ -7,6 +7,7 @@
 class ShaderProgram;
 class BatchRenderer;
 class Model;
+class ComputeShader;
 
 class DisplayManager {
    public:
@@ -37,8 +38,8 @@ class DisplayManager {
     void useExtractBrightShader();
     ShaderProgram* getBlurShader() { return blurShader; }
     ShaderProgram* getCombineShader() { return combineShader; }
-    ShaderProgram* getExtractBrightShader() { return extractBrightShader; }
     ShaderProgram* getSunShader() { return sunShader; }
+    ComputeShader* getNormalMapShader() { return normalMapShader; }
     void init();
     void render(double currentTime);
     void renderCrosshair();
@@ -51,7 +52,7 @@ class DisplayManager {
     void updateProjectionMatrices(int screenWidth, int screenHeight);
     glm::mat4 getShaderViewMatrix();
     float farPlane = 10000.0f;
-    float nearPlane = 0.05;
+    float nearPlane = 0.005;
     float perspectiveFOV = 60.0f;
     float screenWidth = Config::SCREEN_WIDTH;
     float screenHeight = Config::SCREEN_HEIGHT;
@@ -64,7 +65,7 @@ class DisplayManager {
     ShaderProgram* blurShader;
     ShaderProgram* combineShader;
     ShaderProgram* sunShader;
-    ShaderProgram* extractBrightShader;
+    ComputeShader* normalMapShader;
     glm::mat4 orthographicMatrix;
     glm::mat4 perspectiveMatrix;
     glm::mat4 getPerspectiveMatrix() { return perspectiveMatrix; }

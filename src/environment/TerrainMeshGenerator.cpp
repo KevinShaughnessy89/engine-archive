@@ -8,6 +8,7 @@
 #include "environment/Terrain.hpp"
 #include "environment/TerrainTriangle.hpp"
 #include "rendering/AssetFilePath.hpp"
+#include "rendering/ComputeShader.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/Texture.hpp"
@@ -40,15 +41,14 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
     Texture* biomeTexture = new Texture2D(biomeMapTexture, "biomeTexture", "2D", "");
     Textures.addTexture("biomeMapTexture", biomeTexture);
 
-    std::vector<glm::vec3> normalMapData = generateNormalMap(heightMap, minX, minZ, maxX, maxZ);
-    GLuint normalMapTextureValue = generateNormalMapTexture(normalMapData, minX, minZ, maxX, maxZ);
+    std::vector<float> heightMapData = generateHeightMap(minX, minZ, maxX, maxZ);
+    GLuint normalMapTexture = generateHeightMapTexture(heightMapData, minX, minZ, maxX, maxZ);
 
-    Texture* geometryNormalMap =
-        new Texture2D(normalMapTextureValue, "geometryNormalMap", "2D", "");
+    Texture* normalMap = new Texture2D(normalMapTexture, "generatedNormalMap", "2D", "");
     Texture* detailNormalDirt = Textures.getTextureAs("normal_dirt", "detailNormalDirt");
     Texture* detailNormalGrass = Textures.getTextureAs("normal_grass", "detailNormalGrass");
 
-    meshData.textures = {geometryNormalMap, biomeTexture, detailNormalDirt, detailNormalGrass};
+    meshData.textures = {normalMap, biomeTexture, detailNormalDirt, detailNormalGrass};
 
     meshData.meshVertices.reserve(vertices.size());
 
@@ -61,7 +61,7 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
 
     meshData.triangles = terrainTriangles;
 
-    meshData.heightMap = heightMap;
+    meshData.heightMap = heightMapData;
 
     return meshData;
 }
@@ -85,79 +85,93 @@ TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, i
     TerrainMeshData meshData =
         calculateMeshData(terrainTriangles, vertices, heightMap, minX, minZ, maxX, maxZ);
 
-    chunkData.push_back({triangleCount, minX, maxX, minZ, maxZ});
-
     return meshData;
 }
 
-std::vector<glm::vec3> TerrainMeshGenerator::generateNormalMap(
-    const std::vector<std::vector<float>>& heightMap, int minX, int minZ, int maxX, int maxZ) {
-    std::vector<glm::vec3> normalMap;
+std::vector<float> TerrainMeshGenerator::generateHeightMap(int minX, int minZ, int maxX, int maxZ) {
+    std::vector<float> heightMap;
 
     int chunkWidth = maxX - minX;
     int chunkHeight = maxZ - minZ;
 
-    normalMap.resize(chunkWidth * chunkHeight);
+    heightMap.resize((chunkWidth + 2) * (chunkHeight + 2));
 
-    float yScale = 1000.0f;
-
-    for (int x = 1; x < chunkWidth; x++) {
-        for (int z = 1; z < chunkHeight; z++) {
+    for (int x = 1; x <= chunkWidth + 1; x++) {
+        for (int z = 1; z <= chunkHeight + 1; z++) {
             int worldX = x + minX;
             int worldZ = z + minZ;
 
-            float left = heightMapGenerator->getHeightAt(worldX - 1, worldZ);
-            float right = heightMapGenerator->getHeightAt(worldX + 1, worldZ);
-            float down = heightMapGenerator->getHeightAt(worldX, worldZ - 1);
-            float up = heightMapGenerator->getHeightAt(worldX, worldZ + 1);
+            float height = heightMapGenerator->getHeightAt(worldX, worldZ);
 
-            glm::vec3 normal = glm::normalize(glm::vec3(right - left, yScale, up - down));
-            normal = normal * 0.5f + glm::vec3(0.5f);
-
-            normalMap[x + z * chunkWidth] = normal;
+            heightMap[x + z * chunkWidth] = height;
         }
     }
 
-    return normalMap;
+    return heightMap;
 }
 
-GLuint TerrainMeshGenerator::generateNormalMapTexture(const std::vector<glm::vec3>& normalMap,
-                                                      int minX, int minZ, int maxX, int maxZ) {
-    GLuint normalMapTexture;
+GLuint TerrainMeshGenerator::generateHeightMapTexture(const std::vector<float>& heightMap, int minX,
+                                                      int minZ, int maxX, int maxZ) {
+    GLuint heightMapTexture;
     int chunkWidth = maxX - minX;
     int chunkHeight = maxZ - minZ;
 
-    glGenTextures(1, &normalMapTexture);
-    glBindTexture(GL_TEXTURE_2D, normalMapTexture);
+    int heightMapSize = chunkWidth + 2;
 
-    std::vector<unsigned char> normalMapBytes;
-    normalMapBytes.reserve(normalMap.size() * 3);
+    glGenTextures(1, &heightMapTexture);
+    glBindTexture(GL_TEXTURE_2D, heightMapTexture);
 
-    for (const auto& n : normalMap) {
-        normalMapBytes.push_back(static_cast<unsigned char>(glm::clamp(n.r, 0.0f, 1.0f) * 255.0f));
-        normalMapBytes.push_back(static_cast<unsigned char>(glm::clamp(n.g, 0.0f, 1.0f) * 255.0f));
-        normalMapBytes.push_back(static_cast<unsigned char>(glm::clamp(n.b, 0.0f, 1.0f) * 255.0f));
-    }
+    // These dimensions may be wrong
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, heightMapSize, heightMapSize, 0, GL_RED, GL_FLOAT,
+                 heightMap.data());
 
-    // std::cout << "normalMap.size() * 3: " << normalMap.size() * 3 << std::endl;
-    // std::cout << "normalMapBytes.size(): " << normalMapBytes.size() << std::endl;
-    // std::cout << "chunkWidth * chunkHeight: " << chunkWidth * chunkHeight << std::endl;
-
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, chunkWidth, chunkHeight, 0, GL_RGB, GL_UNSIGNED_BYTE,
-                 normalMapBytes.data());
-
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    GLuint normalMapTexture;
+    glGenTextures(1, &normalMapTexture);
+    glBindTexture(GL_TEXTURE_2D, normalMapTexture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, chunkWidth, chunkWidth, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                 nullptr);  // nullptr = empty texture
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    glGenerateMipmap(GL_TEXTURE_2D);
+    ComputeShader* compute = Display.getNormalMapShader();
+
+    compute->use();
+
+    compute->setFloat("heightScale", 1.0f);
+    compute->setVec2("texelSize", glm::vec2(1.0f / chunkWidth, 1.0f / chunkWidth));
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, heightMapTexture);
+
+    glBindImageTexture(1,                 // binding point 1 (matches shader layout)
+                       normalMapTexture,  // texture to write to
+                       0,                 // mip level
+                       GL_FALSE,          // not layered
+                       0,                 // layer (unused)
+                       GL_WRITE_ONLY,     // access type
+                       GL_RGBA8);         // internal format
+
+    const int WORK_GROUP_SIZE = 8;  // Must match shader's local_size_x/y
+    int groupsX = (chunkWidth + WORK_GROUP_SIZE - 1) / WORK_GROUP_SIZE;  // Round up
+    int groupsY = (chunkWidth + WORK_GROUP_SIZE - 1) / WORK_GROUP_SIZE;
+
+    compute->dispatch(groupsX, groupsY);
+
+    glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
     GLenum err = glGetError();
     if (err != GL_NO_ERROR) {
         std::cerr << "GL Error after normal map creation: " << err << std::endl;
     }
+
+    glDeleteTextures(1, &heightMapTexture);
     return normalMapTexture;
 }
 
@@ -191,9 +205,6 @@ std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(
             glm::vec3 edge2 = v3 - v1;
             float area = 0.5f * glm::length(glm::cross(edge1, edge2));
             if (area < DEGENERATE_AREA_EPS) {
-                std::cout << "[Degenerate] triangle1 at grid (" << x << "," << z << ") "
-                          << "area=" << area << " verts: [" << glm::to_string(v1) << ", "
-                          << glm::to_string(v2) << ", " << glm::to_string(v3) << "]\n";
                 triangleGrid[z * 2][x] = nullptr;
 
             } else {
@@ -214,9 +225,6 @@ std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(
             edge2 = v3 - v1;
             area = 0.5f * glm::length(glm::cross(edge1, edge2));
             if (area < DEGENERATE_AREA_EPS) {
-                std::cout << "[Degenerate] triangle2 at grid (" << x << "," << z << ") "
-                          << "area=" << area << " verts: [" << glm::to_string(v1) << ", "
-                          << glm::to_string(v2) << ", " << glm::to_string(v3) << "]\n";
                 triangleGrid[z * 2 + 1][x] = nullptr;
 
             } else {

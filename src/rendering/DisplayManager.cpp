@@ -1,5 +1,6 @@
 #include "DisplayManager.hpp"
 
+#include "ComputeShader.hpp"
 #include "Model.hpp"
 #include "ShaderProgram.hpp"
 #include "core/Config.hpp"
@@ -45,6 +46,7 @@ void DisplayManager::loadShaders() {
     combineShader = new ShaderProgram(Config::combineVertexPath, Config::combineFragmentPath);
     blurShader = new ShaderProgram(Config::blurVertexPath, Config::blurFragmentPath);
     sunShader = new ShaderProgram(Config::sunVertexPath, Config::sunFragmentPath);
+    normalMapShader = new ComputeShader(Config::computeShaderPath);
 }
 
 ShaderProgram* DisplayManager::getSkyShader() {
@@ -82,10 +84,6 @@ void DisplayManager::useLightShader() {
 
 void DisplayManager::useBlurShader() {
     blurShader->use();
-}
-
-void DisplayManager::useExtractBrightShader() {
-    extractBrightShader->use();
 }
 
 void DisplayManager::useCombineShader() {

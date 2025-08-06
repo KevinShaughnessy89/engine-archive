@@ -9,6 +9,7 @@
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
+#include "rendering/sky/SunHelper.hpp"
 
 void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
     batches[batchID] = ShaderBatch(batchID, shader);
@@ -113,6 +114,10 @@ void BatchRenderer::renderBatches(double currentTime) {
                 newData.value = Display.getPerspectiveMatrix();
             } else if (uniform.name == "view") {
                 newData.value = Camera.getViewMatrix(currentTime);
+            } else if (uniform.name == "sunPosition") {
+                glm::vec3 sunPosition, discard;
+                SunHelper::updateSunPosition(sunPosition, discard);
+                newData.value = sunPosition;
             } else {
                 newData.value = uniform.value;
             }

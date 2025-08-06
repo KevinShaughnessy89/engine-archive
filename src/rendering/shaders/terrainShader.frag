@@ -11,20 +11,22 @@ in vec2 TexCoords;
 in vec3 ViewPos;
 
 uniform usampler2D biomeTexture;
-uniform sampler2D geometryNormalMap;
 uniform sampler2D detailNormalDirt;
 uniform sampler2D detailNormalGrass;
+uniform sampler2D generatedNormalMap;  // The generated normal map
+uniform vec3 sunPosition;
 
-const int tileCount = 100;
+const int tileCount = 10;
 
-const vec3 lightDir = normalize(vec3(-1.0, -1.0, -0.5));
+vec3 lightDir = normalize(-sunPosition);
 
-const float ambientStrength = 0.65;
+const float ambientStrengthDay = 0.65;
+const float ambientStrengthNight = 0.40;
 
 const float minHeight = 0.0;
-const float maxHeight = 150.0;
+const float maxHeight = 40.0;
 
-const vec3 lightColor = vec3(1.0, 1.0, 1.0);
+const vec3 lightColor = vec3(1.0, 0.9, 0.7);
 
 vec3 getTerrainGradient(float height, vec3 low, vec3 mid, vec3 high, vec3 top) {
     float t = clamp((height - minHeight) / (maxHeight - minHeight), 0.0, 1.0);
@@ -39,15 +41,12 @@ uint getBiomeId(vec2 worldXZ) {
 }
 
 vec3 getDetailNormal(uint biomeId, vec2 texCoords, mat3 TBN) {
-    vec3 detailNormal;
-    if (biomeId <= 5 || biomeId >= 9)
-        detailNormal = texture(detailNormalDirt, texCoords).rgb;
-    else
-        detailNormal = texture(detailNormalGrass, texCoords).rgb;
-
-    detailNormal = normalize(TBN * (detailNormal * 2.0 - 1.0));
-    return detailNormal;
+    vec3 detail1 = texture(detailNormalDirt, texCoords * 128.0 * tileCount).xyz;   // Large features
+    vec3 detail2 = texture(detailNormalDirt, texCoords * 512.0 * tileCount).xyz;   // Medium features  
+    vec3 detail3 = texture(detailNormalDirt, texCoords * 2048.0 * tileCount).xyz;  // Fine details
+    return mix(mix(detail1, detail2, 0.4), detail3, 0.2);
 }
+
 
 vec3 getBlendedNormal(vec3 geometryNormal, vec3 detailNormal) {
     return normalize(mix(geometryNormal, detailNormal, 0.5));
@@ -56,7 +55,7 @@ vec3 getBlendedNormal(vec3 geometryNormal, vec3 detailNormal) {
 vec3 getSpecularReflection(vec3 normal, vec3 viewDir) {
     vec3 reflectDir = reflect(-lightDir, normal);
     float specAngle = max(dot(reflectDir, viewDir), 0.0);
-    float specularFactor = pow(specAngle, 4); // shininess
+    float specularFactor = pow(specAngle, 2); // shininess
     return lightColor * 0.5 * specularFactor; // ks 
 }
 
@@ -98,15 +97,21 @@ vec3 getBiomeColor(uint biomeId, float height) {
 }
 
 void main() {
+
+    vec3 generatedNormal = texture(generatedNormalMap, TexCoords).xyz;
+    generatedNormal = normalize(generatedNormal * 2.0 - 1);
+
     float height = FragPos.y;
-    vec3 ambient = ambientStrength * lightColor;
+
+    vec3 ambientDay = ambientStrengthDay * lightColor;
+    vec3 ambientNight = ambientStrengthNight * lightColor;
 
     uint biomeId = getBiomeId(FragPos.xz);
-    vec3 geometryNormal = texture(geometryNormalMap, TexCoords).rgb * 2.0 - 1.0;
 
     mat3 TBN = mat3(normalize(T), normalize(B), normalize(N));
     vec3 detailNormal = getDetailNormal(biomeId, TexCoords, TBN);
-    vec3 finalNormal = getBlendedNormal(geometryNormal, detailNormal);
+
+    vec3 finalNormal = getBlendedNormal(generatedNormal, detailNormal);
 
     vec3 viewDir = normalize(ViewPos - FragPos);
     vec3 diffuse = getDiffuseLighting(finalNormal);
@@ -114,7 +119,7 @@ void main() {
 
     vec3 baseColor = getBiomeColor(biomeId, height);
 
-    vec3 result = (baseColor + specular) * (diffuse + ambient);
+    vec3 result = sunPosition.y > 0 ? (baseColor + specular) * (diffuse + ambientDay) : baseColor * ambientNight;
 
     FragColor = vec4(result, 1.0); 
     BrightColor = vec4(0.0);

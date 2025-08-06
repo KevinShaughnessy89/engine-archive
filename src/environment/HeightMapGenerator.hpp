@@ -19,7 +19,6 @@ class HeightMapGenerator {
     float clampHeightChange(float noiseValue, float previousHeight, BiomeType biome,
                             const BiomeSettings& settings);
     std::vector<std::vector<float>> heightMap;
-    std::vector<glm::vec3> normalMap;
     std::vector<std::vector<float>> getHeightMap() { return heightMap; }
     std::vector<std::vector<float>> generateHeightMap(int gridSize, int minX, int minZ);
     float generateOctaveNoise(float x, float z, int octaves, float baseFrequency, float persistence,
@@ -29,7 +28,4 @@ class HeightMapGenerator {
     float heightMapAt(const std::vector<std::vector<float>>& heightMap, float x, float z, int minX,
                       int minZ);
     float getHeightAt(int worldX, int worldZ);
-    GLuint getNormalMapTexture() { return normalMapTexture; }
-
-    GLuint normalMapTexture;
 };

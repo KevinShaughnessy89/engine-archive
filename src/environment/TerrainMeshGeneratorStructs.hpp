@@ -9,8 +9,7 @@ class TerrainTriangle;
 struct TerrainMeshData {
     std::vector<MeshVertex> meshVertices;
     std::vector<unsigned int> indices;
-    std::vector<glm::vec3> normalMap;
-    std::vector<std::vector<float>> heightMap;
+    std::vector<float> heightMap;
     std::vector<Texture*> textures;
     std::vector<TerrainTriangle*> triangles;
 };

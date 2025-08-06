@@ -1,6 +1,5 @@
 #include "Config.hpp"
 
-
 const std::string Config::modelVertexPath = "src/rendering/shaders/modelShader.vert";
 const std::string Config::modelFragmentPath = "src/rendering/shaders/modelShader.frag";
 const std::string Config::lightVertexPath = "src/rendering/shaders/lightShader.vert";
@@ -17,6 +16,7 @@ const std::string Config::combineVertexPath = "src/rendering/shaders/blur.vert";
 const std::string Config::combineFragmentPath = "src/rendering/shaders/combine.frag";
 const std::string Config::sunVertexPath = "src/rendering/shaders/sun.vert";
 const std::string Config::sunFragmentPath = "src/rendering/shaders/sun.frag";
+const std::string Config::computeShaderPath = "src/rendering/shaders/compute.comp";
 
 const std::string Config::ObjectPath = "assets/objects.json";
 const std::string Config::ProjectilePath = "assets/projectiles.json";

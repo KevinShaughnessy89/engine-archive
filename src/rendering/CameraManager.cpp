@@ -102,6 +102,7 @@ CameraManager::CameraManager() {
     firstMouse = true;
     cameraBarycentricPosition = glm::vec3(0.0f);
     wasGrounded = false;
+    headHeight = 0.05f;
     isGrounded = false;
     terminalVelocity = -12.0f;
     gravity = -3.0f;
@@ -136,10 +137,10 @@ void CameraManager::Update(double deltaTime) {
     if (cameraMode == CameraMode::FIXED) {
         if (!isGrounded) {
             wasGrounded = false;
-            verticalVelocity += gravity * (deltaTime / 10);
-            verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
-            cameraPosition.y += verticalVelocity * (deltaTime / 10);
-            cameraTarget.y += verticalVelocity * (deltaTime / 10);
+            // verticalVelocity += gravity * (deltaTime / 10);
+            // verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
+            // cameraPosition.y += verticalVelocity * (deltaTime / 10);
+            // cameraTarget.y += verticalVelocity * (deltaTime / 10);
         }
 
         if (isGrounded && !wasGrounded) {

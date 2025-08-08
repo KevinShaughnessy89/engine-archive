@@ -7,9 +7,11 @@ class Texture;
 class TerrainTriangle;
 
 struct TerrainMeshData {
+    int minX, minZ, maxX, maxZ;
     std::vector<MeshVertex> meshVertices;
     std::vector<unsigned int> indices;
-    std::vector<float> heightMap;
+    std::vector<std::vector<float>> heightMap2D;
+    std::vector<float> normalHeightMap;
     std::vector<Texture*> textures;
     std::vector<TerrainTriangle*> triangles;
 };

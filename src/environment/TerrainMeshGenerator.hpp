@@ -22,7 +22,7 @@ class TerrainMeshGenerator {
 
     TerrainMeshGenerator(int triangleCount, bool useTriangleStrips = true);
 
-    Model* createModelFromMeshData(const TerrainMeshData& meshData);
+    Model* createModelFromMeshData(TerrainMeshData& meshData);
 
     TerrainMeshData calculateMeshData(const std::vector<TerrainTriangle*>& terrainTriangles,
                                       const std::vector<glm::vec3>& vertices,
@@ -51,12 +51,17 @@ class TerrainMeshGenerator {
                                              const std::vector<glm::vec3>& vertices,
                                              const std::vector<glm::vec2>& uvs);
 
-    std::vector<glm::vec3> calculateBitangents(const std::vector<glm::vec3>& tangents,
+    std::vector<glm::vec3> calculateBitangents(std::vector<glm::vec3>& tangents,
                                                const std::vector<glm::vec3>& vertices,
                                                const std::vector<unsigned int>& indices,
-                                               const std::vector<glm::vec2>& uvs);
+                                               const std::vector<glm::vec2>& uvs,
+                                               std::vector<glm::vec3> normals);
 
-    std::vector<float> generateHeightMap(int minX, int minZ, int maxX, int maxZ);
+    void OrthogonalizeAndNormalizeTBN(const std::vector<glm::vec3>& normals,
+                                      std::vector<glm::vec3>& tangents,
+                                      std::vector<glm::vec3>& bitangents);
+
+    void generateHeightMap(TerrainMeshData& data, int minX, int minZ, int maxX, int maxZ);
 
     GLuint generateHeightMapTexture(const std::vector<float>& heightMapData, int minX, int minZ,
                                     int maxX, int maxZ);

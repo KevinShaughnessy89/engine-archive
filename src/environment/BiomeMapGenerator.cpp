@@ -1,9 +1,11 @@
 #define ENABLE_LOGGING
 
 #include "BiomeMapGenerator.hpp"
-#include "rendering/TextureManager.hpp"
+
 #include <ctime>
+
 #include "common/log.hpp"
+#include "rendering/TextureManager.hpp"
 
 float bias(float noise, float b) {
     return pow(noise, log(b) / log(0.5f));
@@ -15,7 +17,7 @@ float BiomeMapGenerator::generateBiomeNoise(int worldX, int worldZ) {
     float raw = perlinNoise.perlin2D(worldX * frequency, worldZ * frequency);
     float adjusted = (raw + 1) * 0.5f;
 
-    return bias(raw, 0.3f); // Bias the noise to be more centered around 0.5
+    return bias(raw, 0.3f);  // Bias the noise to be more centered around 0.5
 }
 
 void BiomeMapGenerator::updateWorldMinMax(glm::vec2 worldMin, glm::vec2 worldMax) {
@@ -24,7 +26,6 @@ void BiomeMapGenerator::updateWorldMinMax(glm::vec2 worldMin, glm::vec2 worldMax
 }
 
 BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
-
     int worldMinX = -32768;
     int worldMaxX = 32768;
     int worldMinZ = -32768;
@@ -33,10 +34,21 @@ BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
     float normalizedX = static_cast<float>((worldX - worldMinX) / (worldMaxX - worldMinX));
     float normalizedZ = static_cast<float>((worldZ - worldMinZ) / (worldMaxZ - worldMinZ));
 
-    int gridX = (int)normalizedX * biomeMap.size() % biomeMap.size();
+    // Be careful with floating point values very close to 1.0f — due to rounding, you might get an
+    // out-of-bounds index (size()), so clamp:
+
+    float clampedX = std::clamp(normalizedX, 0.0f, 0.9999f);
+    float clampedZ = std::clamp(normalizedZ, 0.0f, 0.9999f);
+
+    int gridX;
+    int gridZ;
+    if (!biomeMap.empty()) {
+        gridX = static_cast<int>(clampedX * biomeMap.size()) % biomeMap.size();
+        gridZ = static_cast<int>(clampedZ * biomeMap.size()) % biomeMap.size();
+    }
+
     if (gridX < 0) gridX += biomeMap.size();
 
-    int gridZ = (int)normalizedZ * biomeMap.size() % biomeMap.size();
     if (gridZ < 0) gridZ += biomeMap.size();
 
     gridX = std::clamp(gridX, 0, static_cast<int>(biomeMap.size() - 1));
@@ -45,19 +57,17 @@ BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
     return biomeMap[gridX][gridZ];
 }
 
-
 void BiomeMapGenerator::generateBiomeMap() {
-
     BiomeNoiseStats stats;  // create the stats collector
 
     perlinNoise.setSeed(static_cast<uint32_t>(std::time(nullptr)));
 
-    biomeMap.resize(gridResolution + 1, std::vector<BiomeType>(gridResolution + 1, BiomeType::DEFAULT));
+    biomeMap.resize(gridResolution + 1,
+                    std::vector<BiomeType>(gridResolution + 1, BiomeType::DEFAULT));
     biomeTextureData.reserve(pow(gridResolution + 1, 2));
-    
+
     for (int z = 0; z <= gridResolution; z++) {
         for (int x = 0; x <= gridResolution; x++) {
-
             float biomeVal = generateBiomeNoise(x, z);
 
             stats.record(biomeVal);  // record value for stats
@@ -74,7 +84,7 @@ void BiomeMapGenerator::generateBiomeMap() {
                     biome = BiomeType::PLAINS_HIGH;
 
             } else if (biomeVal < 0.60f) {
-                // DESERT: [0.45, 0.60)                
+                // DESERT: [0.45, 0.60)
                 float local = (biomeVal - 0.45f) / 0.15f;
                 if (local < 1.0f / 3.0f)
                     biome = BiomeType::DESERT_LOW;
@@ -104,12 +114,10 @@ void BiomeMapGenerator::generateBiomeMap() {
                     biome = BiomeType::MOUNTAINS_HIGH;
             }
 
-                biomeMap[x][z] = biome;
-                biomeTextureData.push_back(static_cast<unsigned char>(biome));
-            
-            }
-
-        }    
+            biomeMap[x][z] = biome;
+            biomeTextureData.push_back(static_cast<unsigned char>(biome));
+        }
+    }
 
     stats.printStats();  // print the collected stats
 
@@ -124,9 +132,10 @@ void BiomeMapGenerator::createBiomeTexture() {
     int width = gridResolution + 1;
     int height = gridResolution + 1;
 
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // Prevent buffer overflow on non-4-aligned rowsreset
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);  // Prevent buffer overflow on non-4-aligned rowsreset
 
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8UI, width, height, 0, GL_RED_INTEGER, GL_UNSIGNED_BYTE, biomeTextureData.data());
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8UI, width, height, 0, GL_RED_INTEGER, GL_UNSIGNED_BYTE,
+                 biomeTextureData.data());
     // Set texture parameters (important for exact enum values)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -141,26 +150,24 @@ void BiomeMapGenerator::createBiomeTexture() {
 
 void BiomeMapGenerator::printBiomeDistribution() {
     std::map<BiomeType, int> biomeCount;
-    
+
     // Initialize all biome types to 0
     for (int i = 0; i <= static_cast<int>(BiomeType::MOUNTAINS_HIGH); i++) {
         biomeCount[static_cast<BiomeType>(i)] = 0;
     }
-    
+
     // Count biomes from texture data
     for (unsigned char biomeValue : biomeTextureData) {
         BiomeType biome = static_cast<BiomeType>(biomeValue);
         biomeCount[biome]++;
     }
-    
+
     std::cout << "Biome Distribution:\n";
-    const char* biomeNames[] = {
-        "DEFAULT", "PLAINS_LOW", "PLAINS_MED", "PLAINS_HIGH",
-        "DESERT_LOW", "DESERT_MED", "DESERT_HIGH",
-        "HILLS_LOW", "HILLS_MED", "HILLS_HIGH",
-        "MOUNTAINS_LOW", "MOUNTAINS_MED", "MOUNTAINS_HIGH"
-    };
-    
+    const char* biomeNames[] = {"DEFAULT",       "PLAINS_LOW", "PLAINS_MED",    "PLAINS_HIGH",
+                                "DESERT_LOW",    "DESERT_MED", "DESERT_HIGH",   "HILLS_LOW",
+                                "HILLS_MED",     "HILLS_HIGH", "MOUNTAINS_LOW", "MOUNTAINS_MED",
+                                "MOUNTAINS_HIGH"};
+
     for (const auto& pair : biomeCount) {
         if (pair.second > 0) {
             LOG(biomeNames[static_cast<int>(pair.first)] << ": " << pair.second << "\n");

@@ -47,11 +47,14 @@ class ChunkManager {
         }
     }
 
+    glm::vec2 getWorldMin() { return genPipeline.worldMin; }
+
+    glm::vec2 getWorldMax() { return genPipeline.worldMax; }
+
    private:
-    int gridSize = 256;
-    int lookUpRadius = 4;
-    // Index based
-    int triangleCount = 256;
+    int gridSize = 2;
+    int lookUpRadius = 40;
+    int triangleCount = 4;
     bool useTriangleStrips = false;
     bool isLoaded = false;
     bool isLoading = false;
@@ -63,5 +66,6 @@ class ChunkManager {
     glm::vec2 currentGridMin;
 
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1> chunkGrid;
-    ChunkGenerationPipeline genPipeline = ChunkGenerationPipeline(chunkGrid, gridSize);
+    ChunkGenerationPipeline genPipeline =
+        ChunkGenerationPipeline(chunkGrid, gridSize, triangleCount);
 };

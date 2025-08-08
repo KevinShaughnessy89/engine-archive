@@ -4,6 +4,7 @@
 #include "Terrain.hpp"
 #include "TerrainGrid.hpp"
 #include "TerrainMeshGenerator.hpp"
+#include "TerrainTriangle.hpp"
 #include "core/Core.hpp"
 #include "rendering/DisplayManager.hpp"
 
@@ -12,7 +13,7 @@
 void sendTerrainToRenderer(Chunk*);  // or include the appropriate header
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
-    std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid, int gridSize,
+    std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid, int gridSize, int triangleCount,
     int maxChunksPerIteration)
     : chunkGrid(chunkGrid),
       terrainMeshGenerator(terrainMeshGenerator),
@@ -21,6 +22,7 @@ ChunkGenerationPipeline::ChunkGenerationPipeline(
       totalChunksLoading(0),
       lookUpRadius(0.0f),
       gridSize(gridSize),
+      triangleCount(triangleCount),
       maxChunksPerIteration(maxChunksPerIteration),
       currentChunkIteration(0) {
     terrainMeshGenerator = new TerrainMeshGenerator(triangleCount, useTriangleStrips);
@@ -38,7 +40,10 @@ void ChunkGenerationPipeline::runIfNeeded() {
 void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
     attributeGenerationQueue.push_back(task);
     processingChunks.insert(task.gridCoords);
-    if (isLoading) totalChunksLoading++;
+    if (isLoading) {
+        totalChunksLoading++;
+        std::cout << "loading: " << totalChunksLoading << std::endl;
+    }
 }
 
 void ChunkGenerationPipeline::processAttributeGenerationQueue() {
@@ -93,6 +98,8 @@ Chunk* ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords
     int minZ = gridCoords.y * gridSize;
     int maxZ = minZ + gridSize;
 
+    updateWorldBounds(minX, minZ, maxX, maxZ);
+
     TerrainMeshData meshData =
         terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
     TerrainGrid* terrainGrid =
@@ -109,4 +116,13 @@ bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
 void ChunkGenerationPipeline::sendTerrainToRenderer(Chunk* chunk) {
     Display.getBatchRenderer().addModelToBatch("terrain", chunk->terrain);
     chunk->addedToRenderer = true;
+}
+
+void ChunkGenerationPipeline::updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX,
+                                                float chunkMaxZ) {
+    if (chunkMinX < worldMin.x) worldMin.x = chunkMinX;
+    if (chunkMinZ < worldMin.y) worldMin.y = chunkMinZ;
+
+    if (chunkMaxX > worldMax.x) worldMax.x = chunkMaxX;
+    if (chunkMaxZ > worldMax.y) worldMax.y = chunkMaxZ;
 }

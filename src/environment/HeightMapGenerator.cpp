@@ -136,11 +136,9 @@ std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSi
  *   - Controls how much influence this octave’s noise has on the final terrain.
  */
 
-float HeightMapGenerator::getHeightAt(int worldX, int worldZ) {
+float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
     BiomeType biome = biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
     BiomeSettings settings = biomeMapGenerator.biomeSettings[biome];
-
-    // LOG("BiomeType : " << static_cast<int>(biome) << std::endl);
 
     return generateOctaveNoise(worldX, worldZ, settings.octaves, settings.baseFrequency,
                                settings.persistence, settings.lacunarity) *
@@ -162,7 +160,6 @@ float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, flo
         float scaledZ = rawZ * frequency;
 
         float rawNoise = perlinNoise.perlin2D(scaledX, scaledZ);
-        // LOG("Raw noise at (" << rawX << ", " << rawZ << ")" << " = " << rawNoise);
 
         float scaledNoise = rawNoise * amplitude;
 

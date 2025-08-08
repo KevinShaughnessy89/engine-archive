@@ -11,12 +11,12 @@ struct GridCell {
 class TerrainGrid {
    public:
     std::vector<std::vector<GridCell>> grid;
-    float gridSize;
+    int gridSize;
     glm::vec2 worldMin, worldMax;
-    float numCellsX, numCellsZ;
+    int numCellsX, numCellsZ;
     glm::vec2 globalMax, globalMin;
-    float width, depth;
-    float resolution = 64;
+    int width, depth;
+    int resolution = 8;
 
     TerrainGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
                 std::vector<TerrainTriangle*>& triangles);
@@ -24,5 +24,5 @@ class TerrainGrid {
     std::vector<TerrainTriangle*> getTrianglesInArea(const glm::vec2& worldMin,
                                                      const glm::vec2& worldMax);
     std::vector<TerrainTriangle*> getGridTriangles();
-    std::vector<TerrainTriangle*> getTrianglesFromAdjacentGrids(const glm::vec2& worldPos);
+    std::vector<TerrainTriangle*> getTrianglesFromAdjacentGrids(const glm::vec3& worldPos);
 };

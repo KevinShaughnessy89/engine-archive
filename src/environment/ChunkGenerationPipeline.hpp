@@ -36,7 +36,7 @@ struct ChunkTask {
 class ChunkGenerationPipeline {
    public:
     ChunkGenerationPipeline(std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid,
-                            int gridSize, int maxChunksPerIteration = 10);
+                            int gridSize, int triangleCount, int maxChunksPerIteration = 10);
     ~ChunkGenerationPipeline();
 
     void addChunkCreationTask(const ChunkTask& task);
@@ -45,10 +45,10 @@ class ChunkGenerationPipeline {
     void runIfNeeded();
     void sendTerrainToRenderer(Chunk* chunk);
     bool chunkExists(const glm::ivec2& gridCoords) const;
+    void updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX, float chunkMaxZ);
 
     Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
 
-    // kept public for inspection if original code relied on it
     std::deque<ChunkTask> creationTaskQueue;
 
    private:
@@ -68,8 +68,11 @@ class ChunkGenerationPipeline {
     float lookUpRadius;
 
     int gridSize;
-    int triangleCount = 4;
+    int triangleCount;
     bool useTriangleStrips = false;
     int maxChunksPerIteration;
     int currentChunkIteration;
+
+    glm::vec2 worldMin;
+    glm::vec2 worldMax;
 };

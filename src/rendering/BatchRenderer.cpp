@@ -118,6 +118,10 @@ void BatchRenderer::renderBatches(double currentTime) {
                 glm::vec3 sunPosition, discard;
                 SunHelper::updateSunPosition(sunPosition, discard);
                 newData.value = sunPosition;
+            } else if (uniform.name == "worldMin") {
+                newData.value = Chunks.getWorldMin();
+            } else if (uniform.name == "worldMax") {
+                newData.value = Chunks.getWorldMax();
             } else {
                 newData.value = uniform.value;
             }

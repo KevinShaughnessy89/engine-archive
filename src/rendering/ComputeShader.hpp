@@ -33,9 +33,29 @@ class ComputeShader : public ShaderProgram {
 
         glCompileShader(compute);
 
+        GLint success;
+        glGetShaderiv(compute, GL_COMPILE_STATUS, &success);
+        if (!success) {
+            GLint logLength = 0;
+            glGetShaderiv(compute, GL_INFO_LOG_LENGTH, &logLength);
+            std::vector<GLchar> infoLog(logLength);
+            glGetShaderInfoLog(compute, logLength, NULL, infoLog.data());
+            std::cerr << "ERROR::COMPUTE_SHADER_COMPILATION_FAILED\n"
+                      << infoLog.data() << std::endl;
+        }
+
         ID = glCreateProgram();
         glAttachShader(ID, compute);
         glLinkProgram(ID);
+
+        glGetProgramiv(ID, GL_LINK_STATUS, &success);
+        if (!success) {
+            GLint logLength = 0;
+            glGetProgramiv(ID, GL_INFO_LOG_LENGTH, &logLength);
+            std::vector<GLchar> infoLog(logLength);
+            glGetProgramInfoLog(ID, logLength, NULL, infoLog.data());
+            std::cerr << "ERROR::PROGRAM_LINKING_FAILED\n" << infoLog.data() << std::endl;
+        }
 
         // delete the shaders as they're linked into our program now and no longer necessary
         glDeleteShader(compute);

@@ -13,95 +13,116 @@ in vec3 ViewPos;
 uniform usampler2D biomeTexture;
 uniform sampler2D detailNormalDirt;
 uniform sampler2D detailNormalGrass;
-uniform sampler2D generatedNormalMap;  // The generated normal map
+uniform sampler2D generatedNormalMap;
 uniform vec3 sunPosition;
+uniform vec2 worldMin;
+uniform vec2 worldMax;
 
-const int tileCount = 10;
+const int tileCount = 16;
 
-vec3 lightDir = normalize(-sunPosition);
+vec3 lightDir = normalize(sunPosition);
 
-const float ambientStrengthDay = 0.65;
-const float ambientStrengthNight = 0.40;
+const float ambientStrengthDay = 3.5;
+const float ambientStrengthNight = 2.80;
 
 const float minHeight = 0.0;
 const float maxHeight = 40.0;
 
 const vec3 lightColor = vec3(1.0, 0.9, 0.7);
 
-vec3 getTerrainGradient(float height, vec3 low, vec3 mid, vec3 high, vec3 top) {
-    float t = clamp((height - minHeight) / (maxHeight - minHeight), 0.0, 1.0);
-    if (t < 0.25) return mix(low, mid, t / 0.25);
-    else if (t < 0.6) return mix(mid, high, (t - 0.25) / 0.35);
-    else return mix(high, top, (t - 0.6) / 0.4);
-}
-
 uint getBiomeId(vec2 worldXZ) {
     ivec2 position = ivec2(floor(worldXZ));
     return texelFetch(biomeTexture, position, 0).r;
 }
 
-vec3 getDetailNormal(uint biomeId, vec2 texCoords, mat3 TBN) {
-    vec3 detail1 = texture(detailNormalDirt, texCoords * 128.0 * tileCount).xyz;   // Large features
-    vec3 detail2 = texture(detailNormalDirt, texCoords * 512.0 * tileCount).xyz;   // Medium features  
-    vec3 detail3 = texture(detailNormalDirt, texCoords * 2048.0 * tileCount).xyz;  // Fine details
-    return mix(mix(detail1, detail2, 0.4), detail3, 0.2);
+// Helper function to get sample for a specific tile (defined outside main function)
+vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords, uint biomeId) {
+    // Generate hash for this tile
+    vec2 hashInput = currentTileID * 0.1;
+    float hash1 = fract(sin(dot(hashInput, vec2(12.9898, 78.233))) * 43758.5453);
+    float hash2 = fract(sin(dot(hashInput, vec2(93.9898, 47.233))) * 28571.1234);
+    
+    float randomRotation = hash1 * 6.28318530718;
+    vec2 randomOffset = vec2(hash2, fract(hash1 * 7.123)) * 0.5;
+    
+    float cosR = cos(randomRotation);
+    float sinR = sin(randomRotation);
+    mat2 rotMatrix = mat2(cosR, -sinR, sinR, cosR);
+    
+    vec2 rotatedUV1 = fract(rotMatrix * (tileCoords * 4.0) + randomOffset);
+    vec2 rotatedUV2 = fract(rotMatrix * (tileCoords * 16.0) + randomOffset * 2.0);
+    
+    vec3 detail1, detail2, result;
+    detail1 = texture(detailNormalDirt, rotatedUV1).xyz;
+    detail2 = texture(detailNormalDirt, rotatedUV2).xyz;
+    result = mix(detail1, detail2, 0.4);
+  
+    // Unpack and rotate back
+    result = result * 2.0 - 1.0;
+    mat2 invRotMatrix = mat2(cosR, sinR, -sinR, cosR);
+    result.xy = invRotMatrix * result.xy;
+    
+    return result;
 }
 
+vec3 getDetailNormal(uint biomeId, vec2 texCoords, mat3 TBN) {
+    // Calculate tile coordinates
+    vec2 tileCoords = texCoords * tileCount;
+
+    float tileSize = 4.0;
+    vec2 tileID = floor(tileCoords / tileSize);
+    vec2 tileUV = fract(tileCoords / tileSize); // Position within tile [0,1]
+    
+    // vec2 blendWeights = smoothstep(0.1, 0.9, tileUV); // Soft transition near edges
+    // blendWeights = blendWeights * (1.0 - smoothstep(0.1, 0.9, 1.0 - tileUV));
+    // float blendFactor = blendWeights.x * blendWeights.y;
+    
+    vec3 centerSample = getSampleForTile(tileID, tileCoords, biomeId);
+
+    vec3 finalNormal = centerSample;
+    
+    // if (blendFactor < 0.8) {
+    //     // Sample adjacent tiles for blending
+    //     vec3 rightSample = getSampleForTile(tileID + vec2(1.0, 0.0), tileCoords, biomeId);
+    //     vec3 topSample = getSampleForTile(tileID + vec2(0.0, 1.0), tileCoords, biomeId);
+    //     vec3 cornerSample = getSampleForTile(tileID + vec2(1.0, 1.0), tileCoords, biomeId);
+        
+    //     // Bilinear blend based on position within tile
+    //     vec3 bottomBlend = mix(centerSample, rightSample, tileUV.x);
+    //     vec3 topBlend = mix(topSample, cornerSample, tileUV.x);
+    //     finalNormal = mix(bottomBlend, topBlend, tileUV.y);
+        
+    //     // Fade between blended and center sample based on distance from edge
+    //     finalNormal = mix(finalNormal, centerSample, blendFactor);
+    // }
+    
+    // Single transform: tangent space to world space
+    return normalize(TBN * finalNormal);
+}
 
 vec3 getBlendedNormal(vec3 geometryNormal, vec3 detailNormal) {
-    return normalize(mix(geometryNormal, detailNormal, 0.5));
+    // Reoriented normal mapping - better for blending
+    return mix(geometryNormal, detailNormal, 0.5);
 }
 
 vec3 getSpecularReflection(vec3 normal, vec3 viewDir) {
     vec3 reflectDir = reflect(-lightDir, normal);
     float specAngle = max(dot(reflectDir, viewDir), 0.0);
     float specularFactor = pow(specAngle, 2); // shininess
-    return lightColor * 0.5 * specularFactor; // ks 
+    return lightColor * 0.1 * specularFactor; // ks 
 }
 
 vec3 getDiffuseLighting(vec3 normal) {
     float diff = max(dot(normalize(-lightDir), normal), 0.0);
-    return normalize(-lightDir) * diff;
-}
-
-vec3 getBiomeColor(uint biomeId, float height) {
-    if (biomeId >= 0 && biomeId <= 2) {
-        vec3 low = vec3(0.60, 0.50, 0.35);
-        vec3 mid = vec3(0.45, 0.37, 0.25);
-        vec3 high = vec3(0.50, 0.50, 0.50);
-        vec3 top = vec3(0.70, 0.70, 0.70);
-        return getTerrainGradient(height, low, mid, high, top);
-    } else if (biomeId >= 3 && biomeId <= 5) {
-        vec3 low = vec3(0.45, 0.42, 0.40);
-        vec3 mid = vec3(0.60, 0.60, 0.60);
-        vec3 high = vec3(0.90, 0.90, 0.95);
-        vec3 top = vec3(0.95, 0.96, 0.98);
-        return getTerrainGradient(height, low, mid, high, top);
-    } else if (biomeId >= 6 && biomeId <= 8) {
-        vec3 low = vec3(0.13, 0.55, 0.13);
-        vec3 mid = vec3(0.25, 0.70, 0.25);
-        vec3 high = vec3(0.55, 0.55, 0.55);
-        vec3 top = vec3(1.00, 1.00, 1.00);
-        return getTerrainGradient(height, low, mid, high, top);
-    } else if (biomeId >= 9 && biomeId <= 11) {
-        vec3 low = vec3(0.93, 0.85, 0.62);
-        vec3 mid = vec3(0.85, 0.76, 0.45);
-        vec3 high = vec3(0.65, 0.55, 0.35);
-        vec3 top = vec3(0.78, 0.72, 0.55);
-        return getTerrainGradient(height, low, mid, high, top);
-    } else if (biomeId == 12) {
-        return vec3(0.0, 1.0, 0.0); // special biome
-    } else {
-        return vec3(1.0, 0.0, 0.0); // error/default
-    }
+    return lightColor * diff;
 }
 
 void main() {
 
-    vec3 generatedNormal = texture(generatedNormalMap, TexCoords).xyz;
-    generatedNormal = normalize(generatedNormal * 2.0 - 1);
+    vec2 worldUV = (FragPos.xz - worldMin) / (worldMax - worldMin);
 
-    float height = FragPos.y;
+    vec3 generatedNormal = texture(generatedNormalMap, worldUV).xyz;
+    generatedNormal = normalize(generatedNormal * 2.0 - 1);
 
     vec3 ambientDay = ambientStrengthDay * lightColor;
     vec3 ambientNight = ambientStrengthNight * lightColor;
@@ -109,18 +130,24 @@ void main() {
     uint biomeId = getBiomeId(FragPos.xz);
 
     mat3 TBN = mat3(normalize(T), normalize(B), normalize(N));
-    vec3 detailNormal = getDetailNormal(biomeId, TexCoords, TBN);
+    
+    vec3 detailNormal = getDetailNormal(biomeId, worldUV, TBN);
 
     vec3 finalNormal = getBlendedNormal(generatedNormal, detailNormal);
+    float detailFactor = max(dot(finalNormal, normalize(lightDir)), 0.0);
 
     vec3 viewDir = normalize(ViewPos - FragPos);
     vec3 diffuse = getDiffuseLighting(finalNormal);
     vec3 specular = getSpecularReflection(finalNormal, viewDir);
 
-    vec3 baseColor = getBiomeColor(biomeId, height);
+    vec3 baseColor = vec3(0.4, 0.3, 0.2);  // RGB values
+    baseColor *= mix(1.0, detailFactor, 0.8);
+    
+    vec3 result = sunPosition.y > 0 ? 
+        baseColor * (diffuse + ambientDay) + specular : 
+        baseColor * ambientNight;
 
-    vec3 result = sunPosition.y > 0 ? (baseColor + specular) * (diffuse + ambientDay) : baseColor * ambientNight;
+    FragColor = vec4(result, 1.0);
 
-    FragColor = vec4(result, 1.0); 
     BrightColor = vec4(0.0);
 }

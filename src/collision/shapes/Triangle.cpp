@@ -225,3 +225,8 @@ void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHul
                                                      ContactResolver& contactResolver) const {
     // Implementation
 }
+
+std::ostream& operator<<(std::ostream& os, const Triangle& t) {
+    return os << "Triangle Vertices: " << glm::to_string(t.vertices[0]) << ", "
+              << glm::to_string(t.vertices[1]) << ", " << glm::to_string(t.vertices[2]);
+}

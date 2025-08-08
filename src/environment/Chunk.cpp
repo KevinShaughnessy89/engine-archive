@@ -13,6 +13,10 @@ Chunk::Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 grid
     attributeGenerationCompleted = true;
 }
 
+std::vector<TerrainTriangle*> Chunk::getTerrainTriangles() {
+    return terrain->getTerrainTriangles();
+}
+
 bool Chunk::generateTerrain(TerrainMeshGenerator* meshGenerator) {
     Model* terrainModel = meshGenerator->createModelFromMeshData(meshData);
     this->terrain = new Terrain(terrainModel, meshData.triangles, terrainGrid, size, minX, maxX,

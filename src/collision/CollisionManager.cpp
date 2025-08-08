@@ -225,31 +225,35 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
     bool collisionDetected = false;
     bool fallbackCollision = false;
 
+    // static glm::vec2 lastGridCoordsMax = glm::vec2(-1000, -1000);
+    // static glm::vec2 lastGridCoordsMin = glm::vec2(-2000, -2000);
+
     if (currentTerrain != nullptr) {
         glm::vec2 gridCoordsMax = glm::vec2(  // Grid coordinates
-            cameraPosition.x + 1, cameraPosition.z + 1);
+            cameraPosition.x + 10, cameraPosition.z + 10);
         glm::vec2 gridCoordsMin = glm::vec2(  // Grid coordinates
-            cameraPosition.x - 1, cameraPosition.z - 1);
+            cameraPosition.x - 10, cameraPosition.z - 10);
         glm::vec2 gridCoordsCenter = glm::vec2(cameraPosition.x, cameraPosition.z);
 
         float terrainHeight = std::numeric_limits<float>::min();
 
-        std::vector<TerrainTriangle*> contactTriangles =
-            Chunks.getAdjacentGridTriangles(cameraPosition);
-
-        // glm::vec3 rayDir = glm::vec3(0.f, -1.f, 0.f);
-        // glm::vec3 rayOrigin = cameraPosition;
-        // rayOrigin.y += 50.f;
-        // Ray ray(rayOrigin, rayDir);
+        // Should instead use Chunk::worldToGridCoords and only refresh if the grid changes
+        // if (lastTerrainTriangles.size() == 0 || cameraPosition.x + 5 > lastGridCoordsMax.x ||
+        //     cameraPosition.x - 5 < lastGridCoordsMin.x ||
+        //     cameraPosition.z + 5 > lastGridCoordsMax.y ||
+        //     cameraPosition.z - 5 < lastGridCoordsMin.y) {
+        lastTerrainTriangles =
+            currentTerrain->triangleGrid->getTrianglesFromAdjacentGrids(cameraPosition);
+        // }
 
         CollisionResult* bestHit = nullptr;
         float bestT = std::numeric_limits<float>::infinity();
         TerrainTriangle* bestTriangle = nullptr;
-
-        for (const auto& triangle : contactTriangles) {
+        std::cout << "cameraPosition: " << cameraPosition << std::endl;
+        for (const auto& triangle : lastTerrainTriangles) {
             if (triangle == nullptr) continue;  // degenerate
             CollisionResult* result = triangle->collideWithSphere(cameraSphere);
-            if (result->collided && result->t < bestT) {  // && result->t > 0 - for raycasting
+            if (result->collided && result->t < bestT) {
                 if (bestHit) delete bestHit;
                 bestHit = result;
                 bestT = result->t;
@@ -262,26 +266,22 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
         if (bestHit) {
             collisionDetected = true;
             terrainHeight = TriangleGeometry::getBarycentricHeightFromWorld(
-                bestTriangle, bestHit->intersectionPoint);
+                                bestTriangle, bestHit->intersectionPoint) +
+                            bestHit->penetrationDepth;
             lastTerrainTriangle = bestTriangle;
+            std::cout << "height: " << std::endl;
             delete bestHit;
+        } else {
+            auto chunk = Chunks.getChunk(cameraPosition);
+            float heightFromMap =
+                heightMapGenerator.heightMapAt(chunk->meshData.heightMap2D, cameraPosition.x,
+                                               cameraPosition.z, chunk->minX, chunk->minZ);
+            if (abs(heightFromMap - cameraPosition.y) < 0.3f) {
+                fallbackCollision = true;
+            }
         }
-        // else {
-        //     std::cout << "miss" << std::endl;
-        //     auto chunk = Chunks.getChunk(cameraPosition);
-        //     float heightFromMap =
-        //         heightMapGenerator.heightMapAt(chunk->meshData.heightMap, cameraPosition.x,
-        //                                        cameraPosition.x, chunk->minX, chunk->minZ);
-        //     if (abs(heightFromMap - cameraPosition.y) < 0.3f) {
-        //         fallbackCollision = true;
-        //     }
-        // }
 
         completedUpdate.isComplete = true;
-
-        // if (!collisionDetected) {
-        //     printf("Intersection failed at: (%.6f, %.6f)\n", cameraPosition.x, cameraPosition.z);
-        // }
 
         smoothTerrainHeight(terrainHeight, fallbackCollision);
 
@@ -301,13 +301,11 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
             completedUpdate.isGrounded = false;
         }
     } else {
+        std::cout << "no terrain" << std::endl;
         // No terrain available - set default values
         completedUpdate.isComplete = true;
         completedUpdate.isGrounded = false;
     }
-
-    // std::cout << "sending updatedCameraPostions: " << completedUpdate.updatedCameraPosition
-    //           << std::endl;
     lastCompletedUpdate = completedUpdate;
 
     Camera.submitCompletedUpdate(completedUpdate);

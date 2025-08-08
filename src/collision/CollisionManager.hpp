@@ -93,6 +93,7 @@ class CollisionManager {
     void initOctTree();
     void updateOctTree();
     void processCollisions(float duration);
+    std::vector<TerrainTriangle*> lastTerrainTriangles;
     std::vector<CollisionPair> checkIntersections();
     void checkProjectileCollisions();
     bool testTrianglesRecursive(const TerrainTriangle* currentTriangle, glm::vec3 cameraPosition,

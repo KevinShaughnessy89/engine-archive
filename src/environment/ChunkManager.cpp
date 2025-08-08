@@ -15,12 +15,6 @@
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
 
-std::vector<TerrainTriangle*> Chunk::getTerrainTriangles() {
-    std::vector<TerrainTriangle*> result;
-    if (!this->terrain) return result;
-    return this->terrain->triangles;
-}
-
 std::vector<TerrainTriangle*> ChunkManager::getAdjacentGridTriangles(
     const glm::vec3 worldPosition) {
     auto centerGrid = Chunk::worldToChunkIndex(worldPosition);
@@ -64,7 +58,9 @@ void ChunkManager::init() {
         std::make_pair(std::string("model"), glm::mat4(1.0f)),
         std::make_pair(std::string("projection"), glm::mat4(1.0f)),
         std::make_pair(std::string("view"), glm::mat4(1.0f)),
-        std::make_pair(std::string("sunPosition"), glm::vec3(0.f)));
+        std::make_pair(std::string("sunPosition"), glm::vec3(0.f)),
+        std::make_pair(std::string("worldMin"), glm::vec3(0.f)),
+        std::make_pair(std::string("worldMax"), glm::vec3(0.f)));
 
     lookAhead();
 
@@ -117,7 +113,7 @@ Chunk* ChunkManager::getChunk(const glm::vec3& worldPosition) {
 
 std::vector<std::vector<float>> ChunkManager::getHeightMap(glm::vec3 worldPosition) {
     glm::ivec2 gridCoords = Chunk::worldToChunkIndex(worldPosition);
-    auto heightMap = chunkGrid[gridCoords]->meshData.heightMap;
+    auto heightMap = chunkGrid[gridCoords]->meshData.heightMap2D;
 }
 
 Terrain* ChunkManager::getTerrainAt(const glm::vec3& position) {

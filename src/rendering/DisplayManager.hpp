@@ -42,10 +42,7 @@ class DisplayManager {
     ComputeShader* getNormalMapShader() { return normalMapShader; }
     void init();
     void render(double currentTime);
-    void renderCrosshair();
-    void updateViewMatrix();
     void setAspectValues(float frameBufferWidth, float frameBufferHeight);
-    void updateProjectionMatrix();
     void setOrthographicProjection();
     void setPerspectiveProjection();
     void setDummyInverseTranspose();

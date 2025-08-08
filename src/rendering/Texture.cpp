@@ -1,30 +1,30 @@
 #include "Texture.hpp"
+
 #include "rendering/ShaderProgram.hpp"
 
-Texture::Texture(const std::string& name, const std::string& type,
-                 const std::string& uniform)     
-    :   name(name), type(type), uniform(uniform) {}
+Texture::Texture(const std::string& name, const std::string& type, const std::string& uniform)
+    : name(name), type(type), uniform(uniform) {
+}
 
-
-Texture2D::Texture2D(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type, const std::string& uniform) 
-    :   Texture(name, type, uniform)
-{
+Texture2D::Texture2D(std::vector<TextureData*>& textureData, const std::string& name,
+                     const std::string& type, const std::string& uniform)
+    : Texture(name, type, uniform) {
     loadTexture(textureData);
 }
 
-TextureCube::TextureCube(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type, const std::string& uniform)
-    :   Texture(name, type, uniform) 
-{
+TextureCube::TextureCube(std::vector<TextureData*>& textureData, const std::string& name,
+                         const std::string& type, const std::string& uniform)
+    : Texture(name, type, uniform) {
     loadTexture(textureData);
 }
 
-TextureNormalMap::TextureNormalMap(std::vector<TextureData*>& textureData, const std::string& name, const std::string& type, const std::string& uniform)
-    :   Texture(name, type, uniform) 
-{
+TextureNormalMap::TextureNormalMap(std::vector<TextureData*>& textureData, const std::string& name,
+                                   const std::string& type, const std::string& uniform)
+    : Texture(name, type, uniform) {
     loadTexture(textureData);
 }
 
-void TextureNormalMap::loadTexture(std::vector<TextureData*>& textureData) {    
+void TextureNormalMap::loadTexture(std::vector<TextureData*>& textureData) {
     assert(textureData.size() == 1);
 
     glGenTextures(1, &textureID);
@@ -41,17 +41,22 @@ void TextureNormalMap::loadTexture(std::vector<TextureData*>& textureData) {
     int channels = textureData[0]->nrChannels;
 
     GLenum format = 0;
-    GLenum internalFormat = GL_RGBA8; // Force linear format
+    GLenum internalFormat = GL_RGBA8;  // Force linear format
 
     switch (channels) {
-        case 3: format = GL_RGB; break;
-        case 4: format = GL_RGBA; break;
+        case 3:
+            format = GL_RGB;
+            break;
+        case 4:
+            format = GL_RGBA;
+            break;
         default:
             std::cerr << "Unsupported normal map format: " << channels << " channels\n";
             return;
     }
 
-    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE,
+                 data);
     glGenerateMipmap(GL_TEXTURE_2D);
 
     if (textureData[0]->wasCached) {
@@ -91,35 +96,39 @@ void TextureNormalMap::bindTexture(ShaderProgram* shader, unsigned int textureUn
     //           << " with ID: " << textureID << std::endl;
 }
 
-
-
-void Texture2D::loadTexture(std::vector<TextureData*>& textureData) 
-{    
+void Texture2D::loadTexture(std::vector<TextureData*>& textureData) {
     assert(textureData.size() == 1);
-    
+
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_2D, textureID);
 
     // Load image
     unsigned char* data = textureData[0]->data;
     if (data) {
-    GLenum format = 0;
-    switch(textureData[0]->nrChannels) {
-        case 1: format = GL_RED; break;
-        case 3: format = GL_RGB; break;
-        case 4: format = GL_RGBA; break;
-        default:
-            std::cerr << "Unsupported nrChannels: " << textureData[0]->nrChannels << std::endl;
-            return;
-    }
-    glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0]->width, textureData[0]->height, 0, format, GL_UNSIGNED_BYTE, textureData[0]->data);
-    glGenerateMipmap(GL_TEXTURE_2D);
-   
-    if (textureData[0]->wasCached) {
-        delete[] data;
-    } else {
-        stbi_image_free(data);
-    }
+        GLenum format = 0;
+        switch (textureData[0]->nrChannels) {
+            case 1:
+                format = GL_RED;
+                break;
+            case 3:
+                format = GL_RGB;
+                break;
+            case 4:
+                format = GL_RGBA;
+                break;
+            default:
+                std::cerr << "Unsupported nrChannels: " << textureData[0]->nrChannels << std::endl;
+                return;
+        }
+        glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0]->width, textureData[0]->height, 0,
+                     format, GL_UNSIGNED_BYTE, textureData[0]->data);
+        glGenerateMipmap(GL_TEXTURE_2D);
+
+        if (textureData[0]->wasCached) {
+            delete[] data;
+        } else {
+            stbi_image_free(data);
+        }
 
     } else {
         std::cout << "Failed to load texture" << std::endl;
@@ -132,46 +141,32 @@ void Texture2D::loadTexture(std::vector<TextureData*>& textureData)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -2.0f);
-
 }
 
-void TextureCube::loadTexture(std::vector<TextureData*>& textureData) 
-{
-
+void TextureCube::loadTexture(std::vector<TextureData*>& textureData) {
     assert(textureData.size() == 6);
-    GLenum faceText[6] = {
-        GL_TEXTURE_CUBE_MAP_POSITIVE_X,
-        GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
-        GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
-        GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
-        GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
-        GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
+    GLenum faceText[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
+                          GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
+                          GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
+
+    std::vector<std::string> faces = {
+        "skybox_right", "skybox_left", "skybox_top", "skybox_bottom", "skybox_front", "skybox_back",
     };
 
-        std::vector<std::string> faces = {
-        "skybox_right",
-        "skybox_left",
-        "skybox_top",
-        "skybox_bottom",
-        "skybox_front",
-        "skybox_back",
-    };
-    
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 
     int i = 0;
     for (const auto& face : faces) {
-        auto it = std::find_if(textureData.begin(), textureData.end(), [&](const TextureData* data) {
-            return data->name == face;
-        });
+        auto it = std::find_if(textureData.begin(), textureData.end(),
+                               [&](const TextureData* data) { return data->name == face; });
 
-        if (it != textureData.end())
-        {
+        if (it != textureData.end()) {
             GLenum internalFormat = ((*it)->nrChannels == 3) ? GL_RGB8 : GL_RGBA8;
             GLenum format = ((*it)->nrChannels == 3) ? GL_RGB : GL_RGBA;
-            glTexImage2D(faceText[i], 0, internalFormat, (*it)->width, (*it)->height, 0, format, GL_UNSIGNED_BYTE, (*it)->data);
-            
+            glTexImage2D(faceText[i], 0, internalFormat, (*it)->width, (*it)->height, 0, format,
+                         GL_UNSIGNED_BYTE, (*it)->data);
+
             if ((*it)->wasCached) {
                 delete[] (*it)->data;
             } else {
@@ -179,8 +174,7 @@ void TextureCube::loadTexture(std::vector<TextureData*>& textureData)
             }
 
             i++;
-        }
-        else {
+        } else {
             std::cout << "Cubemap tex failed to load" << std::endl;
         }
     }
@@ -193,37 +187,37 @@ void TextureCube::loadTexture(std::vector<TextureData*>& textureData)
 }
 
 void Texture2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
-        // Activate the desired texture unit
-        glActiveTexture(GL_TEXTURE0 + textureUnit);
-        std::string finalName;
-        // Create the uniform name (without numbering)
-        if (!(uniform.compare("") == 0)) {
-            finalName = uniform + "." + name;
-        } else {
-            finalName = name;
-        }
-        // Set the texture unit in the shader
-        shader->setInt(finalName, textureUnit);
-        // std::cout << "Binding texture " << finalName << " to unit " << textureUnit << " with ID: " << textureID << std::endl;
-        // Bind the texture
-        glBindTexture(GL_TEXTURE_2D, textureID);
+    // Activate the desired texture unit
+    glActiveTexture(GL_TEXTURE0 + textureUnit);
+    std::string finalName;
+    // Create the uniform name (without numbering)
+    if (!(uniform.compare("") == 0)) {
+        finalName = uniform + "." + name;
+    } else {
+        finalName = name;
+    }
+    // Set the texture unit in the shader
+    shader->setInt(finalName, textureUnit);
+    // std::cout << "Binding texture " << finalName << " to unit " << textureUnit << " with ID: " <<
+    // textureID << std::endl; Bind the texture
+    glBindTexture(GL_TEXTURE_2D, textureID);
 }
 
 void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
-        // Activate the desired texture unit
-        glActiveTexture(GL_TEXTURE0 + textureUnit);
-        std::string finalName;
-        // Create the uniform name (without numbering)
-        if (!(uniform.compare("") == 0)) {
-            finalName = uniform + "." + name;
-        } else {
-            finalName = name;
-        }
-        // Set the texture unit in the shader
-        shader->setInt(finalName, textureUnit);
+    // Activate the desired texture unit
+    glActiveTexture(GL_TEXTURE0 + textureUnit);
+    std::string finalName;
+    // Create the uniform name (without numbering)
+    if (!(uniform.compare("") == 0)) {
+        finalName = uniform + "." + name;
+    } else {
+        finalName = name;
+    }
+    // Set the texture unit in the shader
+    shader->setInt(finalName, textureUnit);
 
-        // Bind the texture
-        glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
+    // Bind the texture
+    glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 }
 
 void Texture::setUniform(std::string uniform) {

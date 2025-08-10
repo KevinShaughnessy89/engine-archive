@@ -1,21 +1,21 @@
 #pragma once
 
-#include "core/PrecompiledHeader.hpp"
 #include "SunHelper.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/ModelUpdateable.hpp"
 
 class ShaderProgram;
 
 class SunModel : public ModelUpdateable {
-public:
+   public:
     SunModel();
     ~SunModel();
 
     void createModel() override;
     void render(ShaderProgram* shader, int lastFreeTextureID) override;
-    std::vector<UniformData>& update();
+    std::vector<UniformData>& updateModelUniforms();
 
-private:
+   private:
     glm::vec3 sunPosition = glm::vec3(0.0f);
     glm::vec3 sunColour = glm::vec3(0.0f);
     glm::vec3 sunDirection = glm::vec3(0.0f);

@@ -21,6 +21,7 @@ class Triangle : public CollisionShape {
     glm::vec3 vertices[3];
     int indices[3];
     glm::vec3 normal;
+    float planeOffset = 0.f;
 
     Triangle() {}
     Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC);

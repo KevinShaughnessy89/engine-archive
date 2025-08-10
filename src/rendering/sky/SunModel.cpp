@@ -1,13 +1,14 @@
 #include "SunModel.hpp"
+
 #include <cmath>
+
 #include "rendering/MeshStructs.hpp"
 
 SunModel::SunModel() {
-        createModel();
+    createModel();
 }
 
 SunModel::~SunModel() {
-    
 }
 
 void SunModel::createModel() {
@@ -22,17 +23,20 @@ void SunModel::createModel() {
         float stackAngle = i * M_PI / stacks;  // 0 to π
         float xy = sin(stackAngle);            // sin instead of cos
         float z = cos(stackAngle);             // cos instead of sin
-        
+
         for (int j = 0; j <= sectors; ++j) {
             float sectorAngle = j * 2 * M_PI / sectors;
-            
+
             float x = xy * cos(sectorAngle);
             float y = xy * sin(sectorAngle);
-                
-            vertices.push_back({{x, y, z, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.f, 0.f}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f}});
 
-            }
+            vertices.push_back({{x, y, z, 1.0f},
+                                {0.0f, 0.0f, 0.0f},
+                                {0.f, 0.f},
+                                {0.f, 0.f, 0.f},
+                                {0.f, 0.f, 0.f}});
         }
+    }
 
     for (int i = 0; i < stacks; ++i) {
         int k1 = i * (sectors + 1);
@@ -69,21 +73,19 @@ void SunModel::render(ShaderProgram* shader, int lastFreeTextureID) {
     glDepthMask(GL_TRUE);
 }
 
-std::vector<UniformData>& SunModel::update() {
-
+std::vector<UniformData>& SunModel::updateModelUniforms() {
     latestUniforms.clear();
 
     SunHelper::updateSunPosition(sunPosition, sunColour);
 
-    // std::cout << "sunPosition: (" << sunPosition.x << ", " << sunPosition.y << ", " << sunPosition.z << ")" << std::endl;
+    // std::cout << "sunPosition: (" << sunPosition.x << ", " << sunPosition.y << ", " <<
+    // sunPosition.z << ")" << std::endl;
 
     glm::mat4 model = SunHelper::calculateModelMatrix(sunPosition);
 
-    latestUniforms.insert(latestUniforms.end(), {
-        {"sunColour", sunColour}, 
-        {"intensity", SunHelper::intensity},
-        {"model", model}
-    });
+    latestUniforms.insert(
+        latestUniforms.end(),
+        {{"sunColour", sunColour}, {"intensity", SunHelper::intensity}, {"model", model}});
 
     return latestUniforms;
 }

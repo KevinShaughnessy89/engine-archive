@@ -204,7 +204,7 @@ GameState Game::updateMenu() {
 
 void Game::updateWorld(double deltaTime, double currentTime) {
     // Core::Audio().update();
-    // Physics.runPhysics(deltaTime);
+    Physics.runPhysics(deltaTime);
     // Projectiles.integrateGlobal(deltaTime);
     Input.processContinuousKeyboardInput(deltaTime);
     Camera.Update(deltaTime);

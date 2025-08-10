@@ -1,14 +1,15 @@
 #include "CollisionObject.hpp"
-#include "collision/shapes/CollisionShape.hpp"
-#include "collision/shapes/AABB.hpp"
-#include "collision/shapes/OBB.hpp"
-#include "collision/shapes/Sphere.hpp"
-#include "collision/shapes/Plane.hpp"
-#include "collision/shapes/ConvexHull.hpp"
-#include "environment/TerrainTriangle.hpp"
+
 #include "collision/CollisionManager.hpp"
-#include "rendering/Model.hpp"
+#include "collision/shapes/AABB.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "collision/shapes/ConvexHull.hpp"
 #include "collision/shapes/GeometricData.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/Plane.hpp"
+#include "collision/shapes/Sphere.hpp"
+#include "environment/TerrainTriangle.hpp"
+#include "rendering/Model.hpp"
 
 CollisionObject::CollisionObject() {
     this->boundingVolume = nullptr;
@@ -23,13 +24,13 @@ CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(co
             this->boundingVolume = new ConvexHull();
             break;
         case CollisionType::OBB:
-            this->boundingVolume = new OBB();
+            this->boundingVolume = boundingBox;
             break;
         case CollisionType::AABB:
             this->boundingVolume = new AABB();
             break;
         case CollisionType::Sphere:
-            this->boundingVolume = new Sphere();
+            this->boundingVolume = boundingSphere;
             break;
         case CollisionType::Plane:
             this->boundingVolume = new Plane();
@@ -47,10 +48,10 @@ CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(co
 }
 
 void CollisionObject::initCollisionObject(GeometricData geoData) {
-        boundingVolume->defineBoundingVolume(geoData);
-        boundingSphere->defineBoundingVolume(geoData);
-        boundingBox->defineBoundingVolume(geoData);
-        partitionVolume->defineBoundingVolume(geoData);
+    boundingVolume->defineBoundingVolume(geoData);
+    boundingSphere->defineBoundingVolume(geoData);
+    boundingBox->defineBoundingVolume(geoData);
+    partitionVolume->defineBoundingVolume(geoData);
 }
 
 void CollisionObject::updateCollisionObject(Model* model) {

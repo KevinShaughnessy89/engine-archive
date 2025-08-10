@@ -29,7 +29,7 @@ class Terrain : public ModelUpdateable {
     int gridSize, minX, maxX, minZ, maxZ;
 
     void createModel() override {}
-    std::vector<UniformData>& update() override { return latestUniforms; }
+    std::vector<UniformData>& updateModelUniforms() override { return latestUniforms; }
 
     std::vector<TerrainTriangle*> getTerrainTriangles() { return triangles; }
 

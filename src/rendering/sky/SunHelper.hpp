@@ -16,7 +16,7 @@ class SunHelper {
     static float calculateTimeOfDay() {
         static TimePoint lastTime = Clock::now();
         static double currentTime = 0;
-        static float dayDuration = 20.0f;
+        static float dayDuration = 200.0f;
 
         auto now = Clock::now();
         std::chrono::duration<float, std::milli> delta = now - lastTime;

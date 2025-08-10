@@ -26,5 +26,5 @@ class SkyGradient : public ModelUpdateable {
     glm::vec3 top, horizon, bottom;
 
     void createModel() override {}
-    std::vector<UniformData>& update() override;
+    std::vector<UniformData>& updateModelUniforms() override;
 };

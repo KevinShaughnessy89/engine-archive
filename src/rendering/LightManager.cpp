@@ -15,7 +15,7 @@ LightManager::LightManager() {}
 
 void LightManager::addLightSource(LightSource* light) {
 
-    bool q = light->objectModel == nullptr;
+    bool q = light->model == nullptr;
     std::cout << "light nullptr:" << q << std::endl;
     if (light->type == 0) DirectionalStructRegistry.push_back(light->DirectionalLightStruct);
     else if (light->type == 1) PointStructRegistry.push_back(light->PointLightStruct);

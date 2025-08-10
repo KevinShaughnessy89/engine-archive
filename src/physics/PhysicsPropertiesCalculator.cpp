@@ -1,12 +1,13 @@
 #include "PhysicsPropertiesCalculator.hpp"
-#include "physics/DynamicObject.hpp"
+
 #include "collision/shapes/ConvexHull.hpp"
 #include "collision/shapes/OBB.hpp"
+#include "physics/DynamicObject.hpp"
 #include "rendering/Model.hpp"
 
-
-template<typename BoundingCollisionType>
-PhysicsProperties PhysicsPropertiesCalculator<BoundingCollisionType>::calculateBaseProperties(DynamicObject& obj) {
+template <typename BoundingCollisionType>
+PhysicsProperties PhysicsPropertiesCalculator<BoundingCollisionType>::calculateBaseProperties(
+    DynamicObject& obj) {
     throw std::runtime_error("Calculation not implemented for this bounding volume type");
 }
 
@@ -24,20 +25,20 @@ glm::mat3 PhysicsPropertiesCalculator<OBB>::calculateInertiaTensorLocal(DynamicO
     float width = obb->max.y - obb->min.y;
     float depth = obb->max.z - obb->min.z;
 
-    float I_h = (1.0f/12.0f) * (1/obj.inverseMass) * (width*width + depth*depth);
-    float I_w = (1.0f/12.0f) * (1/obj.inverseMass) * (depth*depth + height*height);
-    float I_d = (1.0f/12.0f) * (1/obj.inverseMass) * (width*width + height*height);
+    float I_h = (1.0f / 12.0f) * (1 / obj.inverseMass) * (width * width + depth * depth);
+    float I_w = (1.0f / 12.0f) * (1 / obj.inverseMass) * (depth * depth + height * height);
+    float I_d = (1.0f / 12.0f) * (1 / obj.inverseMass) * (width * width + height * height);
 
     glm::mat itl = glm::mat3(0.0f);
     itl[0][0] = I_h;
     itl[1][1] = I_w;
     itl[2][2] = I_d;
 
-    return itl;   
+    return itl;
 }
 
-
-glm::mat3 PhysicsPropertiesCalculator<OBB>::calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor) {
+glm::mat3 PhysicsPropertiesCalculator<OBB>::calculatePrincipleAxes(DynamicObject& obj,
+                                                                   glm::mat3 inertiaTensor) {
     glm::mat3 principleAxes = glm::mat3(1.0f);
 
     Eigen::Matrix3f inertiaMatrix = Eigen::Matrix3f::Zero();
@@ -70,7 +71,8 @@ glm::vec3 PhysicsPropertiesCalculator<OBB>::calculateCentroid(DynamicObject& obj
     return centroid;
 }
 
-PhysicsProperties PhysicsPropertiesCalculator<ConvexHull>::calculateBaseProperties(DynamicObject& obj) {
+PhysicsProperties PhysicsPropertiesCalculator<ConvexHull>::calculateBaseProperties(
+    DynamicObject& obj) {
     PhysicsProperties properties;
     properties.inertiaTensor = calculateInertiaTensorLocal(obj);
     properties.principleAxes = calculatePrincipleAxes(obj, properties.inertiaTensor);
@@ -80,26 +82,26 @@ PhysicsProperties PhysicsPropertiesCalculator<ConvexHull>::calculateBaseProperti
 
 glm::mat3 PhysicsPropertiesCalculator<ConvexHull>::calculateInertiaTensorLocal(DynamicObject& obj) {
     ConvexHull* hull = dynamic_cast<ConvexHull*>(obj.boundingVolume);
-    glm::vec3 max = obj.objectModel->getMaxCoordinates();
-    glm::vec3 min = obj.objectModel->getMinCoordinates();
+    glm::vec3 max = obj.model->getMaxCoordinates();
+    glm::vec3 min = obj.model->getMinCoordinates();
     float height = max.x - min.x;
     float width = max.y - min.y;
     float depth = max.z - min.z;
 
-    float I_h = (1.0f/12.0f) * (1/obj.inverseMass) * (width*width + depth*depth);
-    float I_w = (1.0f/12.0f) * (1/obj.inverseMass) * (depth*depth + height*height);
-    float I_d = (1.0f/12.0f) * (1/obj.inverseMass) * (width*width + height*height);
+    float I_h = (1.0f / 12.0f) * (1 / obj.inverseMass) * (width * width + depth * depth);
+    float I_w = (1.0f / 12.0f) * (1 / obj.inverseMass) * (depth * depth + height * height);
+    float I_d = (1.0f / 12.0f) * (1 / obj.inverseMass) * (width * width + height * height);
 
     glm::mat itl = glm::mat3(0.0f);
     itl[0][0] = I_h;
     itl[1][1] = I_w;
     itl[2][2] = I_d;
 
-    return itl;   
+    return itl;
 }
 
-
-glm::mat3 PhysicsPropertiesCalculator<ConvexHull>::calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor) {
+glm::mat3 PhysicsPropertiesCalculator<ConvexHull>::calculatePrincipleAxes(DynamicObject& obj,
+                                                                          glm::mat3 inertiaTensor) {
     glm::mat3 principleAxes = glm::mat3(1.0f);
 
     Eigen::Matrix3f inertiaMatrix = Eigen::Matrix3f::Zero();
@@ -126,8 +128,6 @@ glm::vec3 PhysicsPropertiesCalculator<ConvexHull>::calculateCentroid(DynamicObje
     ConvexHull* hull = dynamic_cast<ConvexHull*>(obj.boundingVolume);
     return hull->currentCenter;
 }
-
-
 
 // Explicit instantiation of the template for types you'll use
 template class PhysicsPropertiesCalculator<OBB>;

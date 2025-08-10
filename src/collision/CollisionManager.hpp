@@ -90,7 +90,9 @@ class CollisionManager {
     TerrainTriangle* lastTerrainTriangle = nullptr;
     CollisionManager() {}
     FixedQueue<HeightGradient> gradientQueue = FixedQueue<HeightGradient>(10);
+    ContactResolver contactResolver;
     void initOctTree();
+    std::vector<CollisionPair> checkDynamicTerrainIntersections(float deltaTime);
     void updateOctTree();
     void processCollisions(float duration);
     std::vector<TerrainTriangle*> lastTerrainTriangles;

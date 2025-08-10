@@ -50,27 +50,22 @@ void DisplayManager::loadShaders() {
 }
 
 ShaderProgram* DisplayManager::getSkyShader() {
-    std::cout << "getSkyShader called" << std::endl;
     return skyShader;
 }
 
 ShaderProgram* DisplayManager::getModelShader() {
-    std::cout << "getModelShader called" << std::endl;
     return modelShader;
 }
 
 ShaderProgram* DisplayManager::getLightShader() {
-    std::cout << "getLightShader called" << std::endl;
     return lightShader;
 }
 
 ShaderProgram* DisplayManager::getTerrainShader() {
-    std::cout << "getTerrainShader called" << std::endl;
     return terrainShader;
 }
 
 ShaderProgram* DisplayManager::getParticleShader() {
-    std::cout << "getParticleShader called" << std::endl;
     return particleShader;
 }
 

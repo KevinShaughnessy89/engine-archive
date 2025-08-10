@@ -33,6 +33,8 @@ struct CollisionResult {
 
 struct ContactPoint {
     ContactPoint();
+    ContactPoint(glm::vec3 position, glm::vec3 normal, float penetrationDepth)
+        : position(position), normal(normal), penetrationDepth(penetrationDepth) {}
     glm::vec3 position;
     glm::vec3 normal;
     float penetrationDepth;
@@ -63,8 +65,8 @@ class ContactResolver {
     void resolveCollision(const ContactManifold& manifold, DynamicObject* obj1, DynamicObject* obj2,
                           const float duration);
     void resolveCollision(const ContactManifold& manifold, DynamicObject* dynamObj,
-                          const StaticObject* staticObject, float duration);
-    void resolveCollision(const ContactManifold& manifold, const StaticObject* staticObject,
+                          const TerrainTriangle* staticObject, float duration);
+    void resolveCollision(const ContactManifold& manifold, const TerrainTriangle* staticObject,
                           DynamicObject* dynamObj, float duration);
     // FeatureID* getAABBFeatureID(const glm::vec3& pointCoordinates);
     glm::vec3 calculateMomentArm(const ContactManifold& manifold, DynamicObject* object);

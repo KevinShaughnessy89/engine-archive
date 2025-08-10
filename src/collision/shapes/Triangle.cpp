@@ -19,6 +19,11 @@ Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm
     vertices[2] = vertexC;
     TriangleGeometry::calculateNormal(this);
     TriangleGeometry::calculateTriangleMinMax(this);
+
+    glm::vec3 edge1 = v1 - v0;
+    glm::vec3 edge2 = v2 - v0;
+    glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
+    planeOffset = glm::dot(normal, v0);
 }
 
 Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC,

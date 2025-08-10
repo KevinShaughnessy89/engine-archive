@@ -1,12 +1,14 @@
 #include "ContactManifold.hpp"
+
 #include "ContactResolver.hpp"
-#include "physics/PhysicsObject.hpp"
 #include "collision/CollisionObject.hpp"
 #include "collision/shapes/CollisionShape.hpp"
-
+#include "environment/TerrainTriangle.hpp"
+#include "physics/PhysicsObject.hpp"
 
 bool ContactManifold::operator==(const ContactManifold& other) const {
-    return bodyA->UID == other.bodyA->UID && bodyB->UID == other.bodyB->UID;
+    return bodyA->UID == other.bodyA->UID && bodyB->UID == other.bodyB->UID &&
+           terrainTriangle == other.terrainTriangle;
 }
 
 ContactManifold& ContactManifold::operator=(ContactManifold&& other) noexcept {
@@ -17,6 +19,7 @@ ContactManifold& ContactManifold::operator=(ContactManifold&& other) noexcept {
         // maxContacts is const, so we don't move it
         bodyA = other.bodyA;
         bodyB = other.bodyB;
+        terrainTriangle = other.terrainTriangle;
 
         // Reset the moved-from object
         other.contacts.clear();
@@ -30,7 +33,11 @@ ContactManifold& ContactManifold::operator=(ContactManifold&& other) noexcept {
 std::size_t ContactManifold::hash() const {
     std::size_t h1 = std::hash<std::string>{}(bodyA->UID);
     std::size_t h2 = std::hash<std::string>{}(bodyB->UID);
-    return h1 ^ (h2 << 1);
+    std::size_t h3 = std::hash<int>{}(terrainTriangle->indexA);
+    std::size_t h4 = std::hash<int>{}(terrainTriangle->indexB);
+    std::size_t h5 = std::hash<int>{}(terrainTriangle->indexC);
+
+    return h1 ^ (h2 << 1) ^ (h3 << 1) ^ (h4 << 1) ^ (h5 << 1);
 }
 
 ContactManifold::ContactManifold() {
@@ -38,6 +45,7 @@ ContactManifold::ContactManifold() {
     maxContacts = 4;
     bodyA = nullptr;
     bodyB = nullptr;
+    terrainTriangle = nullptr;
     contacts.resize(maxContacts);
 }
 
@@ -52,28 +60,32 @@ void ContactManifold::update(const CollisionResult* result, ContactResolver cont
     ContactManifold newManifold;
 
     if (bodyA != nullptr && bodyB != nullptr) {
-      bodyA->getBoundingVolume()->populateContactManifold(bodyB->getBoundingVolume(), newManifold, result, contactResolver);
+        bodyA->getBoundingVolume()->populateContactManifold(bodyB->getBoundingVolume(), newManifold,
+                                                            result, contactResolver);
     }
-    
+
     contacts.erase(std::remove_if(contacts.begin(), contacts.end(),
-        [&newContacts = newManifold.contacts, &numContacts = this->numContacts](ContactPoint* oldContact) {
-            auto it = std::find_if(newContacts.begin(), newContacts.end(),
-                [&oldContact](const ContactPoint* newContact) {
-                    return *oldContact == *newContact;
-                });
-            if (it != newContacts.end()) {
-                // Update existing contact
-                oldContact->position = (*it)->position;
-                oldContact->normal = (*it)->normal;
-                oldContact->penetrationDepth = (*it)->penetrationDepth;
-                oldContact->numFrames++;
-                // Mark this new contact as processed
-                newContacts.erase(it);
-                return false; // Keep this contact
-            }
-            numContacts--;
-            return true; // Remove this contact
-        }), contacts.end());
+                                  [&newContacts = newManifold.contacts,
+                                   &numContacts = this->numContacts](ContactPoint* oldContact) {
+                                      auto it = std::find_if(
+                                          newContacts.begin(), newContacts.end(),
+                                          [&oldContact](const ContactPoint* newContact) {
+                                              return *oldContact == *newContact;
+                                          });
+                                      if (it != newContacts.end()) {
+                                          // Update existing contact
+                                          oldContact->position = (*it)->position;
+                                          oldContact->normal = (*it)->normal;
+                                          oldContact->penetrationDepth = (*it)->penetrationDepth;
+                                          oldContact->numFrames++;
+                                          // Mark this new contact as processed
+                                          newContacts.erase(it);
+                                          return false;  // Keep this contact
+                                      }
+                                      numContacts--;
+                                      return true;  // Remove this contact
+                                  }),
+                   contacts.end());
 
     // Add remaining new contacts
     for (const auto& newContact : newManifold.contacts) {

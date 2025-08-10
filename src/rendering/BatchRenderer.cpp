@@ -136,7 +136,7 @@ void BatchRenderer::renderBatches(double currentTime) {
 
         // MODELS
         for (auto model : batch.models) {
-            std::vector<UniformData> uniforms = model->update();
+            std::vector<UniformData> uniforms = model->updateModelUniforms();
             for (auto& uniform : uniforms) {
                 updateUniform(uniform, batch.shader);
             }

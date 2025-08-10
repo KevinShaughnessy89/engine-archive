@@ -96,6 +96,21 @@ bool TriangleGeometry::isPointOnTriangleEdge(const Triangle* triangle, const glm
                                                                  triangle->vertices[0])) < EPSILON);
 }
 
+glm::vec3 TriangleGeometry::closestPointOnEdge(const Triangle* triangle, glm::vec3 point,
+                                               int edge) {
+    switch (edge) {
+        case 0:
+            return GeometryObject::closestPointOnLine(point, triangle->vertices[0],
+                                                      triangle->vertices[1]);
+        case 1:
+            return GeometryObject::closestPointOnLine(point, triangle->vertices[0],
+                                                      triangle->vertices[1]);
+        case 2:
+            return GeometryObject::closestPointOnLine(point, triangle->vertices[0],
+                                                      triangle->vertices[1]);
+    }
+}
+
 glm::vec3 TriangleGeometry::findClosestPointOnTriangle(const Triangle* triangle,
                                                        const glm::vec3& point) {
     glm::vec3 ab = triangle->vertices[1] - triangle->vertices[0];

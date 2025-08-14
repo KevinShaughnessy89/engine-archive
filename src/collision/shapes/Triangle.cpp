@@ -18,12 +18,6 @@ Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm
     vertices[1] = vertexB;
     vertices[2] = vertexC;
     TriangleGeometry::calculateNormal(this);
-    TriangleGeometry::calculateTriangleMinMax(this);
-
-    glm::vec3 edge1 = v1 - v0;
-    glm::vec3 edge2 = v2 - v0;
-    glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
-    planeOffset = glm::dot(normal, v0);
 }
 
 Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm::vec3& vertexC,
@@ -35,8 +29,12 @@ Triangle::Triangle(const glm::vec3& vertexA, const glm::vec3& vertexB, const glm
 }
 
 void Triangle::defineBoundingVolume(GeometricData geoData) {
-    TriangleGeometry::calculateNormal(this);
     TriangleGeometry::calculateTriangleMinMax(this);
+
+    glm::vec3 edge1 = vertices[1] - vertices[0];
+    glm::vec3 edge2 = vertices[2] - vertices[0];
+    glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
+    planeOffset = glm::dot(normal, vertices[0]);
 }
 
 void Triangle::update(Model* model) {
@@ -141,8 +139,7 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
     CollisionResult* result = new CollisionResult();
 
     // Compute the closest point on the triangle to the sphere center
-    glm::vec3 closestPoint =
-        TriangleGeometry::findClosestPointOnTriangle(this, sphere->currentCenter);
+    glm::vec3 closestPoint = TriangleGeometry::closestPointOnTriangle(this, sphere->currentCenter);
 
     // Compute the vector from closest point to the sphere center
     glm::vec3 diff = sphere->currentCenter - closestPoint;
@@ -162,6 +159,9 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
         } else {
             result->normal = normal;
         }
+
+        if (glm::dot(normal, sphere->currentCenter - closestPoint) < 0.0f)
+            result->normal = -result->normal;
     }
 
     // Debug output block
@@ -209,7 +209,7 @@ CollisionResult* Triangle::collideWithConvexHull(const ConvexHull* hull) const {
 void Triangle::populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
                                        const CollisionResult* result,
                                        ContactResolver& contactResolver) const {
-    // Implementation
+    other->populateContactManifoldWithTriangle(*this, manifold, result, contactResolver);
 }
 
 void Triangle::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
@@ -222,6 +222,37 @@ void Triangle::populateContactManifoldWithPlane(const Plane* plane, ContactManif
                                                 const CollisionResult* result,
                                                 ContactResolver& contactResolver) const {
     // Implementation
+}
+
+void Triangle::populateContactManifoldWithSphere(
+    const Sphere* sphere, ContactManifold& manifold, const CollisionResult* result,
+    ContactResolver& contactResolver) const {  // 1. Closest point on triangle to sphere center
+    glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(this, sphere->currentCenter);
+
+    // 2. Vector from closest point to sphere center
+    glm::vec3 v = sphere->currentCenter - closest;
+    float distSq = glm::dot(v, v);
+    float radiusSq = sphere->radius * sphere->radius;
+
+    if (distSq <= radiusSq) {
+        float dist = std::sqrt(distSq);
+
+        // Handle degenerate case: sphere center is exactly on closest point
+        glm::vec3 normal;
+        if (dist > 1e-6f) {
+            normal = v / dist;  // radial
+        } else {
+            normal = this->normal;  // fallback
+        }
+
+        if (glm::dot(normal, v) < 0.0f) normal = -normal;
+
+        float penetration = sphere->radius - dist;
+        glm::vec3 contactOnSphere = sphere->currentCenter - normal * sphere->radius;
+
+        contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration, this,
+                                        sphere);
+    }
 }
 
 void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHull,

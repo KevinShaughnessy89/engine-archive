@@ -72,6 +72,10 @@ class CollisionShape : public ContactGeometry {
                                                      const CollisionResult* result,
                                                      ContactResolver& contactResolver) const = 0;
 
+    virtual void populateContactManifoldWithSphere(const Sphere* sphere, ContactManifold& manifold,
+                                                   const CollisionResult* result,
+                                                   ContactResolver& contactResolver) const = 0;
+
     virtual glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const = 0;
     virtual std::vector<int> getFurthestVertices(const glm::vec3& point) = 0;
     virtual glm::vec3 getVertexAtIndex(int index) = 0;

@@ -5,11 +5,10 @@
 class DynamicObject;
 
 class GravityForceGenerator : public ObjectForceGenerator {
-
-    public:
-        GravityForceGenerator() {}
-        glm::vec3 gravity = glm::vec3(0.0f, -0.81f, 0.0f);
-        void updateForce(DynamicObject* obj, float duration) override;
+   public:
+    GravityForceGenerator() {}
+    glm::vec3 gravity = glm::vec3(0.0f, -0.1f, 0.0f);
+    void updateForce(DynamicObject* obj, float duration) override;
 };
 
 #endif

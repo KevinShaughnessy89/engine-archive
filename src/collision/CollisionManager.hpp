@@ -5,7 +5,6 @@ class PhysicsManager;
 class ProjectileManager;
 class CameraManager;
 class EnvironmentManager;
-class ContactResolver;
 struct ContactPoint;
 class PhysicsObject;
 class Terrain;
@@ -16,6 +15,7 @@ class OctTree;
 class AABB;
 class FixedRateClock;
 class CollisionResult;
+class ContactManifold;
 struct Ray;
 
 #include <atomic>
@@ -24,6 +24,7 @@ struct Ray;
 #include <queue>
 #include <thread>
 
+#include "collision/ContactResolver.hpp"
 #include "environment/HeightMapGenerator.hpp"
 #include "rendering/CameraUpdateMessage.hpp"
 
@@ -92,7 +93,7 @@ class CollisionManager {
     FixedQueue<HeightGradient> gradientQueue = FixedQueue<HeightGradient>(10);
     ContactResolver contactResolver;
     void initOctTree();
-    std::vector<CollisionPair> checkDynamicTerrainIntersections(float deltaTime);
+    std::vector<ContactManifold*> checkDynamicTerrainIntersections(float deltaTime);
     void updateOctTree();
     void processCollisions(float duration);
     std::vector<TerrainTriangle*> lastTerrainTriangles;
@@ -106,8 +107,6 @@ class CollisionManager {
     void smoothTerrainHeight(float& input, bool fallbackCollision);
 
    private:
-    // std::unordered_map<std::pair<std::string,std::string>, ContactManifold,
-    // PairHash> contactManifolds;
 };
 
 #endif

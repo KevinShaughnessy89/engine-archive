@@ -6,21 +6,17 @@
 #include "rendering/Model.hpp"
 
 void TriangleGeometry::calculateNormal(Triangle* triangle) {
-    for (int i = 0; i < 3; ++i) {
-        glm::vec3 edge1 = triangle->vertices[1] - triangle->vertices[0];
-        glm::vec3 edge2 = triangle->vertices[2] - triangle->vertices[0];
+    glm::vec3 edge1 = triangle->vertices[1] - triangle->vertices[0];
+    glm::vec3 edge2 = triangle->vertices[2] - triangle->vertices[0];
 
-        if (std::isnan(edge1.x) || std::isnan(edge1.y) ||
-            std::isnan(edge1.z || std::isnan(edge2.x) || std::isnan(edge2.y) ||
-                       std::isnan(edge2.z))) {
-            std::cerr << "Error: One of the triangle or terrain triangle edges is NaN."
-                      << std::endl;
-            triangle->normal = glm::vec3(0.0f);
-            return;
-        }
-
-        triangle->normal = glm::normalize(glm::cross(edge2, edge1));
+    if (std::isnan(edge1.x) || std::isnan(edge1.y) || std::isnan(edge1.z) || std::isnan(edge2.x) ||
+        std::isnan(edge2.y) || std::isnan(edge2.z)) {
+        std::cerr << "Error: One of the triangle or terrain triangle edges is NaN.\n";
+        triangle->normal = glm::vec3(0.0f);
+        return;
     }
+
+    triangle->normal = glm::normalize(glm::cross(edge2, edge1));
 }
 
 void TriangleGeometry::calculateTriangleMinMax(Triangle* triangle) {
@@ -111,8 +107,8 @@ glm::vec3 TriangleGeometry::closestPointOnEdge(const Triangle* triangle, glm::ve
     }
 }
 
-glm::vec3 TriangleGeometry::findClosestPointOnTriangle(const Triangle* triangle,
-                                                       const glm::vec3& point) {
+glm::vec3 TriangleGeometry::closestPointOnTriangle(const Triangle* triangle,
+                                                   const glm::vec3& point) {
     glm::vec3 ab = triangle->vertices[1] - triangle->vertices[0];
     glm::vec3 ac = triangle->vertices[2] - triangle->vertices[0];
     glm::vec3 ap = point - triangle->vertices[0];

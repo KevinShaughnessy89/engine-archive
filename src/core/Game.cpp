@@ -117,11 +117,23 @@ bool Game::init(int argc, char** argv) {
     Display.setAspectValues(framebufferWidth, framebufferHeight);
 
     // Register clock callbacks
-    clock = new FixedRateClock(120);
-    Camera.setClock(clock);
-    Collision.setClock(clock);
-    clock->registerCallback([](float deltaTime) { Collision.processCollisions(deltaTime); });
-    clock->registerCallback([](float deltaTime) { Camera.processUpdateQueue(deltaTime); });
+    clock120 = new FixedRateClock(120);
+    clock240 = new FixedRateClock(240);
+
+    Camera.setClock(clock120);
+
+    clock240->registerCallback([](float deltaTime) {
+        float dt = static_cast<float>(deltaTime) / 1e9;
+        std::cout << "dt: " << dt << std::endl;
+        Collision.processCollisions(dt);
+    });
+
+    clock240->registerCallback([](float deltaTime) {
+        float dt = static_cast<float>(deltaTime) / 1e9;
+        Physics.runPhysics(dt);
+    });
+
+    clock120->registerCallback([](float deltaTime) { Camera.processUpdateQueue(deltaTime); });
 
     // EVENT HANDLING
     Input.addKeyObserver(&Camera);
@@ -169,9 +181,6 @@ bool Game::init(int argc, char** argv) {
     Display.setRendererWindowHeight(framebufferHeight);
     Display.setRendererWindowWidth(framebufferWidth);
     Display.init();
-
-    clock->start();
-
     return true;
 }
 
@@ -186,7 +195,6 @@ void Game::runMainMenu() {
 
         case GameState::LOADING:
             state = updateLoading();
-
         case GameState::RUNNING:
             glClear(GL_COLOR_BUFFER_BIT);
     }
@@ -203,8 +211,6 @@ GameState Game::updateMenu() {
 }
 
 void Game::updateWorld(double deltaTime, double currentTime) {
-    // Core::Audio().update();
-    Physics.runPhysics(deltaTime);
     // Projectiles.integrateGlobal(deltaTime);
     Input.processContinuousKeyboardInput(deltaTime);
     Camera.Update(deltaTime);
@@ -221,6 +227,12 @@ void Game::update(double deltaTime, double currentTime) {
             runMainMenu();
             break;
         case GameState::RUNNING:
+            if (!clocksStarted) {
+                std::cout << "CLOCK" << std::endl;
+                clock120->start();
+                clock240->start();
+                clocksStarted = true;
+            }
             updateWorld(deltaTime, currentTime);
             Display.render(currentTime);
             break;

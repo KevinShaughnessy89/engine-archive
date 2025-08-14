@@ -3,6 +3,7 @@
 #include "ContactResolver.hpp"
 #include "collision/CollisionObject.hpp"
 #include "collision/shapes/CollisionShape.hpp"
+#include "collision/shapes/Sphere.hpp"
 #include "environment/TerrainTriangle.hpp"
 #include "physics/PhysicsObject.hpp"
 
@@ -46,7 +47,6 @@ ContactManifold::ContactManifold() {
     bodyA = nullptr;
     bodyB = nullptr;
     terrainTriangle = nullptr;
-    contacts.resize(maxContacts);
 }
 
 bool ContactManifold::contactsStillValid(const ContactPoint& current) {
@@ -59,9 +59,9 @@ bool ContactManifold::contactsStillValid(const ContactPoint& current) {
 void ContactManifold::update(const CollisionResult* result, ContactResolver contactResolver) {
     ContactManifold newManifold;
 
-    if (bodyA != nullptr && bodyB != nullptr) {
-        bodyA->getBoundingVolume()->populateContactManifold(bodyB->getBoundingVolume(), newManifold,
-                                                            result, contactResolver);
+    if (terrainTriangle != nullptr) {
+        bodyA->getBoundingSphere()->populateContactManifold(terrainTriangle, newManifold, result,
+                                                            contactResolver);
     }
 
     contacts.erase(std::remove_if(contacts.begin(), contacts.end(),
@@ -86,6 +86,11 @@ void ContactManifold::update(const CollisionResult* result, ContactResolver cont
                                       return true;  // Remove this contact
                                   }),
                    contacts.end());
+
+    if (numContacts == 0 && newManifold.contacts.size() == 0) {
+        isSeperated = true;
+        return;
+    }
 
     // Add remaining new contacts
     for (const auto& newContact : newManifold.contacts) {

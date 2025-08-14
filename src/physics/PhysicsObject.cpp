@@ -46,8 +46,8 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, Model* model,
     this->position = position;
     setInitialPosition(position);  // set to initial position
     if (model != nullptr) {
+        initCollisionObject(model->calculateGeometricData());
         updateModelMatrix();
-        initCollisionObject(calculateGeometricData());
     }
 }
 

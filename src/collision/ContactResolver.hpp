@@ -64,10 +64,7 @@ class ContactResolver {
                          const CollisionShape* boundingVolumeB);
     void resolveCollision(const ContactManifold& manifold, DynamicObject* obj1, DynamicObject* obj2,
                           const float duration);
-    void resolveCollision(const ContactManifold& manifold, DynamicObject* dynamObj,
-                          const TerrainTriangle* staticObject, float duration);
-    void resolveCollision(const ContactManifold& manifold, const TerrainTriangle* staticObject,
-                          DynamicObject* dynamObj, float duration);
+    void resolveCollision(const ContactManifold&, float duration);
     // FeatureID* getAABBFeatureID(const glm::vec3& pointCoordinates);
     glm::vec3 calculateMomentArm(const ContactManifold& manifold, DynamicObject* object);
     glm::vec3 calculateSingleContactMomentArm(const ContactManifold& manifold,

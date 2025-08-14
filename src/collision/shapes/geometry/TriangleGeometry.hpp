@@ -14,7 +14,7 @@ class TriangleGeometry : public GeometryObject {
     static void calculateTriangleMinMax(Triangle* triangle);
     static void calculateNormal(Triangle* triangle);
     static float getDistanceAlongNormal(const Triangle* triangle, const Ray* ray);
-    static glm::vec3 findClosestPointOnTriangle(const Triangle* triangle, const glm::vec3& point);
+    static glm::vec3 closestPointOnTriangle(const Triangle* triangle, const glm::vec3& point);
     static glm::vec3 closestPointOnEdge(const Triangle* triangle, glm::vec3 point, int edge);
     static bool isPointOnTriangleFace(const Triangle* triangle, const glm::vec3& point);
     static bool isPointOnTriangleEdge(const Triangle* triangle, const glm::vec3& point);

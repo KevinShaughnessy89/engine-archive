@@ -47,6 +47,14 @@ class ConvexHull : public CollisionShape {
                                                const CollisionResult* result,
                                                ContactResolver& contactResolver) const override;
 
+    void populateContactManifoldWithTriangle(const Triangle& triangle, ContactManifold& manifold,
+                                             const CollisionResult* result,
+                                             ContactResolver& contactResolver) const override {}
+
+    void populateContactManifoldWithSphere(const Sphere* sphere, ContactManifold& manifold,
+                                           const CollisionResult* result,
+                                           ContactResolver& contactResolver) const override {}
+
     glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const override {}
     std::vector<int> getFurthestVertices(const glm::vec3& point) {}
     glm::vec3 getVertexAtIndex(int index) {}

@@ -152,6 +152,7 @@ void DynamicObject::integrate(float duration) {
     forceAcc = glm::vec3(0.0f);
     worldTorqueAcc = glm::vec3(0.0f);
     localTorqueAcc = glm::vec3(0.0f);
+    acceleration = lastFrameAcceleration;
 }
 
 glm::mat3 DynamicObject::getInverseInertiaTensorLocal(glm::mat3 inertiaTensor) {

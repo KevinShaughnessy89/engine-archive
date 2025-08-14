@@ -1,7 +1,6 @@
 #include "CollisionManager.hpp"
 
 #include "collision/ContactManifold.hpp"
-#include "collision/ContactResolver.hpp"
 #include "collision/OctTree.hpp"
 #include "collision/shapes/AABB.hpp"
 #include "collision/shapes/CollisionShape.hpp"
@@ -141,9 +140,9 @@ CollisionPair::~CollisionPair() {
 
 // }
 
-std::vector<CollisionPair> CollisionManager::checkDynamicTerrainIntersections(float deltaTime) {
-    std::vector<ContactManifold> results;
-    std::unordered_map<TerrainTriangle*, ContactManifold> collisions;
+std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections(float deltaTime) {
+    std::vector<ContactManifold*> results;
+    std::unordered_map<TerrainTriangle*, ContactManifold*> collisions;
 
     static std::vector<TerrainTriangle*> lastDynamicTerrainTriangles;
 
@@ -158,7 +157,7 @@ std::vector<CollisionPair> CollisionManager::checkDynamicTerrainIntersections(fl
             CollisionResult* bestHit = nullptr;
             float bestT = std::numeric_limits<float>::infinity();
             TerrainTriangle* bestTriangle = nullptr;
-            for (const auto& triangle : lastTerrainTriangles) {
+            for (const auto& triangle : lastDynamicTerrainTriangles) {
                 if (triangle == nullptr) continue;  // degenerate
                 CollisionResult* result = triangle->collideWithSphere(object->boundingSphere);
                 if (result->collided && result->t < bestT) {
@@ -172,18 +171,25 @@ std::vector<CollisionPair> CollisionManager::checkDynamicTerrainIntersections(fl
             }
 
             if (bestHit) {
-                // TODO: resolve terrain-object intersection
-                ContactManifold newManifold;
                 if (collisions.contains(bestTriangle)) {
-                    newManifold = collisions[bestTriangle];
-                    newManifold.addContactPoint()
+                    collisions[bestTriangle]->update(bestHit, contactResolver);
+                    if (collisions[bestTriangle]->isSeperated) {
+                        collisions.erase(bestTriangle);
+                    } else {
+                        results.push_back(collisions[bestTriangle]);
+                    }
+                } else {
+                    ContactManifold* newManifold = new ContactManifold(object, bestTriangle);
+                    newManifold->update(bestHit, contactResolver);
+                    collisions[bestTriangle] = newManifold;
+                    results.push_back(newManifold);
                 }
-
-                results.push_back({bestHit, object, bestTriangle, CollisionLevel::TWO, deltaTime});
             } else {
             }
         }
     }
+
+    return results;
 }
 
 // std::vector<CollisionPair> CollisionManager::checkIntersections() {
@@ -357,21 +363,16 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 void CollisionManager::processCollisions(float duration) {
     CameraUpdateMessage pendingUpdate;
 
-    bool updateAvailable =
-        Camera.getPendingUpdate(pendingUpdate);  // returns last pushed pending update;
+    bool updateAvailable = Camera.getPendingUpdate(pendingUpdate);
 
     if (updateAvailable) {
         checkCameraTerrainCollisions(duration, pendingUpdate);
     }
 
-    std::vector<CollisionPair> results;
-
-    std::vector<CollisionPair> dynamicTerrain = checkDynamicTerrainIntersections(duration);
-
-    results.insert(results.end(), dynamicTerrain.begin(), dynamicTerrain.end());
-
-    for (const auto& collision : results) {
-        contactResolver.resolveCollision()
+    std::vector<ContactManifold*> results = checkDynamicTerrainIntersections(duration);
+    for (auto manifold : results) {
+        contactResolver.resolveCollision(*manifold, duration);
+        delete manifold;
     }
 }
 

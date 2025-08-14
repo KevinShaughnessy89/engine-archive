@@ -1,5 +1,6 @@
 #include "Sphere.hpp"
 
+#include "collision/ContactManifold.hpp"
 #include "collision/ContactResolver.hpp"
 #include "collision/shapes/AABB.hpp"
 #include "collision/shapes/ConvexHull.hpp"
@@ -27,7 +28,7 @@ void Sphere::defineBoundingVolume(GeometricData geoData) {
     this->min = geoData.min;
 
     initialCenter = glm::vec3{(max.x + min.x) / 2, (max.y + min.y) / 2, (max.z + min.z / 2)};
-
+    this->radius = (max.x - min.x) / 2;
     currentCenter = initialCenter;
 }
 
@@ -73,7 +74,7 @@ CollisionResult* Sphere::collideWithTriangle(const Triangle* triangle) const {
     CollisionResult* result = new CollisionResult();
 
     glm::vec3 closestPoint =
-        TriangleGeometry::findClosestPointOnTriangle(triangle, this->currentCenter);
+        TriangleGeometry::closestPointOnTriangle(triangle, this->currentCenter);
     float distanceSquared = glm::distance2(closestPoint, this->currentCenter);
 
     if (distanceSquared <= this->radius * this->radius) {
@@ -201,7 +202,7 @@ CollisionResult* Sphere::collideWithConvexHull(const ConvexHull* hull) const {
 void Sphere::populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
                                      const CollisionResult* result,
                                      ContactResolver& contactResolver) const {
-    // Implementation
+    other->populateContactManifoldWithSphere(this, manifold, result, contactResolver);
 }
 
 void Sphere::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
@@ -214,36 +215,15 @@ void Sphere::populateContactManifoldWithTriangle(const Triangle& triangle,
                                                  ContactManifold& manifold,
                                                  const CollisionResult* result,
                                                  ContactResolver& contactResolver) const {
-    std::vector<ContactPoint> candidates;
-    // Vertex inside sphere
-    for (int i = 0; i < 3; i++) {
-        float dist = glm::distance(triangle.vertices[i], currentCenter);
-        if (dist <= radius) {
-            glm::vec3 contactNormal = glm::normalize(triangle.vertices[i] - currentCenter);
-            candidates.push_back(ContactPoint(triangle.vertices[i], contactNormal, dist));
-        }
+    glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(&triangle, currentCenter);
+    glm::vec3 normal = glm::normalize(currentCenter - closest);
+    float dist = glm::distance(closest, currentCenter);
+    float penetration = radius - dist;
 
-        glm::vec3 closestEdgePoint =
-            TriangleGeometry::closestPointOnEdge(&triangle, currentCenter, i);
+    glm::vec3 contactOnSphere = currentCenter - normal * radius;
 
-        if (glm::distance(closestEdgePoint, currentCenter) < radius) {
-            candidates.push_back(ContactPoint(closestEdgePoint], contactNormal, dist));
-        }
-    }
-
-    glm::vec3 centerProjection =
-        PlaneGeometry::projectPointOntoPlane(currentCenter, triangle.normal, triangle.planeOffset);
-
-    if (TriangleGeometry::isPointInTriangle(triangle, centerProjection)) {
-        float dist = glm::dot(triangle.normal, centerProjection) - triangle.planeOffset;
-        if (dist < radius) {
-            candidates.push_back(ContactPoint(
-                centerProjection,
-                glm::dot(contactNormal, sphereCenter - contactPoint) < 0.0f ? -triangle.normal
-                                                                            : triangle.normal,
-                radius - dist));
-        }
-    }
+    contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration, this,
+                                    &triangle);
 }
 
 void Sphere::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,

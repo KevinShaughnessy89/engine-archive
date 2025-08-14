@@ -29,7 +29,9 @@ class Game : public KeyObserver {
     GLenum glCheckError_(const char* file, int line);
     static GameState state;
     MainMenu mainMenu;
-    FixedRateClock* clock;
+    FixedRateClock* clock120;
+    FixedRateClock* clock240;
+    bool clocksStarted = false;
     bool isInitializationComplete = false;
 };
 

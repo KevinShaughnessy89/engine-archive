@@ -3,11 +3,12 @@
 #include "collision/CollisionManager.hpp"
 #include "collision/ContactManifold.hpp"
 #include "collision/shapes/OBB.hpp"
+#include "collision/shapes/Sphere.hpp"
 #include "physics/DynamicObject.hpp"
 #include "physics/StaticObject.hpp"
 
 ContactResolver::ContactResolver() {
-    // gompertzNodes = populateGompertzLookUp();
+    gompertzNodes = populateGompertzLookUp();
     averageTime = 0.15f;
 }
 
@@ -27,7 +28,7 @@ void ContactResolver::updateAverageTime(float duration) {
 
 std::vector<float> ContactResolver::populateGompertzLookUp() {
     std::vector<float> lookUp;
-    int numSteps = 0;
+    int numSteps = 10;
     float a = 1.0f;
     float b = 2.5f;  // increasing b shifts curve to the right, initial weight is lower
     float c = 1.0f;  // affects rate at which curve reaches maximum
@@ -335,21 +336,29 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
     obj2->position += obj2->inverseMass * correction;
 }
 
-void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicObject* dynamObj,
-                                       const TerrainTriangle* staticObject, const float duration) {
+void ContactResolver::resolveCollision(const ContactManifold& manifold, const float duration) {
+    DynamicObject* dynamObj = static_cast<DynamicObject*>(manifold.bodyA);
+    const TerrainTriangle* staticObject = manifold.terrainTriangle;
+    Sphere* dynamObjSphere = dynamObj->getBoundingSphere();
+
     const float epsilon = 0.001f;      // Coefficient of restitution
     const float frictionCoeff = 0.3f;  // Coefficient of friction
     const float velocityThreshold = 0.1f;
-    const float impulseScale = 0.9;
-    const float beta = 0.01f;
+    const float impulseScale = 0.5;
+    const float beta = 0.4f;
     const float percent = 1.0f;  // this needs to be low for the backpack but who knows how it will
                                  // effect other objects
-    const float slop = 0.1f;     // usually 0.01 to 0.1
+    const float slop = 0.001f;   // usually 0.01 to 0.1
 
     for (const auto& contact : manifold.contacts) {
-        float contactWeight = calculateContactWeight(contact, duration);
+        // float contactWeight = calculateContactWeight(contact, duration);
+
+        glm::vec3 centerOfMass = dynamObjSphere->currentCenter;
+
+        glm::vec3 r = contact->position - centerOfMass;
+        // glm::vec3 r = calculateMomentArm(manifold, dynamObj);
+
         // Calculate relative velocity at contact point
-        glm::vec3 r = calculateMomentArm(manifold, dynamObj);
         glm::vec3 velocityAtContact = dynamObj->velocity + glm::cross(dynamObj->angularVelocity, r);
         float normalVelocity = glm::dot(velocityAtContact, contact->normal);
 
@@ -357,9 +366,11 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
         if (normalVelocity > 0) continue;
 
         // Calculate impulse scalar
-        float rCrossN = glm::length(glm::cross(r, contact->normal));
+        glm::vec3 rCrossN = glm::cross(r, contact->normal);
+        glm::vec3 Iinv_rCrossN = dynamObj->inverseInertiaTensorWorld * rCrossN;
         float impulseDenominator =
-            dynamObj->inverseMass + rCrossN * rCrossN * dynamObj->inverseInertiaTensorWorld[0][0];
+            dynamObj->inverseMass + glm::dot(contact->normal, glm::cross(Iinv_rCrossN, r));
+
         // treat as inelastic at low velocities to reduce bounce
         float j = 0.0f;
         if (std::abs(normalVelocity) < velocityThreshold) {
@@ -372,7 +383,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
                     std::max(contact->penetrationDepth - slop, 0.0f);  // Baumgarte stabilization
 
         // Apply impulse
-        glm::vec3 impulse = j * contact->normal * impulseScale * contactWeight;
+        glm::vec3 impulse = j * contact->normal * impulseScale;  //* contactWeight;
         dynamObj->velocity += dynamObj->inverseMass * impulse;
         dynamObj->angularVelocity += dynamObj->inverseInertiaTensorWorld * glm::cross(r, impulse);
 
@@ -381,18 +392,9 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
             velocityAtContact - (glm::dot(velocityAtContact, contact->normal) * contact->normal);
         if (glm::length2(tangent) > 0.0001f && glm::length(velocityAtContact) > 0.0001f) {
             tangent = glm::normalize(tangent);
-            float jt = -glm::dot(velocityAtContact, tangent) / impulseDenominator * contactWeight;
+            float jt =
+                -glm::dot(velocityAtContact, tangent) / impulseDenominator;  // * contactWeight;
 
-            // Clamp friction impulse
-            glm::vec3 frictionImpulse;
-            if (std::abs(jt) < j * frictionCoeff)
-                frictionImpulse = jt * tangent * contactWeight;
-            else
-                frictionImpulse = -j * frictionCoeff * tangent * contactWeight;
-
-            dynamObj->velocity += dynamObj->inverseMass * frictionImpulse;
-            dynamObj->angularVelocity +=
-                dynamObj->inverseInertiaTensorWorld * glm::cross(r, frictionImpulse);
             float dampeningFactor = 0.98f;
             dynamObj->velocity *= dampeningFactor;
             dynamObj->angularVelocity *= dampeningFactor;
@@ -402,6 +404,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
     // Position correction to prevent sinking
     glm::vec3 linearCorrection(0.0f);
     glm::vec3 angularCorrection(0.0f);
+    float maxCorrection = 0.025f;  // Adjust as needed
 
     for (const auto& contact : manifold.contacts) {
         float depth = std::max(contact->penetrationDepth - slop, 0.0f);
@@ -418,7 +421,6 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
         linearCorrection /= numContacts;
         angularCorrection /= numContacts;
 
-        float maxCorrection = 0.01f;  // Adjust as needed
         linearCorrection = glm::clamp(linearCorrection, -maxCorrection, maxCorrection);
 
         // Apply linear correction
@@ -430,10 +432,4 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
         glm::vec3 angularMove = dynamObj->inverseInertiaTensorWorld * angularCorrection;
         dynamObj->rotate(angularMove);
     }
-}
-
-void ContactResolver::resolveCollision(const ContactManifold& manifold,
-                                       const TerrainTriangle* staticObject, DynamicObject* dynamObj,
-                                       float duration) {
-    resolveCollision(manifold, dynamObj, staticObject, duration);
 }

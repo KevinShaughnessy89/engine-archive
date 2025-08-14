@@ -332,6 +332,7 @@ CollisionType ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc)
         if (typeStr == "ConvexHull") return CollisionShape::createType("ConvexHull");
         if (typeStr == "Plane") return CollisionShape::createType("Plane");
         if (typeStr == "OBB") return CollisionShape::createType("OBB");
+        if (typeStr == "Sphere") return CollisionShape::createType("Sphere");
 
         throw std::runtime_error("Invalid shape type: " + typeStr);
     }

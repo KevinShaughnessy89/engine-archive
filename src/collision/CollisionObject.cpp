@@ -19,6 +19,10 @@ CollisionObject::CollisionObject() {
 }
 
 CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(collisionType) {
+    this->boundingSphere = new Sphere();
+    this->boundingBox = new OBB();
+    this->partitionVolume = new AABB();
+
     switch (collisionType) {
         case CollisionType::ConvexHull:
             this->boundingVolume = new ConvexHull();
@@ -42,9 +46,6 @@ CollisionObject::CollisionObject(CollisionType collisionType) : collisionType(co
             // std::cout << "invalid bounding volume type" << std::endl;
             break;
     }
-    this->boundingSphere = new Sphere();
-    this->boundingBox = new OBB();
-    this->partitionVolume = new AABB();
 }
 
 void CollisionObject::initCollisionObject(GeometricData geoData) {

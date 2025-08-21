@@ -49,6 +49,8 @@ class ChunkGenerationPipeline {
 
     Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
 
+    void runPostProcessing();
+
     std::deque<ChunkTask> creationTaskQueue;
 
    private:

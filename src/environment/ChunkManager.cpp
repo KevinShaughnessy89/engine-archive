@@ -63,6 +63,7 @@ void ChunkManager::init() {
         std::make_pair(std::string("worldMax"), glm::vec3(0.f)));
 
     lookAhead();
+    std::cout << "Completed initial lookAhead" << std::endl;
 
     lookUpRadius /= 2;
 }
@@ -97,8 +98,7 @@ void ChunkManager::lookAhead() {
             float distance = glm::distance(glm::vec2(cameraPosition.x, cameraPosition.z),
                                            glm::vec2(closestX, closestZ));
 
-            if (distance <= lookUpRadius * gridSize ||
-                distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))) {
+            if (distance <= lookUpRadius * gridSize) {  //
                 genPipeline.addChunkCreationTask(
                     ChunkTask(currentGrid, glm::vec2(closestX, closestZ)));
             }
@@ -106,6 +106,7 @@ void ChunkManager::lookAhead() {
     }
 }
 
+// distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))
 Chunk* ChunkManager::getChunk(const glm::vec3& worldPosition) {
     auto gridCoords = Chunk::worldToChunkIndex(worldPosition);
     return chunkGrid[gridCoords];

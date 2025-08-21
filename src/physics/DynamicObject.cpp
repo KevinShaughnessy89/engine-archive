@@ -86,24 +86,30 @@ void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) 
     forceApplied = true;
 }
 
+const float VELOCITY_EPSILON = 1.5f;
+const float ANGULAR_VELOCITY_EPSILON = 0.01f;
+const float VELOCITY_CHANGE_EPSILON_SQUARED = 0.08f;
+
 bool DynamicObject::shouldSleep(float duration) {
-    bool velocityNearZero = glm::length(velocity) < Config::VELOCITY_EPSILON &&
-                            glm::length(angularVelocity) < Config::ANGULAR_VELOCITY_EPSILON;
+    bool velocityNearZero = glm::length(velocity) < VELOCITY_EPSILON &&
+                            glm::length(angularVelocity) < ANGULAR_VELOCITY_EPSILON;
     bool isRestingContact = std::abs(glm::length2(velocity - (forceAcc * inverseMass * duration))) <
-                            Config::VELOCITY_CHANGE_EPSILON_SQUARED;
+                            VELOCITY_CHANGE_EPSILON_SQUARED;
     // handles gravity mostly
     return velocityNearZero && isRestingContact;
 }
+
+const float SLEEP_THRESHOLD = 0.004 * 20.f;  // 30 frames
 
 void DynamicObject::update(float duration) {
     // The sleep timer logic might benefit from using a more sophisticated approach,
     // such as exponential decay, to handle intermittent small movements more gracefully.
     bool checkSleepCondition = shouldSleep(duration);
-    if (checkSleepCondition && sleepTimer > Config::SLEEP_THRESHOLD) {
+    if (checkSleepCondition && sleepTimer > SLEEP_THRESHOLD) {
         isAwake = false;
         sleepTimer += duration;
     }
-    if (checkSleepCondition && sleepTimer < Config::SLEEP_THRESHOLD && isAwake) {
+    if (checkSleepCondition && sleepTimer < SLEEP_THRESHOLD && isAwake) {
         isAwake = true;
         sleepTimer += duration;
     }

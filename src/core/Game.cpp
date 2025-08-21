@@ -124,7 +124,6 @@ bool Game::init(int argc, char** argv) {
 
     clock240->registerCallback([](float deltaTime) {
         float dt = static_cast<float>(deltaTime) / 1e9;
-        std::cout << "dt: " << dt << std::endl;
         Collision.processCollisions(dt);
     });
 

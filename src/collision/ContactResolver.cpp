@@ -341,8 +341,9 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, const fl
     const TerrainTriangle* staticObject = manifold.terrainTriangle;
     Sphere* dynamObjSphere = dynamObj->getBoundingSphere();
 
-    const float epsilon = 0.001f;      // Coefficient of restitution
-    const float frictionCoeff = 0.3f;  // Coefficient of friction
+    const float epsilon = 0.001f;             // Coefficient of restitution
+    const float minPenetrationDepth = 0.01f;  // Minimum penetration depth to apply correction
+    const float frictionCoeff = 0.3f;         // Coefficient of friction
     const float velocityThreshold = 0.1f;
     const float impulseScale = 0.5;
     const float beta = 0.4f;
@@ -363,7 +364,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, const fl
         float normalVelocity = glm::dot(velocityAtContact, contact->normal);
 
         // Only proceed if objects are moving towards each other
-        if (normalVelocity > 0) continue;
+        if (normalVelocity > 0 || std::abs(normalVelocity) < 0.5) continue;
 
         // Calculate impulse scalar
         glm::vec3 rCrossN = glm::cross(r, contact->normal);
@@ -373,14 +374,17 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, const fl
 
         // treat as inelastic at low velocities to reduce bounce
         float j = 0.0f;
+
+        float baumgarte = (beta / duration) * std::max(contact->penetrationDepth - slop, 0.0f);
+
         if (std::abs(normalVelocity) < velocityThreshold) {
-            j = -normalVelocity / impulseDenominator +
-                (beta / duration) *
-                    std::max(contact->penetrationDepth - slop, 0.0f);  // Baumgarte stabilization
+            j = -normalVelocity / impulseDenominator;
         } else
-            j = -(1.0f + epsilon) * normalVelocity / impulseDenominator +
-                (beta / duration) *
-                    std::max(contact->penetrationDepth - slop, 0.0f);  // Baumgarte stabilization
+            j = -(1.0f + epsilon) * normalVelocity / impulseDenominator;
+
+        j = contact->penetrationDepth > minPenetrationDepth ? j + baumgarte : j;
+
+        if (std::fabs(j * dynamObj->inverseMass) < 0.5f) j = 0;
 
         // Apply impulse
         glm::vec3 impulse = j * contact->normal * impulseScale;  //* contactWeight;
@@ -395,7 +399,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, const fl
             float jt =
                 -glm::dot(velocityAtContact, tangent) / impulseDenominator;  // * contactWeight;
 
-            float dampeningFactor = 0.98f;
+            float dampeningFactor = 0.95f;
             dynamObj->velocity *= dampeningFactor;
             dynamObj->angularVelocity *= dampeningFactor;
         }

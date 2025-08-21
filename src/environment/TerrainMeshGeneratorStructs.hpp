@@ -14,6 +14,8 @@ struct TerrainMeshData {
     std::vector<float> normalHeightMap;
     std::vector<Texture*> textures;
     std::vector<TerrainTriangle*> triangles;
+    float minHeight = std::numeric_limits<float>::max();
+    float maxHeight = std::numeric_limits<float>::lowest();
 };
 
 struct ChunkData {

@@ -122,7 +122,7 @@ void main() {
     vec2 worldUV = (FragPos.xz - worldMin) / (worldMax - worldMin);
 
     vec3 generatedNormal = texture(generatedNormalMap, worldUV).xyz;
-    generatedNormal = normalize(generatedNormal * 2.0 - 1);
+    generatedNormal = generatedNormal;
 
     vec3 ambientDay = ambientStrengthDay * lightColor;
     vec3 ambientNight = ambientStrengthNight * lightColor;
@@ -147,7 +147,7 @@ void main() {
         baseColor * (diffuse + ambientDay) + specular : 
         baseColor * ambientNight;
 
-    FragColor = vec4(result, 1.0);
+    FragColor = vec4(TBN, 1.0);
 
     BrightColor = vec4(0.0);
 }

@@ -42,7 +42,6 @@ void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
     processingChunks.insert(task.gridCoords);
     if (isLoading) {
         totalChunksLoading++;
-        std::cout << "loading: " << totalChunksLoading << std::endl;
     }
 }
 
@@ -56,6 +55,12 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
             return loadChunkAtPosition(glm::ivec2(task.gridCoords.x, task.gridCoords.y));
         }));
         currentChunkIteration++;
+    }
+}
+
+void ChunkGenerationPipeline::runPostProcessing() {
+    for (auto& chunk : chunkGrid) {
+        terrainMeshGenerator->calculateSmoothNormals(chunk.second->getTerrainTriangles());
     }
 }
 
@@ -77,9 +82,8 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
 
             if (isLoading) {
                 totalChunksLoaded++;
-                totalChunksLoading--;
-                std::cout << "loaded:  " << totalChunksLoaded << std::endl;
                 if (totalChunksLoaded == totalChunksLoading) {
+                    runPostProcessing();
                     isLoading = false;
                     isLoaded = true;
                 }

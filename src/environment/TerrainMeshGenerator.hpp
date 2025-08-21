@@ -10,7 +10,6 @@ class HeightMapGenerator;
 
 class TerrainMeshGenerator {
    public:
-    std::vector<glm::vec2> globalUVs;
     int triangleCount;
     bool useTriangleStrips = true;
     uint32_t currentSeed = 0;
@@ -25,9 +24,8 @@ class TerrainMeshGenerator {
     Model* createModelFromMeshData(TerrainMeshData& meshData);
 
     TerrainMeshData calculateMeshData(const std::vector<TerrainTriangle*>& terrainTriangles,
-                                      const std::vector<glm::vec3>& vertices,
-                                      const std::vector<std::vector<float>>& heightMap, int minX,
-                                      int minZ, int maxX, int maxZ);
+                                      const std::vector<glm::vec3>& vertices, int minX, int minZ,
+                                      int maxX, int maxZ);
 
     TerrainMeshData generateMeshData(int gridSize, int minX, int maxX, int minZ, int maxZ);
 
@@ -38,8 +36,7 @@ class TerrainMeshGenerator {
 
     void generateSeed();
 
-    std::vector<glm::vec3> generateVertices(const std::vector<std::vector<float>>& heightMap,
-                                            int minX, int maxX, int minZ, int maxZ);
+    std::vector<glm::vec3> generateVertices(int minX, int maxX, int minZ, int maxZ);
 
     std::vector<unsigned int> generateStripIndices();
     std::vector<unsigned int> generateQuadIndices();
@@ -63,8 +60,8 @@ class TerrainMeshGenerator {
 
     void generateHeightMap(TerrainMeshData& data, int minX, int minZ, int maxX, int maxZ);
 
-    GLuint generateHeightMapTexture(const std::vector<float>& heightMapData, int minX, int minZ,
-                                    int maxX, int maxZ);
+    GLuint generateHeightMapTexture(const std::vector<float>& heightMapData, float minHeight,
+                                    float maxHeight, int minX, int minZ, int maxX, int maxZ);
 
     std::vector<TerrainTriangle*> generateTerrainTriangles(std::vector<glm::vec3>& vertices);
 

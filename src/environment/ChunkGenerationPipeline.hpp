@@ -46,6 +46,8 @@ class ChunkGenerationPipeline {
     void sendTerrainToRenderer(Chunk* chunk);
     bool chunkExists(const glm::ivec2& gridCoords) const;
     void updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX, float chunkMaxZ);
+    float getGlobalMinHeight() const;
+    float getGlobalMaxHeight() const;
 
     Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
 

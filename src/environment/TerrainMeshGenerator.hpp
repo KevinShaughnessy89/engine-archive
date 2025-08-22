@@ -15,6 +15,8 @@ class TerrainMeshGenerator {
     uint32_t currentSeed = 0;
     glm::vec2 worldMin = glm::vec2(0.0f, 0.0f);
     glm::vec2 worldMax = glm::vec2(1.0f, 1.0f);
+    float globalMinHeight = std::numeric_limits<float>::max();
+    float globalMaxHeight = std::numeric_limits<float>::lowest();
 
     // New member pointer for HeightMapGenerator
     HeightMapGenerator* heightMapGenerator = nullptr;
@@ -60,8 +62,9 @@ class TerrainMeshGenerator {
 
     void generateHeightMap(TerrainMeshData& data, int minX, int minZ, int maxX, int maxZ);
 
-    GLuint generateHeightMapTexture(const std::vector<float>& heightMapData, float minHeight,
-                                    float maxHeight, int minX, int minZ, int maxX, int maxZ);
+    std::vector<GLuint> generateHeightMapTexture(const std::vector<float>& heightMapData,
+                                                 float minHeight, float maxHeight, int minX,
+                                                 int minZ, int maxX, int maxZ);
 
     std::vector<TerrainTriangle*> generateTerrainTriangles(std::vector<glm::vec3>& vertices);
 

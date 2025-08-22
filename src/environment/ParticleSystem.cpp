@@ -6,6 +6,7 @@
 #include "core/Core.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/InstancedModel.hpp"
 #include "rendering/ShaderProgram.hpp"
 
 ParticleSystem::ParticleSystem() {
@@ -18,88 +19,43 @@ ParticleSystem::ParticleSystem() {
     endColor = glm::vec4(1.0f, 1.0f, 1.0f, 0.0f);
     gravity = glm::vec3(0.0f, Config::GRAVITY, 0.0f);
     terminalVelocity = -9.81f;
+    createModel();
 }
 
-void ParticleSystem::initGL() {
+std::vector<UniformData>& ParticleSystem::updateModelUniforms() {
+    return latestUniforms;
+}
+
+void ParticleSystem::createModel() {
     // Quad vertices
-    float quadVertices[] = {// positions   // texture coords
-                            -0.5f, 0.5f,  0.0f, 1.0f, 0.5f,  0.5f,  1.0f, 1.0f,
-                            0.5f,  -0.5f, 1.0f, 0.0f, -0.5f, -0.5f, 0.0f, 0.0f};
-    unsigned int quadIndices[] = {0, 1, 2, 2, 3, 0};
+    std::vector<MeshVertex> quadMeshVertices = {
+        // First vertex
+        {
+            glm::vec4(-0.5f, 0.5f, 0.0f, 1.0f),  // position
+            glm::vec3(0.0f),                     // normal
+            glm::vec2(0.0f, 1.0f),               // texCoords
+            glm::vec3(0.0f),                     // tangent
+            glm::vec3(0.0f)                      // bitangent
+        },
+        // Second vertex
+        {glm::vec4(0.5f, -0.5f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(1.0f, 0.0f),
+         glm::vec3(0.0f), glm::vec3(0.0f)},
+        // Third vertex
+        {glm::vec4(0.5f, 0.5f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(0.5f, 0.5f), glm::vec3(0.0f),
+         glm::vec3(0.0f)},
+        // Fourth vertex
+        {glm::vec4(1.0f, 1.0f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(1.0f, 1.0f), glm::vec3(0.0f),
+         glm::vec3(0.0f)},
+        // Fifth vertex
+        {glm::vec4(0.5f, -0.5f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(0.0f, 0.0f),
+         glm::vec3(0.0f), glm::vec3(0.0f)},
+        // Sixth vertex
+        {glm::vec4(-0.5f, -0.5f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(-0.5f, -0.5f),
+         glm::vec3(0.0f), glm::vec3(0.0f)}};
 
-    glGenVertexArrays(1, &quadVAO);
-    glGenBuffers(1, &quadVBO);
-    glGenBuffers(1, &quadEBO);
+    std::vector<unsigned int> quadIndices = {0, 1, 2, 2, 3, 0};
 
-    glBindVertexArray(quadVAO);
-
-    glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), quadVertices, GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, quadEBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(quadIndices), quadIndices, GL_STATIC_DRAW);
-
-    // position attribute
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
-    // texture coord attribute
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
-
-    // Set up instanced attributes
-    glGenBuffers(1, &instancedVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, instancedVBO);
-    glBufferData(GL_ARRAY_BUFFER, maxParticles * sizeof(Particle), NULL, GL_DYNAMIC_DRAW);
-
-    // position (instanced)
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Particle),
-                          (void*)offsetof(Particle, position));
-    glVertexAttribDivisor(2, 1);
-
-    // size (instanced)
-    glEnableVertexAttribArray(3);
-    glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, sizeof(Particle),
-                          (void*)offsetof(Particle, size));
-    glVertexAttribDivisor(3, 1);
-
-    // color (instanced)
-    glEnableVertexAttribArray(4);
-    glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, sizeof(Particle),
-                          (void*)offsetof(Particle, color));
-    glVertexAttribDivisor(4, 1);
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
-
-    std::string pathString = Config::ProjectRootDir + "/assets/weather/raindrop.png";
-    loadTexture(pathString.c_str());
-}
-
-void ParticleSystem::loadTexture(const char* texturePath) {
-    glGenTextures(1, &textureID);
-    glBindTexture(GL_TEXTURE_2D, textureID);
-
-    // Set the texture wrapping parameters
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-
-    // Set texture filtering parameters
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-    // Load image
-    int width, height, nrChannels;
-    unsigned char* data = stbi_load(texturePath, &width, &height, &nrChannels, 0);
-    if (data) {
-        GLenum format = nrChannels == 4 ? GL_RGBA : GL_RGB;
-        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-    } else {
-        std::cout << "Failed to load texture" << std::endl;
-    }
-    stbi_image_free(data);
-    glBindVertexArray(0);
+    model = new InstancedModel(std::move(quadMeshVertices), std::move(quadIndices));
 }
 
 Particle ParticleSystem::createParticle() {
@@ -159,30 +115,33 @@ void ParticleSystem::update(double deltaTime) {
     emit(10);
 }
 
-void ParticleSystem::render(ShaderProgram* particleShader) {
-    // // Bind VAO
-    // glBindVertexArray(quadVAO);
+InstancedMeshVertex ParticleSystem::particleToInstancedVertex(const Particle& p) {
+    InstancedMeshVertex vertex;
+    vertex.position = p.position;
+    vertex.size = glm::vec3(p.size);  // replicate the float size into a vec3
+    vertex.color = glm::vec3(p.color.r, p.color.g, p.color.b);
+    return vertex;
+}
 
-    // // Update VBO with current particle data
-    // glBindBuffer(GL_ARRAY_BUFFER, instancedVBO);
-    // glBufferSubData(GL_ARRAY_BUFFER, 0, particles.size() * sizeof(Particle), particles.data());
-    // glBindTexture(GL_TEXTURE_2D, textureID);
-    // particleShader->setInt("rainTexture", 0);
-    // particleShader->setVec3("cameraPosition", Camera.getCameraPosition());
-    // particleShader->setMat4("projection", Display.getPerspectiveMatrix());
-    // particleShader->setMat4("view", Camera.getViewMatrix());
-    // // Enable blending for transparency
-    // glEnable(GL_BLEND);
-    // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+void ParticleSystem::particlesToVertices() {
+    bufferData.clear();
+    bufferData.reserve(particles.size());
+    for (const auto& p : particles) {
+        bufferData.push_back(particleToInstancedVertex(p));
+    }
+}
 
-    // // Draw particles
-    // glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0, particles.size());
+void ParticleSystem::render(ShaderProgram* shader, int firstFreeTextureID) {
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    // // Clean up
-    // glDisable(GL_BLEND);
-    // glDisable(GL_PROGRAM_POINT_SIZE);
-    // glBindVertexArray(0);
-    // glUseProgram(0);
+    particlesToVertices();
+
+    model->render(shader, firstFreeTextureID, bufferData);
+
+    // Clean up
+    glDisable(GL_BLEND);
+    glDisable(GL_PROGRAM_POINT_SIZE);
 }
 
 void ParticleSystem::setParticleLifetime(float minLifetime, float maxLifetime) {

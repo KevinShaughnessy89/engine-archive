@@ -60,6 +60,8 @@ void ChunkManager::init() {
         std::make_pair(std::string("view"), glm::mat4(1.0f)),
         std::make_pair(std::string("sunPosition"), glm::vec3(0.f)),
         std::make_pair(std::string("worldMin"), glm::vec3(0.f)),
+        std::make_pair(std::string("globalMinHeight"), 0.f),
+        std::make_pair(std::string("globalMaxHeight"), 0.f),
         std::make_pair(std::string("worldMax"), glm::vec3(0.f)));
 
     lookAhead();
@@ -129,4 +131,12 @@ Terrain* ChunkManager::getCurrentTerrain() {
 
 bool ChunkManager::chunkExistsDeployed(const glm::ivec2& gridCoords) const {
     return chunkGrid.find(gridCoords) != chunkGrid.end();
+}
+
+float ChunkManager::getGlobalMinHeight() {
+    return genPipeline.getGlobalMinHeight();
+}
+
+float ChunkManager::getGlobalMaxHeight() {
+    return genPipeline.getGlobalMaxHeight();
 }

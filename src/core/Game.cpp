@@ -214,6 +214,7 @@ void Game::updateWorld(double deltaTime, double currentTime) {
     Input.processContinuousKeyboardInput(deltaTime);
     Camera.Update(deltaTime);
     Chunks.update();
+    Environment.update(deltaTime);
     // Projectiles.setLastFrameTime(deltaTime);
     // Core::Contact().updateAverageTime(deltaTime);
     Global::frameCounter++;

@@ -6,6 +6,8 @@ layout(binding = 0) uniform sampler2D heightfield;  // use texelFetch, not textu
 
 // OUTPUT: one normal per vertex -> size = (W, H)
 layout(binding = 1, rgba32f) uniform writeonly image2D normalMap;
+layout(binding = 2, rgba32f) uniform writeonly image2D tangentMap;
+layout(binding = 3, rgba32f) uniform writeonly image2D bitangentMap;
 
 uniform vec2 worldMin;  // (minX, minZ) of this chunk
 uniform vec2 worldMax;  // (maxX, maxZ) of this chunk
@@ -35,9 +37,16 @@ void main() {
     vec3 tz = vec3(0.0, (hU - hD) * heightScale, -2.0 * worldStep.y);
 
     // Cross with correct winding so the normal points up
-    vec3 n = normalize(cross(tx, tz));
+    vec3 N = normalize(cross(tx, tz));
+
+    // Tangent along X axis
+    vec3 T = normalize(tx);
+
+    // Bitangent along Z axis (orthonormal with N)
+    vec3 B = normalize(cross(N, T));
 
     // Pack to [0,1] and store
-    vec3 enc = n * 0.5 + 0.5;
-    imageStore(normalMap, outCoord, vec4(enc, 1.0));
+    imageStore(normalMap, outCoord, vec4(N * 0.5 + 0.5, 1.0));
+    imageStore(tangentMap, outCoord, vec4(T * 0.5 + 0.5, 1.0));
+    imageStore(bitangentMap, outCoord, vec4(B * 0.5 + 0.5, 1.0));
 }

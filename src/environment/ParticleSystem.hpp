@@ -1,8 +1,10 @@
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
+#include "rendering/InstancedModelUpdateable.hpp"
 
 class ShaderProgram;
+class InstancedModel;
 
 struct Particle {
     glm::vec3 position;
@@ -12,20 +14,23 @@ struct Particle {
     float size;
 };
 
-class ParticleSystem {
+class ParticleSystem : public InstancedModelUpdateable {
    public:
     ParticleSystem();
     ~ParticleSystem() = default;
 
-    void initGL();
-    void loadTexture(const char* texturePath);
     void update(double deltaTime);
-    void render(ShaderProgram* particleShader);
 
     void emit(unsigned int count);
+    void updateInstancedBufferData(std::vector<InstancedMeshVertex> bufferData);
     void setParticleLifetime(float minLifetime, float maxLifetime);
     void setParticleSize(float minSize, float maxSize);
     void setParticleColor(const glm::vec4& startColor, const glm::vec4& endColor);
+    void particlesToVertices();
+    InstancedMeshVertex particleToInstancedVertex(const Particle& p);
+    void createModel() override;
+    void render(ShaderProgram* shader, int firstFreeTextureID) override;
+    std::vector<UniformData>& updateModelUniforms();
 
    private:
     std::vector<Particle> particles;
@@ -36,10 +41,6 @@ class ParticleSystem {
     float minSize, maxSize;
     glm::vec4 startColor, endColor;
     float terminalVelocity;
-
-    GLuint instancedVBO;
-    GLuint quadVAO, quadVBO, quadEBO;
-    GLuint textureID;
 
     Particle createParticle();
 };

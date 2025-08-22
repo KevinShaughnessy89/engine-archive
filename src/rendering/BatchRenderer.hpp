@@ -24,6 +24,7 @@
  */
 
 #include "BatchRendererStructs.hpp"
+#include "InstancedModelUpdateable.hpp"
 #include "ModelUpdateable.hpp"
 #include "core/PrecompiledHeader.hpp"
 
@@ -33,6 +34,7 @@ struct ShaderBatch {
     std::vector<UniformData> globalUniforms;
     std::vector<TextureUniformData> globalTextures;
     std::vector<ModelUpdateable*> models;
+    std::vector<InstancedModelUpdateable*> instancedModels;
 
     ShaderBatch() : batchID(""), shader(nullptr), globalUniforms(std::vector<UniformData>{}) {}
 
@@ -74,14 +76,17 @@ struct ShaderBatch {
     }
 
     void addModelToBatch(std::string batchID, ModelUpdateable* model) { models.push_back(model); }
+    void addModelToBatch(std::string batchID, InstancedModelUpdateable* model) {
+        instancedModels.push_back(model);
+    }
 };
 
 class BatchRenderer {
    public:
     BatchRenderer() {}
 
-    std::vector<std::string> renderOrder = {"skybox", "sun", "terrain", "dynamicObjects",
-                                            "staticObjects"};
+    std::vector<std::string> renderOrder = {"skybox",         "sun",           "terrain",
+                                            "dynamicObjects", "staticObjects", "weather"};
 
     void createBatch(std::string batchID, ShaderProgram* shader);
 
@@ -114,8 +119,12 @@ class BatchRenderer {
     void renderBatches(double currentTime);
     void updateTextureUniform(TextureUniformData uniform, ShaderProgram* shader);
     void updateUniform(UniformData& uniform, ShaderProgram* shader);
-    void setCrosshairUniforms(const ShaderBatch& batch);
     void addModelToBatch(std::string batchID, ModelUpdateable* model) {
+        if (batches.find(batchID) != batches.end()) {
+            batches[batchID].addModelToBatch(batchID, model);
+        }
+    }
+    void addModelToBatch(std::string batchID, InstancedModelUpdateable* model) {
         if (batches.find(batchID) != batches.end()) {
             batches[batchID].addModelToBatch(batchID, model);
         }

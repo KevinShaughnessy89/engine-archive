@@ -122,6 +122,10 @@ void BatchRenderer::renderBatches(double currentTime) {
                 newData.value = Chunks.getWorldMin();
             } else if (uniform.name == "worldMax") {
                 newData.value = Chunks.getWorldMax();
+            } else if (uniform.name == "globalMinHeight") {
+                newData.value = Chunks.getGlobalMinHeight();
+            } else if (uniform.name == "globalMaxHeight") {
+                newData.value = Chunks.getGlobalMaxHeight();
             } else {
                 newData.value = uniform.value;
             }

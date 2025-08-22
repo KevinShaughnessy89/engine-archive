@@ -137,14 +137,13 @@ void CameraManager::Update(double deltaTime) {
     if (cameraMode == CameraMode::FIXED) {
         if (!isGrounded) {
             wasGrounded = false;
-            // verticalVelocity += gravity * (deltaTime / 10);
-            // verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
-            // cameraPosition.y += verticalVelocity * (deltaTime / 10);
-            // cameraTarget.y += verticalVelocity * (deltaTime / 10);
+            verticalVelocity += gravity * (deltaTime / 10);
+            verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
+            cameraPosition.y += verticalVelocity * (deltaTime / 10);
+            cameraTarget.y += verticalVelocity * (deltaTime / 10);
         }
 
         if (isGrounded && !wasGrounded) {
-            std::cout << "grounding..." << std::endl;
             verticalVelocity = 0.0f;
             cameraPosition = cameraPosition;
             cameraTarget = cameraPosition;
@@ -152,17 +151,18 @@ void CameraManager::Update(double deltaTime) {
         }
 
         if (isGrounded && wasGrounded) {
-            // cameraTarget = cameraPosition + deltaCameraPOS;
-            // cameraTarget.y = cameraStates[2].cameraPosition.y;
+            cameraTarget = cameraPosition + deltaCameraPOS;
+            cameraTarget.y = cameraStates[2].cameraPosition.y;
 
-            // glm::vec3 diff = cameraTarget - cameraPosition;
+            glm::vec3 diff = cameraTarget - cameraPosition;
 
-            // if (glm::dot(diff, diff) > stopThreshold * stopThreshold) {
-            //     float alpha = 1.0f - std::exp(-lerpFactor * deltaTime);
-            //     cameraPosition += diff * alpha;
-            // } else {
-            //     // cameraPosition = target;
-            // }
+            if (glm::dot(diff, diff) > stopThreshold * stopThreshold) {
+                float alpha = 1.0f - std::exp(-lerpFactor * deltaTime);
+                cameraPosition += diff * alpha;
+            } else {
+                cameraPosition = cameraTarget;
+            }
+
             cameraPosition = cameraPosition + deltaCameraPOS;
         }
     } else {

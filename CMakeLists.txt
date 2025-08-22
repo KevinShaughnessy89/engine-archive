@@ -93,6 +93,7 @@ find_package(assimp REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(glm REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(mimalloc REQUIRED)
 
 find_library(FMOD_LIBRARY
     NAMES fmod fmodex64
@@ -118,6 +119,7 @@ target_link_libraries(engine
         glfw
         assimp::assimp
         imgui
+        mimalloc
         GLEW::GLEW
         glm::glm
         Eigen3::Eigen

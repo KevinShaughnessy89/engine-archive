@@ -130,3 +130,11 @@ void ChunkGenerationPipeline::updateWorldBounds(float chunkMinX, float chunkMinZ
     if (chunkMaxX > worldMax.x) worldMax.x = chunkMaxX;
     if (chunkMaxZ > worldMax.y) worldMax.y = chunkMaxZ;
 }
+
+float ChunkGenerationPipeline::getGlobalMinHeight() const {
+    return terrainMeshGenerator->globalMinHeight;
+}
+
+float ChunkGenerationPipeline::getGlobalMaxHeight() const {
+    return terrainMeshGenerator->globalMaxHeight;
+}

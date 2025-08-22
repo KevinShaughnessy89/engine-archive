@@ -36,11 +36,6 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
 
     std::vector<unsigned int> stripIndices = generateStripIndices();
     std::vector<unsigned int> quadIndices = generateQuadIndices();
-    std::vector<glm::vec3> smoothNormals = calculateSmoothNormals(terrainTriangles);
-    std::vector<glm::vec2> uvCoordinates = generateNormalizedUVs(vertices);
-    std::vector<glm::vec3> tangents = calculateTangents(quadIndices, vertices, uvCoordinates);
-    std::vector<glm::vec3> bitangents =
-        calculateBitangents(tangents, vertices, quadIndices, uvCoordinates, smoothNormals);
 
     generateHeightMap(meshData, minX, minZ, maxX, maxZ);
 
@@ -53,13 +48,11 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
 
     meshData.textures = {biomeTexture, detailNormalDirt, detailNormalGrass};
 
-    OrthogonalizeAndNormalizeTBN(smoothNormals, tangents, bitangents);
-
     meshData.meshVertices.reserve(vertices.size());
 
     for (size_t i = 0; i < vertices.size(); i++) {
-        meshData.meshVertices.emplace_back(glm::vec4(vertices[i], 1.0f), smoothNormals[i],
-                                           uvCoordinates[i], tangents[i], bitangents[i]);
+        meshData.meshVertices.emplace_back(glm::vec4(vertices[i], 1.0f), glm::vec3(0.f),
+                                           glm::vec3(0.f), glm::vec3(0.f), glm::vec3(0.f));
     }
 
     meshData.indices = useTriangleStrips ? stripIndices : quadIndices;
@@ -70,12 +63,18 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
 }
 
 Model* TerrainMeshGenerator::createModelFromMeshData(TerrainMeshData& meshData) {
-    GLuint normalMapTexture =
+    std::vector<GLuint> textures =
         generateHeightMapTexture(meshData.normalHeightMap, meshData.minHeight, meshData.maxHeight,
                                  meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
 
-    Texture* normalMap = new Texture2D(normalMapTexture, "generatedNormalMap", "2D", "");
+    Texture* normalMap = new Texture2D(textures[0], "generatedNormalMap", "2D", "");
+    Texture* tangentMap = new Texture2D(textures[1], "generatedTangentMap", "2D", "");
+    Texture* bitangentMap = new Texture2D(textures[2], "generatedBitangentMap", "2D", "");
+
     meshData.textures.push_back(normalMap);
+    meshData.textures.push_back(tangentMap);
+    meshData.textures.push_back(bitangentMap);
+
     Model* terrainModel = new Model(meshData.meshVertices, meshData.indices, meshData.textures);
 
     terrainModel->useTriangleStrips(useTriangleStrips);
@@ -118,13 +117,15 @@ void TerrainMeshGenerator::generateHeightMap(TerrainMeshData& data, int minX, in
             data.heightMap2D[x + 1][z + 1] = height;
             if (height < data.minHeight) data.minHeight = height;
             if (height > data.maxHeight) data.maxHeight = height;
+            if (height < globalMinHeight) globalMinHeight = height;
+            if (height > globalMaxHeight) globalMaxHeight = height;
         }
     }
 }
 
-GLuint TerrainMeshGenerator::generateHeightMapTexture(const std::vector<float>& heightMap,
-                                                      float minHeight, float maxHeight, int minX,
-                                                      int minZ, int maxX, int maxZ) {
+std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTexture(
+    const std::vector<float>& heightMap, float minHeight, float maxHeight, int minX, int minZ,
+    int maxX, int maxZ) {
     GLuint heightMapTexture;
     int chunkWidth = maxX - minX;
     int chunkHeight = maxZ - minZ;
@@ -155,28 +156,50 @@ GLuint TerrainMeshGenerator::generateHeightMapTexture(const std::vector<float>& 
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, normalMapSize, normalMapSize, 0, GL_RGBA, GL_FLOAT,
                  nullptr);
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    // Set texture wrapping
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
+    // Generate mipmaps
+    glGenerateMipmap(GL_TEXTURE_2D);
+
+    // Use linear filtering for minification with mipmaps
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+
+    // Use linear filtering for magnification
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    GLuint tangentMapTexture;
+    glGenTextures(1, &tangentMapTexture);
+    glBindTexture(GL_TEXTURE_2D, tangentMapTexture);
 
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, normalMapSize, normalMapSize, 0, GL_RGBA, GL_FLOAT,
+                 nullptr);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    GLuint bitangentMapTexture;
+    glGenTextures(1, &bitangentMapTexture);
+    glBindTexture(GL_TEXTURE_2D, bitangentMapTexture);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, normalMapSize, normalMapSize, 0, GL_RGBA, GL_FLOAT,
+                 nullptr);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     ComputeShader* compute = Display.getNormalMapShader();
 
     compute->use();
 
-    float stepX = (maxX - minX) / (float)(triangleCount - 1);
-    float stepZ = (maxZ - minZ) / (float)(triangleCount - 1);
-    float avgStep = (stepX + stepZ) / 2.0f;
-    float heightScale = avgStep / (maxHeight - minHeight);  // slope ~1:1
-
     compute->setFloat("heightScale", 1.0f);
     compute->setVec2("worldMin", glm::vec2(minX, minZ));
     compute->setVec2("worldMax", glm::vec2(maxX, maxZ));
-    compute->setFloat("minHeight", minHeight);
-    compute->setFloat("maxHeight", maxHeight);
     compute->setInt("heightfield", 0);
 
     glActiveTexture(GL_TEXTURE0);
@@ -184,6 +207,8 @@ GLuint TerrainMeshGenerator::generateHeightMapTexture(const std::vector<float>& 
     glBindTexture(GL_TEXTURE_2D, heightMapTexture);
 
     glBindImageTexture(1, normalMapTexture, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
+    glBindImageTexture(2, tangentMapTexture, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
+    glBindImageTexture(3, bitangentMapTexture, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
 
     const int WORK_GROUP_SIZE = 2;
     int groupsX = (normalMapSize + WORK_GROUP_SIZE - 1) / WORK_GROUP_SIZE;
@@ -195,7 +220,7 @@ GLuint TerrainMeshGenerator::generateHeightMapTexture(const std::vector<float>& 
 
     glDeleteTextures(1, &heightMapTexture);
 
-    return normalMapTexture;
+    return std::vector<GLuint>{normalMapTexture, tangentMapTexture, bitangentMapTexture};
 }
 
 std::vector<TerrainTriangle*> TerrainMeshGenerator::generateTerrainTriangles(
@@ -302,13 +327,18 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(int minX, int maxX
                                                               int maxZ) {
     std::vector<glm::vec3> vertices;
 
+    auto smallNoise = [](float x, float z, float amplitude, float frequency) {
+        return amplitude * sinf(x * frequency) * cosf(z * frequency);
+    };
+
     for (int z = 0; z <= triangleCount; z++) {
         for (int x = 0; x <= triangleCount; x++) {
             float t_x = static_cast<float>(x) / triangleCount;
             float t_z = static_cast<float>(z) / triangleCount;
             float posX = minX + t_x * (maxX - minX);
             float posZ = minZ + t_z * (maxZ - minZ);
-            float height = heightMapGenerator->getHeightAt(posX, posZ);
+            float height =
+                heightMapGenerator->getHeightAt(posX, posZ) + smallNoise(x, z, 0.00002f, 5.0f);
 
             glm::vec3 vertex = glm::vec3(posX, height, posZ);
             vertices.emplace_back(vertex);

@@ -6,6 +6,8 @@
 class ShaderProgram;
 class InstancedModel;
 
+enum class ParticleType { RAIN, SNOW };
+
 struct Particle {
     glm::vec3 position;
     glm::vec3 velocity;
@@ -18,15 +20,14 @@ class ParticleSystem : public InstancedModelUpdateable {
    public:
     ParticleSystem();
     ~ParticleSystem() = default;
-
+    ParticleType currentType = ParticleType::RAIN;
     void update(double deltaTime);
 
     void emit(unsigned int count);
-    void updateInstancedBufferData(std::vector<InstancedMeshVertex> bufferData);
     void setParticleLifetime(float minLifetime, float maxLifetime);
     void setParticleSize(float minSize, float maxSize);
     void setParticleColor(const glm::vec4& startColor, const glm::vec4& endColor);
-    void particlesToVertices();
+    void updateBufferData();
     InstancedMeshVertex particleToInstancedVertex(const Particle& p);
     void createModel() override;
     void render(ShaderProgram* shader, int firstFreeTextureID) override;

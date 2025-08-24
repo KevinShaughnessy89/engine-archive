@@ -26,7 +26,7 @@ class Model {
 
     Model();
 
-    Model(Model& other) { std::cout << "Model copy constructor called" << std::endl; }
+    Model(Model& other);
 
     Model(std::string path);
     Model(std::vector<MeshVertex> vertices);

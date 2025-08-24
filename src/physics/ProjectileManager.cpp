@@ -1,68 +1,139 @@
 #include "ProjectileManager.hpp"
-#include "rendering/CameraManager.hpp"
-#include "rendering/ShaderProgram.hpp"
+
 #include "collision/shapes/Ray.hpp"
+#include "core/Core.hpp"
+#include "rendering/CameraManager.hpp"
+#include "rendering/DisplayManager.hpp"
 #include "rendering/LightSource.hpp"
 #include "rendering/Model.hpp"
-#include "core/Core.hpp"
+#include "rendering/ShaderProgram.hpp"
 
-void ProjectileManager::addProjectile(Projectile projectile) {
-    projectiles.push_back(projectile);
+void ProjectileManager::init() {
+    Display.getBatchRenderer().createBatch("projectiles", Display.getShader("model"));
 }
 
-void ProjectileManager::fireProjectile(std::string bulletType) {
-    for (const auto projectileType : projectiles) {
-        if (projectileType.UID.compare(bulletType) == 0) {
-            Projectile* newProjectile = new Projectile(projectileType);
-            newProjectile->setMotion(Camera.getCameraPosition(), Camera.getCameraForward());
-            std::cout << "projectile position: " << glm::to_string(Camera.getCameraPosition()) << " direction: " << glm::to_string(Camera.getCameraForward()) << std::endl;
-            projectileRegistry.push_back(newProjectile);
+void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
+    projectileTemplates.push_back(projectile);
+}
+
+void ProjectileManager::fireProjectile(const std::string& bulletType) {
+    // Use range-based for loop and const reference
+    for (const auto& projectileType : projectileTemplates) {
+        std::cout << "Checking projectile type: " << projectileType.UID << std::endl;
+        if (projectileType.UID == bulletType) {
+            // Use smart pointer for automatic memory management
+            auto newProjectile = std::make_unique<Projectile>(
+                projectileType.UID, projectileType.filepath, projectileType.position,
+                projectileType.velocity, projectileType.acceleration, projectileType.staticFlag,
+                projectileType.inverseMass, projectileType.force);
+
+            const auto cameraPos = Camera.getCameraPosition();
+            const auto cameraForward = Camera.getCameraForward();
+
+            newProjectile->setMotion(cameraPos, cameraForward);
+
+            // Optional: Add logging level check to avoid unnecessary string operations
+            if (isLoggingEnabled) {
+                std::cout << "Projectile fired - Position: " << glm::to_string(cameraPos)
+                          << ", Direction: " << glm::to_string(cameraForward) << std::endl;
+            }
+            Display.getBatchRenderer().addModelToBatch("projectiles", newProjectile.get());
+
+            activeProjectiles.push_back(std::move(newProjectile));
+
+            return;  // Exit early once we find the matching projectile type
         }
     }
+
+    // Log warning if projectile type not found
+    std::cerr << "Warning: Projectile type '" << bulletType << "' not found!" << std::endl;
 }
 
-void ProjectileManager::integrateGlobal(float duration) {
-    for (const auto projectile : projectileRegistry) {
-        projectile->integrate(duration);
-        std::cout << "duration: " << duration << std::endl;
-        projectile->currentLifetime += duration;
-        std::cout << "current lifetime: " << projectile->currentLifetime << std::endl;
-        checkLifetimes();
+void ProjectileManager::update(float deltaTime) {
+    if (deltaTime <= 0.0f) return;  // Guard against invalid delta time
+
+    // Update all projectiles
+    for (auto& projectile : activeProjectiles) {
+        projectile->integrate(deltaTime);
+        projectile->currentLifetime += deltaTime;
     }
+
+    // Remove expired projectiles
+    removeExpiredProjectiles();
 }
 
-void ProjectileManager::checkLifetimes() {
-    for (auto i = projectileRegistry.begin(); i != projectileRegistry.end();) {
-        if ((*i)->currentLifetime >= (*i)->maxLifetime) {
-            std::cout << "erased with duration: " << (*i)->currentLifetime << std::endl;
-            i = projectileRegistry.erase(i);
-        } else {
-            ++i;
+void ProjectileManager::removeExpiredProjectiles() {
+    auto removeCondition = [this](const std::unique_ptr<Projectile>& projectile) {
+        const bool expired = projectile->currentLifetime >= projectile->maxLifetime;
+        if (expired && isLoggingEnabled) {
+            std::cout << "Projectile expired - Lifetime: " << projectile->currentLifetime
+                      << std::endl;
+            // Remove from the batch renderer
+            Display.getBatchRenderer().removeModelFromBatch("projectiles", projectile.get());
         }
-    }
+        return expired;  // std::remove_if needs a bool return
+    };
+
+    activeProjectiles.erase(
+        std::remove_if(activeProjectiles.begin(), activeProjectiles.end(), removeCondition),
+        activeProjectiles.end());  // unique_ptr deletes automatically
 }
 
-void ProjectileManager::drawProjectiles() {
-    return;
+void ProjectileManager::clearAllProjectiles() {
+    activeProjectiles.clear();
 }
 
-std::vector<Projectile*>::iterator ProjectileManager::clearResource(std::vector<Projectile*>::iterator p) {
-        return projectileRegistry.erase(p);
+// Template-based callback registration for better type safety
+template <typename... Args>
+void ProjectileManager::registerCallback(int key, void (ProjectileManager::*function)(Args...),
+                                         Args... args) {
+    keyBindings.emplace(key, [this, function, args...]() { (this->*function)(args...); });
 }
 
-// have to assign pointer values at runtime, thus the lambda
-void ProjectileManager::insertCallbackFunction(int key, void(ProjectileManager::*function)()) { // member function pointer
-    projectileKeyBindings.emplace(key, [this, function]() {(this->*function)(); }); // lambda function references runtime object through this pointer
+// Specialized versions for common use cases
+void ProjectileManager::registerCallback(int key, void (ProjectileManager::*function)()) {
+    keyBindings.emplace(key, [this, function]() { (this->*function)(); });
 }
 
-void ProjectileManager::insertCallbackFunctionStr(int key, std::string str, void(ProjectileManager::*function)(std::string)) { // member function pointer
-    projectileKeyBindings.emplace(key, [this, function, str]() {(this->*function)(str); }); // lambda function references runtime object through this pointer
+void ProjectileManager::registerFireCallback(int key, const std::string& bulletType) {
+    keyBindings.emplace(key, [this, bulletType]() { this->fireProjectile(bulletType); });
 }
 
-void ProjectileManager::setProjectileKeyBindings(std::string bulletType) {
-  insertCallbackFunctionStr(GLFW_MOUSE_BUTTON_LEFT, bulletType, &ProjectileManager::fireProjectile);
+void ProjectileManager::setDefaultKeyBindings(const std::string& defaultBulletType) {
+    registerFireCallback(GLFW_MOUSE_BUTTON_LEFT, defaultBulletType);
+
+    // Example of additional bindings you might want
+    registerCallback(GLFW_KEY_R, &ProjectileManager::clearAllProjectiles);
 }
 
 void ProjectileManager::mouseButtonEvent(int button, int action, int mods) {
-    projectileKeyBindings[button]();
+    // Only trigger on press events, not release
+    if (action != GLFW_PRESS) return;
+
+    auto it = keyBindings.find(button);
+    if (it != keyBindings.end()) {
+        it->second();  // Execute the callback
+    } else if (isLoggingEnabled) {
+        std::cout << "No callback registered for mouse button: " << button << std::endl;
+    }
+}
+
+// Utility methods for better debugging and management
+size_t ProjectileManager::getActiveProjectileCount() const {
+    return activeProjectiles.size();
+}
+
+void ProjectileManager::setLogging(bool enabled) {
+    isLoggingEnabled = enabled;
+}
+
+std::vector<std::string> ProjectileManager::getAvailableProjectileTypes() const {
+    std::vector<std::string> types;
+    types.reserve(projectileTemplates.size());
+
+    for (const auto& projectile : projectileTemplates) {
+        types.push_back(projectile.UID);
+    }
+
+    return types;
 }

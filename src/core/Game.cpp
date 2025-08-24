@@ -176,6 +176,7 @@ bool Game::init(int argc, char** argv) {
     // Main context GL calls
     Textures.loadTextures();  // Environment.init() depends on textures being done
     Environment.init();
+    Projectiles.init();
 
     Display.setRendererWindowHeight(framebufferHeight);
     Display.setRendererWindowWidth(framebufferWidth);
@@ -210,13 +211,11 @@ GameState Game::updateMenu() {
 }
 
 void Game::updateWorld(double deltaTime, double currentTime) {
-    // Projectiles.integrateGlobal(deltaTime);
+    Projectiles.update(deltaTime);
     Input.processContinuousKeyboardInput(deltaTime);
     Camera.Update(deltaTime);
     Chunks.update();
     Environment.update(deltaTime);
-    // Projectiles.setLastFrameTime(deltaTime);
-    // Core::Contact().updateAverageTime(deltaTime);
     Global::frameCounter++;
 }
 

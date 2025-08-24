@@ -53,6 +53,23 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
     calculateGeometricData();
 }
 
+Model::Model(Model& other) {
+    this->modelPath = other.modelPath;
+    this->modelMatrix = other.modelMatrix;
+    this->inverseTranspose = other.inverseTranspose;
+    this->modelID = Model::getNextID();
+    for (Mesh* mesh : other.meshes) {
+        this->meshes.push_back(new Mesh(*mesh));
+    }
+    this->min[0] = other.min[0];
+    this->min[1] = other.min[1];
+    this->min[2] = other.min[2];
+    this->max[0] = other.max[0];
+    this->max[1] = other.max[1];
+    this->max[2] = other.max[2];
+    calculateGeometricData();
+}
+
 // Destructor to clean up mesh pointers
 Model::~Model() {
     std::cout << "~~~~~~ MODEL DESTRUCTOR CALLED ~~~~~~" << std::endl;

@@ -11,7 +11,7 @@ class ModelUpdateable {
    public:
     Model* model;
     ModelUpdateable() = default;
-    bool shouldRender = false;
+    bool shouldRender = true;
     std::vector<UniformData> latestUniforms;
     void setModel(Model* model) { this->model = model; };
     virtual void createModel() = 0;

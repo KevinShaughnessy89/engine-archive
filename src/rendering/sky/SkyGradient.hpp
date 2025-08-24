@@ -10,7 +10,10 @@ class ShaderProgram;
 
 class SkyGradient : public ModelUpdateable {
    public:
-    SkyGradient() { createModel(); }
+    SkyGradient() {
+        createModel();
+        this->shouldRender = false;
+    }
 
     Model* model = nullptr;
 

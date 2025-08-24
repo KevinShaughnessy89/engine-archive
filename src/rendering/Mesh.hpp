@@ -1,28 +1,38 @@
 #pragma once
 
-#include "core/PrecompiledHeader.hpp"
 #include "MeshStructs.hpp"
+#include "core/PrecompiledHeader.hpp"
 
 class Texture;
 class ShaderProgram;
 
-class Mesh {    
-public:
+class Mesh {
+   public:
     Mesh();
     ~Mesh();
     Mesh(std::vector<MeshVertex>&& vertices);
     Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices);
-    Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, std::vector<Texture*>&& textures);
+    Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices,
+         std::vector<Texture*>&& textures);
     Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices, Texture* texture);
-    Mesh(Mesh& other) = delete;
+    Mesh(Mesh& other) {
+        this->VAO = other.VAO;
+        this->VBO = other.VBO;
+        this->EBO = other.EBO;
+        this->vertices = other.vertices;
+        this->indices = other.indices;
+        this->textures = other.textures;
+        this->meshSetup = other.meshSetup;
+    }
     Mesh& operator=(const Mesh&) = delete;
     Mesh(Mesh&& other) noexcept
-    : VAO(other.VAO), VBO(other.VBO), EBO(other.EBO),
-      vertices(std::move(other.vertices)),
-      indices(std::move(other.indices)), 
-      textures(std::move(other.textures)),
-      meshSetup(other.meshSetup) {
-     
+        : VAO(other.VAO),
+          VBO(other.VBO),
+          EBO(other.EBO),
+          vertices(std::move(other.vertices)),
+          indices(std::move(other.indices)),
+          textures(std::move(other.textures)),
+          meshSetup(other.meshSetup) {
         other.VAO = 0;
         other.VBO = 0;
         other.EBO = 0;
@@ -38,9 +48,9 @@ public:
 
             vertices = std::move(other.vertices);
             indices = std::move(other.indices);
-                    textures = std::move(other.textures);
+            textures = std::move(other.textures);
             meshSetup = other.meshSetup;
-            
+
             // Reset other so it won't delete our resources
             other.VAO = 0;
             other.VBO = 0;
@@ -50,9 +60,11 @@ public:
         return *this;
     }
 
-    void addVertex(glm::vec3 position, glm::vec3 normal, glm::vec2 texCoords, glm::vec3 tangent, glm::vec3 bitangent);
+    void addVertex(glm::vec3 position, glm::vec3 normal, glm::vec2 texCoords, glm::vec3 tangent,
+                   glm::vec3 bitangent);
     void addIndices(const std::vector<unsigned int>& indices);
-    void addVertexAttribute(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const void* pointer);
+    void addVertexAttribute(GLuint index, GLint size, GLenum type, GLboolean normalized,
+                            GLsizei stride, const void* pointer);
     void setTexture(std::string name, std::string uniform = "");
     void setupMesh();
     void setQuad();

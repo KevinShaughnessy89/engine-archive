@@ -148,6 +148,17 @@ void BatchRenderer::renderBatches(double currentTime) {
                 model->render(batch.shader, this->firstFreeTextureID);
             }
         }
+
+        // INSTANCED MODELS
+        for (auto model : batch.instancedModels) {
+            std::vector<UniformData> uniforms = model->updateModelUniforms();
+            for (auto& uniform : uniforms) {
+                updateUniform(uniform, batch.shader);
+            }
+            if (model->shouldRender == true) {
+                model->render(batch.shader, this->firstFreeTextureID);
+            }
+        }
     }
 
     // glDisable(GL_BLEND);

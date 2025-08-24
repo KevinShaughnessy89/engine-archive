@@ -19,11 +19,11 @@ uniform vec3 sunPosition;
 uniform vec2 worldMin;
 uniform vec2 worldMax;
 
-const int tileCount = 20;
+const int tileCount = 100;
 
 vec3 lightDir = normalize(sunPosition);
 
-const float ambientStrengthDay = 3.5;
+const float ambientStrengthDay = 1.5;
 const float ambientStrengthNight = 2.80;
 
 const float minHeight = 0.0;
@@ -74,14 +74,14 @@ void getTextureBlendWeights(float elevation, float slope, vec2 worldPos,
 
 vec3 getElevationBaseColor(float grassWeight, float dirtWeight, float rockWeight, 
                           float mudWeight, float mossWeight, float elevation, float slope) {
-    vec3 lushGrassColor = vec3(0.12, 0.18, 0.08);
-    vec3 dryGrassColor  = vec3(0.22, 0.20, 0.12);
-    vec3 richDirtColor  = vec3(0.18, 0.12, 0.08);
-    vec3 clayDirtColor  = vec3(0.25, 0.15, 0.10);
-    vec3 darkRockColor  = vec3(0.15, 0.15, 0.14);
-    vec3 lightRockColor = vec3(0.28, 0.26, 0.22);
-    vec3 wetMudColor    = vec3(0.10, 0.08, 0.06);
-    vec3 mossColor      = vec3(0.08, 0.15, 0.06);
+    vec3 lushGrassColor = vec3(0.38, 0.65, 0.32);   // bright lush green
+    vec3 dryGrassColor  = vec3(0.65, 0.58, 0.32);   // warm yellow-brown
+    vec3 richDirtColor  = vec3(0.50, 0.35, 0.25);   // medium brown
+    vec3 clayDirtColor  = vec3(0.65, 0.45, 0.32);   // lighter clay
+    vec3 darkRockColor  = vec3(0.40, 0.40, 0.38);   // dark gray
+    vec3 lightRockColor = vec3(0.70, 0.65, 0.55);   // bright rock
+    vec3 wetMudColor    = vec3(0.45, 0.35, 0.28);   // rich damp mud
+    vec3 mossColor      = vec3(0.35, 0.55, 0.28);   // vibrant moss
 
     float grassHealth = smoothstep(0.8, 0.2, elevation) * smoothstep(0.7, 0.1, slope);
     vec3 grassColor = mix(dryGrassColor, lushGrassColor, grassHealth);
@@ -99,59 +99,47 @@ vec3 getElevationBaseColor(float grassWeight, float dirtWeight, float rockWeight
            mossColor * mossWeight;
 }
 
-
 // Helper function to get sample for a specific tile (defined outside main function)
 vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords, uint biomeId, vec3 N) {
-    // Generate hash for this tile
+    // --- Per-tile hash for rotation / offset ---
     vec2 hashInput = currentTileID * 0.1;
     float hash1 = fract(sin(dot(hashInput, vec2(12.9898, 78.233))) * 43758.5453);
     float hash2 = fract(sin(dot(hashInput, vec2(93.9898, 47.233))) * 28571.1234);
-    
-    float randomRotation = hash1 * 6.28318530718;
+
+    float randomRotation = hash1 * 6.28318530718; // 0..2pi
     vec2 randomOffset = vec2(hash2, fract(hash1 * 7.123)) * 0.5;
-    
+
     float cosR = cos(randomRotation);
     float sinR = sin(randomRotation);
     mat2 rotMatrix = mat2(cosR, -sinR, sinR, cosR);
-    
-    vec2 rotatedUV1 = fract(rotMatrix * (tileCoords * 4.0) + randomOffset);
-    vec2 rotatedUV2 = fract(rotMatrix * (tileCoords * 8.0) + randomOffset * 2.0);
-    vec2 rotatedUV3 = fract(rotMatrix * (tileCoords * 16.0) + randomOffset * 1.5); // new sample
 
-    vec2 tileJitter = vec2(hash1 * 0.05, hash2 * 0.05);  // tiny offset
-    rotatedUV1 += tileJitter;
-    rotatedUV2 += tileJitter;
-    rotatedUV3 += tileJitter;
-    
-    // Sample each normal map with three rotated UVs
-    vec3 grassSample = (texture(detailNormalGrass, rotatedUV1).xyz +
-                        texture(detailNormalGrass, rotatedUV2).xyz +
-                        texture(detailNormalGrass, rotatedUV3).xyz) / 3.0;
+    // --- Single rotated + jittered UV ---
+    vec2 rotatedUV = fract(rotMatrix * tileCoords + randomOffset);
+    vec2 tileJitter = vec2(hash1 * 0.03, hash2 * 0.03); // small offset
+    rotatedUV += tileJitter;
 
-    vec3 dirtSample  = (texture(detailNormalDirt, rotatedUV1).xyz +
-                        texture(detailNormalDirt, rotatedUV2).xyz +
-                        texture(detailNormalDirt, rotatedUV3).xyz) / 3.0;
+    // --- Sample detail normals ---
+    vec3 grassSample = texture(detailNormalGrass, rotatedUV).xyz;
+    vec3 dirtSample  = texture(detailNormalDirt, rotatedUV).xyz;
 
-    // Compute slope/height weights
-    float slope = dot(normalize(N), vec3(0,1,0)); // 1 = flat
+    // --- Slope / elevation weighting ---
+    float slope = dot(normalize(N), vec3(0,1,0));
     float elevation = (FragPos.y - globalMinHeight) / (globalMaxHeight - globalMinHeight);
 
     float grassWeight = smoothstep(0.0, 0.3, 1.0 - slope) * (1.0 - smoothstep(0.2, 0.5, elevation));
     float dirtWeight  = 1.0 - grassWeight;
 
-    // Blend textures by weight
+    // --- Blend samples by weight ---
     vec3 blendedNormal = grassSample * grassWeight + dirtSample * dirtWeight;
 
-    // Unpack from [0,1] → [-1,1] before rotation
+    // --- Unpack from [0,1] → [-1,1] before rotation ---
     blendedNormal = blendedNormal * 2.0 - 1.0;
 
-    // Rotate XY back
+    // --- Rotate back to world space ---
     mat2 invRotMatrix = mat2(cosR, sinR, -sinR, cosR);
     blendedNormal.xy = invRotMatrix * blendedNormal.xy;
 
-    vec3 finalNormal = normalize(blendedNormal);
-
-    return finalNormal;
+    return normalize(blendedNormal);
 }
 
 vec3 getDetailNormal(uint biomeId, vec2 texCoords, mat3 TBN, vec3 N) {
@@ -162,7 +150,7 @@ vec3 getDetailNormal(uint biomeId, vec2 texCoords, mat3 TBN, vec3 N) {
     vec2 tileID = floor(tileCoords / tileSize);
     vec2 tileUV = fract(tileCoords / tileSize); // Position within tile [0,1]
     
-    vec3 centerSample = getSampleForTile(tileID, tileCoords, biomeId, N);
+    vec3 centerSample = getSampleForTile(tileID, tileUV, biomeId, N);
 
     vec3 finalNormal = centerSample;
 
@@ -180,25 +168,14 @@ vec3 getSpecularReflection(vec3 normal, vec3 viewDir, float grassWeight, float r
     vec3 reflectDir = reflect(-lightDir, normal);
     float specAngle = max(dot(reflectDir, viewDir), 0.0);
     
-    // Different shininess for different materials
-    float grassShininess = 1.5;  // Almost no reflection
-    float dirtShininess = 2.0;   // Slightly more
-    float rockShininess = 4.0;   // Rocks can be slightly shinier
-    float mudShininess = 8.0;    // Wet surfaces are more reflective
-    
-    float shininess = grassShininess * grassWeight + 
-                     dirtShininess * (1.0 - grassWeight - rockWeight - mudWeight) + 
-                     rockShininess * rockWeight + 
-                     mudShininess * mudWeight;
-    
-    float specularFactor = pow(specAngle, shininess);
-    
-    // Different specular strengths
-    float grassSpec = 0.001;
-    float dirtSpec = 0.002;
-    float rockSpec = 0.008;
-    float mudSpec = 0.02;  // Wet mud is more reflective
-    
+    float specularFactor = pow(specAngle, 1.0); // broad lobe
+
+    // Specular strengths (subtle, very matte)
+    float grassSpec = 0.005;  
+    float dirtSpec  = 0.0075;
+    float rockSpec  = 0.0125;
+    float mudSpec   = 0.02;   // still highest, but restrained
+
     float specularStrength = grassSpec * grassWeight + 
                            dirtSpec * (1.0 - grassWeight - rockWeight - mudWeight) + 
                            rockSpec * rockWeight + 
@@ -214,6 +191,7 @@ vec3 getDiffuseLighting(vec3 normal) {
 
 
 void main() {
+    lightDir.y = lightDir.y + 20.0;
 
     vec2 worldUV = (FragPos.xz - worldMin) / (worldMax - worldMin);
 
@@ -239,7 +217,6 @@ void main() {
     vec3 detailNormal = getDetailNormal(biomeId, worldUV, TBN, N);
 
     vec3 finalNormal = getBlendedNormal(N, detailNormal);
-    float detailFactor = max(dot(finalNormal, normalize(lightDir)), 0.0);
 
     vec3 viewDir = normalize(ViewPos - FragPos);
     vec3 diffuse = getDiffuseLighting(finalNormal);

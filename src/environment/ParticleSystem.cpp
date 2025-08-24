@@ -13,8 +13,8 @@ ParticleSystem::ParticleSystem() {
     maxParticles = 2000;
     minLifetime = 3.0f;
     maxLifetime = 6.0f;
-    minSize = 0.1f;
-    maxSize = 0.2f;
+    minSize = 0.01f;
+    maxSize = 0.02f;
     startColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
     endColor = glm::vec4(1.0f, 1.0f, 1.0f, 0.0f);
     gravity = glm::vec3(0.0f, Config::GRAVITY, 0.0f);
@@ -28,34 +28,19 @@ std::vector<UniformData>& ParticleSystem::updateModelUniforms() {
 
 void ParticleSystem::createModel() {
     // Quad vertices
-    std::vector<MeshVertex> quadMeshVertices = {
-        // First vertex
-        {
-            glm::vec4(-0.5f, 0.5f, 0.0f, 1.0f),  // position
-            glm::vec3(0.0f),                     // normal
-            glm::vec2(0.0f, 1.0f),               // texCoords
-            glm::vec3(0.0f),                     // tangent
-            glm::vec3(0.0f)                      // bitangent
-        },
-        // Second vertex
-        {glm::vec4(0.5f, -0.5f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(1.0f, 0.0f),
-         glm::vec3(0.0f), glm::vec3(0.0f)},
-        // Third vertex
-        {glm::vec4(0.5f, 0.5f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(0.5f, 0.5f), glm::vec3(0.0f),
-         glm::vec3(0.0f)},
-        // Fourth vertex
-        {glm::vec4(1.0f, 1.0f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(1.0f, 1.0f), glm::vec3(0.0f),
-         glm::vec3(0.0f)},
-        // Fifth vertex
-        {glm::vec4(0.5f, -0.5f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(0.0f, 0.0f),
-         glm::vec3(0.0f), glm::vec3(0.0f)},
-        // Sixth vertex
-        {glm::vec4(-0.5f, -0.5f, 0.0f, 1.0f), glm::vec3(0.0f), glm::vec2(-0.5f, -0.5f),
-         glm::vec3(0.0f), glm::vec3(0.0f)}};
+    std::vector<MeshVertex> quadVertices = {
+        {{-0.5f, 0.5f, 0.0f, 1.0f}, {0, 0, 0}, {0, 1}, {0, 0, 0}, {0, 0, 0}},   // top-left
+        {{0.5f, 0.5f, 0.0f, 1.0f}, {0, 0, 0}, {1, 1}, {0, 0, 0}, {0, 0, 0}},    // top-right
+        {{-0.5f, -0.5f, 0.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},  // bottom-left
+        {{0.5f, -0.5f, 0.0f, 1.0f}, {0, 0, 0}, {1, 0}, {0, 0, 0}, {0, 0, 0}},   // bottom-right
+    };
 
-    std::vector<unsigned int> quadIndices = {0, 1, 2, 2, 3, 0};
+    std::vector<unsigned int> quadIndices = {
+        0, 2, 3,  // first triangle (top-left, bottom-left, bottom-right)
+        0, 3, 1   // second triangle (top-left, bottom-right, top-right)
+    };
 
-    model = new InstancedModel(std::move(quadMeshVertices), std::move(quadIndices));
+    model = new InstancedModel(std::move(quadVertices), std::move(quadIndices));
 }
 
 Particle ParticleSystem::createParticle() {
@@ -112,7 +97,7 @@ void ParticleSystem::update(double deltaTime) {
         }
     }
 
-    emit(10);
+    emit(150);
 }
 
 InstancedMeshVertex ParticleSystem::particleToInstancedVertex(const Particle& p) {
@@ -120,10 +105,13 @@ InstancedMeshVertex ParticleSystem::particleToInstancedVertex(const Particle& p)
     vertex.position = p.position;
     vertex.size = glm::vec3(p.size);  // replicate the float size into a vec3
     vertex.color = glm::vec3(p.color.r, p.color.g, p.color.b);
+    vertex.skew = currentType == ParticleType::RAIN ? glm::vec2(0.05f, 9.5f) : glm::vec2(1.f, 1.f);
+    vertex.rotation = currentType == ParticleType::RAIN ? ((rand() % 20) - 10) * 0.0174533f
+                                                        : ((rand() % 360) * 0.0174533f);
     return vertex;
 }
 
-void ParticleSystem::particlesToVertices() {
+void ParticleSystem::updateBufferData() {
     bufferData.clear();
     bufferData.reserve(particles.size());
     for (const auto& p : particles) {
@@ -135,7 +123,7 @@ void ParticleSystem::render(ShaderProgram* shader, int firstFreeTextureID) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    particlesToVertices();
+    updateBufferData();
 
     model->render(shader, firstFreeTextureID, bufferData);
 

@@ -1,38 +1,67 @@
-#ifndef _PROJECTILEMANAGER
-#define _PROJECTILEMANAGER
+#pragma once
 
-#include "core/PrecompiledHeader.hpp"
+#include <GLFW/glfw3.h>
+
+#include <functional>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "Projectile.hpp"  // Assuming this exists
 #include "core/MouseObserver.hpp"
-#include "Projectile.hpp"
-
-class Projectile;
-class Ray;
-class ShaderProgram;
-class Camera;
+#include "physics/ProjectileManagerStructs.hpp"
 
 class ProjectileManager : public MouseObserver {
-    
-std::unordered_map<int, std::function<void()>> projectileKeyBindings;
-    public:
-        ProjectileManager() {
-             setProjectileKeyBindings("bullet1"); 
-        }
-        std::vector<Projectile*> projectileRegistry;
-        void addProjectile(Projectile projectile);
-        void fireProjectile(std::string bulletType);
-        void integrateGlobal(float duration);
-        void checkLifetimes();
-        void drawProjectiles();
-        std::vector<Projectile*>::iterator clearResource(std::vector<Projectile*>::iterator p);
-        void insertCallbackFunction(int key, void(ProjectileManager::*function)());
-        void insertCallbackFunctionStr(int key, std::string str, void(ProjectileManager::*function)(std::string));
-        void setProjectileKeyBindings(std::string bulletType);
-        void mouseButtonEvent(int button, int action, int mods) override; 
-        void setLastFrameTime(float duration) { lastFrameTime = duration; }
+   private:
+    // Use descriptive names and appropriate containers
+    std::vector<ProjectileAsset> projectileTemplates;  // Templates for creating new projectiles
 
-    private:
-        std::vector<Projectile> projectiles; // holds distinct projectile types
-        float lastFrameTime = 0;
+    // Unified callback system using std::function for flexibility
+    std::unordered_map<int, std::function<void()>> keyBindings;
+
+    // Configuration
+    bool isLoggingEnabled = true;
+
+    // Private helper methods
+    void removeExpiredProjectiles();
+
+   public:
+    // Constructors
+    ProjectileManager() { setDefaultKeyBindings("ball"); }
+
+    // Delete copy operations to prevent issues with unique_ptr
+    ProjectileManager(const ProjectileManager&) = delete;
+    ProjectileManager& operator=(const ProjectileManager&) = delete;
+
+    // Move operations are fine
+    ProjectileManager(ProjectileManager&&) = default;
+    ProjectileManager& operator=(ProjectileManager&&) = default;
+
+    void init();
+
+    // Core projectile management
+    void addProjectileAsset(const ProjectileAsset& projectile);
+    void fireProjectile(const std::string& bulletType);
+    void update(float deltaTime);  // Renamed from integrateGlobal for clarity
+    void clearAllProjectiles();
+
+    // Callback registration system (improved interface)
+    void registerCallback(int key, void (ProjectileManager::*function)());
+    void registerFireCallback(int key, const std::string& bulletType);
+    void setDefaultKeyBindings(const std::string& defaultBulletType);
+
+    // Template version for more complex callbacks (optional advanced usage)
+    template <typename... Args>
+    void registerCallback(int key, void (ProjectileManager::*function)(Args...), Args... args);
+
+    // Input handling
+    void mouseButtonEvent(int button, int action, int mods) override;
+    std::vector<std::unique_ptr<Projectile>> activeProjectiles;  // Currently active projectiles
+
+    // Utility methods
+    size_t getActiveProjectileCount() const;
+    void setLogging(bool enabled);
+    std::vector<std::string> getAvailableProjectileTypes() const;
 };
-
-#endif

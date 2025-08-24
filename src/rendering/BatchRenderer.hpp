@@ -79,14 +79,21 @@ struct ShaderBatch {
     void addModelToBatch(std::string batchID, InstancedModelUpdateable* model) {
         instancedModels.push_back(model);
     }
+
+    void removeModelFromBatch(std::string batchID, ModelUpdateable* model) {
+        auto it = std::find(models.begin(), models.end(), model);
+        if (it != models.end()) {
+            models.erase(it);
+        }
+    }
 };
 
 class BatchRenderer {
    public:
     BatchRenderer() {}
 
-    std::vector<std::string> renderOrder = {"skybox",         "sun",           "terrain",
-                                            "dynamicObjects", "staticObjects", "weather"};
+    std::vector<std::string> renderOrder = {
+        "skybox", "sun", "terrain", "dynamicObjects", "staticObjects", "weather", "projectiles"};
 
     void createBatch(std::string batchID, ShaderProgram* shader);
 
@@ -129,7 +136,11 @@ class BatchRenderer {
             batches[batchID].addModelToBatch(batchID, model);
         }
     }
-
+    void removeModelFromBatch(std::string batchID, ModelUpdateable* model) {
+        if (batches.find(batchID) != batches.end()) {
+            batches[batchID].removeModelFromBatch(batchID, model);
+        }
+    }
     void init();
     void initializeFramebuffer();
     void initializeQuad();

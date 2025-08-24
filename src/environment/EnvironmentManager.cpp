@@ -40,10 +40,11 @@ void EnvironmentManager::createBatches() {
         "sun", std::make_pair(std::string("projection"), glm::mat4(1.0f)),
         std::make_pair(std::string("view"), glm::mat4(1.0f)));
 
+    particleSystem->shouldRender = true;
     Display.getBatchRenderer().createBatch("weather", Display.getParticleShader());
-    Display.getBatchRenderer().addModelToBatch("weather", new ParticleSystem);
+    Display.getBatchRenderer().addModelToBatch("weather", particleSystem);
     Display.getBatchRenderer().addGlobalUniforms(
         "weather", std::make_pair(std::string("projection"), glm::mat4(1.0f)),
-        std::make_pair(std::string("cameraPosition"), glm::vec3(0.f)),
+        std::make_pair(std::string("viewPos"), glm::vec3(0.f)),
         std::make_pair(std::string("view"), glm::mat4(1.0f)));
 }

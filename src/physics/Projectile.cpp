@@ -8,28 +8,18 @@
 
 int Projectile::bulletCount = 0;
 
-// these constructor can be rethought more deliberately
-Projectile::Projectile(std::string UID, std::string filepath, glm::vec3 position, float velocity,
-                       float acceleration, int staticFlag, float inverseMass, float force)
-    : force(force),
-      position(position),
-      UID(UID),
-      inverseMass(inverseMass),
-      velocity(velocity),
-      acceleration(acceleration) {
-    maxLifetime = 1000.0f;
-    currentLifetime = 0.0f;
-    model = new Model(filepath);
-}
-
-void Projectile::createModel() {
-}
-
-std::vector<UniformData>& Projectile::updateModelUniforms() {
-    latestUniforms.clear();
-    latestUniforms.push_back(UniformData("model", model->modelMatrix));
-    latestUniforms.push_back(UniformData("inverseTranspose", model->inverseTranspose));
-    return latestUniforms;
+Projectile::Projectile(std::string UID, std::string filepath, glm::vec3 position,
+                       glm::vec3 velocity, glm::vec3 acceleration, float inverseMass, float force)
+    : DynamicObject(UID, new Model(filepath), position, CollisionType::Sphere),
+      force(force),
+      maxLifetime(1000.0f),
+      currentLifetime(0.0f) {
+    this->UID = UID;
+    this->position = position;
+    this->inverseMass = inverseMass;
+    this->velocity = velocity;
+    this->acceleration = acceleration;
+    this->bulletID = bulletCount++;
 }
 
 Projectile::Projectile(const Projectile& other) {
@@ -44,35 +34,4 @@ Projectile::Projectile(const Projectile& other) {
     this->force = other.force;
     this->maxLifetime = other.maxLifetime;
     this->currentLifetime = other.currentLifetime;
-}
-
-void Projectile::setMotion(glm::vec3 origin, glm::vec3 direction) {
-    // create ray
-    ray.origin = origin;
-    ray.direction = glm::normalize(direction);
-    this->position = origin;
-}
-
-void Projectile::update(float duration) {
-    return;
-}
-
-void Projectile::integrate(float duration) {
-    this->velocity += acceleration * duration;
-    this->position += velocity * ray.direction * duration;
-    model->modelMatrix = glm::translate(glm::mat4(1.0f), this->position);
-    model->inverseTranspose = model->calculateInverseTranspose();
-    updateCollisionObject(this->model);
-}
-
-glm::vec3 Projectile::getPosition() {
-    return this->position;
-}
-
-void Projectile::initCollisionObject(GeometricData geoData) {
-    CollisionObject::initCollisionObject(calculateGeometricData());
-}
-
-GeometricData Projectuile::calculateGeometricData() {
-    return model->calculateGeometricData();
 }

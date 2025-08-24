@@ -146,14 +146,20 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
 
     static std::vector<TerrainTriangle*> lastDynamicTerrainTriangles;
 
-    std::vector<CollisionObject*> aggregateObjects;
+    std::vector<std::shared_ptr<DynamicObject>> aggregateObjects;
 
-    aggregateObjects.insert(aggregateObjects.end(), Physics.dynamicObjectRegistry.begin(),
-                            Physics.dynamicObjectRegistry.end());
-    aggregateObjects.insert(aggregateObjects.end(), Projectile.activeProjectiles.begin(),
-                            Projectile.activeProjectiles.end());
+    for (auto& object : Physics.dynamicObjectRegistry) {
+        std::shared_ptr<DynamicObject> obj = object;
+        aggregateObjects.push_back(obj);
+    }
+    for (auto& projectile : Projectiles.activeProjectiles) {
+        std::shared_ptr<DynamicObject> obj = projectile;
+        aggregateObjects.push_back(obj);
+    }
 
-    for (const auto& object : aggregateObjects) {
+    for (const auto& sharedPtr : aggregateObjects) {
+        auto object = sharedPtr.get();
+
         Terrain* currentTerrain = Chunks.getTerrainAt(object->position);
 
         if (currentTerrain != nullptr) {

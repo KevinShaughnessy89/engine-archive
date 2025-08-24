@@ -58,7 +58,7 @@ class ProjectileManager : public MouseObserver {
 
     // Input handling
     void mouseButtonEvent(int button, int action, int mods) override;
-    std::vector<std::unique_ptr<Projectile>> activeProjectiles;  // Currently active projectiles
+    std::vector<std::shared_ptr<Projectile>> activeProjectiles;  // Currently active projectiles
 
     // Utility methods
     size_t getActiveProjectileCount() const;

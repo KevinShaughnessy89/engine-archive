@@ -22,15 +22,15 @@ void ProjectileManager::fireProjectile(const std::string& bulletType) {
         std::cout << "Checking projectile type: " << projectileType.UID << std::endl;
         if (projectileType.UID == bulletType) {
             // Use smart pointer for automatic memory management
-            auto newProjectile = std::make_unique<Projectile>(
-                projectileType.UID, projectileType.filepath, projectileType.position,
-                projectileType.velocity, projectileType.acceleration, projectileType.staticFlag,
-                projectileType.inverseMass, projectileType.force);
 
             const auto cameraPos = Camera.getCameraPosition();
             const auto cameraForward = Camera.getCameraForward();
+            glm::vec3 velocity = cameraForward * projectileType.force;
+            glm::vec3 acceleration = glm::vec3(0.f);
 
-            newProjectile->setMotion(cameraPos, cameraForward);
+            auto newProjectile = std::make_shared<Projectile>(
+                projectileType.UID, projectileType.filepath, cameraPos, velocity, acceleration,
+                projectileType.inverseMass, projectileType.force);
 
             // Optional: Add logging level check to avoid unnecessary string operations
             if (isLoggingEnabled) {
@@ -39,7 +39,7 @@ void ProjectileManager::fireProjectile(const std::string& bulletType) {
             }
             Display.getBatchRenderer().addModelToBatch("projectiles", newProjectile.get());
 
-            activeProjectiles.push_back(std::move(newProjectile));
+            activeProjectiles.push_back(newProjectile);
 
             return;  // Exit early once we find the matching projectile type
         }
@@ -63,7 +63,7 @@ void ProjectileManager::update(float deltaTime) {
 }
 
 void ProjectileManager::removeExpiredProjectiles() {
-    auto removeCondition = [this](const std::unique_ptr<Projectile>& projectile) {
+    auto removeCondition = [this](const std::shared_ptr<Projectile>& projectile) {
         const bool expired = projectile->currentLifetime >= projectile->maxLifetime;
         if (expired && isLoggingEnabled) {
             std::cout << "Projectile expired - Lifetime: " << projectile->currentLifetime
@@ -76,7 +76,7 @@ void ProjectileManager::removeExpiredProjectiles() {
 
     activeProjectiles.erase(
         std::remove_if(activeProjectiles.begin(), activeProjectiles.end(), removeCondition),
-        activeProjectiles.end());  // unique_ptr deletes automatically
+        activeProjectiles.end());  // shared_ptr deletes automatically
 }
 
 void ProjectileManager::clearAllProjectiles() {

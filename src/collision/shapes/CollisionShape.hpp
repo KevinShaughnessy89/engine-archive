@@ -33,6 +33,7 @@ class CollisionShape : public ContactGeometry {
    public:
     glm::vec3 initialCenter;
     glm::vec3 currentCenter;
+    glm::vec3 previousCenter;
     glm::vec3 min;
     glm::vec3 max;
 

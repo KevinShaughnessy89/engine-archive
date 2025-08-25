@@ -124,12 +124,8 @@ bool Game::init(int argc, char** argv) {
 
     clock240->registerCallback([](float deltaTime) {
         float dt = static_cast<float>(deltaTime) / 1e9;
-        Collision.processCollisions(dt);
-    });
-
-    clock240->registerCallback([](float deltaTime) {
-        float dt = static_cast<float>(deltaTime) / 1e9;
         Physics.runPhysics(dt);
+        Collision.processCollisions(dt);
     });
 
     clock120->registerCallback([](float deltaTime) { Camera.processUpdateQueue(deltaTime); });

@@ -22,7 +22,7 @@ class ProjectileManager : public MouseObserver {
     std::unordered_map<int, std::function<void()>> keyBindings;
 
     // Configuration
-    bool isLoggingEnabled = true;
+    bool isLoggingEnabled = false;
 
     // Private helper methods
     void removeExpiredProjectiles();

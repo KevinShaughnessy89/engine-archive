@@ -99,12 +99,13 @@ bool DynamicObject::shouldSleep(float duration) {
     return velocityNearZero && isRestingContact;
 }
 
-const float SLEEP_THRESHOLD = 0.004 * 20.f;  // 30 frames
+const float SLEEP_THRESHOLD = 0.004 * 5.f;
 
 void DynamicObject::update(float duration) {
     // The sleep timer logic might benefit from using a more sophisticated approach,
     // such as exponential decay, to handle intermittent small movements more gracefully.
     bool checkSleepCondition = shouldSleep(duration);
+    std::cout << "Sleep condition: " << checkSleepCondition << "\n";
     if (checkSleepCondition && sleepTimer > SLEEP_THRESHOLD) {
         isAwake = false;
         sleepTimer += duration;
@@ -136,18 +137,20 @@ void DynamicObject::update(float duration) {
 }
 
 void DynamicObject::integrate(float duration) {
-    glm::vec3 lastFrameAcceleration = acceleration;
-    lastFrameAcceleration += forceAcc * inverseMass;
+    // Calculate total acceleration for this frame
+    glm::vec3 totalAcceleration = acceleration + forceAcc * inverseMass;
+    glm::vec3 totalAngularAcceleration =
+        angularAccleration + inverseInertiaTensorLocal * worldToLocalVector(worldTorqueAcc);
 
-    glm::vec3 lastFrameAngularAcceleration = this->angularAccleration;
-    lastFrameAngularAcceleration += inverseInertiaTensorLocal * worldToLocalVector(worldTorqueAcc);
+    // Update velocities
+    velocity += totalAcceleration * duration;
+    angularVelocity += totalAngularAcceleration * duration;
 
-    velocity += lastFrameAcceleration * duration;
-    angularVelocity += lastFrameAngularAcceleration * duration;
-
+    // Apply damping
     velocity *= pow(linearDamping, duration);
     angularVelocity *= pow(angularDamping, duration);
 
+    // Update positions
     glm::vec3 deltaPosition = velocity * duration;
     glm::vec3 deltaAngularPosition = angularVelocity * duration;
 
@@ -155,10 +158,13 @@ void DynamicObject::integrate(float duration) {
     rotate(deltaAngularPosition);
     updateIitw();
     updateModelMatrix();
+
+    std::cout << "Integrating DynamicObject " << UID << ":\n";
+
+    // Clear forces (but keep base acceleration for things like gravity)
     forceAcc = glm::vec3(0.0f);
     worldTorqueAcc = glm::vec3(0.0f);
     localTorqueAcc = glm::vec3(0.0f);
-    acceleration = lastFrameAcceleration;
 }
 
 glm::mat3 DynamicObject::getInverseInertiaTensorLocal(glm::mat3 inertiaTensor) {

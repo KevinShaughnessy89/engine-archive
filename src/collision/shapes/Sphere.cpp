@@ -27,7 +27,7 @@ void Sphere::defineBoundingVolume(GeometricData geoData) {
     this->max = geoData.max;
     this->min = geoData.min;
 
-    initialCenter = glm::vec3{(max.x + min.x) / 2, (max.y + min.y) / 2, (max.z + min.z / 2)};
+    initialCenter = (max + min) / 2.0f;
     this->radius = (max.x - min.x) / 2;
     currentCenter = initialCenter;
 }
@@ -37,6 +37,7 @@ void Sphere::update(Model* model) {
 }
 
 void Sphere::update(const glm::vec3& newPosition) {
+    this->previousCenter = this->currentCenter;
     this->currentCenter = newPosition;
 }
 
@@ -210,18 +211,24 @@ void Sphere::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& 
                                              ContactResolver& contactResolver) const {
     // Implementation
 }
-
 void Sphere::populateContactManifoldWithTriangle(const Triangle& triangle,
                                                  ContactManifold& manifold,
                                                  const CollisionResult* result,
                                                  ContactResolver& contactResolver) const {
+    // Closest point on triangle to sphere center
     glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(&triangle, currentCenter);
-    glm::vec3 normal = glm::normalize(currentCenter - closest);
-    float dist = glm::distance(closest, currentCenter);
-    float penetration = radius - dist;
 
+    // Use the triangle normal for physics response
+    glm::vec3 normal = triangle.normal;
+
+    // Compute penetration along the triangle normal
+    float penetration = radius - glm::dot(currentCenter - closest, normal);
+    if (penetration <= 0.0f) return;  // no contact
+
+    // Contact point on the sphere
     glm::vec3 contactOnSphere = currentCenter - normal * radius;
 
+    // Add to manifold
     contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration, this,
                                     &triangle);
 }
@@ -237,4 +244,85 @@ void Sphere::populateContactManifoldWithConvexHull(const ConvexHull& convexHull,
                                                    const CollisionResult* result,
                                                    ContactResolver& contactResolver) const {
     // Implementation
+}
+
+float sweepSpherePoint(const glm::vec3& start, const glm::vec3& dir, const glm::vec3& point,
+                       float radius) {
+    glm::vec3 m = start - point;
+    float b = glm::dot(m, dir);
+    float c = glm::dot(m, m) - radius * radius;
+
+    if (c < 0.0f) return 0.0f;  // starting inside sphere
+    if (b > 0.0f) return 1.0f;  // moving away
+
+    float discr = b * b - c;
+    if (discr < 0.0f) return 1.0f;  // no hit
+
+    return -b - sqrt(discr);  // TOI
+}
+
+float sweepSphereEdge(const glm::vec3& start, const glm::vec3& dir, const glm::vec3& A,
+                      const glm::vec3& B, float radius) {
+    glm::vec3 AB = B - A;
+    glm::vec3 AO = start - A;
+    glm::vec3 dirCross = glm::cross(dir, AB);
+    float len2 = glm::dot(dirCross, dirCross);
+
+    if (len2 < 1e-8f) return 1.0f;  // parallel
+    // approximate: project motion onto closest approach (simplified for clarity)
+    float t = -glm::dot(glm::cross(AO, AB), dirCross) / len2;
+    return glm::clamp(t, 0.0f, 1.0f);
+}
+
+CollisionResult* Sphere::sphereSweepAgainstTriangle(const Triangle* triangle) const {
+    glm::vec3 dir = currentCenter - previousCenter;  // movement vector
+    float radius = this->radius;
+
+    CollisionResult* result = new CollisionResult();
+
+    // --- Plane test ---
+    glm::vec3 planeNormal = triangle->normal;
+    glm::vec3 planePoint = triangle->vertices[0];
+
+    float denom = glm::dot(dir, planeNormal);
+    if (fabs(denom) > 1e-6f) {
+        float dist = glm::dot(planePoint - previousCenter, planeNormal) - radius;
+        float toi = dist / denom;
+
+        if (toi >= 0.0f && toi <= 1.0f) {
+            glm::vec3 contact = previousCenter + dir * toi - planeNormal * radius;
+            if (TriangleGeometry::isPointInTriangle(triangle, contact)) {
+                result->collided = true;
+                result->t = toi;
+                result->intersectionPoint = contact;
+                result->normal = planeNormal;
+            }
+        }
+    }
+
+    // --- Edge and vertex tests ---
+    for (int i = 0; i < 3; ++i) {
+        glm::vec3 A = triangle->vertices[i];
+        glm::vec3 B = triangle->vertices[(i + 1) % 3];
+
+        // Edge sweep
+        float tEdge = sweepSphereEdge(previousCenter, dir, A, B, radius);
+        if (tEdge < result->t) {
+            result->t = tEdge;
+            result->collided = true;
+            result->intersectionPoint = previousCenter + dir * tEdge;  // approximate
+            result->normal = glm::normalize((previousCenter + dir * tEdge) - (A + B) * 0.5f);
+        }
+
+        // Vertex sweep
+        float tVertex = sweepSpherePoint(previousCenter, dir, A, radius);
+        if (tVertex < result->t) {
+            result->t = tVertex;
+            result->collided = true;
+            result->intersectionPoint = previousCenter + dir * tVertex;
+            result->normal = glm::normalize(result->intersectionPoint - A);
+        }
+    }
+
+    return result;
 }

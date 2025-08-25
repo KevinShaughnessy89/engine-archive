@@ -1,23 +1,31 @@
 #include "PhysicsManager.hpp"
-#include "rendering/ShaderProgram.hpp"
+
+#include "DynamicObject.hpp"
 #include "GravityForceGenerator.hpp"
+#include "PhysicsObject.hpp"
 #include "ProjectileForceGenerator.hpp"
+#include "StaticObject.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "core/Core.hpp"
+#include "physics/ProjectileManager.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/Model.hpp"
-#include "PhysicsObject.hpp"
-#include "collision/shapes/CollisionShape.hpp"
-#include "StaticObject.hpp"
-#include "DynamicObject.hpp"
+#include "rendering/ShaderProgram.hpp"
 
 void PhysicsManager::applyGravity() {
     for (auto& object : dynamicObjectRegistry) {
-            objectForceRegistry.applyForceOnObject(object, &Gravity);
-        }
+        objectForceRegistry.applyForceOnObject(object.get(), &Gravity);
     }
 
-void PhysicsManager::applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force, DynamicObject* object) {
+    for (auto& projectile : Projectiles.activeProjectiles) {
+        objectForceRegistry.applyForceOnObject(projectile.get(), &Gravity);
+    }
+}
+
+void PhysicsManager::applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force,
+                                          std::shared_ptr<DynamicObject> object) {
     ProjectileForceGenerator* pf = new ProjectileForceGenerator(position, direction, force);
-        objectForceRegistry.applyForceOnObject(object, pf);
+    objectForceRegistry.applyForceOnObject(object.get(), pf);
 }
 
 void PhysicsManager::printObjectLibrary() {
@@ -26,23 +34,23 @@ void PhysicsManager::printObjectLibrary() {
     }
 }
 
-void PhysicsManager::addDynamicObject(DynamicObject* object) {
+void PhysicsManager::addDynamicObject(std::shared_ptr<DynamicObject> object) {
     dynamicObjectRegistry.push_back(object);
 }
 
-void PhysicsManager::addStaticObject(StaticObject* object) {
+void PhysicsManager::addStaticObject(std::shared_ptr<StaticObject> object) {
     staticObjectRegistry.push_back(object);
 }
 
-
 void PhysicsManager::integrateGlobal(float duration) {
     for (auto& object : dynamicObjectRegistry) {
-            object->update(duration);
-    }   
+        object->update(duration);
+    }
 }
 
-void PhysicsManager::applyForceOnObject( DynamicObject* object, ObjectForceGenerator* fg ) {
-    objectForceRegistry.applyForceOnObject(object,fg);
+void PhysicsManager::applyForceOnObject(std::shared_ptr<DynamicObject> object,
+                                        ObjectForceGenerator* fg) {
+    objectForceRegistry.applyForceOnObject(object.get(), fg);
 }
 
 void PhysicsManager::runPhysics(float duration) {
@@ -50,4 +58,3 @@ void PhysicsManager::runPhysics(float duration) {
     objectForceRegistry.updateForces(duration);
     integrateGlobal(duration);
 }
-

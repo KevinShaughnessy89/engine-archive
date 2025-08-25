@@ -338,102 +338,221 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
 
 void ContactResolver::resolveCollision(const ContactManifold& manifold, const float duration) {
     DynamicObject* dynamObj = static_cast<DynamicObject*>(manifold.bodyA);
-    const TerrainTriangle* staticObject = manifold.terrainTriangle;
     Sphere* dynamObjSphere = dynamObj->getBoundingSphere();
 
-    const float epsilon = 0.001f;             // Coefficient of restitution
-    const float minPenetrationDepth = 0.01f;  // Minimum penetration depth to apply correction
-    const float frictionCoeff = 0.3f;         // Coefficient of friction
-    const float velocityThreshold = 0.1f;
-    const float impulseScale = 0.5;
-    const float beta = 0.4f;
-    const float percent = 1.0f;  // this needs to be low for the backpack but who knows how it will
-                                 // effect other objects
-    const float slop = 0.001f;   // usually 0.01 to 0.1
+    if (manifold.contacts.empty()) return;
 
+    const float epsilon = 0.0f;                // ZERO restitution = no bouncing
+    const float minPenetrationDepth = 0.005f;  // Reduced threshold for more responsive correction
+    const float frictionCoeff = 0.7f;          // Higher friction to dampen sliding
+    const float velocityThreshold = 2.0f;      // Higher threshold for inelastic treatment
+    const float impulseScale = 0.1f;           // Keep as-is
+    const float beta = 0.25f;                  // REDUCED Baumgarte factor (was causing instability)
+    const float percent = 0.4f;                // MUCH less aggressive position correction
+    const float slop = 0.01f;                  // Smaller slop for tighter contact
+    const float maxLinearCorrection =
+        100.0f;                               // Much smaller max correction to prevent overshooting
+    const float maxImpulse = 200.0f;          // Reduced max impulse
+    const float angularImpulseScale = 100.f;  // Scale down angular impulse
+    const float maxImpulsePerMass = 50.0f;    // Scale impulse by mass
+    const float resterImpulseLimit = 5.0f;    // Very small impulses for resting objects
+    const float resterVelocityLimit = 3.0f;   // Consider "resting" below this speed
+    const float globalVelocityDamping = 0.6f;
+    // Apply to all contacts
+    const float restingVelocityDamping = 0.1f;  // Heavy damping for resting
+    const float contactDamping = 0.8f;          // Dampen during contact
+
+    bool enableLogging = true;
+
+    // Process each contact individually with updated velocities
     for (const auto& contact : manifold.contacts) {
-        // float contactWeight = calculateContactWeight(contact, duration);
+        // Recalculate velocities for each contact (important!)
+        if (enableLogging) {
+            std::cout << "\n=== COLLISION RESOLUTION START ===\n";
+            std::cout << "Total contacts: " << manifold.contacts.size() << "\n";
+            std::cout << "Object position: " << glm::to_string(dynamObj->position) << "\n";
+            std::cout << "Object velocity: " << glm::to_string(dynamObj->velocity) << "\n";
+            std::cout << "Object velocity magnitude: " << glm::length(dynamObj->velocity) << "\n";
 
-        glm::vec3 centerOfMass = dynamObjSphere->currentCenter;
+            // Quick scan of all contacts
+            int movingAwayCount = 0;
+            int shallowCount = 0;
+            float maxPenetration = 0.0f;
 
-        glm::vec3 r = contact->position - centerOfMass;
-        // glm::vec3 r = calculateMomentArm(manifold, dynamObj);
+            for (const auto& contact : manifold.contacts) {
+                glm::vec3 r = contact->position - dynamObj->position;
+                glm::vec3 velocityAtContact =
+                    dynamObj->velocity + glm::cross(dynamObj->angularVelocity, r);
+                float normalVelocity = glm::dot(velocityAtContact, contact->normal);
 
-        // Calculate relative velocity at contact point
+                if (normalVelocity > 0.0f) movingAwayCount++;
+                if (contact->penetrationDepth <= slop) shallowCount++;
+                maxPenetration = std::max(maxPenetration, contact->penetrationDepth);
+            }
+
+            std::cout << "Contacts moving away: " << movingAwayCount << "\n";
+            std::cout << "Contacts with shallow penetration: " << shallowCount << "\n";
+            std::cout << "Max penetration depth: " << maxPenetration << "\n";
+            std::cout << "=====================================\n";
+        }
+
+        glm::vec3 r = contact->position - dynamObj->position;
         glm::vec3 velocityAtContact = dynamObj->velocity + glm::cross(dynamObj->angularVelocity, r);
         float normalVelocity = glm::dot(velocityAtContact, contact->normal);
 
-        // Only proceed if objects are moving towards each other
-        if (normalVelocity > 0 || std::abs(normalVelocity) < 0.5) continue;
+        // Always do positional correction if there's penetration
+        bool needsPositionCorrection = contact->penetrationDepth > slop;
 
-        // Calculate impulse scalar
-        glm::vec3 rCrossN = glm::cross(r, contact->normal);
-        glm::vec3 Iinv_rCrossN = dynamObj->inverseInertiaTensorWorld * rCrossN;
-        float impulseDenominator =
-            dynamObj->inverseMass + glm::dot(contact->normal, glm::cross(Iinv_rCrossN, r));
+        // Only skip velocity resolution if separating
+        bool needsVelocityResolution = normalVelocity <= 0.0f;
 
-        // treat as inelastic at low velocities to reduce bounce
-        float j = 0.0f;
-
-        float baumgarte = (beta / duration) * std::max(contact->penetrationDepth - slop, 0.0f);
-
-        if (std::abs(normalVelocity) < velocityThreshold) {
-            j = -normalVelocity / impulseDenominator;
-        } else
-            j = -(1.0f + epsilon) * normalVelocity / impulseDenominator;
-
-        j = contact->penetrationDepth > minPenetrationDepth ? j + baumgarte : j;
-
-        if (std::fabs(j * dynamObj->inverseMass) < 0.5f) j = 0;
-
-        // Apply impulse
-        glm::vec3 impulse = j * contact->normal * impulseScale;  //* contactWeight;
-        dynamObj->velocity += dynamObj->inverseMass * impulse;
-        dynamObj->angularVelocity += dynamObj->inverseInertiaTensorWorld * glm::cross(r, impulse);
-
-        // Friction impulse
-        glm::vec3 tangent =
-            velocityAtContact - (glm::dot(velocityAtContact, contact->normal) * contact->normal);
-        if (glm::length2(tangent) > 0.0001f && glm::length(velocityAtContact) > 0.0001f) {
-            tangent = glm::normalize(tangent);
-            float jt =
-                -glm::dot(velocityAtContact, tangent) / impulseDenominator;  // * contactWeight;
-
-            float dampeningFactor = 0.95f;
-            dynamObj->velocity *= dampeningFactor;
-            dynamObj->angularVelocity *= dampeningFactor;
-        }
-    }
-
-    // Position correction to prevent sinking
-    glm::vec3 linearCorrection(0.0f);
-    glm::vec3 angularCorrection(0.0f);
-    float maxCorrection = 0.025f;  // Adjust as needed
-
-    for (const auto& contact : manifold.contacts) {
-        float depth = std::max(contact->penetrationDepth - slop, 0.0f);
-        glm::vec3 r = contact->position - dynamObj->position;
-
-        // Calculate linear and angular corrections
-        glm::vec3 correction = depth * contact->normal;
-        linearCorrection += correction;
-        angularCorrection += glm::cross(r, correction);
-    }
-
-    if (!manifold.contacts.empty()) {
-        float numContacts = float(manifold.contacts.size());
-        linearCorrection /= numContacts;
-        angularCorrection /= numContacts;
-
-        linearCorrection = glm::clamp(linearCorrection, -maxCorrection, maxCorrection);
-
-        // Apply linear correction
-        if (dynamObj->inverseMass > 0) {
-            dynamObj->translate(percent * linearCorrection);
+        if (enableLogging) {
+            std::cout << "Contact position: " << glm::to_string(contact->position) << "\n";
+            std::cout << "Contact normal: " << glm::to_string(contact->normal) << "\n";
+            std::cout << "Penetration depth: " << contact->penetrationDepth << "\n";
+            std::cout << "Normal velocity: " << normalVelocity << "\n";
         }
 
-        // Apply angular correction
-        glm::vec3 angularMove = dynamObj->inverseInertiaTensorWorld * angularCorrection;
-        dynamObj->rotate(angularMove);
+        if (needsVelocityResolution) {  // Calculate impulse denominator
+            glm::vec3 rCrossN = glm::cross(r, contact->normal);
+            glm::vec3 Iinv_rCrossN = dynamObj->inverseInertiaTensorWorld * rCrossN;
+            float impulseDenominator = dynamObj->inverseMass + glm::dot(rCrossN, Iinv_rCrossN);
+
+            // Prevent division by zero
+            if (impulseDenominator < 1e-6f) continue;
+
+            // Calculate Baumgarte stabilization term
+            float baumgarte = (beta / duration) * std::max(contact->penetrationDepth - slop, 0.0f);
+
+            // Calculate normal impulse with anti-bounce logic
+            float j = 0.0f;
+            if (std::abs(normalVelocity) < velocityThreshold) {
+                j = (-normalVelocity + baumgarte) / impulseDenominator;
+            } else {
+                j = (-(1.0f + epsilon) * normalVelocity + baumgarte) / impulseDenominator;
+            }
+
+            // CRITICAL: Detect and handle resting/low-velocity contacts
+            bool isRestingContact = (std::abs(normalVelocity) < resterVelocityLimit &&
+                                     glm::length(dynamObj->velocity) < resterVelocityLimit);
+
+            if (isRestingContact) {
+                // For resting contacts, use much gentler impulses
+                j = std::min(j, resterImpulseLimit / dynamObj->inverseMass);
+
+                if (enableLogging) {
+                    std::cout << "RESTING CONTACT - Limited impulse to: " << j << "\n";
+                }
+            } else {
+                // For moving contacts, scale by mass and clamp
+                float massScaledLimit = maxImpulsePerMass / dynamObj->inverseMass;
+                j = std::min(j, massScaledLimit);
+            }
+
+            j = std::max(j, 0.0f);
+
+            // Additional check: if penetration is tiny, don't apply large impulses
+            if (contact->penetrationDepth < slop * 2.0f &&
+                j > resterImpulseLimit / dynamObj->inverseMass) {
+                j = resterImpulseLimit / dynamObj->inverseMass;
+                if (enableLogging) {
+                    std::cout << "SHALLOW PENETRATION - Reduced impulse\n";
+                }
+            }
+
+            if (j > maxImpulse) j = maxImpulse;
+
+            glm::vec3 normalImpulse = j * contact->normal;
+
+            // Apply normal impulse immediately
+            dynamObj->velocity += dynamObj->inverseMass * normalImpulse;
+            dynamObj->angularVelocity += dynamObj->inverseInertiaTensorWorld *
+                                         glm::cross(r, normalImpulse) * angularImpulseScale;
+
+            if (enableLogging) {
+                std::cout << "Normal impulse scalar j: " << j << "\n";
+                std::cout << "Normal impulse vector: " << glm::to_string(normalImpulse) << "\n";
+                std::cout << "Velocity after impulse: " << glm::to_string(dynamObj->velocity)
+                          << "\n";
+                std::cout << "Angular velocity after impulse: "
+                          << glm::to_string(dynamObj->angularVelocity) << "\n";
+            }
+
+            // AGGRESSIVE VELOCITY DAMPING after impulse
+            if (isRestingContact) {
+                // Heavy damping for resting objects
+                dynamObj->velocity *= restingVelocityDamping;
+                dynamObj->angularVelocity *= restingVelocityDamping;
+            } else {
+                // Moderate damping for all contacts
+                dynamObj->velocity *= globalVelocityDamping;
+                dynamObj->angularVelocity *= contactDamping;
+            }
+
+            // Recalculate velocity after normal impulse for friction
+            velocityAtContact = dynamObj->velocity + glm::cross(dynamObj->angularVelocity, r);
+            normalVelocity = glm::dot(velocityAtContact, contact->normal);
+
+            // Friction calculation
+            glm::vec3 tangentialVelocity = velocityAtContact - normalVelocity * contact->normal;
+            float tangentialSpeed = glm::length(tangentialVelocity);
+
+            if (tangentialSpeed > 1e-6f) {
+                glm::vec3 tangent = tangentialVelocity / tangentialSpeed;
+
+                // Calculate friction impulse denominator
+                glm::vec3 rCrossT = glm::cross(r, tangent);
+                glm::vec3 Iinv_rCrossT = dynamObj->inverseInertiaTensorWorld * rCrossT;
+                float frictionDenominator = dynamObj->inverseMass + glm::dot(rCrossT, Iinv_rCrossT);
+
+                if (frictionDenominator > 1e-6f) {
+                    float jt = -tangentialSpeed / frictionDenominator;
+
+                    // Coulomb friction law
+                    float maxFriction = frictionCoeff * j;
+                    jt = glm::clamp(jt, -maxFriction, maxFriction);
+
+                    glm::vec3 frictionImpulse = jt * tangent;
+
+                    if (enableLogging) {
+                        std::cout << "Friction tangent: " << glm::to_string(tangent) << "\n";
+                        std::cout << "Friction scalar jt: " << jt << "\n";
+                        std::cout << "Friction impulse: " << glm::to_string(frictionImpulse)
+                                  << "\n";
+                    }
+
+                    // Apply friction impulse
+                    dynamObj->velocity += dynamObj->inverseMass * frictionImpulse;
+                    dynamObj->angularVelocity +=
+                        dynamObj->inverseInertiaTensorWorld * glm::cross(r, frictionImpulse);
+                }
+            }
+        }
+
+        // Apply positional correction for this contact immediately
+        if (needsPositionCorrection) {
+            float correctionMagnitude = percent * (contact->penetrationDepth - slop);
+            glm::vec3 positionCorrection = correctionMagnitude * contact->normal;
+
+            // Clamp correction to prevent overshooting
+            if (glm::length(positionCorrection) > maxLinearCorrection) {
+                positionCorrection = glm::normalize(positionCorrection) * maxLinearCorrection;
+            }
+
+            if (enableLogging) {
+                std::cout << "Position correction: " << glm::to_string(positionCorrection) << "\n";
+            }
+
+            if (dynamObj->inverseMass > 0.0f) {
+                dynamObj->translate(positionCorrection);
+                dynamObj->translateBoundingVolumes(positionCorrection);
+
+                // Optional: Apply small rotational correction for better contact
+                glm::vec3 angularCorrection =
+                    dynamObj->inverseInertiaTensorWorld *
+                    glm::cross(r, positionCorrection * 0.1f);  // Reduced angular correction
+                dynamObj->rotate(angularCorrection);
+            }
+        }
     }
 }

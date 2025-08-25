@@ -20,7 +20,6 @@ void PhysicsObject::initPhysicsObject() {
     isAwake = true;
     forceApplied = false;
     sleepTimer = 0.0f;
-    this->shouldRender = true;
 }
 
 GeometricData PhysicsObject::calculateGeometricData() {
@@ -43,18 +42,21 @@ PhysicsObject::PhysicsObject(std::string UID, glm::vec3 position, Model* model,
     // Then overwrite with constructor values
     this->model = model;
     this->UID = UID;
-    this->position = position;
-    setInitialPosition(position);  // set to initial position
     if (model != nullptr) {
-        initCollisionObject(model->calculateGeometricData());
+        GeometricData geoData = model->calculateGeometricData();
+        glm::vec3 center = (geoData.min + geoData.max) * 0.5f;
+        this->position = center;
+        setInitialPosition(position);  // set to initial position
+        initCollisionObject(geoData);
         updateModelMatrix();
     }
 }
 
 void PhysicsObject::translate(glm::vec3 translation) {
+    this->previousPosition = position;
     this->position += translation;
     centroid += translation;
-    this->translationMatrix = glm::translate(this->translationMatrix, translation);
+    this->translationMatrix = glm::translate(glm::mat4(1.0f), position);
 }
 
 void PhysicsObject::rotate(glm::vec3 rotationAngle) {

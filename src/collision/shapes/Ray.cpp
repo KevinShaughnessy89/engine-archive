@@ -1,7 +1,10 @@
 #include "Ray.hpp"
-#include "collision/shapes/OBB.hpp"
-#include "collision/shapes/CollisionShape.hpp"
+
+#include "collision/CollisionObject.hpp"
 #include "collision/ContactResolver.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "physics/PhysicsObject.hpp"
 
 CollisionResult* Ray::intersectRay(const CollisionShape* other) const {
     return other->intersectRay(this);
@@ -20,23 +23,26 @@ CollisionResult* Ray::intersectAABB(const glm::vec3& min, const glm::vec3& max) 
     float t_near = glm::max(glm::max(t1.x, t1.y), t1.z);
     float t_far = glm::min(glm::min(t2.x, t2.y), t2.z);
 
-
     std::cout << "Ray origin: " << glm::to_string(origin) << std::endl;
     std::cout << "Ray direction: " << glm::to_string(direction) << std::endl;
     std::cout << "AABB min: " << glm::to_string(min) << std::endl;
     std::cout << "AABB max: " << glm::to_string(max) << std::endl;
     std::cout << "t_near: " << t_near << ", t_far: " << t_far << std::endl;
 
-
     result->collided = t_near <= t_far && t_far > 0;
-    
+
     return result;
 }
 
-// CollisionResult* Ray::collideWithPlane(const Plane* other) const {
-//     return {false, {}};
-// }
+CollisionResult* Ray::sweepPath(const PhysicsObject* target, const CollisionShape* other) {
+    glm::vec3 move = target->position - target->previousPosition;
+    Ray ray(target->previousPosition, glm::normalize(move));
+    float distance = glm::length(move);
 
+    CollisionResult* result = other->intersectRay(&ray);
+
+    return result;
+}
 
 // void Ray::update(PhysicsObject& physicsObject) {
 //     return;

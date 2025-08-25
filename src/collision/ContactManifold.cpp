@@ -5,6 +5,7 @@
 #include "collision/shapes/CollisionShape.hpp"
 #include "collision/shapes/Sphere.hpp"
 #include "environment/TerrainTriangle.hpp"
+#include "physics/DynamicObject.hpp"
 #include "physics/PhysicsObject.hpp"
 
 bool ContactManifold::operator==(const ContactManifold& other) const {

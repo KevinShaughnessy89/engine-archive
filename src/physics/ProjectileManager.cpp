@@ -19,7 +19,6 @@ void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
 void ProjectileManager::fireProjectile(const std::string& bulletType) {
     // Use range-based for loop and const reference
     for (const auto& projectileType : projectileTemplates) {
-        std::cout << "Checking projectile type: " << projectileType.UID << std::endl;
         if (projectileType.UID == bulletType) {
             // Use smart pointer for automatic memory management
 
@@ -32,7 +31,6 @@ void ProjectileManager::fireProjectile(const std::string& bulletType) {
                 projectileType.UID, projectileType.filepath, cameraPos, velocity, acceleration,
                 projectileType.inverseMass, projectileType.force);
 
-            // Optional: Add logging level check to avoid unnecessary string operations
             if (isLoggingEnabled) {
                 std::cout << "Projectile fired - Position: " << glm::to_string(cameraPos)
                           << ", Direction: " << glm::to_string(cameraForward) << std::endl;

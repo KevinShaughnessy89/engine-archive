@@ -15,24 +15,24 @@ enum class CollisionLevel : int;
 struct GeometricData;
 
 class CollisionObject {
+   public:
+    CollisionObject();
+    CollisionObject(CollisionType collisionType);
+    void updateCollisionObject(Model* model);
 
-    public:
-        CollisionObject();
-        CollisionObject(CollisionType collisionType);
-        void updateCollisionObject(Model* model);
+    CollisionShape* boundingVolume;
+    Sphere* boundingSphere;
+    OBB* boundingBox;
+    AABB* partitionVolume;
+    CollisionType collisionType;
 
-        CollisionShape* boundingVolume;
-        Sphere* boundingSphere;
-        OBB* boundingBox;
-        AABB* partitionVolume;
-        CollisionType collisionType;
-
-        virtual void initCollisionObject(GeometricData geoData);
-        virtual GeometricData calculateGeometricData() = 0;
-        CollisionShape* getBoundingVolume() { return boundingVolume; }
-        Sphere* getBoundingSphere() { return boundingSphere; }
-        OBB* getBoundingBox() { return boundingBox; }
-        AABB* getPartitionVolume() { return partitionVolume; }
-        CollisionType getCollisionType() { return collisionType; }
-        CollisionShape* getShape(CollisionLevel level);
+    virtual void initCollisionObject(GeometricData geoData);
+    virtual GeometricData calculateGeometricData() = 0;
+    void translateBoundingVolumes(const glm::vec3& translation);
+    CollisionShape* getBoundingVolume() { return boundingVolume; }
+    Sphere* getBoundingSphere() { return boundingSphere; }
+    OBB* getBoundingBox() { return boundingBox; }
+    AABB* getPartitionVolume() { return partitionVolume; }
+    CollisionType getCollisionType() { return collisionType; }
+    CollisionShape* getShape(CollisionLevel level);
 };

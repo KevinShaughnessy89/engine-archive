@@ -151,52 +151,28 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
         result->intersectionPoint = closestPoint;
 
         float distance = std::sqrt(distanceSquared);
-        result->t = distance;
         result->penetrationDepth = sphere->radius - distance;
 
-        if (distance > 0) {
-            result->normal = diff / distance;
+        // CRITICAL FIX: Contact normal should ALWAYS point from surface toward sphere center
+        if (distance > 1e-6f) {
+            // Normal case: sphere center is not exactly on the surface
+            result->normal = diff / distance;  // Points from closest point to sphere center
         } else {
+            // Edge case: sphere center is exactly on the triangle surface
+            // Use triangle normal, but ensure it points away from the triangle
             result->normal = normal;
+
+            // Double-check: normal should point toward the side where the sphere center is
+            // If the sphere is "inside" the surface, we want the normal to push it out
+            glm::vec3 triangleCenter = (vertices[0] + vertices[1] + vertices[2]) / 3.0f;
+            glm::vec3 toSphere = sphere->currentCenter - triangleCenter;
+
+            if (glm::dot(result->normal, toSphere) < 0.0f) {
+                result->normal = -result->normal;
+            }
         }
 
-        if (glm::dot(normal, sphere->currentCenter - closestPoint) < 0.0f)
-            result->normal = -result->normal;
-    }
-
-    // Debug output block
-    bool toggleDebug = false;
-    if (toggleDebug && result->collided) {
-        std::cout << "=== Sphere-Triangle Collision Debug ===" << std::endl;
-        std::cout << "Sphere Center: " << glm::to_string(sphere->currentCenter) << std::endl;
-        std::cout << "Sphere Radius: " << sphere->radius << std::endl;
-        std::cout << "Triangle:" << std::endl;
-        std::cout << "  Vertex 1: " << glm::to_string(vertices[0]) << std::endl;
-        std::cout << "  Vertex 2: " << glm::to_string(vertices[1]) << std::endl;
-        std::cout << "  Vertex 3: " << glm::to_string(vertices[2]) << std::endl;
-
-        glm::vec3 edge1 = vertices[1] - vertices[0];
-        glm::vec3 edge2 = vertices[2] - vertices[0];
-        std::cout << "Edge 1: " << glm::to_string(edge1) << std::endl;
-        std::cout << "Edge 2: " << glm::to_string(edge2) << std::endl;
-        std::cout << "Normal: " << glm::to_string(normal) << std::endl;
-
-        std::cout << "Closest Point: " << glm::to_string(closestPoint) << std::endl;
-        std::cout << "Diff Vector: " << glm::to_string(diff) << std::endl;
-        std::cout << "Distance Squared: " << distanceSquared << std::endl;
-
-        if (result->collided) {
-            std::cout << "Collision Detected!" << std::endl;
-            std::cout << "Intersection Point: " << glm::to_string(result->intersectionPoint)
-                      << std::endl;
-            std::cout << "Penetration Depth: " << result->penetrationDepth << std::endl;
-            std::cout << "Collision Normal: " << glm::to_string(result->normal) << std::endl;
-        } else {
-            std::cout << "No Collision Detected." << std::endl;
-        }
-
-        std::cout << "Result->collided: " << (result->collided ? "true" : "false") << std::endl;
-        std::cout << "=======================================" << std::endl;
+        result->t = distance;
     }
 
     return result;

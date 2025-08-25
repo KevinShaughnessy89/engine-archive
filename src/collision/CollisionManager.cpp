@@ -146,30 +146,37 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
 
     static std::vector<TerrainTriangle*> lastDynamicTerrainTriangles;
 
-    std::vector<std::shared_ptr<DynamicObject>> aggregateObjects;
+    std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects;
 
     for (auto& object : Physics.dynamicObjectRegistry) {
-        std::shared_ptr<DynamicObject> obj = object;
+        std::shared_ptr<PhysicsObject> obj = object;
         aggregateObjects.push_back(obj);
     }
+
     for (auto& projectile : Projectiles.activeProjectiles) {
-        std::shared_ptr<DynamicObject> obj = projectile;
+        std::shared_ptr<PhysicsObject> obj = projectile;
         aggregateObjects.push_back(obj);
     }
+
+    static int sweepHits = 0;
+    static int triangleHits = 0;
 
     for (const auto& sharedPtr : aggregateObjects) {
         auto object = sharedPtr.get();
 
+        glm::vec3 positionDelta = object->position - object->previousPosition;
+        bool isMoving = abs(positionDelta.x) > 0.01f || abs(positionDelta.y) > 0.01f;
+
         Terrain* currentTerrain = Chunks.getTerrainAt(object->position);
+        CollisionResult* bestHit = nullptr;
+        float bestT = std::numeric_limits<float>::infinity();
+        TerrainTriangle* bestTriangle = nullptr;
 
         if (currentTerrain != nullptr) {
             lastDynamicTerrainTriangles =
                 currentTerrain->triangleGrid->getTrianglesFromAdjacentGrids(object->position);
             // }
 
-            CollisionResult* bestHit = nullptr;
-            float bestT = std::numeric_limits<float>::infinity();
-            TerrainTriangle* bestTriangle = nullptr;
             for (const auto& triangle : lastDynamicTerrainTriangles) {
                 if (triangle == nullptr) continue;  // degenerate
                 CollisionResult* result = triangle->collideWithSphere(object->boundingSphere);
@@ -177,9 +184,29 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
                     if (bestHit) delete bestHit;
                     bestHit = result;
                     bestT = result->t;
+                    triangleHits++;
                     bestTriangle = triangle;
                 } else {
                     delete result;
+                }
+            }
+
+            if (!bestHit && isMoving) {
+                for (const auto& triangle : lastDynamicTerrainTriangles) {
+                    if (triangle == nullptr) continue;  // degenerate
+                    CollisionResult* result =
+                        object->boundingSphere->sphereSweepAgainstTriangle(triangle);
+                    if (result->collided && result->t < bestT &&
+                        length(object->position - result->intersectionPoint) <
+                            length(object->position - object->previousPosition)) {
+                        if (bestHit) delete bestHit;
+                        bestHit = result;
+                        bestT = result->t;
+                        bestTriangle = triangle;
+                        sweepHits++;
+                    } else {
+                        delete result;
+                    }
                 }
             }
 
@@ -197,7 +224,6 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
                     collisions[bestTriangle] = newManifold;
                     results.push_back(newManifold);
                 }
-            } else {
             }
         }
     }
@@ -374,14 +400,14 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 }
 
 void CollisionManager::processCollisions(float duration) {
+    // Handle camera collisions for this sub-step
     CameraUpdateMessage pendingUpdate;
-
     bool updateAvailable = Camera.getPendingUpdate(pendingUpdate);
-
     if (updateAvailable) {
         checkCameraTerrainCollisions(duration, pendingUpdate);
     }
 
+    // Handle dynamic terrain collisions for this sub-step
     std::vector<ContactManifold*> results = checkDynamicTerrainIntersections(duration);
     for (auto manifold : results) {
         contactResolver.resolveCollision(*manifold, duration);

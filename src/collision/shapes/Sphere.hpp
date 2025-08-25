@@ -32,6 +32,8 @@ class Sphere : public CollisionShape {
     CollisionResult* collideWithSphere(const Sphere* sphere) const override;
     CollisionResult* collideWithConvexHull(const ConvexHull* hull) const override;
 
+    CollisionResult* sphereSweepAgainstTriangle(const Triangle* triangle) const;
+
     void populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
                                  const CollisionResult* result,
                                  ContactResolver& contactResolver) const override;

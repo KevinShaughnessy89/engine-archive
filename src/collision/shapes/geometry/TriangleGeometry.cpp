@@ -12,11 +12,18 @@ void TriangleGeometry::calculateNormal(Triangle* triangle) {
     if (std::isnan(edge1.x) || std::isnan(edge1.y) || std::isnan(edge1.z) || std::isnan(edge2.x) ||
         std::isnan(edge2.y) || std::isnan(edge2.z)) {
         std::cerr << "Error: One of the triangle or terrain triangle edges is NaN.\n";
-        triangle->normal = glm::vec3(0.0f);
+        triangle->normal = glm::vec3(0.0f, 1.0f, 0.0f);  // Default to up
         return;
     }
 
-    triangle->normal = glm::normalize(glm::cross(edge2, edge1));
+    // Use consistent winding order - this assumes counter-clockwise from outside
+    triangle->normal = glm::normalize(glm::cross(edge1, edge2));
+
+    // For terrain, ensure normals generally point upward (positive Y)
+    // This is a safety check for terrain triangles
+    if (triangle->normal.y < 0.0f) {
+        triangle->normal = -triangle->normal;
+    }
 }
 
 void TriangleGeometry::calculateTriangleMinMax(Triangle* triangle) {

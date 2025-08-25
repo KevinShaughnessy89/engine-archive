@@ -222,23 +222,23 @@ void ResourceManager::buildObjects() {
 
     for (const auto& object : ObjectRegistry) {
         Model* model = nullptr;
-        DynamicObject* dynInst = nullptr;
-        StaticObject* staticInst = nullptr;
+        std::shared_ptr<DynamicObject> dynInst = nullptr;
+        std::shared_ptr<StaticObject> staticInst = nullptr;
 
         if (object.filePath.compare("null") != 0) {
             model = new Model(object.filePath);
 
             switch (object.staticFlag) {
                 case 0: {
-                    dynInst = new DynamicObject(object.UID, model, object.position,
-                                                object.boundingVolume);
+                    dynInst = std::make_shared<DynamicObject>(object.UID, model, object.position,
+                                                              object.boundingVolume);
                     Physics.addDynamicObject(dynInst);
                     // Remember to delete objectInst when done
                     break;
                 }
                 case 1: {
-                    staticInst =
-                        new StaticObject(object.UID, model, object.position, object.boundingVolume);
+                    staticInst = std::make_shared<StaticObject>(object.UID, model, object.position,
+                                                                object.boundingVolume);
                     Physics.addStaticObject(staticInst);
                     // Remember to delete objectInst when done
                     break;
@@ -250,15 +250,8 @@ void ResourceManager::buildObjects() {
 
             Display.getBatchRenderer().addModelToBatch(
                 dynInst == nullptr ? "staticObjects" : "dynamicObjects",
-                dynInst == nullptr ? static_cast<PhysicsObject*>(staticInst)
-                                   : static_cast<PhysicsObject*>(dynInst));
-            if (dynInst == nullptr)
-                delete dynInst;
-            else
-                delete staticInst;
-
-            dynInst = nullptr;
-            staticInst = nullptr;
+                dynInst == nullptr ? static_cast<PhysicsObject*>(staticInst.get())
+                                   : static_cast<PhysicsObject*>(dynInst.get()));
         }
     }
 }

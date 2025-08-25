@@ -64,6 +64,17 @@ void CollisionObject::updateCollisionObject(Model* model) {
     }
 }
 
+void CollisionObject::translateBoundingVolumes(const glm::vec3& translation) {
+    boundingVolume->previousCenter = boundingVolume->currentCenter;
+    boundingSphere->previousCenter = boundingSphere->currentCenter;
+    boundingBox->previousCenter = boundingBox->currentCenter;
+    partitionVolume->previousCenter = partitionVolume->currentCenter;
+    boundingVolume->currentCenter += translation;
+    boundingSphere->currentCenter += translation;
+    boundingBox->currentCenter += translation;
+    partitionVolume->currentCenter += translation;
+}
+
 CollisionShape* CollisionObject::getShape(CollisionLevel level) {
     if (level == CollisionLevel::ONE) return boundingSphere;
     if (level == CollisionLevel::TWO) return boundingBox;

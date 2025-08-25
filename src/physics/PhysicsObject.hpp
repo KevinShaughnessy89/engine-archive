@@ -15,6 +15,7 @@ class PhysicsObject : public CollisionObject, public ModelUpdateable {
     PhysicsObject(std::string UID, glm::vec3 position, Model* model, CollisionType boundingVolume);
     std::string UID;
     glm::vec3 position;
+    glm::vec3 previousPosition;
     glm::vec3 angularPosition;
     glm::mat4 translationMatrix;
     glm::mat3 rotationMatrix;

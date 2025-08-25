@@ -264,6 +264,7 @@ std::vector<Texture*> Model::loadMaterialTextures(aiMaterial* mat, aiTextureType
         aiString str;
         mat->GetTexture(type, i, &str);
         Texture* texture = Textures.getTexture(str.C_Str());
+        std::cout << "Loading texture: " << str.C_Str() << std::endl;
         textures.push_back(texture);
     }
     return textures;

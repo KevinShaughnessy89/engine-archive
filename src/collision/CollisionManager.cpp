@@ -231,65 +231,6 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
     return results;
 }
 
-// std::vector<CollisionPair> CollisionManager::checkIntersections() {
-
-//     std::vector<OctTree::Node*> currentNodes = octTree->getNodes();
-//     std::vector<CollisionPair> results;
-
-//     // first check previous frame collision
-//     if (previousFrameCollisions.size() != 0) {
-//         for (auto& prev : previousFrameCollisions) {
-//                 CollisionResult* result =
-//                 prev.obj1->getShape(prev.level)->collideWith(prev.obj2->getShape(prev.level));
-//                 if (result->collided) {
-//                     prev.level = CollisionLevel::THREE;
-//                     prev.collisionDuration++;
-//                     results.push_back(std::move(prev));
-//                 }
-//             }
-//         }
-
-//     // use vector pool
-//     previousFrameCollisions.clear();
-
-//     for (auto* node : currentNodes) {
-//         std::vector<CollisionObject*> thisNodesObjects = node->getObjects();
-//         // later implement a collision matrix and test performance against
-//         this for (int i = 0; i < thisNodesObjects.size(); i++) {
-//             for (int j = 0; j < thisNodesObjects.size() && i !=j; j++) {
-//                 if (!redundantCheck(results, thisNodesObjects[i],
-//                 thisNodesObjects[j])) {
-//                     CollisionResult* result =
-//                     thisNodesObjects[i]->getBoundingSphere()->collideWith(thisNodesObjects[j]->getBoundingSphere());
-//                     if (result->collided) {
-//                         results.emplace_back(result, thisNodesObjects[i],
-//                         thisNodesObjects[j], CollisionLevel::TWO, 1);
-//                     }
-//                 }
-//             }
-//         }
-//     }
-
-//     return results;
-// }
-
-// void CollisionManager::checkProjectileCollisions() {
-//     for (auto i = Projectiles.projectileRegistry.begin(); i !=
-//     Projectiles.projectileRegistry.end();) {
-//         for (auto object : Physics.dynamicObjectRegistry) {
-//             CollisionResult* result =
-//             object->getBoundingVolume()->intersectRay(&(*i)->m_ray); if
-//             (result->collided) {
-//                 std::cout << "HIT" << std::endl;
-//                 Physics.applyProjectileForce(result->intersectionPoint,
-//                 (*i)->m_ray.direction, (*i)->force, object);
-//             }
-
-//             i = Projectiles.clearResource(i);
-//         }
-//     }
-// }
-
 void CollisionManager::checkCameraTerrainCollisions(float duration,
                                                     CameraUpdateMessage pendingUpdate) {
     float heightGradient = 0.f;
@@ -316,9 +257,6 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
     bool collisionDetected = false;
     bool fallbackCollision = false;
 
-    // static glm::vec2 lastGridCoordsMax = glm::vec2(-1000, -1000);
-    // static glm::vec2 lastGridCoordsMin = glm::vec2(-2000, -2000);
-
     if (currentTerrain != nullptr) {
         glm::vec2 gridCoordsMax = glm::vec2(  // Grid coordinates
             cameraPosition.x + 10, cameraPosition.z + 10);
@@ -328,11 +266,6 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 
         float terrainHeight = std::numeric_limits<float>::min();
 
-        // Should instead use Chunk::worldToGridCoords and only refresh if the grid changes
-        // if (lastTerrainTriangles.size() == 0 || cameraPosition.x + 5 > lastGridCoordsMax.x ||
-        //     cameraPosition.x - 5 < lastGridCoordsMin.x ||
-        //     cameraPosition.z + 5 > lastGridCoordsMax.y ||
-        //     cameraPosition.z - 5 < lastGridCoordsMin.y) {
         lastTerrainTriangles =
             currentTerrain->triangleGrid->getTrianglesFromAdjacentGrids(cameraPosition);
         // }
@@ -414,16 +347,6 @@ void CollisionManager::processCollisions(float duration) {
         delete manifold;
     }
 }
-
-// bool CollisionManager::redundantCheck(std::vector<CollisionPair> pair,
-// CollisionObject* obj1, CollisionObject* obj2) {
-//     for (const auto& p : pair) {
-//         if (p.obj1 == obj1 && p.obj2 == obj1 || p.obj1 == obj2 && p.obj2 ==
-//         obj1) return true;
-//     }
-
-//     return false;
-// }
 
 void CollisionManager::smoothTerrainHeight(float& input, bool fallbackCollision) {
     static std::vector<float> previousSmoothedInput(10);

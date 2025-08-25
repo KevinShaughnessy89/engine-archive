@@ -23,11 +23,8 @@ const int tileCount = 100;
 
 vec3 lightDir = normalize(sunPosition);
 
-const float ambientStrengthDay = 1.5;
-const float ambientStrengthNight = 2.80;
-
-const float minHeight = 0.0;
-const float maxHeight = 40.0;
+const float ambientStrengthDay = 1.25;
+const float ambientStrengthNight = 0.35;
 
 const vec3 lightColor = vec3(1.0, 0.9, 0.7);
 
@@ -113,14 +110,27 @@ vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords, uint biomeId, vec3 N)
     float sinR = sin(randomRotation);
     mat2 rotMatrix = mat2(cosR, -sinR, sinR, cosR);
 
-    // --- Single rotated + jittered UV ---
-    vec2 rotatedUV = fract(rotMatrix * tileCoords + randomOffset);
-    vec2 tileJitter = vec2(hash1 * 0.03, hash2 * 0.03); // small offset
-    rotatedUV += tileJitter;
+    // --- First rotation + jitter ---
+    vec2 rotatedUV1 = fract(rotMatrix * tileCoords * 2.0 + randomOffset);
+    vec2 tileJitter1 = vec2(hash1 * 0.03, hash2 * 0.03);
+    rotatedUV1 += tileJitter1;
 
-    // --- Sample detail normals ---
-    vec3 grassSample = texture(detailNormalGrass, rotatedUV).xyz;
-    vec3 dirtSample  = texture(detailNormalDirt, rotatedUV).xyz;
+    // --- Second rotation + slightly different jitter ---
+    float angle2 = hash2 * 6.2831; // random rotation based on another hash
+    mat2 rotMatrix2 = mat2(cos(angle2), -sin(angle2),
+                        sin(angle2),  cos(angle2));
+    vec2 rotatedUV2 = fract(rotMatrix2 * tileCoords * 4.0 + randomOffset);
+
+    // --- Sample detail normals for both rotations ---
+    vec3 grassSample1 = texture(detailNormalGrass, rotatedUV1).xyz;
+    vec3 grassSample2 = texture(detailNormalGrass, rotatedUV2).xyz;
+
+    vec3 dirtSample1  = texture(detailNormalDirt, rotatedUV1).xyz;
+    vec3 dirtSample2  = texture(detailNormalDirt, rotatedUV2).xyz;
+
+    // --- Mix/blend the two rotations (50/50 for now) ---
+    vec3 grassSample = mix(grassSample1, grassSample2, 0.5);
+    vec3 dirtSample  = mix(dirtSample1,  dirtSample2,  0.5);
 
     // --- Slope / elevation weighting ---
     float slope = dot(normalize(N), vec3(0,1,0));
@@ -171,10 +181,10 @@ vec3 getSpecularReflection(vec3 normal, vec3 viewDir, float grassWeight, float r
     float specularFactor = pow(specAngle, 1.0); // broad lobe
 
     // Specular strengths (subtle, very matte)
-    float grassSpec = 0.005;  
-    float dirtSpec  = 0.0075;
-    float rockSpec  = 0.0125;
-    float mudSpec   = 0.02;   // still highest, but restrained
+    float grassSpec = 0.007;  
+    float dirtSpec  = 0.009;
+    float rockSpec  = 0.0185;
+    float mudSpec   = 0.03;   // still highest, but restrained
 
     float specularStrength = grassSpec * grassWeight + 
                            dirtSpec * (1.0 - grassWeight - rockWeight - mudWeight) + 
@@ -187,6 +197,21 @@ vec3 getSpecularReflection(vec3 normal, vec3 viewDir, float grassWeight, float r
 vec3 getDiffuseLighting(vec3 normal) {
     float diff = max(dot(normalize(-lightDir), normal), 0.0);
     return lightColor * diff;
+}
+
+vec3 getDaylightInfusedColor(vec3 baseColor, vec3 diffuse, vec3 specular) {
+    // Define a transition range (sun height values where the mix happens)
+    float transitionStart = 15.0;  // start fading to night
+    float transitionEnd   = -15.0; // fully night
+
+    // Compute a smooth factor in [0,1] for blending
+    float t = clamp((sunPosition.y - transitionEnd) / (transitionStart - transitionEnd), 0.0, 1.0);
+
+    // Interpolate between night and day
+    vec3 dayLighting   = baseColor * (diffuse + ambientStrengthDay) + specular;
+    vec3 nightLighting = baseColor * ambientStrengthNight;
+
+    return mix(nightLighting, dayLighting, t);
 }
 
 
@@ -225,9 +250,7 @@ void main() {
     vec3 baseColor = getElevationBaseColor(grassWeight, dirtWeight, rockWeight, 
                                           mudWeight, mossWeight, elevation, slope);
 
-    vec3 result = sunPosition.y > 0 ? 
-        baseColor * (diffuse + ambientDay) + specular : 
-        baseColor * ambientNight;
+    vec3 result = getDaylightInfusedColor(baseColor, diffuse, specular);
 
     FragColor = vec4(result, 1.0);
 

@@ -19,7 +19,7 @@ uniform vec3 sunPosition;
 uniform vec2 worldMin;
 uniform vec2 worldMax;
 
-const int tileCount = 100;
+const int tileCount = 8;
 
 vec3 lightDir = normalize(sunPosition);
 
@@ -110,27 +110,14 @@ vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords, uint biomeId, vec3 N)
     float sinR = sin(randomRotation);
     mat2 rotMatrix = mat2(cosR, -sinR, sinR, cosR);
 
-    // --- First rotation + jitter ---
     vec2 rotatedUV1 = fract(rotMatrix * tileCoords * 2.0 + randomOffset);
     vec2 tileJitter1 = vec2(hash1 * 0.03, hash2 * 0.03);
     rotatedUV1 += tileJitter1;
 
-    // --- Second rotation + slightly different jitter ---
-    float angle2 = hash2 * 6.2831; // random rotation based on another hash
-    mat2 rotMatrix2 = mat2(cos(angle2), -sin(angle2),
-                        sin(angle2),  cos(angle2));
-    vec2 rotatedUV2 = fract(rotMatrix2 * tileCoords * 4.0 + randomOffset);
-
     // --- Sample detail normals for both rotations ---
-    vec3 grassSample1 = texture(detailNormalGrass, rotatedUV1).xyz;
-    vec3 grassSample2 = texture(detailNormalGrass, rotatedUV2).xyz;
+    vec3 grassSample = texture(detailNormalGrass, rotatedUV1).xyz;
 
-    vec3 dirtSample1  = texture(detailNormalDirt, rotatedUV1).xyz;
-    vec3 dirtSample2  = texture(detailNormalDirt, rotatedUV2).xyz;
-
-    // --- Mix/blend the two rotations (50/50 for now) ---
-    vec3 grassSample = mix(grassSample1, grassSample2, 0.5);
-    vec3 dirtSample  = mix(dirtSample1,  dirtSample2,  0.5);
+    vec3 dirtSample  = texture(detailNormalDirt, rotatedUV1).xyz;
 
     // --- Slope / elevation weighting ---
     float slope = dot(normalize(N), vec3(0,1,0));

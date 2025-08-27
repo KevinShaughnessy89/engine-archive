@@ -207,7 +207,6 @@ GameState Game::updateMenu() {
 }
 
 void Game::updateWorld(double deltaTime, double currentTime) {
-    Projectiles.update(deltaTime);
     Input.processContinuousKeyboardInput(deltaTime);
     Camera.Update(deltaTime);
     Chunks.update();

@@ -211,6 +211,23 @@ void Sphere::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& 
                                              ContactResolver& contactResolver) const {
     // Implementation
 }
+
+void Sphere::populateContactManifoldWithSphere(const Sphere* sphere, ContactManifold& manifold,
+                                               const CollisionResult* result,
+                                               ContactResolver& contactResolver) const {
+    glm::vec3 delta = sphere->currentCenter - this->currentCenter;
+    float distance = glm::length(delta);
+    if (distance == 0.0f) return;  // Prevent division by zero
+
+    float penetration = sphere->radius + this->radius - distance;
+    if (penetration <= 0.0f) return;  // no contact
+
+    glm::vec3 normal = distance > 0 ? delta / distance : glm::vec3(1, 0, 0);
+    glm::vec3 contactOnSphere = this->currentCenter + normal * (this->radius - 0.5f * penetration);
+
+    contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration, this, sphere);
+}
+
 void Sphere::populateContactManifoldWithTriangle(const Triangle& triangle,
                                                  ContactManifold& manifold,
                                                  const CollisionResult* result,

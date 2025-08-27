@@ -124,6 +124,7 @@ std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(
         gameAsset.position.x = position[0].GetFloat();
         gameAsset.position.y = position[1].GetFloat();
         gameAsset.position.z = position[2].GetFloat();
+        gameAsset.boundingVolume = getShapeTypeFromJSON(object);
         projectiles.insert(gameAsset);
     }
     return projectiles;

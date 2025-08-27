@@ -34,7 +34,7 @@ class InstancedMesh : public Mesh {
 
     GLuint instancedVBO = 0;
     GLuint instancedVAO = 0;
-    int maxInstances = 10000;
+    int maxInstances = 100000;
 
    private:
     std::vector<MeshVertex> instancedVertices;

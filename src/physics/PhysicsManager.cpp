@@ -46,6 +46,8 @@ void PhysicsManager::integrateGlobal(float duration) {
     for (auto& object : dynamicObjectRegistry) {
         object->update(duration);
     }
+
+    Projectiles.update(duration);
 }
 
 void PhysicsManager::applyForceOnObject(std::shared_ptr<DynamicObject> object,

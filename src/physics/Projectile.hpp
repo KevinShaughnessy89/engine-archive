@@ -19,7 +19,8 @@ class Projectile : public DynamicObject {
     float maxLifetime;
     float currentLifetime;
     Projectile(std::string UID, std::string filepath, glm::vec3 position, glm::vec3 velocity,
-               glm::vec3 acceleration, float inverseMass, float force);
+               glm::vec3 acceleration, float inverseMass, float force,
+               CollisionType boundingVolume);
     Projectile(const Projectile& other);
 };
 

@@ -56,7 +56,7 @@ class Sphere : public CollisionShape {
 
     void populateContactManifoldWithSphere(const Sphere* sphere, ContactManifold& manifold,
                                            const CollisionResult* result,
-                                           ContactResolver& contactResolver) const override {}
+                                           ContactResolver& contactResolver) const override;
 
     glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const override {}
     std::vector<int> getFurthestVertices(const glm::vec3& point) {}

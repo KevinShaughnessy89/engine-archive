@@ -9,8 +9,9 @@
 int Projectile::bulletCount = 0;
 
 Projectile::Projectile(std::string UID, std::string filepath, glm::vec3 position,
-                       glm::vec3 velocity, glm::vec3 acceleration, float inverseMass, float force)
-    : DynamicObject(UID, new Model(filepath), position, CollisionType::ConvexHull),
+                       glm::vec3 velocity, glm::vec3 acceleration, float inverseMass, float force,
+                       CollisionType boundingVolume)
+    : DynamicObject(UID, new Model(filepath), position, boundingVolume),
       force(force),
       maxLifetime(1000.0f),
       currentLifetime(0.0f) {

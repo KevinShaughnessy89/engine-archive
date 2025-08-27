@@ -55,7 +55,7 @@ class OBB : public CollisionShape {
                                                ContactResolver& contactResolver) const override;
     void populateContactManifoldWithTriangle(const Triangle& triangle, ContactManifold& manifold,
                                              const CollisionResult* result,
-                                             ContactResolver& contactResolver) const override {}
+                                             ContactResolver& contactResolver) const override;
 
     void populateContactManifoldWithSphere(const Sphere* sphere, ContactManifold& manifold,
                                            const CollisionResult* result,

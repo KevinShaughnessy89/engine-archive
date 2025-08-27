@@ -29,7 +29,7 @@ class ProjectileManager : public MouseObserver {
 
    public:
     // Constructors
-    ProjectileManager() { setDefaultKeyBindings("ball"); }
+    ProjectileManager() { setDefaultKeyBindings("cube"); }
 
     // Delete copy operations to prevent issues with unique_ptr
     ProjectileManager(const ProjectileManager&) = delete;

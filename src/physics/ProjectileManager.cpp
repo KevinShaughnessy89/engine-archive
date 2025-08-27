@@ -20,8 +20,6 @@ void ProjectileManager::fireProjectile(const std::string& bulletType) {
     // Use range-based for loop and const reference
     for (const auto& projectileType : projectileTemplates) {
         if (projectileType.UID == bulletType) {
-            // Use smart pointer for automatic memory management
-
             const auto cameraPos = Camera.getCameraPosition();
             const auto cameraForward = Camera.getCameraForward();
             glm::vec3 velocity = cameraForward * projectileType.force;
@@ -29,7 +27,7 @@ void ProjectileManager::fireProjectile(const std::string& bulletType) {
 
             auto newProjectile = std::make_shared<Projectile>(
                 projectileType.UID, projectileType.filepath, cameraPos, velocity, acceleration,
-                projectileType.inverseMass, projectileType.force);
+                projectileType.inverseMass, projectileType.force, projectileType.boundingVolume);
 
             if (isLoggingEnabled) {
                 std::cout << "Projectile fired - Position: " << glm::to_string(cameraPos)
@@ -48,11 +46,9 @@ void ProjectileManager::fireProjectile(const std::string& bulletType) {
 }
 
 void ProjectileManager::update(float deltaTime) {
-    if (deltaTime <= 0.0f) return;  // Guard against invalid delta time
-
     // Update all projectiles
     for (auto& projectile : activeProjectiles) {
-        projectile->integrate(deltaTime);
+        projectile->update(deltaTime);
         projectile->currentLifetime += deltaTime;
     }
 

@@ -140,26 +140,35 @@ CollisionPair::~CollisionPair() {
 
 // }
 
-std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections(float deltaTime) {
+std::vector<ContactManifold*> CollisionManager::checkDynamicDynamicIntersections(
+    float deltaTime, std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects) {
     std::vector<ContactManifold*> results;
+    for (auto& obj1 : aggregateObjects) {
+        for (auto& obj2 : aggregateObjects) {
+            if (obj1 == obj2) continue;
+
+            CollisionResult* result = obj1->boundingSphere->collideWith(obj2->boundingSphere);
+            if (result->collided) {
+                ContactManifold* manifold = new ContactManifold(obj1.get(), obj2.get());
+                manifold->update(result, contactResolver);
+                results.push_back(manifold);
+                std::cout << "detected hit" << std::endl;
+            } else {
+                delete result;
+            }
+        }
+    }
+
+    return results;
+}
+
+std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections(
+    float deltaTime, std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects) {
+    std::vector<ContactManifold*> results;
+
     std::unordered_map<TerrainTriangle*, ContactManifold*> collisions;
 
     static std::vector<TerrainTriangle*> lastDynamicTerrainTriangles;
-
-    std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects;
-
-    for (auto& object : Physics.dynamicObjectRegistry) {
-        std::shared_ptr<PhysicsObject> obj = object;
-        aggregateObjects.push_back(obj);
-    }
-
-    for (auto& projectile : Projectiles.activeProjectiles) {
-        std::shared_ptr<PhysicsObject> obj = projectile;
-        aggregateObjects.push_back(obj);
-    }
-
-    static int sweepHits = 0;
-    static int triangleHits = 0;
 
     for (const auto& sharedPtr : aggregateObjects) {
         auto object = sharedPtr.get();
@@ -184,7 +193,6 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
                     if (bestHit) delete bestHit;
                     bestHit = result;
                     bestT = result->t;
-                    triangleHits++;
                     bestTriangle = triangle;
                 } else {
                     delete result;
@@ -203,7 +211,6 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
                         bestHit = result;
                         bestT = result->t;
                         bestTriangle = triangle;
-                        sweepHits++;
                     } else {
                         delete result;
                     }
@@ -340,11 +347,32 @@ void CollisionManager::processCollisions(float duration) {
         checkCameraTerrainCollisions(duration, pendingUpdate);
     }
 
+    std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects;
+
+    for (auto& object : Physics.dynamicObjectRegistry) {
+        std::shared_ptr<PhysicsObject> obj = object;
+        aggregateObjects.push_back(obj);
+    }
+
+    for (auto& projectile : Projectiles.activeProjectiles) {
+        std::shared_ptr<PhysicsObject> obj = projectile;
+        aggregateObjects.push_back(obj);
+    }
+
     // Handle dynamic terrain collisions for this sub-step
-    std::vector<ContactManifold*> results = checkDynamicTerrainIntersections(duration);
+    std::vector<ContactManifold*> dynamicTerrainResults =
+        checkDynamicTerrainIntersections(duration, aggregateObjects);
+
+    std::vector<ContactManifold*> dynamicDynamicResults =
+        checkDynamicDynamicIntersections(duration, aggregateObjects);
+
+    std::vector<ContactManifold*> results;
+    results.insert(results.end(), dynamicTerrainResults.begin(), dynamicTerrainResults.end());
+    results.insert(results.end(), dynamicDynamicResults.begin(), dynamicDynamicResults.end());
+
     for (auto manifold : results) {
         contactResolver.resolveCollision(*manifold, duration);
-        delete manifold;
+        if (manifold->isSeperated) delete manifold;
     }
 }
 

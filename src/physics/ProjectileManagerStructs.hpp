@@ -1,4 +1,5 @@
 #pragma once
+#include "collision/shapes/CollisionShape.hpp"
 
 struct ProjectileAsset {
     std::string UID;
@@ -8,6 +9,7 @@ struct ProjectileAsset {
     glm::vec4 position;
     float velocity;
     float acceleration;
+    CollisionType boundingVolume;
     std::string filepath;
 
     ProjectileAsset() { UID = ""; }

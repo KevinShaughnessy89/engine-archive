@@ -61,8 +61,13 @@ void ContactManifold::update(const CollisionResult* result, ContactResolver cont
     ContactManifold newManifold;
 
     if (terrainTriangle != nullptr) {
-        bodyA->getBoundingSphere()->populateContactManifold(terrainTriangle, newManifold, result,
+        bodyA->getBoundingVolume()->populateContactManifold(terrainTriangle, newManifold, result,
                                                             contactResolver);
+    }
+
+    if (bodyB != nullptr) {
+        bodyA->getBoundingVolume()->populateContactManifold(bodyB->getBoundingSphere(), newManifold,
+                                                            result, contactResolver);
     }
 
     contacts.erase(std::remove_if(contacts.begin(), contacts.end(),

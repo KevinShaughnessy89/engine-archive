@@ -86,9 +86,9 @@ void DynamicObject::addForceAtPoint(glm::vec3 worldPoint, glm::vec3 worldForce) 
     forceApplied = true;
 }
 
-const float VELOCITY_EPSILON = 1.5f;
-const float ANGULAR_VELOCITY_EPSILON = 0.01f;
-const float VELOCITY_CHANGE_EPSILON_SQUARED = 0.08f;
+const float VELOCITY_EPSILON = 2.5f;
+const float ANGULAR_VELOCITY_EPSILON = 1.0f;
+const float VELOCITY_CHANGE_EPSILON_SQUARED = 0.5f;
 
 bool DynamicObject::shouldSleep(float duration) {
     bool velocityNearZero = glm::length(velocity) < VELOCITY_EPSILON &&
@@ -96,6 +96,7 @@ bool DynamicObject::shouldSleep(float duration) {
     bool isRestingContact = std::abs(glm::length2(velocity - (forceAcc * inverseMass * duration))) <
                             VELOCITY_CHANGE_EPSILON_SQUARED;
     // handles gravity mostly
+
     return velocityNearZero && isRestingContact;
 }
 
@@ -105,7 +106,6 @@ void DynamicObject::update(float duration) {
     // The sleep timer logic might benefit from using a more sophisticated approach,
     // such as exponential decay, to handle intermittent small movements more gracefully.
     bool checkSleepCondition = shouldSleep(duration);
-    std::cout << "Sleep condition: " << checkSleepCondition << "\n";
     if (checkSleepCondition && sleepTimer > SLEEP_THRESHOLD) {
         isAwake = false;
         sleepTimer += duration;
@@ -158,8 +158,6 @@ void DynamicObject::integrate(float duration) {
     rotate(deltaAngularPosition);
     updateIitw();
     updateModelMatrix();
-
-    std::cout << "Integrating DynamicObject " << UID << ":\n";
 
     // Clear forces (but keep base acceleration for things like gravity)
     forceAcc = glm::vec3(0.0f);

@@ -97,7 +97,7 @@ void ParticleSystem::update(double deltaTime) {
         }
     }
 
-    emit(150);
+    emit(1000);
 }
 
 InstancedMeshVertex ParticleSystem::particleToInstancedVertex(const Particle& p) {
@@ -105,7 +105,7 @@ InstancedMeshVertex ParticleSystem::particleToInstancedVertex(const Particle& p)
     vertex.position = p.position;
     vertex.size = glm::vec3(p.size);  // replicate the float size into a vec3
     vertex.color = glm::vec3(p.color.r, p.color.g, p.color.b);
-    vertex.skew = currentType == ParticleType::RAIN ? glm::vec2(0.05f, 9.5f) : glm::vec2(1.f, 1.f);
+    vertex.skew = currentType == ParticleType::RAIN ? glm::vec2(0.5f, 12.5f) : glm::vec2(1.f, 1.f);
     vertex.rotation = currentType == ParticleType::RAIN ? ((rand() % 20) - 10) * 0.0174533f
                                                         : ((rand() % 360) * 0.0174533f);
     return vertex;

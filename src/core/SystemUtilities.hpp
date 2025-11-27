@@ -16,20 +16,25 @@ inline void toggleFullscreen(GLFWwindow* window) {
         // Save windowed mode position and size
         glfwGetWindowPos(window, &windowedX, &windowedY);
         glfwGetWindowSize(window, &windowedWidth, &windowedHeight);
-
         // Switch to fullscreen
         glfwSetWindowMonitor(window, primary, 0, 0, mode->width, mode->height, mode->refreshRate);
-        glViewport(0, 0, mode->width, mode->height);
-        Display.getBatchRenderer().setWindowHeight(mode->height);
-        Display.getBatchRenderer().setWindowWidth(mode->width);
-        Display.setAspectValues(mode->width, mode->height);
     } else {
         // Switch back to windowed mode with previous size/position
         glfwSetWindowMonitor(window, NULL, windowedX, windowedY, windowedWidth, windowedHeight, 0);
-        glViewport(0, 0, windowedWidth, windowedHeight);  // update for windowed
-        Display.getBatchRenderer().setWindowHeight(windowedHeight);
-        Display.getBatchRenderer().setWindowWidth(windowedWidth);
-        Display.setAspectValues(windowedWidth, windowedHeight);
     }
+
     isFullscreen = !isFullscreen;
+}
+
+inline void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    // Update engine-side sizes
+    Display.getBatchRenderer().setWindowWidth(width);
+    Display.getBatchRenderer().setWindowHeight(height);
+    Display.setAspectValues((float)width, (float)height);
+
+    // Resize FBO textures
+    Display.getBatchRenderer().updateFramebufferWindowSize();
+
+    // Update viewport (global state for the context)
+    glViewport(0, 0, width, height);
 }

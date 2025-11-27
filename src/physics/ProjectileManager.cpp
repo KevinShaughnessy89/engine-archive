@@ -16,10 +16,9 @@ void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
     projectileTemplates.push_back(projectile);
 }
 
-void ProjectileManager::fireProjectile(const std::string& bulletType) {
-    // Use range-based for loop and const reference
-    for (const auto& projectileType : projectileTemplates) {
-        if (projectileType.UID == bulletType) {
+void ProjectileManager::fireProjectile() {
+    for (const auto& projectileType : projectileTemplates)
+        if (projectileType.UID == currentProjectileType) {
             const auto cameraPos = Camera.getCameraPosition();
             const auto cameraForward = Camera.getCameraForward();
             glm::vec3 velocity = cameraForward * projectileType.force;
@@ -38,11 +37,11 @@ void ProjectileManager::fireProjectile(const std::string& bulletType) {
             activeProjectiles.push_back(newProjectile);
 
             return;  // Exit early once we find the matching projectile type
-        }
-    }
 
-    // Log warning if projectile type not found
-    std::cerr << "Warning: Projectile type '" << bulletType << "' not found!" << std::endl;
+            // Log warning if projectile type not found
+            std::cerr << "Warning: Projectile type '" << projectileType.UID << "' not found!"
+                      << std::endl;
+        }
 }
 
 void ProjectileManager::update(float deltaTime) {
@@ -54,6 +53,14 @@ void ProjectileManager::update(float deltaTime) {
 
     // Remove expired projectiles
     removeExpiredProjectiles();
+}
+
+void ProjectileManager::switchProjectileType() {
+    static int currentIndex = 0;
+    int newIndex = ++currentIndex % availableProjectileTypes.size();
+    currentProjectileType = availableProjectileTypes[newIndex];
+    currentProjectileTypeIndex = newIndex;
+    std::cout << "Switched to projectile type: " << currentProjectileType << std::endl;
 }
 
 void ProjectileManager::removeExpiredProjectiles() {
@@ -89,15 +96,15 @@ void ProjectileManager::registerCallback(int key, void (ProjectileManager::*func
     keyBindings.emplace(key, [this, function]() { (this->*function)(); });
 }
 
-void ProjectileManager::registerFireCallback(int key, const std::string& bulletType) {
-    keyBindings.emplace(key, [this, bulletType]() { this->fireProjectile(bulletType); });
+void ProjectileManager::registerFireCallback(int key) {
+    keyBindings.emplace(key, [this]() { this->fireProjectile(); });
 }
 
-void ProjectileManager::setDefaultKeyBindings(const std::string& defaultBulletType) {
-    registerFireCallback(GLFW_MOUSE_BUTTON_LEFT, defaultBulletType);
+void ProjectileManager::setDefaultKeyBindings() {
+    registerFireCallback(GLFW_MOUSE_BUTTON_LEFT);
 
     // Example of additional bindings you might want
-    registerCallback(GLFW_KEY_R, &ProjectileManager::clearAllProjectiles);
+    registerCallback(GLFW_KEY_Q, &ProjectileManager::switchProjectileType);
 }
 
 void ProjectileManager::mouseButtonEvent(int button, int action, int mods) {
@@ -130,4 +137,18 @@ std::vector<std::string> ProjectileManager::getAvailableProjectileTypes() const 
     }
 
     return types;
+}
+
+void ProjectileManager::onKeyEvent(int key, int scancode, int action, int mods) {
+    if (action != GLFW_PRESS) return;
+
+    auto it = keyBindings.find(key);
+    if (it != keyBindings.end()) {
+        it->second();  // Execute the callback
+    } else if (isLoggingEnabled) {
+        std::cout << "No callback registered for key: " << key << std::endl;
+    }
+}
+
+void ProjectileManager::onContinuousInput(double deltaTime, const KeyHandling& keyHandler) {
 }

@@ -142,6 +142,7 @@ class BatchRenderer {
         }
     }
     void init();
+    void updateFramebufferWindowSize();
     void initializeFramebuffer();
     void initializeQuad();
     void drawQuad();

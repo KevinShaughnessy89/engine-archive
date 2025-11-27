@@ -4,6 +4,7 @@
 #include "collision/shapes/CollisionShape.hpp"
 #include "collision/shapes/ConvexHull.hpp"
 #include "collision/shapes/OBB.hpp"
+#include "collision/shapes/Sphere.hpp"
 #include "rendering/Model.hpp"
 
 void DynamicObject::initFieldsDefault() {
@@ -181,7 +182,8 @@ glm::mat3 DynamicObject::getInverseInertiaTensorWorld(glm::mat3 inertiaTensor) {
 
 void DynamicObject::setPropertiesCalcBV() {
     if (this->getCollisionType() != CollisionType::OBB &&
-        this->getCollisionType() != CollisionType::ConvexHull) {
+            this->getCollisionType() != CollisionType::ConvexHull ||
+        this->getCollisionType() != CollisionType::Sphere) {
         std::cerr << "Error: Invalid narrowCollisionType" << std::endl;
     }
     switch (this->getCollisionType()) {
@@ -192,6 +194,10 @@ void DynamicObject::setPropertiesCalcBV() {
         case CollisionType::ConvexHull:
             physicsPropertiesCalculator = new PhysicsPropertiesCalculator<ConvexHull>(
                 static_cast<ConvexHull*>(getBoundingVolume()));
+            break;
+        case CollisionType::Sphere:
+            physicsPropertiesCalculator =
+                new PhysicsPropertiesCalculator<Sphere>(static_cast<Sphere*>(getBoundingVolume()));
             break;
     }
 }

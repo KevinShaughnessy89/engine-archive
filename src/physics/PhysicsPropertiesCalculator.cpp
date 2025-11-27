@@ -2,6 +2,7 @@
 
 #include "collision/shapes/ConvexHull.hpp"
 #include "collision/shapes/OBB.hpp"
+#include "collision/shapes/Sphere.hpp"
 #include "physics/DynamicObject.hpp"
 #include "rendering/Model.hpp"
 
@@ -129,6 +130,40 @@ glm::vec3 PhysicsPropertiesCalculator<ConvexHull>::calculateCentroid(DynamicObje
     return hull->currentCenter;
 }
 
+PhysicsProperties PhysicsPropertiesCalculator<Sphere>::calculateBaseProperties(DynamicObject& obj) {
+    PhysicsProperties properties;
+    properties.inertiaTensor = calculateInertiaTensorLocal(obj);
+    properties.principleAxes = calculatePrincipleAxes(obj, properties.inertiaTensor);
+    properties.centroid = calculateCentroid(obj);
+    return properties;
+}
+
+glm::mat3 PhysicsPropertiesCalculator<Sphere>::calculateInertiaTensorLocal(DynamicObject& obj) {
+    Sphere* sphere = dynamic_cast<Sphere*>(obj.boundingVolume);
+    float radius = sphere->radius;
+
+    float mass = 1.0f / obj.inverseMass;  // assuming inverseMass is set
+    float I = (2.0f / 5.0f) * mass * radius * radius;
+
+    glm::mat3 itl(0.0f);
+    itl[0][0] = I;
+    itl[1][1] = I;
+    itl[2][2] = I;
+
+    return itl;
+}
+
+glm::mat3 PhysicsPropertiesCalculator<Sphere>::calculatePrincipleAxes(DynamicObject& obj,
+                                                                      glm::mat3 inertiaTensor) {
+    return glm::mat3(1.0f);
+}
+
+glm::vec3 PhysicsPropertiesCalculator<Sphere>::calculateCentroid(DynamicObject& obj) {
+    Sphere* sphere = dynamic_cast<Sphere*>(obj.boundingVolume);
+    return sphere->currentCenter;
+}
+
 // Explicit instantiation of the template for types you'll use
 template class PhysicsPropertiesCalculator<OBB>;
 template class PhysicsPropertiesCalculator<ConvexHull>;
+template class PhysicsPropertiesCalculator<Sphere>;

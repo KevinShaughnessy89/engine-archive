@@ -14,31 +14,29 @@ class BoxGeometry : public GeometryObject {
     BoxGeometry();
 
     // Helper function to project OBB onto an axis
-    static void projectOBBOntoAxis(const OBB* obb, const glm::vec3& axis, float& min,
-                                   float& max) const;
+    static void projectOBBOntoAxis(const OBB* obb, const glm::vec3& axis, float& min, float& max);
 
     // Helper function to project triangle onto an axis
     static void projectTriangleOntoAxis(const glm::vec3& v0, const glm::vec3& v1,
                                         const glm::vec3& v2, const glm::vec3& axis, float& min,
-                                        float& max) const;
+                                        float& max);
 
-    static bool projectionsOverlap(float min1, float max1, float min2, float max2,
-                                   float& overlap) const;
+    static bool projectionsOverlap(float min1, float max1, float min2, float max2, float& overlap);
 
     // Get the closest point on OBB to a given point
-    static glm::vec3 getClosestPointOnOBB(const OBB* obb, const glm::vec3& point) const;
+    static glm::vec3 getClosestPointOnOBB(const OBB* obb, const glm::vec3& point);
 
     // Check if a point is inside the OBB
-    static bool isPointInside(const OBB* obb, const glm::vec3& point) const;
+    static bool isPointInside(const OBB* obb, const glm::vec3& point);
 
     // Get the penetration depth and normal for a point inside the OBB
     static void getPointPenetration(const OBB* obb, const glm::vec3& point, glm::vec3& normal,
-                                    float& penetration) const;
+                                    float& penetration);
 
     // Clip triangle edge against OBB face
     static void clipEdgeAgainstFace(const glm::vec3& v0, const glm::vec3& v1,
                                     const glm::vec3& faceNormal, float faceDistance,
-                                    std::vector<glm::vec3>& clippedPoints) const;
+                                    std::vector<glm::vec3>& clippedPoints);
 
     static const std::vector<std::pair<int, int>> edgeIndices;
     static std::vector<EdgeSet> oppositeFaceIndices;

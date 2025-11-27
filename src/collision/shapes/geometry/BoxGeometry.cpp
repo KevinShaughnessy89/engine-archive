@@ -34,13 +34,8 @@ std::vector<EdgeSet> BoxGeometry::oppositeFaceIndices = {
 const std::vector<std::pair<int, int>> BoxGeometry::edgeIndices = {
     {0, 1}, {1, 3}, {3, 2}, {2, 0}, {4, 5}, {5, 7}, {7, 6}, {6, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 
-BoxGeometry::BoxGeometry() {
-}
-
-BoxGeometry::BoxGeometry() = default;
-
 void BoxGeometry::projectOBBOntoAxis(const OBB* obb, const glm::vec3& axis, float& min,
-                                     float& max) const {
+                                     float& max) {
     float centerProjection = glm::dot(obb->currentCenter, axis);
     float radiusProjection = 0.0f;
 
@@ -54,7 +49,7 @@ void BoxGeometry::projectOBBOntoAxis(const OBB* obb, const glm::vec3& axis, floa
 
 void BoxGeometry::projectTriangleOntoAxis(const glm::vec3& v0, const glm::vec3& v1,
                                           const glm::vec3& v2, const glm::vec3& axis, float& min,
-                                          float& max) const {
+                                          float& max) {
     float proj0 = glm::dot(v0, axis);
     float proj1 = glm::dot(v1, axis);
     float proj2 = glm::dot(v2, axis);
@@ -64,7 +59,7 @@ void BoxGeometry::projectTriangleOntoAxis(const glm::vec3& v0, const glm::vec3& 
 }
 
 bool BoxGeometry::projectionsOverlap(float min1, float max1, float min2, float max2,
-                                     float& overlap) const {
+                                     float& overlap) {
     if (max1 < min2 || max2 < min1) {
         return false;
     }
@@ -75,7 +70,7 @@ bool BoxGeometry::projectionsOverlap(float min1, float max1, float min2, float m
     return true;
 }
 
-glm::vec3 BoxGeometry::getClosestPointOnOBB(const OBB* obb, const glm::vec3& point) const {
+glm::vec3 BoxGeometry::getClosestPointOnOBB(const OBB* obb, const glm::vec3& point) {
     glm::vec3 d = point - obb->currentCenter;
     glm::vec3 result = obb->currentCenter;
 
@@ -88,7 +83,7 @@ glm::vec3 BoxGeometry::getClosestPointOnOBB(const OBB* obb, const glm::vec3& poi
     return result;
 }
 
-bool BoxGeometry::isPointInside(const OBB* obb, const glm::vec3& point) const {
+bool BoxGeometry::isPointInside(const OBB* obb, const glm::vec3& point) {
     glm::vec3 d = point - obb->currentCenter;
 
     for (int i = 0; i < 3; i++) {
@@ -101,7 +96,7 @@ bool BoxGeometry::isPointInside(const OBB* obb, const glm::vec3& point) const {
 }
 
 void BoxGeometry::getPointPenetration(const OBB* obb, const glm::vec3& point, glm::vec3& normal,
-                                      float& penetration) const {
+                                      float& penetration) {
     glm::vec3 d = point - obb->currentCenter;
     float minPenetration = std::numeric_limits<float>::max();
 
@@ -125,7 +120,7 @@ void BoxGeometry::getPointPenetration(const OBB* obb, const glm::vec3& point, gl
 
 void BoxGeometry::clipEdgeAgainstFace(const glm::vec3& v0, const glm::vec3& v1,
                                       const glm::vec3& faceNormal, float faceDistance,
-                                      std::vector<glm::vec3>& clippedPoints) const {
+                                      std::vector<glm::vec3>& clippedPoints) {
     float d0 = glm::dot(v0, faceNormal) - faceDistance;
     float d1 = glm::dot(v1, faceNormal) - faceDistance;
 
@@ -149,7 +144,3 @@ void BoxGeometry::clipEdgeAgainstFace(const glm::vec3& v0, const glm::vec3& v1,
         clippedPoints.push_back(intersection);
     }
 }
-
-// static members (define somewhere, even if empty for now)
-const std::vector<std::pair<int, int>> BoxGeometry::edgeIndices = {};
-std::vector<EdgeSet> BoxGeometry::oppositeFaceIndices = {};

@@ -20,6 +20,26 @@ void BatchRenderer::init() {
     initializeQuad();
 }
 
+void BatchRenderer::updateFramebufferWindowSize() {
+    glBindTexture(GL_TEXTURE_2D, sceneTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT,
+                 NULL);
+    glBindTexture(GL_TEXTURE_2D, brightTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT,
+                 NULL);
+
+    for (int i = 0; i < 2; ++i) {
+        glBindFramebuffer(GL_FRAMEBUFFER, pingpongFBO[i]);
+        glBindTexture(GL_TEXTURE_2D, pingpongTex[i]);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT,
+                     nullptr);
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
+    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, windowWidth, windowHeight);
+}
+
 void debug() {
     float vertices[] = {-0.5f, -0.5f, 0.0f, 0.5f, -0.5f, 0.0f, 0.0f, 0.5f, 0.0f};
 
@@ -87,9 +107,9 @@ void printVariant(const std::string& name, const UniformValue& value) {
 
 void BatchRenderer::renderBatches(double currentTime) {
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
+    glViewport(0, 0, windowWidth, windowHeight);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
-    glViewport(0, 0, windowWidth, windowHeight);
 
     GLuint attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDrawBuffers(2, attachments);  // Enable MRT for this draw call
@@ -343,6 +363,8 @@ void BatchRenderer::blur() {
 
     bool firstIteration = true;
     int blurPasses = 10;
+    horizontal = false;
+
     for (int i = 0; i < blurPasses; ++i) {
         glBindFramebuffer(GL_FRAMEBUFFER, pingpongFBO[horizontal]);
         glViewport(0, 0, windowWidth, windowHeight);
@@ -360,8 +382,8 @@ void BatchRenderer::blur() {
 
 void BatchRenderer::combine() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glViewport(0, 0, windowWidth, windowHeight);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     ShaderProgram* combineShader = Display.getCombineShader();
     combineShader->use();

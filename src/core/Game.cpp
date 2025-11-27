@@ -63,7 +63,7 @@ bool Game::init(int argc, char** argv) {
 
     std::cout << "Creating GLFW window...\n";
     this->window =
-        glfwCreateWindow(Config::SCREEN_WIDTH, Config::SCREEN_HEIGHT, "engine", NULL, NULL);
+        glfwCreateWindow(Config::SCREEN_WIDTH, Config::SCREEN_HEIGHT, "Engine", NULL, NULL);
 
     if (window == NULL) {
         std::cout << "Failed to create GLFW window\n";
@@ -132,6 +132,7 @@ bool Game::init(int argc, char** argv) {
 
     // EVENT HANDLING
     Input.addKeyObserver(&Camera);
+    Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
     Input.addMouseObserver(&Camera);
     // ASSET MANAGEMENT
@@ -163,7 +164,7 @@ bool Game::init(int argc, char** argv) {
     InputHandler::g_ImGuiMouseButtonCallback =
         glfwSetMouseButtonCallback(window, Input.mouseButton_callback_);
     glfwSetWindowFocusCallback(window, focus_callback);
-
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     Mouse.printObservers();
 
     std::shared_future<void> textureFuture = Modules.getReadyFuture("TextureManager");
@@ -222,7 +223,6 @@ void Game::update(double deltaTime, double currentTime) {
             break;
         case GameState::RUNNING:
             if (!clocksStarted) {
-                std::cout << "CLOCK" << std::endl;
                 clock120->start();
                 clock240->start();
                 clocksStarted = true;

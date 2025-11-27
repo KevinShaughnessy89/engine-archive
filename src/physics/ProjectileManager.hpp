@@ -10,16 +10,22 @@
 #include <vector>
 
 #include "Projectile.hpp"  // Assuming this exists
+#include "core/Core.hpp"
+#include "core/KeyHandling.hpp"
+#include "core/KeyObserver.hpp"
 #include "core/MouseObserver.hpp"
 #include "physics/ProjectileManagerStructs.hpp"
 
-class ProjectileManager : public MouseObserver {
+class ProjectileManager : public MouseObserver, public KeyObserver {
    private:
     // Use descriptive names and appropriate containers
     std::vector<ProjectileAsset> projectileTemplates;  // Templates for creating new projectiles
 
     // Unified callback system using std::function for flexibility
     std::unordered_map<int, std::function<void()>> keyBindings;
+
+    void onKeyEvent(int key, int scancode, int action, int mods) override;
+    void onContinuousInput(double deltaTime, const KeyHandling& keyHandler) override;
 
     // Configuration
     bool isLoggingEnabled = false;
@@ -29,7 +35,13 @@ class ProjectileManager : public MouseObserver {
 
    public:
     // Constructors
-    ProjectileManager() { setDefaultKeyBindings("cube"); }
+    ProjectileManager() { setDefaultKeyBindings(); }
+
+    std::vector<std::string> availableProjectileTypes = {"cube", "sphere"};
+    std::string currentProjectileType = "cube";
+    int currentProjectileTypeIndex = 0;
+
+    void switchProjectileType();
 
     // Delete copy operations to prevent issues with unique_ptr
     ProjectileManager(const ProjectileManager&) = delete;
@@ -43,14 +55,14 @@ class ProjectileManager : public MouseObserver {
 
     // Core projectile management
     void addProjectileAsset(const ProjectileAsset& projectile);
-    void fireProjectile(const std::string& bulletType);
+    void fireProjectile();
     void update(float deltaTime);  // Renamed from integrateGlobal for clarity
     void clearAllProjectiles();
 
     // Callback registration system (improved interface)
     void registerCallback(int key, void (ProjectileManager::*function)());
-    void registerFireCallback(int key, const std::string& bulletType);
-    void setDefaultKeyBindings(const std::string& defaultBulletType);
+    void registerFireCallback(int key);
+    void setDefaultKeyBindings();
 
     // Template version for more complex callbacks (optional advanced usage)
     template <typename... Args>

@@ -170,7 +170,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
     const float velocityThreshold = 2.0f;      // Higher threshold for inelastic treatment
     const float impulseScale = 2.0f;           // Keep as-is
     const float beta = 0.25f;                  // REDUCED Baumgarte factor (was causing instability)
-    const float percent = 1.f;                 // MUCH less aggressive position correction
+    const float percent = 0.4f;                // MUCH less aggressive position correction
     const float slop = 0.01f;                  // Smaller slop for tighter contact
     const float maxLinearCorrection =
         100.0f;                               // Much smaller max correction to prevent overshooting
@@ -184,7 +184,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
     const float restingVelocityDamping = 0.97f;  // Heavy damping for resting
     const float contactDamping = 0.98f;          // Dampen during contact
 
-    bool enableLogging = false;
+    bool enableLogging = true;
 
     if (enableLogging) {
         // Quick scan of all contacts

@@ -17,14 +17,14 @@ class CameraManager;
 class EventManager;
 class TextureManager;
 class ModuleManager;
+class EnemyManager;
 
 class Core {
-
-    public:
+   public:
     Core() {}
-        Core& operator=(const Core&) = delete;
-        Core(Core&&) = delete;
-        Core& operator=(Core&&) = delete;
+    Core& operator=(const Core&) = delete;
+    Core(Core&&) = delete;
+    Core& operator=(Core&&) = delete;
 
     // void init();
     static TextureManager& Textures();
@@ -44,6 +44,7 @@ class Core {
     static DisplayManager& Display();
     static EventManager& Events();
     static ModuleManager& Modules();
+    static EnemyManager& Enemies();
 };
 
 extern CameraManager& Camera;
@@ -63,3 +64,4 @@ extern AudioManager& Audio;
 extern TextureManager& Textures;
 extern EventManager& Events;
 extern ModuleManager& Modules;
+extern EnemyManager& Enemies;

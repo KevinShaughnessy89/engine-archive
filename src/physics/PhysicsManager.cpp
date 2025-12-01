@@ -7,6 +7,8 @@
 #include "StaticObject.hpp"
 #include "collision/shapes/CollisionShape.hpp"
 #include "core/Core.hpp"
+#include "enemy/Enemy.hpp"
+#include "enemy/EnemyManager.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/Model.hpp"
@@ -19,6 +21,10 @@ void PhysicsManager::applyGravity() {
 
     for (auto& projectile : Projectiles.activeProjectiles) {
         objectForceRegistry.applyForceOnObject(projectile.get(), &Gravity);
+    }
+
+    for (auto& enemy : Enemies.enemies) {
+        objectForceRegistry.applyForceOnObject(enemy.get(), &Gravity);
     }
 }
 
@@ -45,6 +51,10 @@ void PhysicsManager::addStaticObject(std::shared_ptr<StaticObject> object) {
 void PhysicsManager::integrateGlobal(float duration) {
     for (auto& object : dynamicObjectRegistry) {
         object->update(duration);
+    }
+
+    for (auto& enemy : Enemies.enemies) {
+        enemy->update(duration);
     }
 
     Projectiles.update(duration);

@@ -2,7 +2,7 @@
 
 ShaderProgram::ShaderProgram(std::string vertexPath, std::string fragmentPath,
                              std::string geometryPath) {
-    // 1. retrieve the vertex/fragment source code from filePath
+    // 1. retrieve the vertex/fragment source code from filepath
     std::string vertexCode;
     std::string fragmentCode;
     std::string geometryCode;

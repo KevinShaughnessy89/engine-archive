@@ -344,7 +344,6 @@ void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactM
     }
 
     for (int i = 0; i < 8; i++) {
-        std::cout << "do we even get here" << std::endl;
         // Check if OBB vertex is inside triangle using barycentric coordinates
         glm::vec3 v = currentCorners[i];
         glm::vec3 v0v1 = triangle.vertices[1] - triangle.vertices[0];

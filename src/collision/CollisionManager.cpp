@@ -12,6 +12,8 @@
 #include "core/EventManager.hpp"
 #include "core/FixedRateClock.hpp"
 #include "core/Game.hpp"
+#include "enemy/Enemy.hpp"
+#include "enemy/EnemyManager.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "environment/HeightMapGenerator.hpp"
@@ -356,6 +358,11 @@ void CollisionManager::processCollisions(float duration) {
 
     for (auto& projectile : Projectiles.activeProjectiles) {
         std::shared_ptr<PhysicsObject> obj = projectile;
+        aggregateObjects.push_back(obj);
+    }
+
+    for (auto& enemy : Enemies.enemies) {
+        std::shared_ptr<PhysicsObject> obj = enemy;
         aggregateObjects.push_back(obj);
     }
 

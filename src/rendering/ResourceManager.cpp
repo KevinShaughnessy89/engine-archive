@@ -5,6 +5,8 @@
 #include "collision/shapes/CollisionShape.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
+#include "enemy/Enemy.hpp"
+#include "enemy/EnemyManager.hpp"
 #include "physics/DynamicObject.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/PhysicsObject.hpp"
@@ -36,6 +38,10 @@ ResourceManager::ResourceManager() {
     loadJSONFromFile(Config::CameraPath, camera);
     std::cout << "[ResourceManager] Loaded Camera JSON\n";
 
+    std::cout << "[Enemy] Loading Enemy JSON from " << Config::EnemyPath << "\n";
+    loadJSONFromFile(Config::EnemyPath, enemy);
+    std::cout << "[ResourceManager] Loaded Enemy JSON\n";
+
     std::cout << "[ResourceManager] Parsing Object Registry\n";
     this->ObjectRegistry = parseObjectsFromJSON(object);
     std::cout << "[ResourceManager] Parsed Object Registry\n";
@@ -47,6 +53,10 @@ ResourceManager::ResourceManager() {
     std::cout << "[ResourceManager] Parsing Light Source Registry\n";
     this->LightSourceRegistry = parseLightSourcesFromJSON(light);
     std::cout << "[ResourceManager] Parsed Light Source Registry\n";
+
+    std::cout << "[Enemy] Parsing Enemy Registry\n";
+    this->EnemyRegistry = parseEnemiesFromJSON(enemy);
+    std::cout << "[ResourceManager] Parsed Enemy Registry\n";
 
     // std::cout << "[ResourceManager] Parsing Environment Registry\n";
     // this->EnvironmentRegistry = parseEnvironmentFromJSON(environment);
@@ -86,7 +96,7 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(
         }
         ObjectAsset gameAsset;
         gameAsset.UID = object["UID"].GetString();
-        gameAsset.filePath = object["filePath"].GetString();
+        gameAsset.filepath = object["filepath"].GetString();
         gameAsset.inverseMass = object["inverseMass"].GetFloat();
         gameAsset.staticFlag = object["staticFlag"].GetInt();
         const rapidjson::Value& position = object["position"];
@@ -155,6 +165,32 @@ std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(
     return environment;
 }
 
+std::unordered_set<EnemyAsset> ResourceManager::parseEnemiesFromJSON(
+    const rapidjson::Document& doc) {
+    std::unordered_set<EnemyAsset> enemies;
+    const rapidjson::Value& enemyArray = doc;
+    for (rapidjson::SizeType i = 0; i < enemyArray.Size(); i++) {
+        const rapidjson::Value& object = enemyArray[i];
+        if (!object.IsObject()) {
+            std::cerr << "Error: Expected object in JSON array!" << std::endl;
+            continue;
+        }
+
+        EnemyAsset gameAsset;
+        gameAsset.UID = object["UID"].GetString();
+        gameAsset.boundingVolume = getShapeTypeFromJSON(object);
+        gameAsset.filepath = object["filepath"].GetString();
+        gameAsset.health = object["health"].GetInt();
+        const rapidjson::Value& position = object["position"];
+        gameAsset.position.x = position[0].GetFloat();
+        gameAsset.position.y = position[1].GetFloat();
+        gameAsset.position.z = position[2].GetFloat();
+        gameAsset.inverseMass = object["inverseMass"].GetFloat();
+        enemies.insert(gameAsset);
+    }
+    return enemies;
+}
+
 std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(
     const rapidjson::Document& doc) {
     std::unordered_set<LightAsset> lights;
@@ -169,7 +205,7 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(
 
         LightAsset gameAsset;
         gameAsset.UID = object["UID"].GetString();
-        gameAsset.filePath = object["filePath"].GetString();
+        gameAsset.filepath = object["filepath"].GetString();
         gameAsset.inverseMass = object["inverseMass"].GetFloat();
         gameAsset.initialAcceleration = object["initialAcceleration"].GetFloat();
         gameAsset.staticFlag = object["staticFlag"].GetInt();
@@ -208,6 +244,7 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(
 void ResourceManager::createBatches() {
     Display.getBatchRenderer().createBatch(std::string("dynamicObjects"), Display.getModelShader());
     Display.getBatchRenderer().createBatch(std::string("staticObjects"), Display.getModelShader());
+    Display.getBatchRenderer().createBatch(std::string("enemyObjects"), Display.getModelShader());
     Display.getBatchRenderer().createBatch(std::string("lights"), Display.getLightShader());
 }
 
@@ -226,8 +263,8 @@ void ResourceManager::buildObjects() {
         std::shared_ptr<DynamicObject> dynInst = nullptr;
         std::shared_ptr<StaticObject> staticInst = nullptr;
 
-        if (object.filePath.compare("null") != 0) {
-            model = new Model(object.filePath);
+        if (object.filepath.compare("null") != 0) {
+            model = new Model(object.filepath);
 
             switch (object.staticFlag) {
                 case 0: {
@@ -260,6 +297,27 @@ void ResourceManager::buildObjects() {
 void ResourceManager::buildProjectiles() {
     for (const auto& projectile : ProjectileRegistry) {
         Projectiles.addProjectileAsset(projectile);
+    }
+}
+
+void ResourceManager::buildEnemies() {
+    Display.getBatchRenderer().addGlobalUniforms(
+        "enemyObjects", std::make_pair(std::string("view"), glm::mat4(1.0f)),
+        std::make_pair(std::string("projection"), glm::mat4(1.0f)));
+
+    for (const auto& enemyAsset : EnemyRegistry) {
+        Model* newModel = new Model(enemyAsset.filepath);
+
+        std::shared_ptr<Enemy> newEnemy = nullptr;
+
+        newEnemy = std::make_shared<Enemy>(enemyAsset.UID, enemyAsset.position, newModel,
+                                           enemyAsset.boundingVolume, enemyAsset.health,
+                                           enemyAsset.inverseMass);
+
+        Enemies.addEnemy(newEnemy);
+
+        Display.getBatchRenderer().addModelToBatch("enemyObjects",
+                                                   static_cast<PhysicsObject*>(newEnemy.get()));
     }
 }
 
@@ -311,13 +369,13 @@ void ResourceManager::setCameraValues() {
 void ResourceManager::getAssetRegistryInfo() {
     std::cout << "Asset registry info: " << std::endl;
     for (auto i = ObjectRegistry.begin(); i != ObjectRegistry.end(); i++) {
-        std::cout << i->UID << " " << i->filePath << std::endl;
+        std::cout << i->UID << " " << i->filepath << std::endl;
     }
     for (auto i = ProjectileRegistry.begin(); i != ProjectileRegistry.end(); i++) {
         std::cout << i->UID << std::endl;
     }
     for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
-        std::cout << i->UID << " " << i->filePath << std::endl;
+        std::cout << i->UID << " " << i->filepath << std::endl;
     }
 }
 

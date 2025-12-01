@@ -1,23 +1,25 @@
-#include "core/PrecompiledHeader.hpp"
 #include "Core.hpp"
+
 #include "Config.hpp"
-#include "rendering/DisplayManager.hpp"
-#include "rendering/CameraManager.hpp"
-#include "rendering/ResourceManager.hpp"
-#include "rendering/LightManager.hpp"
-#include "physics/ProjectileManager.hpp"
-#include "physics/PhysicsManager.hpp"
-#include "collision/CollisionManager.hpp"
-#include "environment/EnvironmentManager.hpp"
-#include "environment/ChunkManager.hpp"
-#include "core/KeyHandling.hpp"
-#include "core/MouseHandling.hpp"
-#include "core/InputHandler.hpp"
-#include "core/EventManager.hpp"
-#include "collision/ContactResolver.hpp"
 #include "audio/AudioManager.hpp"
-#include "rendering/TextureManager.hpp"
+#include "collision/CollisionManager.hpp"
+#include "collision/ContactResolver.hpp"
+#include "core/EventManager.hpp"
+#include "core/InputHandler.hpp"
+#include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
+#include "core/MouseHandling.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "enemy/EnemyManager.hpp"
+#include "environment/ChunkManager.hpp"
+#include "environment/EnvironmentManager.hpp"
+#include "physics/PhysicsManager.hpp"
+#include "physics/ProjectileManager.hpp"
+#include "rendering/CameraManager.hpp"
+#include "rendering/DisplayManager.hpp"
+#include "rendering/LightManager.hpp"
+#include "rendering/ResourceManager.hpp"
+#include "rendering/TextureManager.hpp"
 
 CameraManager& Camera = Core::Camera();
 CollisionManager& Collision = Core::Collision();
@@ -36,6 +38,7 @@ AudioManager& Audio = Core::Audio();
 TextureManager& Textures = Core::Textures();
 EventManager& Events = Core::Events();
 ModuleManager& Modules = Core::Modules();
+EnemyManager& Enemies = Core::Enemies();
 
 TextureManager& Core::Textures() {
     static TextureManager instance;
@@ -136,5 +139,11 @@ EventManager& Core::Events() {
 ModuleManager& Core::Modules() {
     static ModuleManager instance;
     std::cout << "[Core] ModuleManager constructed\n";
+    return instance;
+}
+
+EnemyManager& Core::Enemies() {
+    static EnemyManager instance;
+    std::cout << "[Core] EnemyManager constructed\n";
     return instance;
 }

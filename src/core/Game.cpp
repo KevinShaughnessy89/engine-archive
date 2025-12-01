@@ -47,7 +47,7 @@ void Game::focus_callback(GLFWwindow* window, int focused) {
     }
 }
 
-bool Game::init(int argc, char** argv) {
+bool Game::init() {
     Game::state = GameState::MAIN_MENU;
 
     std::cout << "Initializing GLFW...\n";
@@ -140,11 +140,14 @@ bool Game::init(int argc, char** argv) {
     Textures.addDirectory(AssetFilePath::skyboxTextures);
     Textures.addDirectory(AssetFilePath::objectTextures);
     Textures.addDirectory(AssetFilePath::particleTextures);
+    Textures.addDirectory(AssetFilePath::assetsRoot);
+
     Resource.createBatches();  // Should set these up so they initalize in the proper
     Resource.buildObjects();   // sequence automatically
     Resource.buildProjectiles();
     Resource.buildLightSources();
     Resource.setCameraValues();
+    Resource.buildEnemies();
 
     Modules.startInitialization();
 
@@ -217,6 +220,14 @@ void Game::updateWorld(double deltaTime, double currentTime) {
 
 void Game::update(double deltaTime, double currentTime) {
     switch (state) {
+        case GameState::ENTRY:
+            mainMenu.runEntrySplash();
+            state = GameState::INIT;
+            break;
+        case GameState::INIT:
+            init();
+            state = GameState::MAIN_MENU;
+            break;
         case GameState::MAIN_MENU:
         case GameState::LOADING:
             runMainMenu();

@@ -92,8 +92,9 @@ class BatchRenderer {
    public:
     BatchRenderer() {}
 
-    std::vector<std::string> renderOrder = {
-        "skybox", "sun", "terrain", "dynamicObjects", "staticObjects", "weather", "projectiles"};
+    std::vector<std::string> renderOrder = {"skybox",         "sun",           "terrain",
+                                            "dynamicObjects", "staticObjects", "weather",
+                                            "projectiles",    "enemyObjects"};
 
     void createBatch(std::string batchID, ShaderProgram* shader);
 

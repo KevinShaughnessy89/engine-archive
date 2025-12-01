@@ -27,6 +27,8 @@ extern const std::string ProjectilePath;
 extern const std::string LightPath;
 extern const std::string CameraPath;
 extern const std::string EnvironmentPath;
+extern const std::string EnemyPath;
+
 extern const std::string ProjectRootDir;
 extern const int SCREEN_WIDTH;
 extern const int SCREEN_HEIGHT;

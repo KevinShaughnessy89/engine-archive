@@ -2,11 +2,11 @@
 
 #include <chrono>
 
+#include "ai/Enemy.hpp"
+#include "ai/EnemyManager.hpp"
 #include "collision/shapes/CollisionShape.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
-#include "enemy/Enemy.hpp"
-#include "enemy/EnemyManager.hpp"
 #include "physics/DynamicObject.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/PhysicsObject.hpp"

@@ -11,6 +11,19 @@ Chunk::Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 grid
     minZ = gridCoords.y * size;
     maxZ = gridCoords.y * size + size;
     attributeGenerationCompleted = true;
+    terrainGenerated = false;
+}
+
+Chunk::Chunk(Terrain* terrain) {
+    this->terrain = terrain;
+    this->terrainGrid = terrain->triangleGrid;
+    this->gridCoords = Chunk::worldToChunkIndex(glm::vec3(terrain->minX, 0.0f, terrain->minZ));
+    this->minX = terrain->minX;
+    this->maxX = terrain->maxX;
+    this->minZ = terrain->minZ;
+    this->maxZ = terrain->maxZ;
+    attributeGenerationCompleted = true;
+    terrainGenerated = true;
 }
 
 std::vector<TerrainTriangle*> Chunk::getTerrainTriangles() {

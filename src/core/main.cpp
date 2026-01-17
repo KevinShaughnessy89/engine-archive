@@ -11,8 +11,8 @@ int main(int argc, char** argv) {
     std::ios::sync_with_stdio(false);
     Game game;
     Input.addKeyObserver(&game);
+    game.init();
     game.run();
-    game.init(argc, argv);
 
     return 0;
 }

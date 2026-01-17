@@ -1,6 +1,7 @@
 #include "Core.hpp"
 
 #include "Config.hpp"
+#include "ai/EnemyManager.hpp"
 #include "audio/AudioManager.hpp"
 #include "collision/CollisionManager.hpp"
 #include "collision/ContactResolver.hpp"
@@ -10,7 +11,6 @@
 #include "core/ModuleManager.hpp"
 #include "core/MouseHandling.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "enemy/EnemyManager.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "physics/PhysicsManager.hpp"

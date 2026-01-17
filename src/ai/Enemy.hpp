@@ -8,4 +8,6 @@ class Enemy : public DynamicObject {
           int health, float inverseMass);
 
     int health;
+
+    void runInference();
 };

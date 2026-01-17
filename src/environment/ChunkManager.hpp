@@ -2,6 +2,7 @@
 
 #include "Chunk.hpp"
 #include "ChunkGenerationPipeline.hpp"
+#include "TerrainSerializer.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 
@@ -53,6 +54,8 @@ class ChunkManager {
 
     glm::vec2 getWorldMax() { return genPipeline.worldMax; }
 
+    int getGridSize() { return gridSize; }
+
    private:
     int gridSize = 2;
     int lookUpRadius = 40;
@@ -68,6 +71,7 @@ class ChunkManager {
     glm::vec2 currentGridMin;
 
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1> chunkGrid;
+    TerrainSerializer terrainSerializer;
     ChunkGenerationPipeline genPipeline =
-        ChunkGenerationPipeline(chunkGrid, gridSize, triangleCount);
+        ChunkGenerationPipeline(chunkGrid, gridSize, triangleCount, terrainSerializer);
 };

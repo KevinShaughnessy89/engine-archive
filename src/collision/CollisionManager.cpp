@@ -1,5 +1,7 @@
 #include "CollisionManager.hpp"
 
+#include "ai/Enemy.hpp"
+#include "ai/EnemyManager.hpp"
 #include "collision/ContactManifold.hpp"
 #include "collision/OctTree.hpp"
 #include "collision/shapes/AABB.hpp"
@@ -12,8 +14,6 @@
 #include "core/EventManager.hpp"
 #include "core/FixedRateClock.hpp"
 #include "core/Game.hpp"
-#include "enemy/Enemy.hpp"
-#include "enemy/EnemyManager.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "environment/HeightMapGenerator.hpp"

@@ -46,6 +46,9 @@ GameState MainMenu::renderMainMenu() {
     return returnType;
 }
 
+void MainMenu::runEntrySplash() {
+}
+
 GameState MainMenu::renderLoadingScreen(float loadingProgress) {
     float padding = 40.0f;
     float progressBarHeight = 20.0f;

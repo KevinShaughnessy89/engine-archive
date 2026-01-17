@@ -50,7 +50,7 @@ uint32_t ChunkManager::hash(uint32_t x) {
 void ChunkManager::init() {
     if (genPipeline.isLoaded) return;
 
-    genPipeline.isLoading = true;
+    genPipeline.isLoaded = false;
 
     Display.getBatchRenderer().createBatch("terrain", Display.getTerrainShader());
     Display.getBatchRenderer().addGlobalUniforms(
@@ -64,8 +64,12 @@ void ChunkManager::init() {
         std::make_pair(std::string("globalMaxHeight"), 0.f),
         std::make_pair(std::string("worldMax"), glm::vec3(0.f)));
 
-    lookAhead();
-    std::cout << "Completed initial lookAhead" << std::endl;
+    genPipeline.init();
+
+    if (genPipeline.isLoaded == false) {
+        lookAhead();
+        std::cout << "Completed initial lookAhead" << std::endl;
+    }
 
     lookUpRadius /= 2;
 }

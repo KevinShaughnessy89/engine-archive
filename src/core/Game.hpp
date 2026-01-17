@@ -21,13 +21,13 @@ class Game : public KeyObserver {
     void update(double deltaTime, double currentTime);
     void updateWorld(double deltaTime, double currentTime);
     void runMainMenu();
-    void runSplashS GameState updateLoading();
+    GameState updateLoading();
     GameState updateMenu();
     void onKeyEvent(int key, int scancode, int action, int mods) override;
     void onContinuousInput(double currentTime, const KeyHandling& keyHandler) override;
     static void focus_callback(GLFWwindow* window, int focused);
     GLenum glCheckError_(const char* file, int line);
-    static GameState state = GameState::ENTRY;
+    static GameState state;
     MainMenu mainMenu;
     FixedRateClock* clock120;
     FixedRateClock* clock240;

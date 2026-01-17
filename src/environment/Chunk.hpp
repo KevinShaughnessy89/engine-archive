@@ -9,6 +9,7 @@ class TerrainMeshGenerator;
 class TerrainGrid;
 
 struct Chunk {
+   public:
     glm::ivec2 gridCoords;
 
     Terrain* terrain = nullptr;
@@ -19,11 +20,13 @@ struct Chunk {
 
     bool attributeGenerationCompleted = false;
     bool addedToRenderer = false;
+    bool terrainGenerated = false;
 
     int minX, maxX, minZ, maxZ;
     TerrainMeshData meshData;
 
     Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 gridCoords);
+    Chunk(Terrain* terrain);
 
     std::vector<TerrainTriangle*> getTerrainTriangles();
 
@@ -36,4 +39,5 @@ struct Chunk {
     glm::vec2 localToWorld(glm::vec3 localCoordinates) const;
 
     std::string getKey() const;
+    Terrain* getTerrain() { return terrain; }
 };

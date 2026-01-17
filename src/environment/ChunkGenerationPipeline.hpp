@@ -4,6 +4,7 @@
 #include <future>
 
 #include "core/PrecompiledHeader.hpp"
+#include "environment/TerrainSerializer.hpp"
 
 // Forward declarations (define these properly in their own headers)
 class Chunk;
@@ -36,9 +37,11 @@ struct ChunkTask {
 class ChunkGenerationPipeline {
    public:
     ChunkGenerationPipeline(std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid,
-                            int gridSize, int triangleCount, int maxChunksPerIteration = 10);
+                            int gridSize, int triangleCount, TerrainSerializer& terrainSerializer,
+                            int maxChunksPerIteration = 10);
     ~ChunkGenerationPipeline();
 
+    void init();
     void addChunkCreationTask(const ChunkTask& task);
     void processAttributeGenerationQueue();
     void completeAttributeGenerationQueue();
@@ -50,23 +53,24 @@ class ChunkGenerationPipeline {
     float getGlobalMaxHeight() const;
 
     Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
+    Chunk* loadChunkFromBinary();
 
     void runPostProcessing();
 
     std::deque<ChunkTask> creationTaskQueue;
 
-   private:
     std::deque<ChunkTask> attributeGenerationQueue;
 
-   public:
     std::vector<std::future<Chunk*>> attributeGenerationFutures;
     std::unordered_set<glm::ivec2, PairHash_1> processingChunks;
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid;
 
     TerrainMeshGenerator* terrainMeshGenerator;
+    TerrainSerializer& terrainSerializer;
 
     bool isLoading = false;
     bool isLoaded = false;
+    bool isAlreadySerialized = false;
     int totalChunksLoaded;
     int totalChunksLoading;
     float lookUpRadius;

@@ -15,6 +15,7 @@ cmake_policy(SET CMP0072 NEW)
 # Set C++ standard
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
+set(CMAKE_CXX_EXTENSIONS False)
 
 # Set build type
 set(CMAKE_BUILD_TYPE Debug)
@@ -41,6 +42,8 @@ set(STBI_INCLUDE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/external/stbi")
 set(FMOD_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/fmod/api/core/" CACHE PATH "FMOD root directory")
 set(FMOD_INCLUDE_DIR "${FMOD_ROOT_DIR}/include/")
 set(FMOD_LIBRARY_DIR "${FMOD_ROOT_DIR}/lib/x86_64/")
+set(AI_INFER_SRC "${CMAKE_CURRENT_SOURCE_DIR}/src/ai/rust/src")
+set(AI_INFER_LIB "${CMAKE_CURRENT_SOURCE_DIR}/src/ai/rust/ai_infer/target/release")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/")
 
 # Collect all ImGui .cpp files (excluding demo if you don't want it)
@@ -107,6 +110,8 @@ target_include_directories(engine
         ${CMAKE_CURRENT_SOURCE_DIR}/include/
         ${CMAKE_CURRENT_SOURCE_DIR}/src/
         ${CMAKE_CURRENT_SOURCE_DIR}/external/
+        ${AI_INFER_SRC}/
+
     PRIVATE
         ${FMOD_INCLUDE_DIR}
         ${STBI_INCLUDE_PATH}
@@ -123,6 +128,7 @@ target_link_libraries(engine
         GLEW::GLEW
         glm::glm
         Eigen3::Eigen
+        ${AI_INFER_LIB}/libengine_ai.so
         ${FMOD_LIBRARY}
         ${CMAKE_DL_LIBS}
 )

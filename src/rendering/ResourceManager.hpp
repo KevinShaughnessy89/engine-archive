@@ -2,9 +2,9 @@
 
 #include <future>
 
+#include "ai/EnemyAssetStruct.hpp"
 #include "core/Module.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "enemy/EnemyAssetStruct.hpp"
 #include "physics/ProjectileManagerStructs.hpp"
 
 class Model;

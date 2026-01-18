@@ -8,6 +8,7 @@ class TerrainTriangle;
 
 struct TerrainMeshData {
     int minX, minZ, maxX, maxZ;
+    uint32_t currentSeed;
     std::vector<MeshVertex> meshVertices;
     std::vector<unsigned int> indices;
     std::vector<std::vector<float>> heightMap2D;

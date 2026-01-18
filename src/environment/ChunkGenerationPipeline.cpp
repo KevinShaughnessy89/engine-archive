@@ -1,6 +1,7 @@
 #include "ChunkGenerationPipeline.hpp"
 
 #include "Chunk.hpp"
+#include "HeightMapGenerator.hpp"
 #include "Terrain.hpp"
 #include "TerrainFileHeader.hpp"
 #include "TerrainGrid.hpp"
@@ -9,10 +10,6 @@
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "rendering/DisplayManager.hpp"
-
-// Forward declarations for external helpers if not included elsewhere.
-// If these are in other headers, include those instead.
-void sendTerrainToRenderer(Chunk*);  // or include the appropriate header
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid, int gridSize, int triangleCount,
@@ -29,33 +26,9 @@ ChunkGenerationPipeline::ChunkGenerationPipeline(
       maxChunksPerIteration(maxChunksPerIteration),
       currentChunkIteration(0) {
     terrainMeshGenerator = new TerrainMeshGenerator(triangleCount, useTriangleStrips);
-    isAlreadySerialized = terrainSerializer.fileExists();
 }
 
 ChunkGenerationPipeline::~ChunkGenerationPipeline() = default;
-
-void ChunkGenerationPipeline::init() {
-    isLoading = true;
-    isLoaded = false;
-
-    if (isAlreadySerialized) {
-        while (isLoaded == false) {
-            std::cout << "Loading chunk from data..." << std::endl;
-            totalChunksLoading++;
-            Chunk* next = loadChunkFromBinary();
-            if (next != nullptr) {
-                chunkGrid[next->gridCoords] = next;
-                sendTerrainToRenderer(next);
-                totalChunksLoaded++;
-                totalChunksLoading--;
-            } else {
-                isLoaded = true;
-                isLoading = false;
-                return;
-            }
-        }
-    }
-}
 
 void ChunkGenerationPipeline::runIfNeeded() {
     if (attributeGenerationQueue.empty() && attributeGenerationFutures.empty()) return;
@@ -67,6 +40,7 @@ void ChunkGenerationPipeline::runIfNeeded() {
 void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
     attributeGenerationQueue.push_back(task);
     processingChunks.insert(task.gridCoords);
+
     if (isLoading) {
         totalChunksLoading++;
     }
@@ -78,9 +52,14 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-        attributeGenerationFutures.emplace_back(std::async(std::launch::async, [this, task]() {
-            return loadChunkAtPosition(glm::ivec2(task.gridCoords.x, task.gridCoords.y));
-        }));
+        if (isLoading && terrainSerializer.fileDataExists) {
+            attributeGenerationFutures.emplace_back(std::async(
+                std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
+        } else {
+            attributeGenerationFutures.emplace_back(std::async(
+                std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
+        }
+
         currentChunkIteration++;
     }
 }
@@ -100,10 +79,12 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             Chunk* chunk = it->get();
             if (chunk->attributeGenerationCompleted) {
-                chunk->generateTerrain(terrainMeshGenerator);
+                if (!chunk->terrainGenerated) chunk->generateTerrain(terrainMeshGenerator);
                 chunkGrid[chunk->gridCoords] = chunk;
                 sendTerrainToRenderer(chunk);
-                if (!isAlreadySerialized) terrainSerializer.serialize(chunk->getTerrain());
+                if (!terrainSerializer.fileDataExists) {
+                    terrainSerializer.serialize(chunk->getTerrain());
+                }
             }
             it = attributeGenerationFutures.erase(it);
             processingChunks.erase(chunk->gridCoords);
@@ -141,13 +122,31 @@ Chunk* ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords
     return newChunk;
 }
 
-Chunk* ChunkGenerationPipeline::loadChunkFromBinary() {
-    Terrain* terrain =
-        terrainSerializer.deserializeNext();  // returns null if there's no more chunks to process
+Chunk* ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords) {
+    Terrain* terrain = terrainSerializer.deserialize(gridCoords);
 
     if (terrain == nullptr) return nullptr;
 
-    return new Chunk(terrain);
+    Chunk* chunk = new Chunk(terrain);
+
+    chunk->meshData.currentSeed = chunk->terrain->currentSeed;
+
+    terrainMeshGenerator->generateHeightMap(chunk->meshData, chunk->minX, chunk->minZ, chunk->maxX,
+                                            chunk->maxZ);
+
+    std::vector<GLuint> textures = terrainMeshGenerator->generateHeightMapTexture(
+        chunk->meshData.normalHeightMap, chunk->meshData.minHeight, chunk->meshData.maxHeight,
+        chunk->minX, chunk->minZ, chunk->maxX, chunk->maxZ);
+
+    Texture* normalMap = new Texture2D(textures[0], "generatedNormalMap", "2D", "");
+    Texture* tangentMap = new Texture2D(textures[1], "generatedTangentMap", "2D", "");
+    Texture* bitangentMap = new Texture2D(textures[2], "generatedBitangentMap", "2D", "");
+
+    chunk->meshData.textures.push_back(normalMap);
+    chunk->meshData.textures.push_back(tangentMap);
+    chunk->meshData.textures.push_back(bitangentMap);
+
+    return chunk;
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {

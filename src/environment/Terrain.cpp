@@ -12,13 +12,14 @@
 
 Terrain::Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles,
                  TerrainGrid* triangleGrid, int gridSize, int minX, int maxX, int minZ, int maxZ,
-                 int triangleCount)
+                 uint32_t currentSeed, int triangleCount)
     : triangles(triangles),
       triangleGrid(triangleGrid),
       minX(minX),
       maxX(maxX),
       minZ(minZ),
-      maxZ(maxZ) {
+      maxZ(maxZ),
+      currentSeed(currentSeed) {
     this->shouldRender = true;
     this->model = terrainModel;
 }

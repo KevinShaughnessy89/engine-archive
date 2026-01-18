@@ -1,9 +1,12 @@
+#pragma once
+
 #include <stdint.h>
 
 struct TerrainFileHeader {
     uint32_t magic;  // 'TERR'
     uint32_t vertexCount;
     uint32_t triangleCount;
+    uint32_t seed;
     uint32_t chunkCount;
     uint32_t gridSize;
     uint32_t worldMinX;

@@ -33,7 +33,7 @@ std::vector<TerrainTriangle*> Chunk::getTerrainTriangles() {
 bool Chunk::generateTerrain(TerrainMeshGenerator* meshGenerator) {
     Model* terrainModel = meshGenerator->createModelFromMeshData(meshData);
     this->terrain = new Terrain(terrainModel, meshData.triangles, terrainGrid, size, minX, maxX,
-                                minZ, maxZ, triangleCount);
+                                minZ, maxZ, meshData.currentSeed, triangleCount);
 
     if (terrainModel && terrain) {
         return true;

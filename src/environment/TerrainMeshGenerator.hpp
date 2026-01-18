@@ -18,7 +18,6 @@ class TerrainMeshGenerator {
     float globalMinHeight = std::numeric_limits<float>::max();
     float globalMaxHeight = std::numeric_limits<float>::lowest();
 
-    // New member pointer for HeightMapGenerator
     HeightMapGenerator* heightMapGenerator = nullptr;
 
     TerrainMeshGenerator(int triangleCount, bool useTriangleStrips = true);

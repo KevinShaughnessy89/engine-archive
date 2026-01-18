@@ -24,10 +24,12 @@ class Terrain : public ModelUpdateable {
     std::vector<TerrainTriangle*> triangles;
 
     Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles, TerrainGrid* triangleGrid,
-            int gridSize, int minX, int maxX, int minZ, int maxZ, int triangleCount = 100);
+            int gridSize, int minX, int maxX, int minZ, int maxZ, uint32_t currentSeed,
+            int triangleCount = 100);
     ~Terrain() = default;
 
     int gridSize, minX, maxX, minZ, maxZ;
+    uint32_t currentSeed;
 
     void createModel() override {}
 

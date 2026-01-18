@@ -106,6 +106,10 @@ void TerrainMeshGenerator::generateHeightMap(TerrainMeshData& data, int minX, in
         row.resize(triangleCount + 3);
     }
 
+    if (heightMapGenerator->perlinNoise.seed != data.currentSeed) {
+        heightMapGenerator->perlinNoise.setSeed(data.currentSeed);
+    }
+
     for (int z = -1; z <= triangleCount + 1; z++) {
         for (int x = -1; x <= triangleCount + 1; x++) {
             float t_x = static_cast<float>(x) / triangleCount;

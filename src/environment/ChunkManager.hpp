@@ -56,7 +56,6 @@ class ChunkManager {
 
     int getGridSize() { return gridSize; }
 
-   private:
     int gridSize = 2;
     int lookUpRadius = 40;
     int triangleCount = 4;

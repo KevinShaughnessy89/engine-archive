@@ -1,5 +1,7 @@
 #pragma once
 
+#include "TerrainFileHeader.hpp"
+#include "common/PairHash.hpp"
 #include "rendering/MeshStructs.hpp"
 
 class Terrain;
@@ -24,9 +26,11 @@ static_assert(std::is_standard_layout_v<MeshVertexBlob>);
 
 class TerrainSerializer {
    public:
+    TerrainSerializer();
     bool fileExists();
     void serialize(Terrain* terrain);
-    Terrain* deserializeNext();
+    Terrain* deserialize(const glm::ivec2& gridCoords);
+    void generateDataIndex();
 
     std::vector<MeshVertex> fromBlobMeshVertices(std::vector<MeshVertexBlob> blobData);
 
@@ -37,4 +41,7 @@ class TerrainSerializer {
 
     std::vector<TerrainTriangleBlob> toBlobTerrainTriangles(
         std::vector<TerrainTriangle*> terrainTriangles);
+
+    std::unordered_map<glm::ivec2, TerrainFileIndexEntry, PairHash_1> dataIndex;
+    bool fileDataExists = false;
 };

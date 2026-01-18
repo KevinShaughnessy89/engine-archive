@@ -28,4 +28,5 @@ class HeightMapGenerator {
     float heightMapAt(const std::vector<std::vector<float>>& heightMap, float x, float z, int minX,
                       int minZ);
     float getHeightAt(float worldX, float worldZ);
+    void setHeighMapAt(float x, float y, float z) { heightMap[x][z] = y; }
 };

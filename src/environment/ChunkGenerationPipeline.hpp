@@ -3,27 +3,14 @@
 #include <deque>
 #include <future>
 
+#include "common/PairHash.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "environment/TerrainSerializer.hpp"
 
-// Forward declarations (define these properly in their own headers)
 class Chunk;
-struct ChunkTask;
 class TerrainMeshGenerator;
 struct TerrainMeshData;
 class TerrainGrid;
-
-// Assume PairHash_1 is defined somewhere accessible
-// extern template struct PairHash_1; // if needed
-
-struct PairHash_1 {
-    std::size_t operator()(const glm::ivec2& p) const {
-        // Combine the hash of the first and second elements
-        auto hash1 = std::hash<int>{}(p.x);
-        auto hash2 = std::hash<int>{}(p.y);
-        return hash1 ^ (hash2 << 1);
-    }
-};
 
 struct ChunkTask {
     glm::ivec2 gridCoords = glm::ivec2(0);
@@ -53,7 +40,7 @@ class ChunkGenerationPipeline {
     float getGlobalMaxHeight() const;
 
     Chunk* loadChunkAtPosition(const glm::ivec2& gridCoords);
-    Chunk* loadChunkFromBinary();
+    Chunk* loadChunkFromBinary(const glm::ivec2& gridCoords);
 
     void runPostProcessing();
 
@@ -70,7 +57,6 @@ class ChunkGenerationPipeline {
 
     bool isLoading = false;
     bool isLoaded = false;
-    bool isAlreadySerialized = false;
     int totalChunksLoaded;
     int totalChunksLoading;
     float lookUpRadius;

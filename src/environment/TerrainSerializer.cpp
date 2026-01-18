@@ -3,9 +3,10 @@
 #include <filesystem>
 #include <iostream>
 
+#include "HeightMapGenerator.hpp"
 #include "Terrain.hpp"
-#include "TerrainFileHeader.hpp"
 #include "TerrainGrid.hpp"
+#include "TerrainMeshGenerator.hpp"
 #include "TerrainTriangle.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
@@ -13,9 +14,19 @@
 #include "rendering/MeshStructs.hpp"
 #include "rendering/Model.hpp"
 
+TerrainSerializer::TerrainSerializer() {
+    if (fileExists()) {
+        generateDataIndex();
+        fileDataExists = true;
+    }
+}
+
 bool TerrainSerializer::fileExists() {
-    std::string filePath = Config::ProjectRootDir + "/assets/terrain_data.bin";
-    return std::filesystem::exists(filePath) && std::filesystem::file_size(filePath) > 0;
+    std::string dataFilePath = Config::ProjectRootDir + "/assets/terrain_data.bin";
+    std::string indexFilePath = Config::ProjectRootDir + "/assets/terrain_data_index.bin";
+
+    return std::filesystem::exists(dataFilePath) && std::filesystem::file_size(dataFilePath) > 0 &&
+           std::filesystem::exists(indexFilePath) && std::filesystem::file_size(indexFilePath) > 0;
 }
 
 std::vector<MeshVertexBlob> TerrainSerializer::toBlobMeshVertices(Model* model) {
@@ -53,7 +64,7 @@ std::vector<TerrainTriangleBlob> TerrainSerializer::toBlobTerrainTriangles(
         out.push_back(TerrainTriangleBlob{t->vertices[0].x, t->vertices[0].y, t->vertices[0].z,
                                           t->vertices[1].x, t->vertices[1].y, t->vertices[1].z,
                                           t->vertices[2].x, t->vertices[2].y, t->vertices[2].z,
-                                          t->indexA, t->indexB, t->indexC});
+                                          t->indices[0], t->indices[1], t->indices[2]});
     }
 
     return out;
@@ -65,6 +76,7 @@ std::vector<TerrainTriangle*> TerrainSerializer::fromBlobTerrainTriangles(
     out.reserve(terrainTriangles.size());
 
     for (const auto t : terrainTriangles) {
+        std::cout << "indices: " << t.index1 << ", " << t.index2 << ", " << t.index3 << std::endl;
         out.emplace_back(
             new TerrainTriangle(glm::vec3(t.vax, t.vay, t.vaz), glm::vec3(t.vbx, t.vby, t.vbz),
                                 glm::vec3(t.vca, t.vcy, t.vcz), t.index1, t.index2, t.index3));
@@ -89,6 +101,9 @@ void TerrainSerializer::serialize(Terrain* terrain) {
     std::vector<TerrainTriangleBlob> terrainTriangleBlobData =
         toBlobTerrainTriangles(terrain->getTerrainTriangles());
 
+    std::vector<std::vector<float>>& heightMap =
+        Chunks.genPipeline.terrainMeshGenerator->heightMapGenerator->heightMap;
+
     static int chunkCount = 0;
 
     TerrainFileHeader header{};
@@ -101,35 +116,43 @@ void TerrainSerializer::serialize(Terrain* terrain) {
     header.worldMaxX = terrain->maxX;
     header.worldMinZ = terrain->minZ;
     header.worldMaxZ = terrain->maxZ;
+    header.seed = Chunks.genPipeline.terrainMeshGenerator->currentSeed;
+    header.triangleCount = Chunks.genPipeline.terrainMeshGenerator->triangleCount;
 
     uint64_t startIndexPosition = data.tellp();
 
     data.write(reinterpret_cast<char*>(&header), sizeof(header));
 
-    data.write(reinterpret_cast<const char*>(modelBlobData.data()), modelBlobData.size() * 15);
+    data.write(reinterpret_cast<const char*>(modelBlobData.data()),
+               modelBlobData.size() * sizeof(modelBlobData[0]));
     data.write(reinterpret_cast<const char*>(terrainTriangleBlobData.data()),
-               terrainTriangleBlobData.size() * 6);
+               terrainTriangleBlobData.size() * sizeof(terrainTriangleBlobData[0]));
 
     uint64_t endIndexPosition = data.tellp();
 
-    index.write(reinterpret_cast<char*>(terrain->minX), sizeof(uint32_t));
-    index.write(reinterpret_cast<char*>(terrain->minZ), sizeof(uint32_t));
+    index.write(reinterpret_cast<char*>(&terrain->minX), sizeof(uint32_t));
+    index.write(reinterpret_cast<char*>(&terrain->minZ), sizeof(uint32_t));
     index.write(reinterpret_cast<char*>(&startIndexPosition), sizeof(uint64_t));
     uint64_t dataSize = endIndexPosition - startIndexPosition;
     index.write(reinterpret_cast<char*>(&dataSize), sizeof(uint64_t));
 }
 
-Terrain* TerrainSerializer::deserializeNext() {
-    std::ifstream in(Config::ProjectRootDir + "/assets/terrain_data.bin", std::ios::binary);
+Terrain* TerrainSerializer::deserialize(const glm::ivec2& gridCoords) {
+    std::ifstream data(Config::ProjectRootDir + "/assets/terrain_data.bin", std::ios::binary);
 
-    if (!in) {
+    if (!data) {
         std::cerr << "EOF or failed to load input stream for terrain serialization." << std::endl;
         return nullptr;
     }
 
+    uint64_t dataOffset = dataIndex[gridCoords].dataOffset;
+    uint64_t dataSize = dataIndex[gridCoords].dataSize;
+
+    data.seekg(dataOffset, std::ios::beg);
+
     TerrainFileHeader header{};
 
-    in.read(reinterpret_cast<char*>(&header), sizeof(header));
+    data.read(reinterpret_cast<char*>(&header), sizeof(header));
 
     if (header.magic != TERRAIN_MAGIC) {
         std::cerr
@@ -140,20 +163,21 @@ Terrain* TerrainSerializer::deserializeNext() {
 
     // Create model
     std::vector<MeshVertexBlob> modelBlobData;
-    modelBlobData.reserve(header.vertexCount);
+    modelBlobData.resize(header.vertexCount);
 
-    in.read(reinterpret_cast<char*>(modelBlobData.data()),
-            modelBlobData.size() * sizeof(MeshVertexBlob));
+    data.read(reinterpret_cast<char*>(modelBlobData.data()),
+              modelBlobData.size() * sizeof(MeshVertexBlob));
 
     Model* terrainModel = new Model(fromBlobMeshVertices(modelBlobData));
+    terrainModel->useTriangleStrips(true);
 
     // Create TerrainTriangle vector
 
     std::vector<TerrainTriangleBlob> terrainTrianglesBlobData;
-    terrainTrianglesBlobData.reserve(header.triangleCount);
+    terrainTrianglesBlobData.resize(header.triangleCount);
 
-    in.read(reinterpret_cast<char*>(terrainTrianglesBlobData.data()),
-            terrainTrianglesBlobData.size() * sizeof(TerrainTriangleBlob));
+    data.read(reinterpret_cast<char*>(terrainTrianglesBlobData.data()),
+              terrainTrianglesBlobData.size() * sizeof(TerrainTriangleBlob));
 
     std::vector<TerrainTriangle*> terrainTriangles =
         fromBlobTerrainTriangles(terrainTrianglesBlobData);
@@ -164,9 +188,26 @@ Terrain* TerrainSerializer::deserializeNext() {
         new TerrainGrid(header.gridSize, glm::vec2(header.worldMinX, header.worldMaxX),
                         glm::vec2(header.worldMinZ, header.worldMaxZ), terrainTriangles);
 
-    return new Terrain(terrainModel, terrainTriangles, terrainGrid, header.gridSize,
-                       header.worldMinX, header.worldMaxX, header.worldMinZ, header.worldMaxZ);
+    Terrain* terrain =
+        new Terrain(terrainModel, terrainTriangles, terrainGrid, header.gridSize, header.worldMinX,
+                    header.worldMaxX, header.worldMinZ, header.worldMaxZ, header.seed);
+
+    return terrain;
 }
 
-std::unordered_map<glm::ivec2, TerrainFileIndexEntry, PairHash_1> {
+void TerrainSerializer::generateDataIndex() {
+    std::ifstream index(Config::ProjectRootDir + "/assets/terrain_data_index.bin",
+                        std::ios::binary);
+
+    if (!index) {
+        return;
+    }
+
+    TerrainFileIndexEntry entry{};
+
+    while (index.read(reinterpret_cast<char*>(&entry), sizeof(entry))) {
+        dataIndex[glm::ivec2(entry.gridX, entry.gridZ)] = entry;
+    }
+
+    std::cout << "Generated terrain binary data index." << std::endl;
 }

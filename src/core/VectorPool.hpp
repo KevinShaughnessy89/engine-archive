@@ -1,3 +1,5 @@
+#include "core/PrecompiledHeader.hpp"
+
 template<typename T>
 class VectorPool {
     std::queue<std::unique_ptr<std::vector<T>>> available;

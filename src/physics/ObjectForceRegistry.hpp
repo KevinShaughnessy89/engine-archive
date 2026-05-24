@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _OBJECTFORCEREGISTRY
 #define _OBJECTFORCEREGISTRY
 
-#include "core/PrecompiledHeader.hpp"
+
 
 class DynamicObject;
 class ObjectForceGenerator;

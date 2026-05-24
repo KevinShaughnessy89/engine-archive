@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "PhysicsPropertiesCalculator.hpp"
 
 #include "collision/shapes/ConvexHull.hpp"

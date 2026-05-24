@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "MemoryPool.hpp"
 
 MemoryPool::MemoryPool(size_t poolSize, size_t segmentSize)
@@ -18,7 +19,9 @@ MemoryPool::MemoryPool(size_t poolSize, size_t segmentSize)
 
 void MemoryPool::initializePool() 
 {
-    blockBegin = static_cast<std::byte*>(std::aligned_alloc(alignof(std::max_align_t), poolSize));
+    blockBegin = static_cast<std::byte*>(
+        ::operator new(poolSize, std::align_val_t(alignof(std::max_align_t)))
+    );    
     
     if (blockBegin == nullptr) {
         std::cerr << "Memory Pool - Error in creating blockBegin" << std::endl;

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Ray.hpp"
 
 #include "collision/CollisionObject.hpp"

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "DisplayManager.hpp"
 
 #include "ComputeShader.hpp"

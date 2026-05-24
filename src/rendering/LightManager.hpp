@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _LIGHTMANAGER
 #define _LIGHTMANAGER
 
-#include "core/PrecompiledHeader.hpp"
+
 #include "rendering/LightSource.hpp"
 
 class ShaderProgram;

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _CAMERA
 #define _CAMERA
 
@@ -6,7 +7,7 @@
 
 #include "core/KeyObserver.hpp"
 #include "core/MouseObserver.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "rendering/CameraManagerStructs.hpp"
 #include "rendering/CameraUpdateMessage.hpp"
 #include "rendering/UpdateQueue.hpp"
@@ -14,7 +15,7 @@
 class KeyHandling;
 class FixedRateClock;
 class Terrain;
-struct Ray;
+class Ray;
 struct CollisionResult;
 class Triangle;
 class Sphere;

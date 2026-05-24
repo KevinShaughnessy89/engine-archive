@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _PROJECTILEFORCEGENERATOR
 #define _PROJECTILEFORCEGENERATOR
 

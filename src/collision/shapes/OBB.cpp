@@ -1,5 +1,5 @@
+#include "core/PrecompiledHeader.hpp"
 #include "collision/shapes/OBB.hpp"
-
 #include "collision/ContactManifold.hpp"
 #include "collision/ContactResolver.hpp"
 #include "collision/shapes/AABB.hpp"
@@ -250,14 +250,20 @@ CollisionResult* OBB::intersectRay(const Ray* ray) const {
 
 CollisionResult* OBB::collideWithOBB(const OBB* obb) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* OBB::collideWithSphere(const Sphere* sphere) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* OBB::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactManifold& manifold,

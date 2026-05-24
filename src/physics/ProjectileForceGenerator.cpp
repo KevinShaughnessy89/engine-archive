@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "ProjectileForceGenerator.hpp"
 #include "physics/DynamicObject.hpp"
 

@@ -1,6 +1,7 @@
 #pragma once
-
 #include "core/PrecompiledHeader.hpp"
+
+
 
 struct PairHash_1 {
     std::size_t operator()(const glm::ivec2& p) const {

@@ -1,7 +1,8 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "SunHelper.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "rendering/BatchRendererStructs.hpp"
 #include "rendering/ModelUpdateable.hpp"
 

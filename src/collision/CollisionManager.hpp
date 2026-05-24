@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _COLLISIONMANAGER
 #define _COLLISIONMANAGER
 
@@ -14,9 +15,9 @@ class OctTree;
 // struct OctTree::Node;
 class AABB;
 class FixedRateClock;
-class CollisionResult;
+struct CollisionResult;
 class ContactManifold;
-struct Ray;
+class Ray;
 
 #include <atomic>
 #include <condition_variable>

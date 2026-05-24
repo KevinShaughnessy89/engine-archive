@@ -1,7 +1,8 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "PerlinNoise.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "environment/BiomeMapGenerator.hpp"
 
 class HeightMapGenerator {

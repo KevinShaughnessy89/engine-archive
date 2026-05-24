@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "AABBGeometry.hpp"
 #include "collision/shapes/AABB.hpp"
 

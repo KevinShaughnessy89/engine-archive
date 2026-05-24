@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Skybox.hpp"
 
 #include "core/Core.hpp"

@@ -1,8 +1,9 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "PerlinNoise.hpp"
 #include "core/Core.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 
 enum class BiomeType : int {
     PLAINS_LOW = 0,

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "ConvexHull.hpp"
 #include "rendering/Mesh.hpp"
 #include "rendering/Model.hpp"
@@ -309,14 +310,20 @@ CollisionResult* ConvexHull::intersectRay(const Ray* ray) const {
 
 CollisionResult* ConvexHull::collideWithOBB(const OBB* obb) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* ConvexHull::collideWithSphere(const Sphere* sphere) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* ConvexHull::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 void ConvexHull::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGING
 
 #include "TextureManager.hpp"

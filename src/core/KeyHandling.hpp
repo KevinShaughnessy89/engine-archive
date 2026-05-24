@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _KEYHANDLING
 #define _KEYHANDLING
 
-#include "core/PrecompiledHeader.hpp"
+
 
 class KeyObserver;
 

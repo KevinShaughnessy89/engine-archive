@@ -1,5 +1,6 @@
-#include "PerlinNoise.hpp"
 #include "core/PrecompiledHeader.hpp"
+#include "PerlinNoise.hpp"
+
 
 #define ENABLE_LOGGING
 #include <common/log.hpp>

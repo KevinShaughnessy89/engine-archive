@@ -1,4 +1,5 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "HUDElement.hpp"
 

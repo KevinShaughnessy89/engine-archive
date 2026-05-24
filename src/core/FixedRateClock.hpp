@@ -1,4 +1,5 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -15,7 +16,7 @@ class FixedRateClock {
 
    public:
     FixedRateClock(int64_t rateHz)
-        : running(false), fixedDeltaTime(1e9 / rateHz), tickDuration(Duration(fixedDeltaTime)) {}
+        : running(false), fixedDeltaTime(static_cast<int64_t>(1e9) / rateHz), tickDuration(Duration(fixedDeltaTime)) {}
 
     void registerCallback(std::function<void(double fixedDeltaTime)> callback) {
         std::lock_guard lock(callbackMutex);
@@ -47,16 +48,15 @@ class FixedRateClock {
                 std::lock_guard<std::mutex> lock(accumulatorMutex);
                 accumulator += frameTime;
             }
-
-            while (accumulator >= tickDuration) {
-                tick(fixedDeltaTime);
-
-                {
-                    std::lock_guard<std::mutex> lock(accumulatorMutex);
+            
+            {
+                std::lock_guard<std::mutex> lock(accumulatorMutex);
+                while (accumulator >= tickDuration) {
+                    tick(fixedDeltaTime);
                     accumulator -= tickDuration;
                 }
             }
-
+            
             TimePoint nextTickTime = lastUpdateTime + tickDuration - accumulator;
         }
     }

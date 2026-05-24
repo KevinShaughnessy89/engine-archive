@@ -1,7 +1,8 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "core/FrameCounter.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "rendering/CameraManagerStructs.hpp"
 
 struct CameraUpdateMessage {

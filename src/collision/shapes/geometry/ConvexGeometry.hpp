@@ -1,4 +1,5 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "collision/QuickHull/QuickHull.hpp"
 #include "collision/shapes/geometry/GeometryObject.hpp"

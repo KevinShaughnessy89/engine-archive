@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "PlaneGeometry.hpp"
 
 #include "collision/shapes/Plane.hpp"

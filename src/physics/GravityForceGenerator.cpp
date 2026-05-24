@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "GravityForceGenerator.hpp"
 #include "physics/DynamicObject.hpp"
 

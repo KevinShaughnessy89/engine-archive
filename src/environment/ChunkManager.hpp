@@ -1,9 +1,10 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "Chunk.hpp"
 #include "ChunkGenerationPipeline.hpp"
 #include "TerrainSerializer.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 
 class TerrainTriangle;
@@ -36,7 +37,7 @@ class ChunkManager {
         int total = genPipeline.totalChunksLoading;
         int loaded = genPipeline.totalChunksLoaded;
         if (total == 0) {
-            return 1.0f;  // nothing to load → consider progress complete
+            return 1.0f;  // nothing to load â†’ consider progress complete
         }
         float progress = (float)loaded / (float)total;
         return std::clamp(progress, 0.0f, 1.0f);

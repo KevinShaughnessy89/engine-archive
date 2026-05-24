@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Enemy.hpp"
 
 #include "ai/rust/ai_infer/src/ai_infer.hpp"

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGIN
 
 #include "core/Module.hpp"

@@ -1,10 +1,11 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include <future>
 
 #include "ai/EnemyAssetStruct.hpp"
 #include "core/Module.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "physics/ProjectileManagerStructs.hpp"
 
 class Model;

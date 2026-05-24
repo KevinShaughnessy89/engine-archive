@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "StaticObject.hpp"
 #include "collision/shapes/CollisionShape.hpp"
 

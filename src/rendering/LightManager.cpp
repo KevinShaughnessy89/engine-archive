@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/LightManager.hpp"
 #include "physics/PhysicsObject.hpp"
 #include "rendering/ShaderProgram.hpp"

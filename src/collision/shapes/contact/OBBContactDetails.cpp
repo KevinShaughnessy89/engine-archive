@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "OBBContactDetails.hpp"
 #include "collision/shapes/OBB.hpp"
 

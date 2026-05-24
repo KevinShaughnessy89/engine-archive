@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Model.hpp"
 
 #include "collision/shapes/GeometricData.hpp"
@@ -113,6 +114,8 @@ void Model::loadModel() {
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)  // if is Not Zero
     {
         std::cout << "ERROR::ASSIMP:: " << importer.GetErrorString() << std::endl;
+        std::cout << "Using fallback model..." << std::endl;
+        generateFallbackModel();
         return;
     }
     // retrieve the directory path of the filepath
@@ -251,7 +254,6 @@ void Model::createMesh(std::vector<MeshVertex>& vertices, std::vector<unsigned i
 
     // Create new mesh on heap and store pointer
     Mesh* newMesh = new Mesh(std::move(vertices), std::move(indices), std::move(textures));
-
     this->meshes.push_back(newMesh);
 }
 
@@ -390,4 +392,15 @@ void Model::useTriangleStrips(bool value) {
     for (Mesh* mesh : meshes) {
         mesh->setUseTriangleStrips(value);
     }
+}
+
+void Model::generateFallbackModel() {
+    Mesh* newMesh = new Mesh();
+    newMesh->setCube();
+
+    Texture2D* fallbackTexture = new Texture2D();
+    fallbackTexture->generateFallbackTexture();
+    newMesh->textures.push_back(fallbackTexture);
+
+    this->meshes.push_back(newMesh);
 }

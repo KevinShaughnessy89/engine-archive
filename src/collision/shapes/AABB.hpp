@@ -1,9 +1,10 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "collision/shapes/CollisionShape.hpp"
 #include "collision/shapes/contact/AABBContactDetails.hpp"
 #include "collision/shapes/geometry/AABBGeometry.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 
 class Plane;
 class Sphere;
@@ -59,8 +60,8 @@ class AABB : public CollisionShape {
                                            const CollisionResult* result,
                                            ContactResolver& contactResolver) const override {}
 
-    glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const override {}
-    std::vector<int> getFurthestVertices(const glm::vec3& point) {}
-    glm::vec3 getVertexAtIndex(int index) {}
-    glm::vec3 getOppositeEdgeCenter(std::pair<glm::vec3, glm::vec3> edge, glm::vec3 normal) {}
+    glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const override {return glm::vec3(0.0f);}
+    std::vector<int> getFurthestVertices(const glm::vec3& point) {return std::vector<int>();}
+    glm::vec3 getVertexAtIndex(int index) {return glm::vec3(0.0f);}
+    glm::vec3 getOppositeEdgeCenter(std::pair<glm::vec3, glm::vec3> edge, glm::vec3 normal) {return glm::vec3(0.0f);}
 };

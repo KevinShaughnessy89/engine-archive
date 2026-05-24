@@ -1,9 +1,10 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _WORLD
 #define _WORLD
 
 #include "GravityForceGenerator.hpp"
 #include "ObjectForceRegistry.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 
 class ProjectileForceGenerator;
 class ObjectForceRegistry;

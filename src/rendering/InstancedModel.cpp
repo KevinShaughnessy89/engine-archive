@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "InstancedModel.hpp"
 
 InstancedModel::InstancedModel() : Model() {

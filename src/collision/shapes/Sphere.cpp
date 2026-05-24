@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Sphere.hpp"
 
 #include "collision/ContactManifold.hpp"
@@ -50,6 +51,7 @@ CollisionResult* Sphere::collideWith(const CollisionShape* other) const {
 
 CollisionResult* Sphere::collideWithPlane(const Plane* plane) const {
     // Implementation
+    return new CollisionResult();
 }
 
 CollisionResult* Sphere::collideWithAABB(const AABB* aabb) const {
@@ -87,6 +89,8 @@ CollisionResult* Sphere::collideWithTriangle(const Triangle* triangle) const {
 
 CollisionResult* Sphere::intersectRay(const Ray* ray) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* Sphere::collideWithOBB(const OBB* obb) const {

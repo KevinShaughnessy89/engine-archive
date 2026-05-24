@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _DYNAMICOBJECT
 #define _DYNAMICOBJECT
 
-#include "core/PrecompiledHeader.hpp"
+
 #include "physics/PhysicsObject.hpp"
 #include "physics/PhysicsPropertiesCalculator.hpp"
 

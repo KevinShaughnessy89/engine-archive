@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "core/MouseHandling.hpp"
 #include "rendering/CameraManager.hpp"
 #include "physics/ProjectileManager.hpp"

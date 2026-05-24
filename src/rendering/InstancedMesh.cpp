@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "InstancedMesh.hpp"
 
 #include "ShaderProgram.hpp"

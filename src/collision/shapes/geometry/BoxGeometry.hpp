@@ -1,7 +1,8 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "collision/shapes/geometry/GeometryObject.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 
 class Model;
 class PhysicsObject;

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "CollisionManager.hpp"
 
 #include "ai/Enemy.hpp"

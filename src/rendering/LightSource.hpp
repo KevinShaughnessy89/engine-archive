@@ -1,6 +1,7 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _LIGHTSOURCE
 #define _LIGHTSOURCE
-#include "core/PrecompiledHeader.hpp"
+
 #include "physics/PhysicsObject.hpp"
 
 class ShaderProgram;

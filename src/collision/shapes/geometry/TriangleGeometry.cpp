@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "TriangleGeometry.hpp"
 
 #include "collision/shapes/Ray.hpp"

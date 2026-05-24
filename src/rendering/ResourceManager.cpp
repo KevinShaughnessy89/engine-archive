@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "ResourceManager.hpp"
 
 #include <chrono>

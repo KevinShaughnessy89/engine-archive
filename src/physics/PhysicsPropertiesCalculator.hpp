@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _PHYSICSPROPERTIESCALCULATOR
 #define _PHYSICSPROPERTIESCALCULATOR
 
-#include "core/PrecompiledHeader.hpp"
+
 
 class DynamicObject;
 class OBB;

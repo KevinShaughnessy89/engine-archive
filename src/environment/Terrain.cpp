@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Terrain.hpp"
 
 #include "collision/ContactResolver.hpp"

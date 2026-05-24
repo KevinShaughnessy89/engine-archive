@@ -1,7 +1,8 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "MeshStructs.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 
 class Texture;
 class ShaderProgram;
@@ -68,6 +69,7 @@ class Mesh {
     void setTexture(std::string name, std::string uniform = "");
     void setupMesh();
     void setQuad();
+    void setCube();
     void render(ShaderProgram* shader, int firstFreeTextureId = 0);
     void setUseTriangleStrips(bool value) { this->useTriangleStrips = value; }
     std::vector<glm::vec4> getPositions();

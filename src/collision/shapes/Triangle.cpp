@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "collision/shapes/Triangle.hpp"
 
 #include "collision/ContactResolver.hpp"
@@ -49,14 +50,20 @@ CollisionResult* Triangle::collideWith(const CollisionShape* other) const {
 
 CollisionResult* Triangle::collideWithPlane(const Plane* plane) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* Triangle::collideWithAABB(const AABB* aabb) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* Triangle::collideWithTriangle(const Triangle* triangle) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* Triangle::intersectRay(const Ray* ray) const {
@@ -133,6 +140,7 @@ CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
 
 CollisionResult* Triangle::collideWithOBB(const OBB* obb) const {
     // Implementation
+        return new CollisionResult();
 }
 
 CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
@@ -180,6 +188,7 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
 
 CollisionResult* Triangle::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
+    return new CollisionResult();
 }
 
 void Triangle::populateContactManifold(const CollisionShape* other, ContactManifold& manifold,

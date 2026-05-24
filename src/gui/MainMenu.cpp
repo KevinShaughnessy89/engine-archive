@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "MainMenu.hpp"
 
 GameState MainMenu::renderMainMenu() {

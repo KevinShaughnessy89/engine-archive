@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Core.hpp"
 
 #include "Config.hpp"
@@ -10,7 +11,7 @@
 #include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
 #include "core/MouseHandling.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "physics/PhysicsManager.hpp"

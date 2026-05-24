@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGING
 
 #include "HeightMapGenerator.hpp"
@@ -133,7 +134,7 @@ std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSi
  *
  * float amplitude = 1.0f;
  *   - Sets the starting amplitude (height contribution) for the first octave.
- *   - Controls how much influence this octave’s noise has on the final terrain.
+ *   - Controls how much influence this octaveâ€™s noise has on the final terrain.
  */
 
 float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {

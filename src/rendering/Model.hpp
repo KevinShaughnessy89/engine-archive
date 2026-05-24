@@ -1,8 +1,9 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "Mesh.hpp"
 #include "Texture.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 
 class TerrainTriangle;
 struct GeometricData;
@@ -39,6 +40,7 @@ class Model {
     void useTriangleStrips(bool value);
     void calculatRenderData();
     void loadModel();
+    void generateFallbackModel();
     glm::mat3 calculateInverseTranspose();
     GeometricData calculateGeometricData();
     glm::vec3 getMaxCoordinates();

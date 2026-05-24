@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _OBJECTCONTACT
 #define _OBJECTCONTACT
 
-#include "core/PrecompiledHeader.hpp"
+
 
 class PhysicsObject;
 class DynamicObject;

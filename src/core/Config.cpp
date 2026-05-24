@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Config.hpp"
 
 const std::string Config::modelVertexPath = "src/rendering/shaders/modelShader.vert";

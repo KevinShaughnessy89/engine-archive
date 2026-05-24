@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "TerrainGrid.hpp"
 
 #include <algorithm>

@@ -1,13 +1,14 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include <deque>
 #include <future>
 
 #include "common/PairHash.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "environment/TerrainSerializer.hpp"
 
-class Chunk;
+struct Chunk;
 class TerrainMeshGenerator;
 struct TerrainMeshData;
 class TerrainGrid;

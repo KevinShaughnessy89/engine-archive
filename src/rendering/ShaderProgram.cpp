@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "ShaderProgram.hpp"
 
 ShaderProgram::ShaderProgram(std::string vertexPath, std::string fragmentPath,

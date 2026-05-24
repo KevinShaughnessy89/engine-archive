@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Subscription.hpp"
 #include "Event.hpp"
 

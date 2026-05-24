@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "FrameCounter.hpp"
 
 namespace Global {

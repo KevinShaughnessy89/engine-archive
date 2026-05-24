@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "ParticleSystem.hpp"
 
 #include <glm/gtc/random.hpp>

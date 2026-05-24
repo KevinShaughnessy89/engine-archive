@@ -1,6 +1,7 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _INPUTHANDLER
 #define _INPUTHANDLER
-#include "core/PrecompiledHeader.hpp"
+
 
 class KeyHandling;
 class MouseHandling;
@@ -29,9 +30,6 @@ class InputHandler {
     void removeMouseObserver(MouseObserver* observer);
     void addKeyObserver(KeyObserver* observer);
     void removeKeyObserver(KeyObserver* observer);
-
-    static GLFWmousebuttonfun g_ImGuiMouseButtonCallback;
-    static GLFWcursorposfun g_ImGuiCursorPosCallback;
 
    private:
     KeyHandling* m_KeyHandler;

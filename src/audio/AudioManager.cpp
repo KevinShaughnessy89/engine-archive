@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "AudioManager.hpp"
 
 AudioManager::AudioManager() : system(nullptr) {

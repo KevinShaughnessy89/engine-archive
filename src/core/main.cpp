@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include <mimalloc-new-delete.h>
 
 #include <ios>

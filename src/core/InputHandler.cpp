@@ -1,10 +1,9 @@
+#include "core/PrecompiledHeader.hpp"
 #include "core/InputHandler.hpp"
 
 #include "core/KeyHandling.hpp"
 #include "core/MouseHandling.hpp"
-
-GLFWmousebuttonfun InputHandler::g_ImGuiMouseButtonCallback = nullptr;
-GLFWcursorposfun InputHandler::g_ImGuiCursorPosCallback = nullptr;
+#include "gui/ImGuiFrameScope.hpp"
 
 InputHandler::InputHandler() {
     m_KeyHandler = new KeyHandling();
@@ -24,19 +23,32 @@ void InputHandler::keyboard_callback_(GLFWwindow* window, int key, int scancode,
 void InputHandler::mouseButton_callback_(GLFWwindow* window, int button, int action, int mods) {
     InputHandler* inputHandler = static_cast<InputHandler*>(glfwGetWindowUserPointer(window));
 
-    if (g_ImGuiMouseButtonCallback) {
-        g_ImGuiMouseButtonCallback(window, button, action, mods);
-    }
+    // 1. ALWAYS send to ImGui first
+    ImGui_ImplGlfw_MouseButtonCallback(window, button, action, mods);
+
+    // 2. Debug AFTER forwarding (not before gating)
+    ImGuiIO& io = ImGui::GetIO();
+    std::cout << "ImGui MouseDown[0]: " << io.MouseDown[0] << "\n";
+
+    // 3. THEN decide whether engine should receive input
+    if (io.WantCaptureMouse) return;
 
     inputHandler->mouseButton_callback(button, action, mods);
+
+    std::cout << "GLFW mouse button: " << button << " " << action << "\n";
 }
 
 void InputHandler::mouseCursor_callback_(GLFWwindow* window, double xposIn, double yposIn) {
-    if (g_ImGuiCursorPosCallback) {
-        g_ImGuiCursorPosCallback(window, xposIn, yposIn);
-    }
-
     InputHandler* inputHandler = static_cast<InputHandler*>(glfwGetWindowUserPointer(window));
+
+    ImGuiIO& io = ImGui::GetIO();
+
+    ImGui_ImplGlfw_CursorPosCallback(window, xposIn, yposIn);
+
+    if (io.WantCaptureMouse) {
+        return;
+    }
+    std::cout << "Mouse: " << xposIn << ", " << yposIn << std::endl;
     inputHandler->mouseCursor_callback(xposIn, yposIn);
 }
 

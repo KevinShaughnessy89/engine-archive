@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGING
 
 #include "BiomeMapGenerator.hpp"
@@ -34,7 +35,7 @@ BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
     float normalizedX = static_cast<float>((worldX - worldMinX) / (worldMaxX - worldMinX));
     float normalizedZ = static_cast<float>((worldZ - worldMinZ) / (worldMaxZ - worldMinZ));
 
-    // Be careful with floating point values very close to 1.0f — due to rounding, you might get an
+    // Be careful with floating point values very close to 1.0f â€” due to rounding, you might get an
     // out-of-bounds index (size()), so clamp:
 
     float clampedX = std::clamp(normalizedX, 0.0f, 0.9999f);

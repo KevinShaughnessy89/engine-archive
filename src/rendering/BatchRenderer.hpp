@@ -1,4 +1,5 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 /*
  * BatchRenderer - A batch rendering system for efficient OpenGL rendering
@@ -26,7 +27,7 @@
 #include "BatchRendererStructs.hpp"
 #include "InstancedModelUpdateable.hpp"
 #include "ModelUpdateable.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 
 struct ShaderBatch {
     std::string batchID;

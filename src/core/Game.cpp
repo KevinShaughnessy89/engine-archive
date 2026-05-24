@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Game.hpp"
 
 #include "Config.hpp"
@@ -82,6 +83,12 @@ bool Game::init() {
         printf("Error initializing GLEW! %s\n", glewGetErrorString(glewError));
         return false;
     }
+
+    /* if (glfwRawMouseMotionSupported()) {
+        glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+    }
+    */
+
     std::cout << "GLEW initialized.\n";
 
     std::cout << "Setting stb_image flip...\n";
@@ -162,10 +169,8 @@ bool Game::init() {
 
     glfwSetWindowUserPointer(window, &Input);
     glfwSetKeyCallback(window, Input.keyboard_callback_);
-    InputHandler::g_ImGuiCursorPosCallback =
-        glfwSetCursorPosCallback(window, Input.mouseCursor_callback_);
-    InputHandler::g_ImGuiMouseButtonCallback =
-        glfwSetMouseButtonCallback(window, Input.mouseButton_callback_);
+    glfwSetCursorPosCallback(window, Input.mouseCursor_callback_);
+    glfwSetMouseButtonCallback(window, Input.mouseButton_callback_);
     glfwSetWindowFocusCallback(window, focus_callback);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     Mouse.printObservers();

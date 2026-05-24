@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _STATICOBJECT
 #define _STATICOBJECT
 
-#include "core/PrecompiledHeader.hpp"
+
 #include "physics/PhysicsObject.hpp"
 
 class StaticObject : public PhysicsObject {

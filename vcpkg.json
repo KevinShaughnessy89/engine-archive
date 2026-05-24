@@ -1,0 +1,13 @@
+{
+    "name": "engine",
+    "version-string": "0.0.1",
+    "builtin-baseline": "aa40adda5352e87655b8583cfb2451d5e9e276fd",
+    "dependencies": [
+        "glfw3",
+        "assimp",
+        "glew",
+        "glm",
+        "eigen3",
+        "mimalloc"
+    ]
+}

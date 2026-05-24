@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "GeometryObject.hpp"
 #include "rendering/Model.hpp"
 #include "physics/PhysicsObject.hpp"

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "ConvexHullContactDetails.hpp"
 #include "collision/shapes/Triangle.hpp"
 #include "collision/shapes/AABB.hpp"

@@ -1,4 +1,5 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include <GLFW/glfw3.h>
 

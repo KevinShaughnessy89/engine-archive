@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Texture.hpp"
 
 #include "rendering/ShaderProgram.hpp"
@@ -6,25 +7,26 @@ Texture::Texture(const std::string& name, const std::string& type, const std::st
     : name(name), type(type), uniform(uniform) {
 }
 
-Texture2D::Texture2D(std::vector<TextureData*>& textureData, const std::string& name,
+Texture2D::Texture2D(const std::vector<TextureData*>& textureData, const std::string& name,
                      const std::string& type, const std::string& uniform)
     : Texture(name, type, uniform) {
     loadTexture(textureData);
 }
 
-TextureCube::TextureCube(std::vector<TextureData*>& textureData, const std::string& name,
+TextureCube::TextureCube(const std::vector<TextureData*>& textureData, const std::string& name,
                          const std::string& type, const std::string& uniform)
     : Texture(name, type, uniform) {
     loadTexture(textureData);
 }
 
-TextureNormalMap::TextureNormalMap(std::vector<TextureData*>& textureData, const std::string& name,
-                                   const std::string& type, const std::string& uniform)
+TextureNormalMap::TextureNormalMap(const std::vector<TextureData*>& textureData,
+                                   const std::string& name, const std::string& type,
+                                   const std::string& uniform)
     : Texture(name, type, uniform) {
     loadTexture(textureData);
 }
 
-void TextureNormalMap::loadTexture(std::vector<TextureData*>& textureData) {
+void TextureNormalMap::loadTexture(const std::vector<TextureData*>& textureData) {
     assert(textureData.size() == 1);
 
     glGenTextures(1, &textureID);
@@ -62,7 +64,9 @@ void TextureNormalMap::loadTexture(std::vector<TextureData*>& textureData) {
     if (textureData[0]->wasCached) {
         delete[] data;
     } else {
-        stbi_image_free(data);
+        if (textureData[0]->name != "fallback") {
+            stbi_image_free(data);
+        }
     }
     delete textureData[0];
 
@@ -96,7 +100,7 @@ void TextureNormalMap::bindTexture(ShaderProgram* shader, unsigned int textureUn
     //           << " with ID: " << textureID << std::endl;
 }
 
-void Texture2D::loadTexture(std::vector<TextureData*>& textureData) {
+void Texture2D::loadTexture(const std::vector<TextureData*>& textureData) {
     assert(textureData.size() == 1);
 
     glGenTextures(1, &textureID);
@@ -127,7 +131,9 @@ void Texture2D::loadTexture(std::vector<TextureData*>& textureData) {
         if (textureData[0]->wasCached) {
             delete[] data;
         } else {
-            stbi_image_free(data);
+            if (textureData[0]->name != "fallback") {
+                stbi_image_free(data);
+            }
         }
 
     } else {
@@ -143,15 +149,39 @@ void Texture2D::loadTexture(std::vector<TextureData*>& textureData) {
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -2.0f);
 }
 
-void TextureCube::loadTexture(std::vector<TextureData*>& textureData) {
+void Texture2D::generateFallbackTexture() {
+    int size = 64;
+    int checkerSize = 8;
+
+    unsigned char* data = new unsigned char[size * size * 3];  // RGB format
+
+    for (int x = 0; x < size; x++) {
+        for (int y = 0; y < size; y++) {
+            unsigned char color = ((x / checkerSize) + (y / checkerSize)) % 2 ? 255 : 30;
+
+            int i = (y * size + x) * 3;
+            data[i] = color;
+            data[i + 1] = color;
+            data[i + 2] = color;
+        }
+    }
+
+    TextureData* textureData = new TextureData("fallback", "null", size, size, 3, data, false);
+    this->name = "fallback";
+    this->type = "2D";
+    this->uniform = "";
+
+    loadTexture(std::vector<TextureData*>({textureData}));
+}
+
+void TextureCube::loadTexture(const std::vector<TextureData*>& textureData) {
     assert(textureData.size() == 6);
     GLenum faceText[6] = {GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
                           GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
                           GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z};
 
-    std::vector<std::string> faces = {
-        "skybox_right", "skybox_left", "skybox_top", "skybox_bottom", "skybox_front", "skybox_back",
-    };
+    std::vector<std::string> faces = {"skybox_right",  "skybox_left",  "skybox_top",
+                                      "skybox_bottom", "skybox_front", "skybox_back"};
 
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
@@ -175,8 +205,30 @@ void TextureCube::loadTexture(std::vector<TextureData*>& textureData) {
 
             i++;
         } else {
-            std::cout << "Cubemap tex failed to load" << std::endl;
+            std::cout
+                << "Cubemap files missing or inconsistently named. Loading fallback texture..."
+                << std::endl;
+            generateFallbackTexture();
         }
+    }
+
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+}
+
+void TextureCube::generateFallbackTexture() {
+    glGenTextures(1, &textureID);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
+
+    unsigned char color[3] = {20, 20, 20};
+    int size = 1;
+
+    for (int face = 0; face < 6; face++) {
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, 0, GL_RGB8, 64, 64, 0, GL_RGB,
+                     GL_UNSIGNED_BYTE, color);
     }
 
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

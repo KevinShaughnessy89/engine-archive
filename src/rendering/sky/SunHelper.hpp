@@ -1,8 +1,10 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include <chrono>
+#include <numbers>
 
-#include "core/PrecompiledHeader.hpp"
+
 
 using Clock = std::chrono::high_resolution_clock;
 using TimePoint = Clock::time_point;
@@ -89,7 +91,7 @@ class SunHelper {
             bottom = glm::mix(nightBottom, violetBottom, t);
 
         } else if (sunAngle < 15.f) {
-            // Phase 1: Violet → Fiery glow (0° to 15°)
+            // Phase 1: Violet â†’ Fiery glow (0Â° to 15Â°)
             float t = sunAngle / 15.f;
 
             glm::vec3 violetTop = glm::vec3(0.1f, 0.05f, 0.2f);
@@ -105,7 +107,7 @@ class SunHelper {
             bottom = glm::mix(violetBottom, fireBottom, t);
 
         } else if (sunAngle < 30.f) {
-            // Phase 2: Fiery glow → Pale morning sky (15° to 30°)
+            // Phase 2: Fiery glow â†’ Pale morning sky (15Â° to 30Â°)
             float t = (sunAngle - 15.f) / 15.f;
 
             glm::vec3 fireTop = glm::vec3(0.8f, 0.3f, 0.1f);
@@ -128,9 +130,9 @@ class SunHelper {
     }
 
     static void updateSunPosition(glm::vec3& sunPosition, glm::vec3& colour) {
-        float timeOfDay = calculateTimeOfDay();  // 0.0 → 1.0 (midnight → next midnight)
+        float timeOfDay = calculateTimeOfDay();  // 0.0 â†’ 1.0 (midnight â†’ next midnight)
 
-        float theta = timeOfDay * 2.0f * M_PI;  // Full rotation over day
+        float theta = timeOfDay * 2.0f * std::numbers::pi_v<float>;  // Full rotation over day
 
         float a = distance;         // horizontal range (east-west)
         float b = distance * 0.8f;  // depth range (north-south), optional for tilt

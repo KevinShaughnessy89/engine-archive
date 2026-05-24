@@ -1,9 +1,10 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _PROJECTILE
 #define _PROJECTILE
 
 #include "collision/CollisionObject.hpp"
 #include "collision/shapes/Ray.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "physics/DynamicObject.hpp"
 #include "rendering/ModelUpdateable.hpp"
 

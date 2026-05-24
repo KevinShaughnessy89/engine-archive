@@ -1,6 +1,7 @@
 #pragma once
-
 #include "core/PrecompiledHeader.hpp"
+
+
 
 template <typename T, size_t initialSize = 32>
 class VectorPool {

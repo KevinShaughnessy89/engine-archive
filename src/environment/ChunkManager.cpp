@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGING
 
 #include "ChunkManager.hpp"
@@ -118,6 +119,7 @@ Chunk* ChunkManager::getChunk(const glm::vec3& worldPosition) {
 std::vector<std::vector<float>> ChunkManager::getHeightMap(glm::vec3 worldPosition) {
     glm::ivec2 gridCoords = Chunk::worldToChunkIndex(worldPosition);
     auto heightMap = chunkGrid[gridCoords]->meshData.heightMap2D;
+    return heightMap;
 }
 
 Terrain* ChunkManager::getTerrainAt(const glm::vec3& position) {

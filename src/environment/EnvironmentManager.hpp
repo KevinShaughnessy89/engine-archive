@@ -1,8 +1,9 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _ENVIRONMENTMANAGER
 #define _ENVIRONMENTMANAGER
 
 #include "core/Module.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "environment/Terrain.hpp"
 
 class ShaderProgram;

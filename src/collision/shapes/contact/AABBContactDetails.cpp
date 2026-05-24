@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "AABBContactDetails.hpp"
 #include "collision/shapes/AABB.hpp"
 #include "collision/ContactResolver.hpp"

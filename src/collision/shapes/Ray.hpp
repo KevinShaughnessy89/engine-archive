@@ -1,6 +1,7 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _RAY
 #define _RAY
-#include "core/PrecompiledHeader.hpp"
+
 
 class OBB;
 class CollisionShape;

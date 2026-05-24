@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "TerrainTriangle.hpp"
 
 #include "rendering/Model.hpp"

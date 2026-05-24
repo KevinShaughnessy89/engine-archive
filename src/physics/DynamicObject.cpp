@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "DynamicObject.hpp"
 
 #include "PhysicsPropertiesCalculator.hpp"

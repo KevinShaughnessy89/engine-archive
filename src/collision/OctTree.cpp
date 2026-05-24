@@ -1,4 +1,5 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "OctTree.hpp"
 #include "collision/shapes/AABB.hpp"

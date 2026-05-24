@@ -1,7 +1,8 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "core/Core.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "rendering/BatchRenderer.hpp"
 #include "rendering/DisplayManager.hpp"
 

@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _DISPLAY
 #define _DISPLAY
 
-#include "core/PrecompiledHeader.hpp"
+
 #include "rendering/BatchRenderer.hpp"
 
 class ShaderProgram;

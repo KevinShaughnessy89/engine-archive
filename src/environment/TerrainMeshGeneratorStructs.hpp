@@ -1,6 +1,7 @@
 #pragma once
-
 #include "core/PrecompiledHeader.hpp"
+
+
 #include "rendering/MeshStructs.hpp"
 
 class Texture;

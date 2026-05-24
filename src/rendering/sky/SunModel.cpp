@@ -1,6 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #include "SunModel.hpp"
 
 #include <cmath>
+#include <numbers>
 
 #include "rendering/MeshStructs.hpp"
 
@@ -20,12 +22,12 @@ void SunModel::createModel() {
 
     // Generate vertices
     for (int i = 0; i <= stacks; ++i) {
-        float stackAngle = i * M_PI / stacks;  // 0 to π
+        float stackAngle = i * std::numbers::pi_v<float> / stacks;  // 0 to Ï€
         float xy = sin(stackAngle);            // sin instead of cos
         float z = cos(stackAngle);             // cos instead of sin
 
         for (int j = 0; j <= sectors; ++j) {
-            float sectorAngle = j * 2 * M_PI / sectors;
+            float sectorAngle = j * 2 * std::numbers::pi_v<float> / sectors;
 
             float x = xy * cos(sectorAngle);
             float y = xy * sin(sectorAngle);

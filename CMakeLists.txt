@@ -1,18 +1,18 @@
 # Specify the minimum version of CMake required
 cmake_minimum_required(VERSION 3.10)
 
-add_compile_options(-w)
-add_compile_options(-fdiagnostics-color=always)
-add_compile_options(-fsanitize=address -g)
-add_link_options(-fsanitize=address)
+string(REGEX REPLACE "/W[0-4]" "/w" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+string(REGEX REPLACE "/W[0-4]" "/w" CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
+add_compile_options(/w /Zi)
+add_link_options(/DEBUG)
 
 # Define project name and version
 project("engine" VERSION 0.0.0)
 
 # Set policies
 cmake_policy(SET CMP0072 NEW)
-
-# Set C++ standard
+ 
+# Set C++ standard  
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_CXX_EXTENSIONS False)
@@ -40,10 +40,8 @@ set(IMGUI_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui)
 set(IMGUI_BACKENDS_DIR ${IMGUI_DIR}/backends)
 set(STBI_INCLUDE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/external/stbi")
 set(FMOD_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/fmod/api/core/" CACHE PATH "FMOD root directory")
-set(FMOD_INCLUDE_DIR "${FMOD_ROOT_DIR}/include/")
-set(FMOD_LIBRARY_DIR "${FMOD_ROOT_DIR}/lib/x86_64/")
-set(AI_INFER_SRC "${CMAKE_CURRENT_SOURCE_DIR}/src/ai/rust/src")
-set(AI_INFER_LIB "${CMAKE_CURRENT_SOURCE_DIR}/src/ai/rust/ai_infer/target/release")
+set(FMOD_INCLUDE_DIR "${FMOD_ROOT_DIR}/inc/")
+set(FMOD_LIBRARY_DIR "${FMOD_ROOT_DIR}/lib/x64/")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/")
 
 # Collect all ImGui .cpp files (excluding demo if you don't want it)
@@ -51,14 +49,6 @@ file(GLOB IMGUI_SOURCES
     ${IMGUI_DIR}/*.cpp
     ${IMGUI_BACKENDS_DIR}/imgui_impl_glfw.cpp
     ${IMGUI_BACKENDS_DIR}/imgui_impl_opengl3.cpp
-)
-
-# Create ImGui library with proper include directories
-add_library(imgui STATIC ${IMGUI_SOURCES})
-target_include_directories(imgui 
-    PUBLIC
-        ${IMGUI_DIR}
-        ${IMGUI_BACKENDS_DIR}
 )
 
 # Create executable
@@ -75,11 +65,6 @@ set_target_properties(engine PROPERTIES UNITY_BUILD OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/*.d)
 
-# Enable dependency generation
-set_target_properties(engine PROPERTIES
-  COMPILE_FLAGS "-MMD -MP"
-)
-
 find_program(CCACHE_PROGRAM ccache)
 
 if(CCACHE_PROGRAM)
@@ -90,18 +75,26 @@ else()
     message(STATUS "ccache not found. Consider installing it for faster rebuilds.")
 endif()
 
+find_package(glfw3 CONFIG REQUIRED)
+find_package(assimp CONFIG REQUIRED)
+find_package(GLEW CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
+find_package(Eigen3 CONFIG REQUIRED)
+find_package(mimalloc CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
-find_package(glfw3 REQUIRED)
-find_package(assimp REQUIRED)
-find_package(GLEW REQUIRED)
-find_package(glm REQUIRED)
-find_package(Eigen3 REQUIRED)
-find_package(mimalloc REQUIRED)
 
 find_library(FMOD_LIBRARY
-    NAMES fmod fmodex64
-    PATHS ${FMOD_LIBRARY_DIR}
-    NO_DEFAULT_PATH
+    NAMES fmod_vc fmodL_vc
+    PATHS "${FMOD_LIBRARY_DIR}"
+    REQUIRED
+)
+
+# Create ImGui library with proper include directories
+add_library(imgui STATIC ${IMGUI_SOURCES})
+target_include_directories(imgui 
+    PUBLIC
+        ${IMGUI_DIR}
+        ${IMGUI_BACKENDS_DIR}
 )
 
 # Include directories
@@ -110,7 +103,6 @@ target_include_directories(engine
         ${CMAKE_CURRENT_SOURCE_DIR}/include/
         ${CMAKE_CURRENT_SOURCE_DIR}/src/
         ${CMAKE_CURRENT_SOURCE_DIR}/external/
-        ${AI_INFER_SRC}/
 
     PRIVATE
         ${FMOD_INCLUDE_DIR}
@@ -128,7 +120,8 @@ target_link_libraries(engine
         GLEW::GLEW
         glm::glm
         Eigen3::Eigen
-        ${AI_INFER_LIB}/libengine_ai.so
         ${FMOD_LIBRARY}
         ${CMAKE_DL_LIBS}
 )
+
+target_link_libraries(imgui PUBLIC glfw)

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _KEYOBSERVER
 #define _KEYOBSERVER
 #include "core/KeyHandling.hpp"

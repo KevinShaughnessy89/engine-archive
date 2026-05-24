@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "collision/shapes/Triangle.hpp"
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/AABB.hpp"
@@ -66,6 +67,8 @@ CollisionResult* AABB::collideWith(const CollisionShape* other) const {
 
 CollisionResult* AABB::collideWithPlane(const Plane* plane) const {
     // Implementation
+            return new CollisionResult();
+
 }
 
 CollisionResult* AABB::collideWithAABB(const AABB* other) const {
@@ -84,22 +87,30 @@ return result;
 
 CollisionResult* AABB::collideWithTriangle(const Triangle* triangle) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 CollisionResult* AABB::intersectRay(const Ray* ray) const {
     // Implementation
+    return new CollisionResult();
 }
 
 CollisionResult* AABB::collideWithOBB(const OBB* obb) const {
     // Implementation
+        return new CollisionResult();
 }
 
 CollisionResult* AABB::collideWithSphere(const Sphere* sphere) const {
     // Implementation
+            return new CollisionResult();
+
 }
 
 CollisionResult* AABB::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
+        return new CollisionResult();
+
 }
 
 void AABB::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {

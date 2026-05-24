@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _GROUNDPLANE
 #define _GROUNDPLANE
 #include <glm/gtc/random.hpp>
@@ -6,7 +7,7 @@
 
 #include "collision/shapes/Ray.hpp"
 #include "collision/shapes/Triangle.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 #include "rendering/ModelUpdateable.hpp"
 
 class ShaderProgram;

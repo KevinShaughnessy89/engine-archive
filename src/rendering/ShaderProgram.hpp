@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _SHADERPROGRAM
 #define _SHADERPROGRAM
 
-#include "core/PrecompiledHeader.hpp"
+
 
 class ShaderProgram {
    public:

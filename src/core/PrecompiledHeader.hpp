@@ -1,8 +1,10 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
+#define RAPIDJSON_ASSERT(x) // no-op to disable rapidjson assertions
 #include <rapidjson/document.h>
 
 #include <Eigen/Dense>
@@ -13,7 +15,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
-#include <experimental/filesystem>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <glm/glm.hpp>

@@ -1,8 +1,9 @@
+#include "core/PrecompiledHeader.hpp"
 #include "PlaneContactDetails.hpp"
 #include "collision/shapes/Plane.hpp"
 
 glm::vec3 PlaneContactDetails::getPlanePlaneIntersectionPoint(const Plane* first, const Plane* second) {
-    // p = (n1 × n2) × (d2n1 - d1n2) / ||n1 × n2||²
+    // p = (n1 Ã— n2) Ã— (d2n1 - d1n2) / ||n1 Ã— n2||Â²
     glm::vec3 crossProduct = glm::cross(first->normal, second->normal);
     return glm::cross(crossProduct, second->offset * first->normal - first->offset * second->normal) 
            / glm::dot(crossProduct, crossProduct);

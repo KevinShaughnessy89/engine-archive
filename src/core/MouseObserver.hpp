@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _OBSERVER
 #define _OBSERVER
 

@@ -1,8 +1,9 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #define ENABLE_LOGGING
 #include <future>
-#include "core/PrecompiledHeader.hpp"
+
 #include "common/log.hpp"
 
 class Module {

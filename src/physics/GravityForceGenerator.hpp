@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _GRAVITYFORCEGENERATOR
 #define _GRAVITYFORCEGENERATOR
 

@@ -1,6 +1,7 @@
 #pragma once
-
 #include "core/PrecompiledHeader.hpp"
+
+
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 
 class TerrainTriangle;

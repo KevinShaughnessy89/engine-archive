@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "SkyGradient.hpp"
 
 #include "core/Core.hpp"

@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "GUIManager.hpp"
 #include "MainMenu.hpp"
 

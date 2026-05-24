@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _OBJECTFORCEGENERATOR
 #define _OBJECTFORCEGENERATOR
 
-#include "core/PrecompiledHeader.hpp"
+
 
 class DynamicObject;
 

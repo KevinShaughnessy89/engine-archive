@@ -1,10 +1,11 @@
 #pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 #include <imgui.h>
 
-#include "core/PrecompiledHeader.hpp"
+
 
 enum class GameState { ENTRY, INIT, MAIN_MENU, RUNNING, LOADING, QUIT };
 class GLFWwindow;

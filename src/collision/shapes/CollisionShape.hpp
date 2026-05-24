@@ -1,9 +1,9 @@
-#ifndef _SHAPE
-#define _SHAPE
+#pragma once
+#include "core/PrecompiledHeader.hpp"
 
 #include "collision/shapes/GeometricData.hpp"
 #include "collision/shapes/geometry/ContactGeometry.hpp"
-#include "core/PrecompiledHeader.hpp"
+
 
 class Plane;
 class OBB;
@@ -12,7 +12,7 @@ class PhysicsObject;
 class Sphere;
 class Ray;
 class ConvexHull;
-struct ContactManifold;
+class ContactManifold;
 struct CollisionResult;
 class ContactResolver;
 class ShaderProgram;
@@ -86,5 +86,3 @@ class CollisionShape : public ContactGeometry {
     static CollisionType createType(const std::string& typeStr);
     static std::string toString(const CollisionType type);
 };
-
-#endif

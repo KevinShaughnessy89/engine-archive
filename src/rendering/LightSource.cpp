@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/LightSource.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/ShaderProgram.hpp"

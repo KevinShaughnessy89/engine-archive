@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 // #include <glm/geometric.hpp>     // for normalize
 // #include <glm/gtc/type_ptr.hpp>  // if needed for Vec conversions
 

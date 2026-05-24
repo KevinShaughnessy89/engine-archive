@@ -1,7 +1,8 @@
+#include "core/PrecompiledHeader.hpp"
 #ifndef _MOUSEHANDLING
 #define _MOUSEHANDLING
 
-#include "core/PrecompiledHeader.hpp"
+
 
 class MouseObserver;
 

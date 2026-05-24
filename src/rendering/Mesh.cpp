@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "Mesh.hpp"
 
 #include <thread>
@@ -101,8 +102,52 @@ void Mesh::setQuad() {
     setupMesh();
 
     std::cout << "setupMesh running on thread " << std::this_thread::get_id() << std::endl;
+}
 
-    meshSetup = true;
+void Mesh::setCube() {
+    addVertex(glm::vec3(-1.0f, 1.0f, 0.0f), glm::vec3(0.0f), glm::vec2(0.0f, 1.0f), glm::vec3(0.0f),
+              glm::vec3(0.0f));
+    addVertex(glm::vec3(1.0f, 1.0f, 0.0f), glm::vec3(0.0f), glm::vec2(1.0f, 1.0f), glm::vec3(0.0f),
+              glm::vec3(0.0f));
+
+    addVertex(glm::vec3(1.0f, -1.0f, 0.0f), glm::vec3(0.0f), glm::vec2(1.0f, 0.0f), glm::vec3(0.0f),
+              glm::vec3(0.0f));
+    addVertex(glm::vec3(-1.0f, -1.0f, 0.0f), glm::vec3(0.0f), glm::vec2(0.0f, 0.0f),
+              glm::vec3(0.0f), glm::vec3(0.0f));
+
+    addVertex(glm::vec3(-1.0f, 1.0f, -1.0f), glm::vec3(0.0f), glm::vec2(1.0f, 0.0f),
+              glm::vec3(0.0f), glm::vec3(0.0f));
+    addVertex(glm::vec3(1.0f, 1.0f, -1.0f), glm::vec3(0.0f), glm::vec2(0.0f, 0.0f), glm::vec3(0.0f),
+              glm::vec3(0.0f));
+
+    addVertex(glm::vec3(1.0f, -1.0f, -1.0f), glm::vec3(0.0f), glm::vec2(0.0f, 0.0f),
+              glm::vec3(0.0f), glm::vec3(0.0f));
+    addVertex(glm::vec3(-1.0f, -1.0f, -1.0f), glm::vec3(0.0f), glm::vec2(1.0f, 0.0f),
+              glm::vec3(0.0f), glm::vec3(0.0f));
+
+    static std::vector<unsigned int> cubeIndices = {
+
+        // front (0,1,2,3)
+        0, 1, 2, 2, 3, 0,
+
+        // back (4,5,6,7)
+        4, 5, 6, 6, 7, 4,
+
+        // top (0,1,5,4)
+        0, 1, 5, 5, 4, 0,
+
+        // bottom (3,2,6,7)
+        3, 2, 6, 6, 7, 3,
+
+        // left (0,3,7,4)
+        0, 3, 7, 7, 4, 0,
+
+        // right (1,2,6,5)
+        1, 2, 6, 6, 5, 1};
+
+    addIndices(cubeIndices);
+
+    setupMesh();
 }
 
 void Mesh::setupMesh() {

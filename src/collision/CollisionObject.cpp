@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "CollisionObject.hpp"
 
 #include "collision/CollisionManager.hpp"

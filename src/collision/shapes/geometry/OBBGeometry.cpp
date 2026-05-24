@@ -1,3 +1,4 @@
+#include "core/PrecompiledHeader.hpp"
 #include "OBBGeometry.hpp"
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/geometry/OBBGeometry.hpp"

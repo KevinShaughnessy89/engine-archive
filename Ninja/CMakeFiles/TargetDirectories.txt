@@ -1,3 +1,0 @@
-/home/kevin-shaughnessy/Projects/engine/Ninja/CMakeFiles/engine.dir
-/home/kevin-shaughnessy/Projects/engine/Ninja/CMakeFiles/edit_cache.dir
-/home/kevin-shaughnessy/Projects/engine/Ninja/CMakeFiles/rebuild_cache.dir

@@ -169,15 +169,13 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
     float deltaTime, std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects) {
     std::vector<ContactManifold*> results;
 
-    std::unordered_map<TerrainTriangle*, ContactManifold*> collisions;
-
     static std::vector<TerrainTriangle*> lastDynamicTerrainTriangles;
 
     for (const auto& sharedPtr : aggregateObjects) {
         auto object = sharedPtr.get();
 
         glm::vec3 positionDelta = object->position - object->previousPosition;
-        bool isMoving = abs(positionDelta.x) > 0.01f || abs(positionDelta.y) > 0.01f;
+        bool isMoving = abs(positionDelta.x) > 0.01f || abs(positionDelta.y) > 0.01f || abs(positionDelta.z) > 0.01f;
 
         Terrain* currentTerrain = Chunks.getTerrainAt(object->position);
         CollisionResult* bestHit = nullptr;
@@ -186,7 +184,7 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
 
         if (currentTerrain != nullptr) {
             lastDynamicTerrainTriangles =
-                currentTerrain->triangleGrid->getTrianglesFromAdjacentGrids(object->position);
+                currentTerrain->triangleGrid->getTrianglesFromAdjacentGrids(object->boundingSphere->currentCenter);
             // }
 
             for (const auto& triangle : lastDynamicTerrainTriangles) {
@@ -207,9 +205,7 @@ std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections
                     if (triangle == nullptr) continue;  // degenerate
                     CollisionResult* result =
                         object->boundingSphere->sphereSweepAgainstTriangle(triangle);
-                    if (result->collided && result->t < bestT &&
-                        length(object->position - result->intersectionPoint) <
-                            length(object->position - object->previousPosition)) {
+                    if (result->collided && result->t < bestT) {
                         if (bestHit) delete bestHit;
                         bestHit = result;
                         bestT = result->t;
@@ -248,13 +244,7 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
     CameraUpdateMessage completedUpdate = CameraUpdateMessage(pendingUpdate);
 
     completedUpdate.updatedCameraPosition =
-        pendingUpdate.originalCameraPosition;  // default for cases of no meaningfull update
-
-    // if (lastCompletedUpdate.isComplete && pendingUpdate.isNearlyEqual(lastCompletedUpdate)) {
-    //     completedUpdate.isComplete = true;
-    //     Camera.submitCompletedUpdate(completedUpdate);
-    //     return;
-    // }
+        pendingUpdate.originalCameraPosition; // I think this just sets a default in case it returns with no changes
 
     glm::vec3 cameraPosition = pendingUpdate.originalCameraPosition;
     bool wasGrounded = pendingUpdate.isGrounded;
@@ -264,29 +254,42 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
     Terrain* currentTerrain = Chunks.getTerrainAt(cameraPosition);
     Sphere* cameraSphere = Camera.getSphere();
 
+    cameraSphere->currentCenter += pendingUpdate.cameraVelocity * duration; // make sure intersection tests happens where the sphere will be next frame, hopefully fixes lack of downhill correction
+
     bool collisionDetected = false;
     bool fallbackCollision = false;
 
     if (currentTerrain != nullptr) {
-        glm::vec2 gridCoordsMax = glm::vec2(  // Grid coordinates
-            cameraPosition.x + 10, cameraPosition.z + 10);
-        glm::vec2 gridCoordsMin = glm::vec2(  // Grid coordinates
-            cameraPosition.x - 10, cameraPosition.z - 10);
+        // std::cout << "[CollisionManager] Terrain found at position ("
+        //           << cameraPosition.x << ", " << cameraPosition.y << ", " << cameraPosition.z << ")" << std::endl;
+
+        glm::vec2 gridCoordsMax = glm::vec2(cameraPosition.x + 10, cameraPosition.z + 10);  // Magic number, bad practice
+        glm::vec2 gridCoordsMin = glm::vec2(cameraPosition.x - 10, cameraPosition.z - 10);
         glm::vec2 gridCoordsCenter = glm::vec2(cameraPosition.x, cameraPosition.z);
 
         float terrainHeight = std::numeric_limits<float>::min();
 
         lastTerrainTriangles =
             currentTerrain->triangleGrid->getTrianglesFromAdjacentGrids(cameraPosition);
-        // }
+
+        // std::cout << "[CollisionManager] Triangle count from adjacent grids: "
+                //   << lastTerrainTriangles.size() << std::endl;
 
         CollisionResult* bestHit = nullptr;
         float bestT = std::numeric_limits<float>::infinity();
         TerrainTriangle* bestTriangle = nullptr;
+
         for (const auto& triangle : lastTerrainTriangles) {
-            if (triangle == nullptr) continue;  // degenerate
+            if (triangle == nullptr) {
+                continue;
+            }
+
             CollisionResult* result = triangle->collideWithSphere(cameraSphere);
+
             if (result->collided && result->t < bestT) {
+                // std::cout << "[CollisionManager] New best hit: t=" << result->t
+                //           << " penetrationDepth=" << result->penetrationDepth
+                //           << " intersectionPoint=" << result->intersectionPoint << std::endl;
                 if (bestHit) delete bestHit;
                 bestHit = result;
                 bestT = result->t;
@@ -297,10 +300,17 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
         }
 
         if (bestHit) {
+            // std::cout << "[CollisionManager] Best hit selected: t=" << bestT
+            //           << " penetrationDepth=" << bestHit->penetrationDepth
+            //           << " intersectionPoint=" << bestHit->intersectionPoint << std::endl;
+
             collisionDetected = true;
             terrainHeight = TriangleGeometry::getBarycentricHeightFromWorld(
                                 bestTriangle, bestHit->intersectionPoint) +
                             bestHit->penetrationDepth;
+
+            // std::cout << "[CollisionManager] Computed terrainHeight=" << terrainHeight << std::endl;
+
             lastTerrainTriangle = bestTriangle;
             delete bestHit;
         } else {
@@ -308,8 +318,11 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
             float heightFromMap =
                 heightMapGenerator.heightMapAt(chunk->meshData.heightMap2D, cameraPosition.x,
                                                cameraPosition.z, chunk->minX, chunk->minZ);
+
             if (abs(heightFromMap - cameraPosition.y) < 0.3f) {
                 fallbackCollision = true;
+                // std::cout << "[CollisionManager] Fallback collision accepted" << std::endl;
+            } else {
             }
         }
 
@@ -327,18 +340,18 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
             completedUpdate.isGrounded = true;
             missCount = 0;
             gradientQueue.push({terrainHeight, duration});
+
         } else if (!collisionDetected && missCount < 5) {
             missCount++;
         } else if (!collisionDetected && missCount > 5) {
             completedUpdate.isGrounded = false;
         }
     } else {
-        // No terrain available - set default values
         completedUpdate.isComplete = true;
         completedUpdate.isGrounded = false;
     }
+    
     lastCompletedUpdate = completedUpdate;
-
     Camera.submitCompletedUpdate(completedUpdate);
 }
 
@@ -367,7 +380,7 @@ void CollisionManager::processCollisions(float duration) {
         aggregateObjects.push_back(obj);
     }
 
-    // Handle dynamic terrain collisions for this sub-step
+    // Handle dynamic-terrain collisions for this sub-step
     std::vector<ContactManifold*> dynamicTerrainResults =
         checkDynamicTerrainIntersections(duration, aggregateObjects);
 

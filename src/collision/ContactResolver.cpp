@@ -175,7 +175,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
     const float slop = 0.01f;                  // Smaller slop for tighter contact
     const float maxLinearCorrection =
         100.0f;                               // Much smaller max correction to prevent overshooting
-    const float maxImpulse = 200.0f;          // Reduced max impulse
+    const float maxImpulse = 20.0f;          // Reduced max impulse
     const float angularImpulseScale = 200.f;  // Scale down angular impulse
     const float maxImpulsePerMass = 50.0f;    // Scale impulse by mass
     const float resterImpulseLimit = 0.5f;    // Very small impulses for resting objects
@@ -185,7 +185,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
     const float restingVelocityDamping = 0.97f;  // Heavy damping for resting
     const float contactDamping = 0.98f;          // Dampen during contact
 
-    bool enableLogging = true;
+    bool enableLogging = false;
 
     if (enableLogging) {
         // Quick scan of all contacts
@@ -443,8 +443,8 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
     const float slop = 0.01f;                  // Smaller slop for tighter contact
     const float maxLinearCorrection =
         100.0f;                               // Much smaller max correction to prevent overshooting
-    const float maxImpulse = 200.0f;          // Reduced max impulse
-    const float angularImpulseScale = 200.f;  // Scale down angular impulse
+    const float maxImpulse = 10.0f;          // Reduced max impulse
+    const float angularImpulseScale = 1.f;  // Scale down angular impulse
     const float maxImpulsePerMass = 50.0f;    // Scale impulse by mass
     const float resterImpulseLimit = 0.5f;    // Very small impulses for resting objects
     const float resterVelocityLimit = 5.f;    // Consider "resting" below this speed
@@ -493,6 +493,11 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
             std::cout << "Contact normal: " << glm::to_string(contact->normal) << "\n";
             std::cout << "Penetration depth: " << contact->penetrationDepth << "\n";
             std::cout << "Normal velocity: " << normalVelocity << "\n";
+            std::cout << "Velocity at contact: " << glm::to_string(velocityAtContact) << "\n";
+            std::cout << "Contact Position: " << glm::to_string(contact->position) << "\n";
+            std::cout << "Contact Normal: " << glm::to_string(contact->normal) << "\n";
+            std::cout << "Dynamic Object Velocity: " << glm::to_string(dynamObj->velocity) << "\n";
+            std::cout << "Dynamic Object Angular Velocity: " << glm::to_string(dynamObj->angularVelocity) << "\n";
         }
 
         if (needsVelocityResolution) {  // Calculate impulse denominator

@@ -5,6 +5,7 @@
 #include <future>
 
 #include "common/PairHash.hpp"
+#include "TerrainConfig.hpp"
 
 #include "environment/TerrainSerializer.hpp"
 
@@ -60,11 +61,11 @@ class ChunkGenerationPipeline {
     bool isLoaded = false;
     int totalChunksLoaded;
     int totalChunksLoading;
-    float lookUpRadius;
+    float lookUpRadius = TerrainConfig::gridSize; // should be kept in sync with ChunkManager::lookUpRadius
 
-    int gridSize;
-    int triangleCount;
-    bool useTriangleStrips = false;
+    int gridSize = TerrainConfig::gridSize; // should be kept in sync with Chunk::size
+    int triangleCount = TerrainConfig::triangleCount; // should be kept in sync with Chunk::triangleCount
+    bool useTriangleStrips = TerrainConfig::useTriangleStrips;
     int maxChunksPerIteration;
     int currentChunkIteration;
 

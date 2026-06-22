@@ -53,13 +53,13 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-        if (isLoading && terrainSerializer.fileDataExists) {
+       /* if (isLoading && terrainSerializer.fileDataExists) {
             attributeGenerationFutures.emplace_back(std::async(
                 std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
-        } else {
+        } else { */
             attributeGenerationFutures.emplace_back(std::async(
                 std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
-        }
+      //  }
 
         currentChunkIteration++;
     }
@@ -124,30 +124,29 @@ Chunk* ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords
 }
 
 Chunk* ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords) {
-    Terrain* terrain = terrainSerializer.deserialize(gridCoords);
 
-    if (terrain == nullptr) return nullptr;
+    int minX = gridCoords.x * gridSize;
+    int maxX = minX + gridSize;
+    int minZ = gridCoords.y * gridSize;
+    int maxZ = minZ + gridSize;
 
-    Chunk* chunk = new Chunk(terrain);
+    std::vector<glm::vec3> meshVertices = terrainSerializer.deserializeMeshVertices(gridCoords);
+    std::vector<TerrainTriangle*> terrainTriangles = terrainSerializer.deserializeTerrainTriangles(gridCoords);
 
-    chunk->meshData.currentSeed = chunk->terrain->currentSeed;
+    std::cout << "terrainTriangles.size()=" << terrainTriangles.size() << std::endl;
+    //assert (meshVertices.size() > 0 && terrainTriangles.size() > 0);
 
-    terrainMeshGenerator->generateHeightMap(chunk->meshData, chunk->minX, chunk->minZ, chunk->maxX,
-                                            chunk->maxZ);
+    // complete meshData
+    TerrainMeshData meshData = terrainMeshGenerator->calculateMeshData(terrainTriangles, meshVertices, minX, minZ, maxX, maxZ);
+                
+     TerrainGrid* terrainGrid =
+        new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), meshData.triangles);
 
-    std::vector<GLuint> textures = terrainMeshGenerator->generateHeightMapTexture(
-        chunk->meshData.normalHeightMap, chunk->meshData.minHeight, chunk->meshData.maxHeight,
-        chunk->minX, chunk->minZ, chunk->maxX, chunk->maxZ);
+    Chunk* newChunk = new Chunk(meshData, terrainGrid, gridCoords);
 
-    Texture* normalMap = new Texture2D(textures[0], "generatedNormalMap", "2D", "");
-    Texture* tangentMap = new Texture2D(textures[1], "generatedTangentMap", "2D", "");
-    Texture* bitangentMap = new Texture2D(textures[2], "generatedBitangentMap", "2D", "");
+    updateWorldBounds(minX, minZ, maxX, maxZ);
 
-    chunk->meshData.textures.push_back(normalMap);
-    chunk->meshData.textures.push_back(tangentMap);
-    chunk->meshData.textures.push_back(bitangentMap);
-
-    return chunk;
+    return newChunk;
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {

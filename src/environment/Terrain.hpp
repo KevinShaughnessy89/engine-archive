@@ -9,6 +9,7 @@
 #include "collision/shapes/Triangle.hpp"
 
 #include "rendering/ModelUpdateable.hpp"
+#include "TerrainConfig.hpp"
 
 class ShaderProgram;
 class TerrainTriangle;
@@ -26,7 +27,7 @@ class Terrain : public ModelUpdateable {
 
     Terrain(Model* terrainModel, std::vector<TerrainTriangle*> triangles, TerrainGrid* triangleGrid,
             int gridSize, int minX, int maxX, int minZ, int maxZ, uint32_t currentSeed,
-            int triangleCount = 100);
+            int triangleCount = TerrainConfig::triangleCount);
     ~Terrain() = default;
 
     int gridSize, minX, maxX, minZ, maxZ;

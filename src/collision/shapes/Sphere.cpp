@@ -34,6 +34,7 @@ void Sphere::defineBoundingVolume(GeometricData geoData) {
 }
 
 void Sphere::update(Model* model) {
+    this->previousCenter = this->currentCenter;
     this->currentCenter = glm::vec3(model->modelMatrix * glm::vec4(this->initialCenter, 1.0f));
 }
 

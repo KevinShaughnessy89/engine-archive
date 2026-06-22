@@ -6,5 +6,5 @@ in vec2 TexCoords;
 uniform sampler2D checkerboard;
 
 void main() {  
-    FragColor = texture(checkerboard, TexCoords);
+    FragColor = vec4(1.0, 1.0, 1.0, 1.0);
 }

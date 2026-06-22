@@ -23,24 +23,24 @@
 
 ResourceManager::ResourceManager() {
     std::cout << "[ResourceManager] Loading Object JSON from " << Config::ObjectPath << "\n";
-    loadJSONFromFile(Config::ObjectPath, object);
+    loadJSONFromFile(Config::ProjectRootDir + "/" + Config::ObjectPath, object);
     std::cout << "[ResourceManager] Loaded Object JSON\n";
 
     std::cout << "[ResourceManager] Loading Projectile JSON from " << Config::ProjectilePath
               << "\n";
-    loadJSONFromFile(Config::ProjectilePath, projectile);
+    loadJSONFromFile(Config::ProjectRootDir + "/" + Config::ProjectilePath, projectile);
     std::cout << "[ResourceManager] Loaded Projectile JSON\n";
 
     std::cout << "[ResourceManager] Loading Light JSON from " << Config::LightPath << "\n";
-    loadJSONFromFile(Config::LightPath, light);
+    loadJSONFromFile(Config::ProjectRootDir + "/" + Config::LightPath, light);
     std::cout << "[ResourceManager] Loaded Light JSON\n";
 
     std::cout << "[ResourceManager] Loading Camera JSON from " << Config::CameraPath << "\n";
-    loadJSONFromFile(Config::CameraPath, camera);
+    loadJSONFromFile(Config::ProjectRootDir + "/" + Config::CameraPath, camera);
     std::cout << "[ResourceManager] Loaded Camera JSON\n";
 
     std::cout << "[Enemy] Loading Enemy JSON from " << Config::EnemyPath << "\n";
-    loadJSONFromFile(Config::EnemyPath, enemy);
+    loadJSONFromFile(Config::ProjectRootDir + "/" + Config::EnemyPath, enemy);
     std::cout << "[ResourceManager] Loaded Enemy JSON\n";
 
     std::cout << "[ResourceManager] Parsing Object Registry\n";

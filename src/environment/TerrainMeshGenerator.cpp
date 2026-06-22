@@ -77,7 +77,6 @@ Model* TerrainMeshGenerator::createModelFromMeshData(TerrainMeshData& meshData) 
     meshData.textures.push_back(bitangentMap);
 
     Model* terrainModel = new Model(meshData.meshVertices, meshData.indices, meshData.textures);
-
     terrainModel->useTriangleStrips(useTriangleStrips);
 
     return terrainModel;

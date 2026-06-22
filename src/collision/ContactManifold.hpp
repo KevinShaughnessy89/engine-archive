@@ -21,7 +21,6 @@ class ContactManifold {
     std::size_t hash() const;
     bool operator==(const ContactManifold& other) const;
     ContactManifold(PhysicsObject* bodyA, PhysicsObject* bodyB) : bodyA(bodyA), bodyB(bodyB) {}
-    // ADDITIONAL: Add this method to your collision detection system
     ContactManifold(PhysicsObject* bodyA, TerrainTriangle* terrainTriangle)
         : bodyA(bodyA), terrainTriangle(terrainTriangle) {}
     ContactManifold(ContactManifold&& other) noexcept = default;

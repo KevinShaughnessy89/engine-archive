@@ -1,13 +1,13 @@
 # Specify the minimum version of CMake required
 cmake_minimum_required(VERSION 3.10)
+# Define project name and version
+project("engine" VERSION 0.0.0)
 
 string(REGEX REPLACE "/W[0-4]" "/w" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 string(REGEX REPLACE "/W[0-4]" "/w" CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
 add_compile_options(/w /Zi)
-add_link_options(/DEBUG)
 
-# Define project name and version
-project("engine" VERSION 0.0.0)
+add_link_options(/DEBUG)
 
 # Set policies
 cmake_policy(SET CMP0072 NEW)
@@ -125,3 +125,12 @@ target_link_libraries(engine
 )
 
 target_link_libraries(imgui PUBLIC glfw)
+
+target_compile_options(engine PRIVATE
+    /Zi   # debug symbols
+    /Od   # disable optimization (THIS IS KEY)
+)
+
+target_link_options(engine PRIVATE
+    /DEBUG
+)

@@ -10,6 +10,13 @@
 #include "rendering/AssetFilePath.hpp"
 #include "rendering/ResourceManager.hpp"
 void TextureManager::doInitialization() {
+
+    addDirectory(Config::ProjectRootDir + "/" + AssetFilePath::terrainTextures);
+    addDirectory(Config::ProjectRootDir + "/" + AssetFilePath::skyboxTextures);
+    addDirectory(Config::ProjectRootDir + "/" + AssetFilePath::objectTextures);
+    addDirectory(Config::ProjectRootDir + "/" + AssetFilePath::particleTextures);
+    addDirectory(Config::ProjectRootDir + "/" + AssetFilePath::assetsRoot);
+
     createTextureFiles();
     loadTextureDataFromFiles();
 

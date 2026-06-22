@@ -1,5 +1,6 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
+#include "TerrainConfig.hpp"
 
 class TerrainTriangle;
 
@@ -17,7 +18,7 @@ class TerrainGrid {
     int numCellsX, numCellsZ;
     glm::vec2 globalMax, globalMin;
     int width, depth;
-    int resolution = 8;
+    int resolution = TerrainConfig::gridResolution;
 
     TerrainGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
                 std::vector<TerrainTriangle*>& triangles);

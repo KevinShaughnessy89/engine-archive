@@ -61,7 +61,7 @@ bool ContactManifold::contactsStillValid(const ContactPoint& current) {
 void ContactManifold::update(const CollisionResult* result, ContactResolver contactResolver) {
     ContactManifold newManifold;
     if (terrainTriangle != nullptr) {
-        terrainTriangle->populateContactManifold(bodyA->getBoundingVolume(), newManifold, result,
+        terrainTriangle->populateContactManifold(bodyA->getBoundingSphere(), newManifold, result,
                                                  contactResolver);
     }
 

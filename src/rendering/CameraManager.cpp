@@ -78,15 +78,14 @@ void CameraManager::mouseCursorEvent(double xposIn, double yposIn) {
 
     setYaw(glm::radians(xOffset));
     setPitch(glm::radians(yOffset));
-
-    // update Front, Right and Up Vectors using the updated Euler angles
+        // update Front, Right and Up Vectors using the updated Euler angles
 }
 
 CameraManager::~CameraManager() {
 }
 
 CameraManager::CameraManager() {
-    cameraPosition = glm::vec3(0.0f, 0.0f, 0.0f);
+    cameraPosition = glm::vec3(0.0f, 30.0f, 0.0f);
     cameraVelocity = glm::vec3(0.0f);
     cameraAcceleration = glm::vec3(0.0f);
     deltaCameraPOS = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -105,7 +104,7 @@ CameraManager::CameraManager() {
     wasGrounded = false;
     headHeight = 0.05f;
     isGrounded = false;
-    terminalVelocity = -12.0f;
+    terminalVelocity = -24.0f;
     gravity = -3.0f;
     verticalVelocity = 0.0f;
     sphereRadius = 1.5f;
@@ -139,7 +138,7 @@ void CameraManager::Update(double deltaTime) {
         if (!isGrounded) {
             wasGrounded = false;
             verticalVelocity += gravity * (deltaTime / 10);
-            verticalVelocity = std::clamp(verticalVelocity, 0.0f, terminalVelocity);
+            verticalVelocity = std::clamp(verticalVelocity, terminalVelocity, 0.0f);
             cameraPosition.y += verticalVelocity * (deltaTime / 10);
             cameraTarget.y += verticalVelocity * (deltaTime / 10);
         }
@@ -171,6 +170,8 @@ void CameraManager::Update(double deltaTime) {
     }
 
     cameraLookAt = cameraPosition + cameraForward;
+    cameraVelocity = (cameraPosition - previousPosition) / static_cast<float>(deltaTime);
+    previousPosition = cameraPosition;
 
     cameraSphere->update(
         glm::vec3(cameraPosition.x, cameraPosition.y + sphereRadius / 2.f, cameraPosition.z));
@@ -198,7 +199,7 @@ void CameraManager::Update(double deltaTime) {
 
     requestUpdate(updateMsg);
 
-    // DEBUGVARIABLES_CAMERA();
+     //DEBUGVARIABLES_CAMERA();
 }
 
 void CameraManager::processUpdateQueue(float deltaTime) {
@@ -366,59 +367,20 @@ void CameraManager::setYaw(float radians) {
 }
 
 glm::mat4 CameraManager::getViewMatrix(double currentTime) {
-    bool toggleDebug = false;
-
-    const CameraState& stateA = cameraStates[0];  // Older state (interpolation start)
-    const CameraState& stateB = cameraStates[1];  // Newer state (interpolation end)
+        
+    const CameraState& stateA = cameraStates[0];
+    const CameraState& stateB = cameraStates[1];
 
     if (!stateA.isValid || !stateB.isValid) {
-        if (toggleDebug) {
-            std::cout << "Invalid state: stateA.isValid=" << stateA.isValid
-                      << ", stateB.isValid=" << stateB.isValid << std::endl;
-        }
-        return viewMatrix;
+        return glm::lookAtRH(cameraPosition, cameraPosition + cameraForward, WORLD_UP_AXIS);
     }
-
-    // if (glm::length(stateB.cameraPosition - stateA.cameraPosition) < 1e-3 &&
-    //     glm::length(stateB.cameraLookAt - stateA.cameraLookAt) < 1e-3) {
-    //     return glm::lookAtRH(stateB.cameraPosition, stateB.cameraLookAt, WORLD_UP_AXIS);
-    // }
 
     double alpha = std::clamp(clock->getAlpha(currentTime), 0.0, 1.0);
 
     glm::vec3 lerpPosition =
         glm::mix(stateA.cameraPosition, stateB.cameraPosition, static_cast<float>(alpha));
 
-    glm::quat q0 = glm::normalize(stateA.orientation);
-    glm::quat q1 = glm::normalize(stateB.orientation);
-    // if (glm::dot(q0, q1) < 0.0f) q1 = -q1;  // flip to guarantee shortest arc
-
-    glm::quat slerpOrientation = glm::slerp(q0, q1, static_cast<float>(alpha));
-
-    glm::vec3 lerpCameraForward = glm::normalize(glm::rotate(slerpOrientation, WORLD_FORWARD_AXIS));
-    glm::vec3 lerpLookAt = lerpPosition + lerpCameraForward;
-
-    // std::cout << "rendering with cameraPosition: " << lerpPosition << std::endl;
-    // std::cout << "actual position: " << cameraPosition << std::endl;
-
-    glm::mat4 result = glm::lookAtRH(lerpPosition, lerpLookAt, WORLD_UP_AXIS);
-
-    if (toggleDebug) {
-        std::cout << "Computed alpha: " << alpha << std::endl;
-        std::cout << "stateA.cameraPosition: " << glm::to_string(stateA.cameraPosition)
-                  << std::endl;
-        std::cout << "stateB.cameraPosition: " << glm::to_string(stateB.cameraPosition)
-                  << std::endl;
-        std::cout << "lerpPosition: " << glm::to_string(lerpPosition) << std::endl;
-
-        std::cout << "stateA.cameraLookAt: " << glm::to_string(stateA.cameraLookAt) << std::endl;
-        std::cout << "stateB.cameraLookAt: " << glm::to_string(stateB.cameraLookAt) << std::endl;
-        std::cout << "lerpLookAt: " << glm::to_string(lerpLookAt) << std::endl;
-
-        std::cout << "viewMatrix (lookAt result): " << glm::to_string(result) << std::endl;
-    }
-
-    return result;
+    return glm::lookAtRH(lerpPosition, lerpPosition + cameraForward, WORLD_UP_AXIS);
 }
 
 glm::vec3 CameraManager::getCameraForward() {

@@ -3,6 +3,8 @@
 
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 #include "rendering/Model.hpp"
+#include "TerrainConfig.hpp"
+
 class TerrainTriangle;
 class Texture;
 class Model;
@@ -11,8 +13,8 @@ class HeightMapGenerator;
 
 class TerrainMeshGenerator {
    public:
-    int triangleCount;
-    bool useTriangleStrips = true;
+    int triangleCount = TerrainConfig::triangleCount;
+    bool useTriangleStrips = TerrainConfig::useTriangleStrips;
     uint32_t currentSeed = 0;
     glm::vec2 worldMin = glm::vec2(0.0f, 0.0f);
     glm::vec2 worldMax = glm::vec2(1.0f, 1.0f);
@@ -21,7 +23,7 @@ class TerrainMeshGenerator {
 
     HeightMapGenerator* heightMapGenerator = nullptr;
 
-    TerrainMeshGenerator(int triangleCount, bool useTriangleStrips = true);
+    TerrainMeshGenerator(int triangleCount, bool useTriangleStrips);
 
     Model* createModelFromMeshData(TerrainMeshData& meshData);
 

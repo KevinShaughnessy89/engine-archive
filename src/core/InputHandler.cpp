@@ -28,14 +28,8 @@ void InputHandler::mouseButton_callback_(GLFWwindow* window, int button, int act
 
     // 2. Debug AFTER forwarding (not before gating)
     ImGuiIO& io = ImGui::GetIO();
-    std::cout << "ImGui MouseDown[0]: " << io.MouseDown[0] << "\n";
-
-    // 3. THEN decide whether engine should receive input
-    if (io.WantCaptureMouse) return;
 
     inputHandler->mouseButton_callback(button, action, mods);
-
-    std::cout << "GLFW mouse button: " << button << " " << action << "\n";
 }
 
 void InputHandler::mouseCursor_callback_(GLFWwindow* window, double xposIn, double yposIn) {
@@ -45,10 +39,6 @@ void InputHandler::mouseCursor_callback_(GLFWwindow* window, double xposIn, doub
 
     ImGui_ImplGlfw_CursorPosCallback(window, xposIn, yposIn);
 
-    if (io.WantCaptureMouse) {
-        return;
-    }
-    std::cout << "Mouse: " << xposIn << ", " << yposIn << std::endl;
     inputHandler->mouseCursor_callback(xposIn, yposIn);
 }
 

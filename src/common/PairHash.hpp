@@ -5,9 +5,15 @@
 
 struct PairHash_1 {
     std::size_t operator()(const glm::ivec2& p) const {
-        // Combine the hash of the first and second elements
-        auto hash1 = std::hash<int>{}(p.x);
-        auto hash2 = std::hash<int>{}(p.y);
-        return hash1 ^ (hash2 << 1);
+        std::size_t seed = 0;
+        seed ^= std::hash<int>{}(p.x) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+        seed ^= std::hash<int>{}(p.y) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+        return seed;
+    }
+};
+
+struct PairEqual_1 {
+    bool operator()(const glm::ivec2& a, const glm::ivec2& b) const {
+        return a.x == b.x && a.y == b.y;
     }
 };

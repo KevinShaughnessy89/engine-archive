@@ -160,8 +160,9 @@ void DynamicObject::integrate(float duration) {
     rotate(deltaAngularPosition);
     updateIitw();
     updateModelMatrix();
+    updateCollisionObject(this->model);
 
-    // Clear forces (but keep base acceleration for things like gravity)
+    // Clear forces
     forceAcc = glm::vec3(0.0f);
     worldTorqueAcc = glm::vec3(0.0f);
     localTorqueAcc = glm::vec3(0.0f);

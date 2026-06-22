@@ -43,6 +43,9 @@ void Game::onContinuousInput(double deltaTime, const KeyHandling& keyHandler) {
 void Game::focus_callback(GLFWwindow* window, int focused) {
     if (focused) {
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        int width, height;
+        glfwGetWindowSize(window, &width, &height);
+        glfwSetCursorPos(window, width * 0.5f, height * 0.5f);
     } else {
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
     }
@@ -75,7 +78,7 @@ bool Game::init() {
 
     std::cout << "Making context current...\n";
     glfwMakeContextCurrent(window);
-
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     std::cout << "Initializing GLEW...\n";
     glewExperimental = GL_TRUE;
     GLenum glewError = glewInit();
@@ -105,6 +108,7 @@ bool Game::init() {
     glPrimitiveRestartIndex(0xFFFF);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEBUG_OUTPUT);
+    
     std::cout << "OpenGL state initialized.\n";
 
     std::cout << glGetString(GL_VERSION) << std::endl;
@@ -143,11 +147,6 @@ bool Game::init() {
     Input.addMouseObserver(&Projectiles);
     Input.addMouseObserver(&Camera);
     // ASSET MANAGEMENT
-    Textures.addDirectory(AssetFilePath::terrainTextures);
-    Textures.addDirectory(AssetFilePath::skyboxTextures);
-    Textures.addDirectory(AssetFilePath::objectTextures);
-    Textures.addDirectory(AssetFilePath::particleTextures);
-    Textures.addDirectory(AssetFilePath::assetsRoot);
 
     Resource.createBatches();  // Should set these up so they initalize in the proper
     Resource.buildObjects();   // sequence automatically
@@ -223,6 +222,9 @@ void Game::updateWorld(double deltaTime, double currentTime) {
     Global::frameCounter++;
 }
 
+double renderTime = glfwGetTime();
+double lastRenderTime = glfwGetTime();
+
 void Game::update(double deltaTime, double currentTime) {
     switch (state) {
         case GameState::ENTRY:
@@ -237,7 +239,7 @@ void Game::update(double deltaTime, double currentTime) {
         case GameState::LOADING:
             runMainMenu();
             break;
-        case GameState::RUNNING:
+        case GameState::RUNNING: {
             if (!clocksStarted) {
                 clock120->start();
                 clock240->start();
@@ -245,12 +247,22 @@ void Game::update(double deltaTime, double currentTime) {
             }
             updateWorld(deltaTime, currentTime);
             Display.render(currentTime);
+            double now = glfwGetTime();
+            renderTime = now - lastRenderTime;
+            lastRenderTime = now;
             break;
+        }
         case GameState::QUIT:
             glfwTerminate();
             break;
     }
 }
+
+double lastSwapTime = glfwGetTime();
+double swapTime = glfwGetTime();
+
+double lastUpdateTime = glfwGetTime();
+double updateTime = glfwGetTime();
 
 void Game::run() {
     float lastFrameTime = 0.0f;
@@ -259,8 +271,21 @@ void Game::run() {
         double deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
         update(deltaTime, currentTime);
+        double now = glfwGetTime();
+        double dtUpdate = now - lastUpdateTime;
+        lastUpdateTime = now;
         glfwPollEvents();
         glfwSwapBuffers(window);
+        now = glfwGetTime();
+        double swapTime = now - lastSwapTime;
+        lastSwapTime = now;
+        
+
+
+      //  printf("update time: %f ms\n", dtUpdate * 1000.0);
+      //  printf("render time: %f ms\n", renderTime * 1000.0);
+      //  printf("swap time: %f ms\n", swapTime * 1000.0);
+
     }
 
     glfwTerminate();

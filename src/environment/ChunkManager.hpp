@@ -4,7 +4,7 @@
 #include "Chunk.hpp"
 #include "ChunkGenerationPipeline.hpp"
 #include "TerrainSerializer.hpp"
-
+#include "TerrainConfig.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 
 class TerrainTriangle;
@@ -57,10 +57,10 @@ class ChunkManager {
 
     int getGridSize() { return gridSize; }
 
-    int gridSize = 2;
-    int lookUpRadius = 40;
-    int triangleCount = 4;
-    bool useTriangleStrips = false;
+    int gridSize = TerrainConfig::gridSize; // should be kept in sync with Chunk::size
+    int lookUpRadius = TerrainConfig::gridSize; // should be kept in sync with Chunk::size
+    int triangleCount = TerrainConfig::triangleCount; // should be kept in sync with Chunk::triangleCount
+    bool useTriangleStrips = TerrainConfig::useTriangleStrips;
     bool isLoaded = false;
     bool isLoading = false;
     int totalChunksLoading = 0;

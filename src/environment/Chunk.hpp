@@ -3,6 +3,7 @@
 
 
 #include "environment/TerrainMeshGeneratorStructs.hpp"
+#include "TerrainConfig.hpp"
 
 class TerrainTriangle;
 class Terrain;
@@ -16,8 +17,8 @@ struct Chunk {
     Terrain* terrain = nullptr;
     TerrainGrid* terrainGrid = nullptr;
 
-    static constexpr int size = 2;
-    int triangleCount = 16;
+    static constexpr int size = TerrainConfig::gridSize; // should be kept in sync with ChunkManager::gridSize
+    int triangleCount = TerrainConfig::triangleCount; // should be kept in sync with ChunkManager::triangleCount
 
     bool attributeGenerationCompleted = false;
     bool addedToRenderer = false;

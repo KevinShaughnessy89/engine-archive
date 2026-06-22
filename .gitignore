@@ -10,14 +10,24 @@
 # External dependencies
 /external/*
 /assets/*
+
+# Include the JSON asset files in /assets
+!assets/objects.json
+!assets/projectiles.json
+!assets/enemies.json
+!assets/lights.json
+!assets/environment.json
+
 /build/*
 /CMakeFiles/*
+/vcpkg_installed/*
 
 # Libraries
 *.lib
 *.a
 *.la
 *.lo
+*.dll
 
 # Executables
 *.exe

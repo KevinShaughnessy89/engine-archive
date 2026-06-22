@@ -17,8 +17,8 @@ struct TerrainFileHeader {
 };
 
 struct TerrainFileIndexEntry {
-    uint32_t gridX;
-    uint32_t gridZ;
+    int32_t gridX;
+    int32_t gridZ;
     uint64_t dataOffset;
     uint64_t dataSize;
 };

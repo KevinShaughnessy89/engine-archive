@@ -16,8 +16,8 @@ ShaderProgram::ShaderProgram(std::string vertexPath, std::string fragmentPath,
     gShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
     try {
         // open files
-        vShaderFile.open(vertexPath);
-        fShaderFile.open(fragmentPath);
+        vShaderFile.open(Config::ProjectRootDir + "/" + vertexPath);
+        fShaderFile.open(Config::ProjectRootDir + "/" + fragmentPath);
         std::stringstream vShaderStream, fShaderStream;
         // read file's buffer contents into streams
         vShaderStream << vShaderFile.rdbuf();
@@ -30,7 +30,7 @@ ShaderProgram::ShaderProgram(std::string vertexPath, std::string fragmentPath,
         fragmentCode = fShaderStream.str();
         // if geometry shader path is present, also load a geometry shader
         if (geometryPath != "") {
-            gShaderFile.open(geometryPath);
+            gShaderFile.open(Config::ProjectRootDir + "/" + geometryPath);
             std::stringstream gShaderStream;
             gShaderStream << gShaderFile.rdbuf();
             gShaderFile.close();

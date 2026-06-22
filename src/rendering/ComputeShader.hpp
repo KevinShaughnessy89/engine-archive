@@ -12,7 +12,7 @@ class ComputeShader : public ShaderProgram {
         cShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
         try {
             // open files
-            cShaderFile.open(path);
+            cShaderFile.open(Config::ProjectRootDir + "/" + path);
             std::stringstream cShaderStream;
             // read file's buffer contents into streams
             cShaderStream << cShaderFile.rdbuf();

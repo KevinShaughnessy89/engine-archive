@@ -108,8 +108,6 @@ void PhysicsObject::updateModelMatrix() {
         model->modelMatrix[0][3] = 0.0f;
         model->modelMatrix[1][3] = 0.0f;
         model->modelMatrix[2][3] = 0.0f;
-
-        updateCollisionObject(this->model);
     }
 }
 

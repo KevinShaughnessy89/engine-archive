@@ -93,6 +93,7 @@ class CollisionManager {
     CollisionManager() {}
     FixedQueue<HeightGradient> gradientQueue = FixedQueue<HeightGradient>(10);
     ContactResolver contactResolver;
+    std::unordered_map<TerrainTriangle*, ContactManifold*> collisions;
     void initOctTree();
     std::vector<ContactManifold*> checkDynamicTerrainIntersections(
         float deltaTime, std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects);

@@ -71,7 +71,7 @@ std::vector<TerrainTriangle*> TerrainGrid::getTrianglesFromAdjacentGrids(
     // Convert world position to grid coordinates
     float normalizedX = (worldPos.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedZ = (worldPos.z - worldMin.y) / (worldMax.y - worldMin.y);
-
+   
     int centerGridX =
         std::min(static_cast<int>(normalizedX * numCellsX), static_cast<int>(numCellsX) - 1);
     int centerGridZ =

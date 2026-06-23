@@ -110,7 +110,7 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
 
     if (t > EPSILON) {
         result->collided = true;
-        result->intersectionPoint = ray->origin + rayDir * t;
+        result->contactPoint.position = ray->origin + rayDir * t;
         result->t = t;
         // std::cout << "intersection success: t = " << t << "\n";
     } else {
@@ -130,7 +130,7 @@ CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
         if (glm::length(ray->origin - this->vertices[i]) < EPSILON) {
             // std::cout << "Ray origin very close to vertex " << i << std::endl;
             result->collided = true;
-            result->intersectionPoint = this->vertices[i];
+            result->contactPoint.position = this->vertices[i];
             return result;
         }
     }
@@ -156,27 +156,27 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
     // Check for collision
     if (distanceSquared <= sphere->radius * sphere->radius) {
         result->collided = true;
-        result->intersectionPoint = closestPoint;
+        result->contactPoint.position = closestPoint;
 
         float distance = std::sqrt(distanceSquared);
-        result->penetrationDepth = sphere->radius - distance;
+        result->contactPoint.penetrationDepth = sphere->radius - distance;
 
         // CRITICAL FIX: Contact normal should ALWAYS point from surface toward sphere center
         if (distance > 1e-6f) {
             // Normal case: sphere center is not exactly on the surface
-            result->normal = diff / distance;  // Points from closest point to sphere center
+            result->contactPoint.normal = diff / distance;  // Points from closest point to sphere center
         } else {
             // Edge case: sphere center is exactly on the triangle surface
             // Use triangle normal, but ensure it points away from the triangle
-            result->normal = normal;
+            result->contactPoint.normal = normal;
 
             // Double-check: normal should point toward the side where the sphere center is
             // If the sphere is "inside" the surface, we want the normal to push it out
             glm::vec3 triangleCenter = (vertices[0] + vertices[1] + vertices[2]) / 3.0f;
             glm::vec3 toSphere = sphere->currentCenter - triangleCenter;
 
-            if (glm::dot(result->normal, toSphere) < 0.0f) {
-                result->normal = -result->normal;
+            if (glm::dot(result->contactPoint.normal, toSphere) < 0.0f) {
+                result->contactPoint.normal = -result->contactPoint.normal;
             }
         }
 

@@ -24,7 +24,6 @@ class CameraManager : public KeyObserver, public MouseObserver {
     ~CameraManager();
 
     Sphere* cameraSphere;
-    CameraState cameraStates[3];
     FixedRateClock* clock = nullptr;
     void setClock(FixedRateClock* clock) { this->clock = clock; };
     UpdateQueue<CameraUpdateMessage> updateQueue;
@@ -94,7 +93,6 @@ class CameraManager : public KeyObserver, public MouseObserver {
     void setCameraKeyBindings();
     void init();
     void Update(double currentTime);
-    void setCurrentState(CameraState state);
     void processCompletedCollision(const Event& event);
 
     void DEBUGVARIABLES_CAMERA();

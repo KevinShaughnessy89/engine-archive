@@ -316,8 +316,8 @@ CollisionResult* Sphere::sphereSweepAgainstTriangle(const Triangle* triangle) co
             if (TriangleGeometry::isPointInTriangle(triangle, contact)) {
                 result->collided = true;
                 result->t = toi;
-                result->intersectionPoint = contact;
-                result->normal = planeNormal;
+                result->contactPoint.position = contact;
+                result->contactPoint.normal = planeNormal;
             }
         }
     }
@@ -332,8 +332,8 @@ CollisionResult* Sphere::sphereSweepAgainstTriangle(const Triangle* triangle) co
         if (tEdge < result->t) {
             result->t = tEdge;
             result->collided = true;
-            result->intersectionPoint = previousCenter + dir * tEdge;  // approximate
-            result->normal = glm::normalize((previousCenter + dir * tEdge) - (A + B) * 0.5f);
+            result->contactPoint.position = previousCenter + dir * tEdge;  // approximate
+            result->contactPoint.normal = glm::normalize((previousCenter + dir * tEdge) - (A + B) * 0.5f);
         }
 
         // Vertex sweep
@@ -341,8 +341,8 @@ CollisionResult* Sphere::sphereSweepAgainstTriangle(const Triangle* triangle) co
         if (tVertex < result->t) {
             result->t = tVertex;
             result->collided = true;
-            result->intersectionPoint = previousCenter + dir * tVertex;
-            result->normal = glm::normalize(result->intersectionPoint - A);
+            result->contactPoint.position = previousCenter + dir * tVertex;
+            result->contactPoint.normal = glm::normalize(result->contactPoint.position - A);
         }
     }
 

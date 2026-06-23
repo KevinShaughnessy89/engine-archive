@@ -2,28 +2,12 @@
 
 #include "core/PrecompiledHeader.hpp"
 #include "CollisionResult.hpp"
-
+#include "ContactPoint.hpp"
 class PhysicsObject;
 class DynamicObject;
 class StaticObject;
 class CollisionShape;
 class ContactManifold;
-
-struct ContactPoint {
-    ContactPoint();
-    ContactPoint(glm::vec3 position, glm::vec3 normal, float penetrationDepth)
-        : position(position), normal(normal), penetrationDepth(penetrationDepth) {}
-    glm::vec3 position;
-    glm::vec3 normal;
-    float penetrationDepth;
-    float frictionCoefficient;
-    // FeatureID idBodyA;
-    // FeatureID idBodyB;
-    int numFrames = 0;
-
-    bool operator==(const ContactPoint& other) const;
-    size_t hash() const;
-};
 
 class ContactResolver {
    public:
@@ -40,10 +24,11 @@ class ContactResolver {
                          const glm::vec3& normal, float penetrationDepth,
                          const CollisionShape* boundingVolumeA,
                          const CollisionShape* boundingVolumeB);
-    void resolveCollision(const ContactManifold& manifold, DynamicObject* obj1, DynamicObject* obj2,
+    void resolveCollisionImpulse(const ContactManifold& manifold, DynamicObject* obj1, DynamicObject* obj2,
                           const float duration);
-    void resolveCollision(const ContactManifold& manifold, DynamicObject* dynamObj, float duration);
-    void resolveCollision(const ContactManifold&, float duration);
+    void resolveCollisionImpulse(const ContactManifold& manifold, DynamicObject* dynamObj, float duration);
+    void resolveCollisionImpulse(const ContactManifold&, float duration);
+    void resolveCollisionConstraint(const ContactManifold& manifold);
     // FeatureID* getAABBFeatureID(const glm::vec3& pointCoordinates);
     glm::vec3 calculateMomentArm(const ContactManifold& manifold, DynamicObject* object);
     glm::vec3 calculateSingleContactMomentArm(const ContactManifold& manifold,

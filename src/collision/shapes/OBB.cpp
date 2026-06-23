@@ -244,7 +244,7 @@ CollisionResult* OBB::intersectRay(const Ray* ray) const {
     }
 
     result->collided = true;
-    result->intersectionPoint = ray->origin + ray->direction * tmin;
+    result->contactPoint.position = ray->origin + ray->direction * tmin;
     return result;
 }
 

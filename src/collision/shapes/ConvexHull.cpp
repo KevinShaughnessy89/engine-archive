@@ -171,8 +171,8 @@ CollisionResult* ConvexHull::collideWithPlane(const Plane* plane) const {
         float distance = glm::dot(plane->normal, vertex) - plane->offset;
         if (std::abs(distance) < Config::EPSILON) {
             result->collided = true;
-            result->intersectionPoint = vertex;
-            result->normal = plane->normal;
+            result->contactPoint.position = vertex;
+            result->contactPoint.normal = plane->normal;
             return result;
         }
         if (distance > 0) {
@@ -188,8 +188,8 @@ CollisionResult* ConvexHull::collideWithPlane(const Plane* plane) const {
         if (hasPositive && hasNegative) {
             // Hull intersects the plane
             result->collided = true;
-            result->intersectionPoint = *closestPoint - plane->normal * closestDistance;
-            result->normal = plane->normal;
+            result->contactPoint.position = *closestPoint - plane->normal * closestDistance;
+            result->contactPoint.normal = plane->normal;
             break;
         }
     }
@@ -202,8 +202,8 @@ CollisionResult* ConvexHull::collideWithAABB(const AABB* aabb) const {
     for (const auto& vertex : this->vertices) {
         if (AABBGeometry::containsPoint(aabb, vertex)) {
             result->collided = true;
-            result->intersectionPoint = vertex;
-            result->normal = AABBContactDetails::calculateContactNormal(aabb, vertex);
+            result->contactPoint.position = vertex;
+            result->contactPoint.normal = AABBContactDetails::calculateContactNormal(aabb, vertex);
             return result;
         }
     }
@@ -335,10 +335,10 @@ void ConvexHull::populateContactManifoldWithAABB(const AABB* aabb, ContactManifo
     float penetrationDepth = 0.0f;
     for (const auto& face : this->currentFaces) {
         for (const auto& vertex : face->vertices) {
-            if (std::abs(glm::dot(result->normal, face->normal)) > 0.707f) {
+            if (std::abs(glm::dot(result->contactPoint.normal, face->normal)) > 0.707f) {
                 if (AABBGeometry::containsPoint(aabb, vertex)) {
                     penetrationDepth = ConvexHullContactDetails::calculatePenetrationDepthAABB(this, aabb);
-                    contactResolver.addContactPoint(manifold, vertex, result->normal, penetrationDepth, this, aabb);
+                    contactResolver.addContactPoint(manifold, vertex, result->contactPoint.normal, penetrationDepth, this, aabb);
                 }
             }
         }
@@ -369,7 +369,7 @@ void ConvexHull::populateContactManifoldWithAABB(const AABB* aabb, ContactManifo
 void ConvexHull::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
     for (const auto& face : this->currentFaces) {
         // might need to negate the dot product here
-        if (std::abs(glm::dot(result->normal, face->normal)) > 0.707f) { // exclude this->currentFaces that are more than 45 degrees away from parallel with contact normal
+        if (std::abs(glm::dot(result->contactPoint.normal, face->normal)) > 0.707f) { // exclude this->currentFaces that are more than 45 degrees away from parallel with contact normal
             for (int i = 0; i < 3; i++) {
                 float distance = glm::dot(plane->normal, face->vertices[i]) - plane->offset;
                 if (distance < Config::EPSILON && distance > -Config::EPSILON) {

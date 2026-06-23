@@ -39,8 +39,8 @@ CollisionResult* Plane::collideWithPlane(const Plane* plane) const {
 
     if (std::abs(relativeAngle) < 1.0f - Config::EPSILON) {
         result->collided = true;
-        result->normal = this->normal;
-        result->intersectionPoint = PlaneContactDetails::getPlanePlaneIntersectionPoint(this, plane);
+        result->contactPoint.normal = this->normal;
+        result->contactPoint.position = PlaneContactDetails::getPlanePlaneIntersectionPoint(this, plane);
     }
 
     return result;
@@ -114,8 +114,8 @@ void Plane::populateContactManifoldWithOBB(const OBB* obb, ContactManifold& mani
 }
 
 void Plane::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
-    contactResolver.addContactPoint(manifold, result->intersectionPoint, result->normal, 
-                    PlaneContactDetails::getPenetrationDepth(plane, result->intersectionPoint), this, plane);
+    contactResolver.addContactPoint(manifold, result->contactPoint.position, result->contactPoint.normal, 
+                    PlaneContactDetails::getPenetrationDepth(plane, result->contactPoint.position), this, plane);
 }
 
 

@@ -67,10 +67,10 @@
 // }
 
 
-std::vector<ContactManifold*> CollisionManager::checkIntersections(
+std::vector<std::shared_ptr<ContactManifold>> CollisionManager::checkIntersections(
     float deltaTime, std::vector<std::shared_ptr<CollisonObject>> aggregateObjects) {
 
-    std::vector<ContactManifold*> results;
+    std::vector<std::shared_ptr<ContactManifold>> results;
 
     for (const auto& sharedPtr1 : aggregateObjects) {
         auto object1 = sharedPtr1.get();
@@ -90,28 +90,12 @@ std::vector<ContactManifold*> CollisionManager::checkIntersections(
                 delete result;
             }
         }
-    }
 
-    CollisionEventManager.publish(Event{
-        COLLISION_EVENT,
-        std::vector<CollisionEvent> {
-            CollisionEvent{object1, object2, bestHit}
-        }
-    });
-
-    if (bestHit) {
-        if (collisions.contains(bestTriangle)) {
-            collisions[bestTriangle]->update(bestHit, contactResolver);
-            if (collisions[bestTriangle]->isSeperated) {
-                collisions.erase(bestTriangle);
-            } else {
-                results.push_back(collisions[bestTriangle]);
-            }
-        } else {
-            ContactManifold* newManifold = new ContactManifold(object, bestTriangle);
-            newManifold->update(bestHit, contactResolver);
-            collisions[bestTriangle] = newManifold;
-            results.push_back(newManifold);
+        if (bestHit) {
+                std::shared_ptr<ContactManifold> newManifold = std::make_shared<ContactManifold>(object, bestTriangle);
+                newManifold->update(bestHit, contactResolver);
+                collisions[bestTriangle] = newManifold;
+                results.push_back(newManifold);
         }
     }
 
@@ -170,7 +154,7 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
             if (result->collided && result->t < bestT) {
                 // std::cout << "[CollisionManager] New best hit: t=" << result->t
                 //           << " penetrationDepth=" << result->penetrationDepth
-                //           << " intersectionPoint=" << result->intersectionPoint << std::endl;
+                //           << " intersectionPoint=" << result->contactPoint.position << std::endl;
                 if (bestHit) delete bestHit;
                 bestHit = result;
                 bestT = result->t;
@@ -237,12 +221,6 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 }
 
 void CollisionManager::processCollisions(float duration) {
-    // Handle camera collisions for this sub-step
-    CameraUpdateMessage pendingUpdate;
-    bool updateAvailable = Camera.getPendingUpdate(pendingUpdate);
-    if (updateAvailable) {
-        checkCameraTerrainCollisions(duration, pendingUpdate);
-    }
 
     std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects;
 
@@ -261,20 +239,18 @@ void CollisionManager::processCollisions(float duration) {
         aggregateObjects.push_back(obj);
     }
 
-    // Handle dynamic-terrain collisions for this sub-step
-    std::vector<ContactManifold*> dynamicTerrainResults =
-        checkDynamicTerrainIntersections(duration, aggregateObjects);
-
-    std::vector<ContactManifold*> dynamicDynamicResults =
-        checkDynamicDynamicIntersections(duration, aggregateObjects);
-
-    std::vector<ContactManifold*> results;
-    results.insert(results.end(), dynamicTerrainResults.begin(), dynamicTerrainResults.end());
-    results.insert(results.end(), dynamicDynamicResults.begin(), dynamicDynamicResults.end());
+    std::vector<std::shared_ptr<ContactManifold>> results =
+        checkIntersections(duration, aggregateObjects);
 
     for (auto manifold : results) {
         contactResolver.resolveCollision(*manifold, duration);
-        if (manifold->isSeperated) delete manifold;
+    }
+
+    for (auto result : result) {
+        CollisionEventManager.publish(Event{
+            COLLISION_EVENT,
+            std::vector<std::shared_ptr<ContactManifold>>{result}
+        });
     }
 }
 

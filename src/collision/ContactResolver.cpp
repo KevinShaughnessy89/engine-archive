@@ -145,21 +145,21 @@ glm::vec3 ContactResolver::findNearestContactPoint(const glm::vec3& point,
     return nearestPoint;
 }
 
-void ContactResolver::resolveCollision(const ContactManifold& manifold, float duration) {
+void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, float duration) {
     if (manifold.bodyA == nullptr) return;
 
     DynamicObject* dynamObj = dynamic_cast<DynamicObject*>(manifold.bodyA);
     TerrainTriangle* terrainTriangle = dynamic_cast<TerrainTriangle*>(manifold.terrainTriangle);
 
     if (terrainTriangle && !manifold.bodyB) {
-        return resolveCollision(manifold, dynamObj, duration);
+        return resolveCollisionImpulse(manifold, dynamObj, duration);
     }
 
-    return resolveCollision(manifold, dynamObj, dynamic_cast<DynamicObject*>(manifold.bodyB),
+    return resolveCollisionImpulse(manifold, dynamObj, dynamic_cast<DynamicObject*>(manifold.bodyB),
                             duration);
 }
 
-void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicObject* obj1,
+void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, DynamicObject* obj1,
                                        DynamicObject* obj2, const float duration) {
     if (manifold.contacts.empty()) {
         return;
@@ -427,7 +427,7 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
     std::cout << "Object 2 Angular Velocity: " << glm::to_string(obj2->angularVelocity) << "\n";
 }
 
-void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicObject* dynamObj,
+void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, DynamicObject* dynamObj,
                                        float duration) {
     Sphere* dynamObjSphere = dynamObj->getBoundingSphere();
 
@@ -642,4 +642,18 @@ void ContactResolver::resolveCollision(const ContactManifold& manifold, DynamicO
             }
         }
     }
+}
+
+ResolvedConstraint ContactResolver::resolveCollisionConstraint(glm::vec3 position, glm::vec3 velocity, const ContactManifold& manifold) {
+
+    for (auto contact : manifold.contactPoints) {
+        position += contact.normal * contact.penetrationDepth;
+
+        // remove velocity into surface
+        float vn = dot(velocity, contact.normal);
+        if (vn < 0)
+            velocity -= vn * contact.normal;
+    }
+
+    return {position, velocity};
 }

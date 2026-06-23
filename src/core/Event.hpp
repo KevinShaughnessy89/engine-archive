@@ -1,9 +1,9 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
 #include "EventType.hpp"
-#include "CollisionEvent.hpp"
+#include "collision/ContactManifold.hpp"
 
-using EventData = std::variant<CollisionEvent>;
+using EventData = std::variant<ContactManifold>;
 
 class Event {
     public:

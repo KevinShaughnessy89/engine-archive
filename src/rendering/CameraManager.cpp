@@ -2,17 +2,13 @@
 #include "CameraManager.hpp"
 
 #include "ShaderProgram.hpp"
-#include "collision/ContactResolver.hpp"
-#include "collision/shapes/Ray.hpp"
-#include "collision/shapes/Sphere.hpp"
-#include "collision/shapes/Triangle.hpp"
 #include "core/Core.hpp"
 #include "core/EventManager.hpp"
 #include "core/FixedRateClock.hpp"
 #include "core/Game.hpp"
 #include "core/KeyHandling.hpp"
-#include "environment/Terrain.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "collision/ContactManifold.hpp"
 
 glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
 glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, -1.0f);
@@ -152,7 +148,7 @@ void CameraManager::Update(double deltaTime) {
 
         if (isGrounded && wasGrounded) {
             cameraTarget = cameraPosition + deltaCameraPOS;
-            cameraTarget.y = cameraStates[2].cameraPosition.y;
+            cameraTarget.y = cameraPosition.y;
 
             glm::vec3 diff = cameraTarget - cameraPosition;
 
@@ -184,7 +180,7 @@ void CameraManager::Update(double deltaTime) {
 
 void CameraManager::processCompletedCollision(const Event& event) {
     
-    if (event.data[0].object1 != this || event.data[0].object2 != this) {
+    if (event.data[0].bodyA != this || event.data[0].bodyB != this) {
         return;
     }
 
@@ -193,18 +189,15 @@ void CameraManager::processCompletedCollision(const Event& event) {
         return;
     }
     
-    CollisionResult* collisionResult = std::get<CollisionEvent>(event.data[0]);
+    std::shared_ptr<ContactManifold> contact = std::get<std::shared_ptr<ContactManifold>>(event.data[0]);
 
+    ResolvedConstraint resolvedConstraint = contactResolver.resolveCollisionConstraint(cameraPosition, cameraVelocity, *contact);
+    
     this->wasGrounded = isGrounded;
-    this->isGrounded = collisionResult != nullptr;
+    this->isGrounded = true;
 
-    if (collisionResult == nullptr) { // no hit case
-        return;
-    } else {
-        cameraPosition = collisionResult.intersectionPoint;
-        cameraPosition.y += headHeight;
-    }
-
+    cameraPosition = resolvedConstraint.position;
+    cameraVelocity = resolvedConstraint.velocity;
 }
 
 void CameraManager::moveForward(double deltaTime) {
@@ -319,20 +312,7 @@ void CameraManager::setYaw(float radians) {
 }
 
 glm::mat4 CameraManager::getViewMatrix(double currentTime) {
-        
-    const CameraState& stateA = cameraStates[0];
-    const CameraState& stateB = cameraStates[1];
-
-    if (!stateA.isValid || !stateB.isValid) {
-        return glm::lookAtRH(cameraPosition, cameraPosition + cameraForward, WORLD_UP_AXIS);
-    }
-
-    double alpha = std::clamp(clock->getAlpha(currentTime), 0.0, 1.0);
-
-    glm::vec3 lerpPosition =
-        glm::mix(stateA.cameraPosition, stateB.cameraPosition, static_cast<float>(alpha));
-
-    return glm::lookAtRH(lerpPosition, lerpPosition + cameraForward, WORLD_UP_AXIS);
+    return glm::lookAtRH(cameraPosition, cameraPosition + cameraForward, WORLD_UP_AXIS);
 }
 
 glm::vec3 CameraManager::getCameraForward() {
@@ -351,14 +331,4 @@ void CameraManager::DEBUGVARIABLES_CAMERA() {
         std::cout << output << std::endl;
         outputHistory_.insert(output);
     }
-}
-
-void CameraManager::smoothYTransition(float& input) {
-    if (!cameraStates[0].isValid || !cameraStates[1].isValid || !cameraStates[2].isValid) return;
-
-    float y0 = cameraStates[0].cameraPosition.y;
-    float y1 = cameraStates[1].cameraPosition.y;
-    float y2 = cameraStates[2].cameraPosition.y;
-
-    input = (y0 + y1 + y2) / 3;
 }

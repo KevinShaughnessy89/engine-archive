@@ -11,14 +11,13 @@
 #include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
 #include "core/MouseHandling.hpp"
-
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/DisplayManager.hpp"
-#include "rendering/LightManager.hpp"
+#include "rendering/LightManager.hpp"`
 #include "rendering/ResourceManager.hpp"
 #include "rendering/TextureManager.hpp"
 
@@ -37,7 +36,7 @@ InputHandler& Input = Core::Input();
 DisplayManager& Display = Core::Display();
 AudioManager& Audio = Core::Audio();
 TextureManager& Textures = Core::Textures();
-EventManager& Events = Core::Events();
+EventManager& CollisionEventManager = Core::CollisionEventManager();
 ModuleManager& Modules = Core::Modules();
 EnemyManager& Enemies = Core::Enemies();
 
@@ -131,9 +130,9 @@ DisplayManager& Core::Display() {
     return instance;
 }
 
-EventManager& Core::Events() {
+EventManager& Core::CollisionEventManager() {
     static EventManager instance;
-    std::cout << "[Core] EventManager constructed\n";
+    std::cout << "[Core] CollisionEventManager constructed\n";
     return instance;
 }
 

@@ -1,18 +1,14 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
+#include "EventType.hpp"
+#include "CollisionEvent.hpp"
 
-
-
-enum class EventType {
-    Collision,
-    KeyPress
-};
+using EventData = std::variant<CollisionEvent>;
 
 class Event {
     public:
         EventType type;
-        std::unordered_map<std::string, std::any> data;
+        std::vector<EventData> data;
 
-        Event(EventType t, std::unordered_map<std::string, std::any> d = {}) : 
-        type(t), data(std::move(d)) {}
-};
+        Event(EventType t, EventData data) : type(t), data({data}) {}
+}

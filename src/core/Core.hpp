@@ -43,7 +43,7 @@ class Core {
     static MouseHandling& Mouse();
     static KeyHandling& Keyboard();
     static DisplayManager& Display();
-    static EventManager& Events();
+    static EventManager& CollisionEventManager();
     static ModuleManager& Modules();
     static EnemyManager& Enemies();
 };
@@ -63,6 +63,6 @@ extern InputHandler& Input;
 extern DisplayManager& Display;
 extern AudioManager& Audio;
 extern TextureManager& Textures;
-extern EventManager& Events;
+extern EventManager& CollisionEventManager;
 extern ModuleManager& Modules;
 extern EnemyManager& Enemies;

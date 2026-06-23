@@ -1,6 +1,6 @@
 #include "core/PrecompiledHeader.hpp"
 #include "CollisionManager.hpp"
-
+#include "core/EventManager.hpp"
 #include "ai/Enemy.hpp"
 #include "ai/EnemyManager.hpp"
 #include "collision/ContactManifold.hpp"
@@ -12,7 +12,6 @@
 #include "collision/shapes/Ray.hpp"
 #include "collision/shapes/Sphere.hpp"
 #include "core/Core.hpp"
-#include "core/EventManager.hpp"
 #include "core/FixedRateClock.hpp"
 #include "core/Game.hpp"
 #include "environment/ChunkManager.hpp"
@@ -27,83 +26,7 @@
 #include "physics/StaticObject.hpp"
 #include "rendering/CameraManager.hpp"
 #include "rendering/CameraManagerStructs.hpp"
-
-CollisionPair::CollisionPair(CollisionResult* r, CollisionObject* o1, CollisionObject* o2,
-                             CollisionLevel l, int duration)
-    : result(r), obj1(o1), obj2(o2), level(l), collisionDuration(duration) {
-}
-
-CollisionPair::CollisionPair()
-    : result(nullptr),
-      obj1(nullptr),
-      obj2(nullptr),
-      level(CollisionLevel::TWO),
-      collisionDuration(0) {
-}
-
-CollisionPair::CollisionPair(CollisionPair&& other) noexcept
-    : result(other.result),
-      obj1(other.obj1),
-      obj2(other.obj2),
-      level(other.level),
-      collisionDuration(other.collisionDuration) {
-    other.result = nullptr;  // Prevent double deletion
-    other.obj1 = nullptr;
-    other.obj2 = nullptr;
-}
-
-CollisionPair& CollisionPair::operator=(CollisionPair&& other) noexcept {
-    if (this != &other) {
-        delete result;  // Clean up existing resource
-        result = other.result;
-        obj1 = other.obj1;
-        obj2 = other.obj2;
-        level = other.level;
-        collisionDuration = other.collisionDuration;
-
-        // Reset the moved-from object
-        other.result = nullptr;
-        other.obj1 = nullptr;
-        other.obj2 = nullptr;
-    }
-    return *this;
-}
-
-// Copy constructor - creates new object as copy of existing one
-CollisionPair::CollisionPair(const CollisionPair& other)
-    : obj1(other.obj1),
-      obj2(other.obj2),
-      level(other.level),
-      collisionDuration(other.collisionDuration) {
-    // Deep copy the result - create new CollisionResult
-    if (other.result != nullptr) {
-        result = new CollisionResult(*other.result);
-    } else {
-        result = nullptr;
-    }
-}
-
-CollisionPair& CollisionPair::operator=(const CollisionPair& other) {
-    if (this != &other) {
-        delete result;
-
-        obj1 = other.obj1;
-        obj2 = other.obj2;
-        level = other.level;
-        collisionDuration = other.collisionDuration;
-
-        if (other.result != nullptr) {
-            result = new CollisionResult(*other.result);
-        } else {
-            result = nullptr;
-        }
-    }
-    return *this;
-}
-
-CollisionPair::~CollisionPair() {
-    delete result;
-}
+#include "CollisionPair.hpp"
 
 // void CollisionManager::initOctTree() {
 
@@ -143,94 +66,52 @@ CollisionPair::~CollisionPair() {
 
 // }
 
-std::vector<ContactManifold*> CollisionManager::checkDynamicDynamicIntersections(
-    float deltaTime, std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects) {
-    std::vector<ContactManifold*> results;
-    for (auto& obj1 : aggregateObjects) {
-        for (auto& obj2 : aggregateObjects) {
-            if (obj1 == obj2) continue;
 
-            CollisionResult* result = obj1->boundingSphere->collideWith(obj2->boundingSphere);
-            if (result->collided) {
-                ContactManifold* manifold = new ContactManifold(obj1.get(), obj2.get());
-                manifold->update(result, contactResolver);
-                results.push_back(manifold);
-                std::cout << "detected hit" << std::endl;
+std::vector<ContactManifold*> CollisionManager::checkIntersections(
+    float deltaTime, std::vector<std::shared_ptr<CollisonObject>> aggregateObjects) {
+
+    std::vector<ContactManifold*> results;
+
+    for (const auto& sharedPtr1 : aggregateObjects) {
+        auto object1 = sharedPtr1.get();
+
+        CollisionResult* bestHit = nullptr;
+        float bestT = std::numeric_limits<float>::infinity();
+
+        for (const auto& sharedPtr2 : aggregateObjects) {
+            auto object2 = sharedPtr2.get();
+            if (object1 == object2) continue;
+            CollisionResult* result = object2->boundingVolume->collideWith(object1->boundingVolume);
+            if (result->collided && result->t < bestT) {
+                if (bestHit) delete bestHit;
+                bestHit = result;
+                bestT = result->t;
             } else {
                 delete result;
             }
         }
     }
 
-    return results;
-}
+    CollisionEventManager.publish(Event{
+        COLLISION_EVENT,
+        std::vector<CollisionEvent> {
+            CollisionEvent{object1, object2, bestHit}
+        }
+    });
 
-std::vector<ContactManifold*> CollisionManager::checkDynamicTerrainIntersections(
-    float deltaTime, std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects) {
-    std::vector<ContactManifold*> results;
-
-    static std::vector<TerrainTriangle*> lastDynamicTerrainTriangles;
-
-    for (const auto& sharedPtr : aggregateObjects) {
-        auto object = sharedPtr.get();
-
-        glm::vec3 positionDelta = object->position - object->previousPosition;
-        bool isMoving = abs(positionDelta.x) > 0.01f || abs(positionDelta.y) > 0.01f || abs(positionDelta.z) > 0.01f;
-
-        Terrain* currentTerrain = Chunks.getTerrainAt(object->position);
-        CollisionResult* bestHit = nullptr;
-        float bestT = std::numeric_limits<float>::infinity();
-        TerrainTriangle* bestTriangle = nullptr;
-
-        if (currentTerrain != nullptr) {
-            lastDynamicTerrainTriangles =
-                currentTerrain->triangleGrid->getTrianglesFromAdjacentGrids(object->boundingSphere->currentCenter);
-            // }
-
-            for (const auto& triangle : lastDynamicTerrainTriangles) {
-                if (triangle == nullptr) continue;  // degenerate
-                CollisionResult* result = triangle->collideWithSphere(object->boundingSphere);
-                if (result->collided && result->t < bestT) {
-                    if (bestHit) delete bestHit;
-                    bestHit = result;
-                    bestT = result->t;
-                    bestTriangle = triangle;
-                } else {
-                    delete result;
-                }
+    if (bestHit) {
+        if (collisions.contains(bestTriangle)) {
+            collisions[bestTriangle]->update(bestHit, contactResolver);
+            if (collisions[bestTriangle]->isSeperated) {
+                collisions.erase(bestTriangle);
+            } else {
+                results.push_back(collisions[bestTriangle]);
             }
-
-            if (!bestHit && isMoving) {
-                for (const auto& triangle : lastDynamicTerrainTriangles) {
-                    if (triangle == nullptr) continue;  // degenerate
-                    CollisionResult* result =
-                        object->boundingSphere->sphereSweepAgainstTriangle(triangle);
-                    if (result->collided && result->t < bestT) {
-                        if (bestHit) delete bestHit;
-                        bestHit = result;
-                        bestT = result->t;
-                        bestTriangle = triangle;
-                    } else {
-                        delete result;
-                    }
-                }
-            }
-
-            if (bestHit) {
-                if (collisions.contains(bestTriangle)) {
-                    collisions[bestTriangle]->update(bestHit, contactResolver);
-                    if (collisions[bestTriangle]->isSeperated) {
-                        collisions.erase(bestTriangle);
-                    } else {
-                        results.push_back(collisions[bestTriangle]);
-                    }
-                } else {
-                    ContactManifold* newManifold = new ContactManifold(object, bestTriangle);
-                    newManifold->update(bestHit, contactResolver);
-                    collisions[bestTriangle] = newManifold;
-                    results.push_back(newManifold);
-                }
-            }
+        } else {
+            ContactManifold* newManifold = new ContactManifold(object, bestTriangle);
+            newManifold->update(bestHit, contactResolver);
+            collisions[bestTriangle] = newManifold;
+            results.push_back(newManifold);
         }
     }
 

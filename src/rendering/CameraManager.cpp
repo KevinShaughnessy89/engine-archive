@@ -178,81 +178,33 @@ void CameraManager::Update(double deltaTime) {
 
     deltaCameraPOS = glm::vec3(0.0f);
 
-    // Create update message with current state
-    CameraUpdateMessage updateMsg;
-    updateMsg.originalCameraPosition = cameraPosition;
-    updateMsg.cameraVelocity = cameraVelocity;
-    updateMsg.cameraAcceleration = cameraAcceleration;
-    updateMsg.cameraForward = cameraForward;
-    updateMsg.cameraRight = cameraRight;
-    updateMsg.cameraUp = cameraUp;
-    updateMsg.cameraTarget = cameraTarget;
-    updateMsg.cameraLookAt = cameraLookAt;
-    updateMsg.orientation = orientation;
-    updateMsg.yaw = yaw;
-    updateMsg.pitch = pitch;
-    updateMsg.wasGrounded = wasGrounded;
-    updateMsg.isGrounded = isGrounded;
-    updateMsg.verticalVelocity = verticalVelocity;
-    updateMsg.mode = cameraMode;
-    updateMsg.deltaTime = deltaTime;
-
-    requestUpdate(updateMsg);
-
      //DEBUGVARIABLES_CAMERA();
 }
 
-void CameraManager::processUpdateQueue(float deltaTime) {
-    // Process the most recent task (discard older ones if backed up)
-    CameraUpdateMessage message;
-    bool success = getCompletedUpdate(message);
 
-    if (success && message.isComplete) processCompletedCollision(message);
-}
+void CameraManager::processCompletedCollision(const Event& event) {
+    
+    if (event.data[0].object1 != this || event.data[0].object2 != this) {
+        return;
+    }
 
-void CameraManager::processCompletedCollision(CameraUpdateMessage newUpdate) {
-    CameraState newState;
+    if (event.data.size != 1) {
+        std::cerr << "Error: Expected exactly one CollisionEvent in the event data." << std::endl;
+        return;
+    }
+    
+    CollisionResult* collisionResult = std::get<CollisionEvent>(event.data[0]);
 
-    // Position and movement
-    newState.cameraPosition = newUpdate.updatedCameraPosition;
-    newState.cameraPosition.y += headHeight;
-    newState.cameraVelocity = newUpdate.cameraVelocity;
-    newState.cameraAcceleration = newUpdate.cameraAcceleration;
+    this->wasGrounded = isGrounded;
+    this->isGrounded = collisionResult != nullptr;
 
-    // Orientation vectors
-    newState.cameraForward = newUpdate.cameraForward;
-    newState.cameraRight = newUpdate.cameraRight;
-    newState.cameraUp = newUpdate.cameraUp;
-    newState.cameraTarget = newUpdate.cameraTarget;
-    newState.cameraLookAt = newUpdate.cameraLookAt;
+    if (collisionResult == nullptr) { // no hit case
+        return;
+    } else {
+        cameraPosition = collisionResult.intersectionPoint;
+        cameraPosition.y += headHeight;
+    }
 
-    // Rotation
-    newState.orientation = newUpdate.orientation;
-    newState.yaw = newUpdate.yaw;
-    newState.pitch = newUpdate.pitch;
-
-    // Physics state
-    newState.wasGrounded = newUpdate.wasGrounded;
-    newState.isGrounded = newUpdate.isGrounded;
-    newState.verticalVelocity = newUpdate.verticalVelocity;
-
-    // Existing members
-    newState.isValid = true;
-
-    cameraStates[0] = cameraStates[1].isValid ? cameraStates[1] : newState;
-    cameraStates[1] = cameraStates[2].isValid ? cameraStates[2] : newState;
-    cameraStates[2] = newState;
-
-    this->isGrounded = newUpdate.isGrounded;
-    this->wasGrounded = newUpdate.wasGrounded;
-    this->cameraPosition.y = newUpdate.updatedCameraPosition.y;
-
-    // std::cout << "updatedCameraPosition: " << newUpdate.updatedCameraPosition << std::endl;
-    // std::cout << "new cameraPosition: " << this->cameraPosition << std::endl;
-}
-
-void CameraManager::setTerrainHeight(float newHeight) {
-    terrainHeight = newHeight;
 }
 
 void CameraManager::moveForward(double deltaTime) {

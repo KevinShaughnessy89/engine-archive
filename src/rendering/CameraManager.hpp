@@ -7,16 +7,12 @@
 
 #include "core/KeyObserver.hpp"
 #include "core/MouseObserver.hpp"
-
-#include "rendering/CameraManagerStructs.hpp"
-#include "rendering/CameraUpdateMessage.hpp"
-#include "rendering/UpdateQueue.hpp"
+#include "core/EventManager.hpp"
 
 class KeyHandling;
 class FixedRateClock;
 class Terrain;
 class Ray;
-struct CollisionResult;
 class Triangle;
 class Sphere;
 
@@ -99,27 +95,13 @@ class CameraManager : public KeyObserver, public MouseObserver {
     void init();
     void Update(double currentTime);
     void setCurrentState(CameraState state);
-    void processCompletedCollision(CameraUpdateMessage newMessage);
+    void processCompletedCollision(const Event& event);
 
     void DEBUGVARIABLES_CAMERA();
 
     glm::mat4 getViewMatrix(double currentTime);
     glm::vec3 getCameraForward();
     void processUpdateQueue(float deltaTime);
-
-    void requestUpdate(CameraUpdateMessage message) { updateQueue.requestUpdate(message); }
-
-    bool getPendingUpdate(CameraUpdateMessage& message) {
-        return updateQueue.getPendingUpdate(message);
-    }
-
-    void submitCompletedUpdate(CameraUpdateMessage message) {
-        updateQueue.submitCompletedUpdate(message);
-    }
-
-    bool getCompletedUpdate(CameraUpdateMessage& message) {
-        return updateQueue.getCompletedUpdate(message);
-    }
 
    private:
 };

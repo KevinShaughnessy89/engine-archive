@@ -146,6 +146,7 @@ bool Game::init() {
     Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
     Input.addMouseObserver(&Camera);
+    CollisionEventHandler.subscribe(EventType::COLLISION_EVENT, Camera.processCompletedCollision);
     // ASSET MANAGEMENT
 
     Resource.createBatches();  // Should set these up so they initalize in the proper

@@ -1,17 +1,10 @@
 #include "core/PrecompiledHeader.hpp"
-#ifndef _STATICOBJECT
-#define _STATICOBJECT
-
+#pragma once
+#include "collision/CollisionType.hpp"
 
 #include "physics/PhysicsObject.hpp"
 
-class StaticObject : public PhysicsObject {
-   public:
-    StaticObject();
-    StaticObject(std::string UID, Model* model, glm::vec3 position,
-                 CollisionType narrowBoundingVolume);
-    void integrate(float duration) override;
-    void update(float duration) override;
+class StaticObject : public CollisionObject {
+    public:
+        StaticObject(CollisionType type, CollisionShape* boundingVolume) : CollisionObject(type, boundingVolume) {}
 };
-
-#endif

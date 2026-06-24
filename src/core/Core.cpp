@@ -37,7 +37,7 @@ InputHandler& Input = Core::Input();
 DisplayManager& Display = Core::Display();
 AudioManager& Audio = Core::Audio();
 TextureManager& Textures = Core::Textures();
-EventManager& CollisionEventManager = Core::CollisionEventManager();
+EventManager& EventManager = Core::SystemEvent();
 ModuleManager& Modules = Core::Modules();
 EnemyManager& Enemies = Core::Enemies();
 World& WorldObjects = Core::WorldObjects();
@@ -132,9 +132,9 @@ DisplayManager& Core::Display() {
     return instance;
 }
 
-EventManager& Core::CollisionEventManager() {
+EventManager& Core::SystemEvent() {
     static EventManager instance;
-    std::cout << "[Core] CollisionEventManager constructed\n";
+    std::cout << "[Core] SystemEvent constructed\n";
     return instance;
 }
 

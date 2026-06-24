@@ -3,7 +3,7 @@
 #include "EventType.hpp"
 #include "collision/ContactManifold.hpp"
 
-using EventData = std::variant<ContactManifold>;
+using EventData = std::variant<std::shared_ptr<StaticGeometrySource>>;
 
 class Event {
     public:

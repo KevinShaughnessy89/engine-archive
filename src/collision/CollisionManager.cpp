@@ -28,7 +28,7 @@
 #include "rendering/CameraManagerStructs.hpp"
 #include "CollisionPair.hpp"
 #include "core/WorldObjects.hpp"
-#include "BroadphaseCandidate.hpp"
+#include "BroadphaseCandidatePair.hpp"
 // void CollisionManager::initOctTree() {
 
 //     // Create OctTree root AABB
@@ -67,9 +67,19 @@
 
 // }
 
+std::vector<std::shared_ptr<ContactManifold>> CollisionManager::queryPosition(const glm::vec3& position, float radius) {
+    std::vector<std::shared_ptr<ContactManifold>> results;
+
+    std::vector<BroadphaseCandidateSingle> candidatePairs = World.query(position, radius);
+
+
+
+    return results;
+}
+
 
 std::vector<std::shared_ptr<ContactManifold>> CollisionManager::checkIntersections(
-    float deltaTime, std::vector<BroadphaseCandidate> aggregateObjects) {
+    std::vector<BroadphaseCandidatePair> aggregateObjects) {
 
     std::vector<std::shared_ptr<ContactManifold>> results;
 
@@ -100,6 +110,33 @@ std::vector<std::shared_ptr<ContactManifold>> CollisionManager::checkIntersectio
     }
 
     return results;
+}
+
+std::shared_ptr<ContactManifold> CollisionManager::checkIntersection(const BroadphaseCandidatePair& candidate) {
+    auto objectA = candidate.objectA.get();
+    auto objectB = candidate.objectB.get();
+
+    CollisionResult* bestHit = nullptr;
+    float bestT = std::numeric_limits<float>::infinity();
+
+    CollisionResult* result = objectA->collideWith(objectB->boundingVolume);
+    if (result->collided && result->t < bestT) {
+        if (bestHit) delete bestHit;
+        bestHit = result;
+        bestT = result->t;
+        return result;
+    } else {
+        delete result;
+        return nullptr;
+    }
+
+
+    if (bestHit) {
+        std::shared_ptr<ContactManifold> newManifold = std::make_shared<ContactManifold>(dynamicObject, bestTriangle);
+        newManifold->update(bestHit, contactResolver);
+        collisions[bestTriangle] = newManifold;
+        results.push_back(newManifold);
+    }
 }
 
 void CollisionManager::checkCameraTerrainCollisions(float duration,
@@ -222,7 +259,7 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 
 void CollisionManager::processCollisions(float duration) {
 
-    std::vector<BroadphaseCandidate> aggregateObjects = WorldObjects.sweep();
+    std::vector<BroadphaseCandidatePair> aggregateObjects = WorldObjects.sweep();
 
     std::vector<std::shared_ptr<ContactManifold>> results =
         checkIntersections(duration, aggregateObjects);
@@ -232,7 +269,7 @@ void CollisionManager::processCollisions(float duration) {
     }
 
     for (auto result : result) {
-        CollisionEventManager.publish(Event{
+        EventManager.publish(Event{
             COLLISION_EVENT,
             std::vector<std::shared_ptr<ContactManifold>>{result}
         });

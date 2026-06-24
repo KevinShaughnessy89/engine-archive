@@ -19,16 +19,6 @@ class ShaderProgram;
 class Triangle;
 class Model;
 
-enum class CollisionType {
-    ConvexHull,
-    AABB,
-    OBB,
-    Sphere,
-    TerrainTriangle,
-    Plane,
-    Triangle,
-};
-
 class CollisionShape : public ContactGeometry {
    public:
     glm::vec3 initialCenter;

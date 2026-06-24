@@ -11,6 +11,8 @@
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/sky/SunHelper.hpp"
+#include "core/EventManager.hpp"
+#$include "environment/StaticGeometrySource.hpp"
 
 void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
     batches[batchID] = ShaderBatch(batchID, shader);
@@ -19,6 +21,7 @@ void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
 void BatchRenderer::init() {
     initializeFramebuffer();
     initializeQuad();
+    SystemEvent.subscribe(EventType::CHUNK_GENERATED_EVENT, onChunkCreated);
 }
 
 void BatchRenderer::updateFramebufferWindowSize() {
@@ -398,4 +401,11 @@ void BatchRenderer::combine() {
     combineShader->setInt("bloomBlur", 1);
 
     drawQuad();
+}
+
+void BatchRenderer::onChunkCreated(const Event& event) {
+    if (event.type == EventType::CHUNK_GENERATED_EVENT) {
+        auto terrainSource = std::get<std::shared_ptr<StaticGeometrySource>>(event.data);
+        addModelToBatch("terrain", chunk->terrain);
+    }
 }

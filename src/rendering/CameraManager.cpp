@@ -178,19 +178,9 @@ void CameraManager::Update(double deltaTime) {
 }
 
 
-void CameraManager::processCompletedCollision(const Event& event) {
+void CameraManager::step(const glm::vec3 newPosition) {
     
-    if (event.data[0].bodyA != this || event.data[0].bodyB != this) {
-        return;
-    }
-
-    if (event.data.size != 1) {
-        std::cerr << "Error: Expected exactly one CollisionEvent in the event data." << std::endl;
-        return;
-    }
     
-    std::shared_ptr<ContactManifold> contact = std::get<std::shared_ptr<ContactManifold>>(event.data[0]);
-
     ResolvedConstraint resolvedConstraint = contactResolver.resolveCollisionConstraint(cameraPosition, cameraVelocity, *contact);
     
     this->wasGrounded = isGrounded;

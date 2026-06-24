@@ -1,6 +1,7 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
-
+#include "core/Core.hpp"
+#include "core/EventHandler.hpp"
 /*
  * BatchRenderer - A batch rendering system for efficient OpenGL rendering
  *
@@ -163,6 +164,8 @@ class BatchRenderer {
     void setWindowWidth(int width) { this->windowWidth = width; };
 
     int firstFreeTextureID = 0;
+
+    void chunkEvent();
 
    private:
     std::unordered_map<std::string, ShaderBatch> batches;

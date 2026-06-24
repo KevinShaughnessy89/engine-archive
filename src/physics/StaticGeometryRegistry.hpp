@@ -20,12 +20,12 @@ class StaticGeometryRegistry {
             staticGeometryRegistry.push_back(std::make_shared<StaticGeometryEntry>(obj, minX, maxX, minZ, maxZ, gridSize));
         }
 
-        std::shared_ptr<StaticGeometrySource> getStaticGeometry(const glm::vec3& position) { 
+        std::shared_ptr<CollisionShape> getStaticGeometry(const glm::vec3& position) { 
             
             for (const auto& entry : staticGeometryRegistry) {
                 if (position.x >= entry->minX && position.x <= entry->maxX &&
                     position.z >= entry->minZ && position.z <= entry->maxZ) {
-                    return entry->geometry;
+                    return entry->geometry->triangleGrid->getAdjacentTriangles(position);
                 }
             }
 

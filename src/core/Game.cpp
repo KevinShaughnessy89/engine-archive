@@ -146,8 +146,7 @@ bool Game::init() {
     Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
     Input.addMouseObserver(&Camera);
-    CollisionEventHandler.subscribe(EventType::COLLISION_EVENT, Camera.processCompletedCollision);
-    WorldObjects.addProvider(&Chunks);
+    EventHandler.subscribe(EventType::COLLISION_EVENT, Camera.processCompletedCollision);
     WorldObjects.addProvider(&Physics);
 
     // ASSET MANAGEMENT
@@ -165,8 +164,7 @@ bool Game::init() {
     //  m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     Light.initUBOs();
     Camera.init();
-    // Camera.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
-    // Collision.setTerrain(Core::Environment.getTerrain(Camera.getCameraPosition()));
+    Physics.init();
     // WINDOW AND CALLBACKS
     mainMenu.init(window);
 

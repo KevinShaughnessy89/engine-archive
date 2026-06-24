@@ -16,6 +16,7 @@ class CollisionObject {
    public:
     CollisionObject();
     CollisionObject(CollisionType collisionType);
+    CollisionObject(CollisionType collisionType, CollisionShape* boundingVolume);
     void updateCollisionObject(Model* model);
 
     CollisionShape* boundingVolume;

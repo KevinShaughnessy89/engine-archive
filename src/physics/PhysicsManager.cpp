@@ -6,14 +6,15 @@
 #include "PhysicsObject.hpp"
 #include "ProjectileForceGenerator.hpp"
 #include "StaticObject.hpp"
-#include "ai/Enemy.hpp"
-#include "ai/EnemyManager.hpp"
 #include "collision/shapes/CollisionShape.hpp"
 #include "core/Core.hpp"
-#include "physics/ProjectileManager.hpp"
-#include "rendering/CameraManager.hpp"
-#include "rendering/Model.hpp"
-#include "rendering/ShaderProgram.hpp"
+#include "core/EventManager.hpp"
+#include "core/Core.hpp"
+#include "core/EventType.hpp"
+
+void PhysicsManager::init() {
+    SystemEvent.subscribe(EventType::CHUNK_GENERATED_EVENT, onChunkCreated);
+}
 
 void PhysicsManager::applyGravity() {
     for (auto& object : dynamicObjectRegistry) {
@@ -73,12 +74,33 @@ void PhysicsManager::addStaticGeometry(std::shared_ptr<StaticGeometrySource> obj
     staticGeometryRegistry.addStaticGeometry(obj, minX, maxX, minZ, maxZ, gridSize);
 }
 
-std::vector<BroadphaseCandidate> PhysicsManager::sweep() {
-    std::vector<BroadphaseCandidate> results;
+std::vector<BroadphaseCandidatePair> PhysicsManager::sweep() {
+    std::vector<BroadphaseCandidatePair> results;
 
     for (auto object : dynamicObjectRegistry) {
-            results.push_back(BroadphaseCandidate(object, staticGeometryRegistry.getStaticGeometry(object->getPosition())));
+            results.push_back(BroadphaseCandidatePair(object, staticGeometryRegistry.getStaticGeometry(object->getPosition())));
     }
 
     return results;
+}
+
+std::vector<BroadphaseCandidateSingle> PhysicsManager::query(const glm::vec3& position, float radius) {
+    std::vector<BroadphaseCandidateSingle> results;
+
+    for (auto object : dynamicObjectRegistry) {
+        if (glm::distance(object->getPosition(), position) <= radius) {
+            results.push_back(BroadphaseCandidateSingle(object));
+        }
+    }
+        
+    results.push_back(BroadphaseCandidateSingle(staticObject));
+
+    return results;
+}
+
+void PhysicsManager::onChunkCreated(const Event& event) {
+    if (event.type == EventType::CHUNK_GENERATED_EVENT) {
+        auto terrainSource = std::get<std::shared_ptr<StaticGeometrySource>>(event.data);
+        Physics.addStaticGeometry(terrainSource, terrainSource->minX, terrainSource->maxX, terrainSource->minZ, terrainSource->maxZ, terrainSource->gridSize);
+    }
 }

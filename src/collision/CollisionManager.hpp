@@ -18,7 +18,7 @@ class ContactManifold;
 #include <queue>
 #include <thread>
 
-#include "BroadphaseCandidate.hpp"
+#include "BroadphaseCandidatePair.hpp"
 #include "collision/ContactResolver.hpp"
 
 enum class CollisionLevel { ONE, TWO, THREE };
@@ -37,8 +37,7 @@ class CollisionManager {
     ContactResolver contactResolver;
     std::unordered_map<TerrainTriangle*, std::shared_ptr<ContactManifold>> collisions;
     void initOctTree();
-    std::vector<std::shared_ptr<ContactManifold>> checkIntersections(
-        float deltaTime, std::vector<BroadphaseCandidate> aggregateObjects);
+    std::vector<std::shared_ptr<ContactManifold>> checkIntersections(std::vector<BroadphaseCandidatePair> aggregateObjects);
     void updateOctTree();
     void processCollisions(float duration);
     std::vector<TerrainTriangle*> lastTerrainTriangles;

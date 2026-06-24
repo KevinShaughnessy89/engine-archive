@@ -82,10 +82,10 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
             if (chunk->attributeGenerationCompleted) {
                 if (!chunk->terrainGenerated) chunk->generateTerrain(terrainMeshGenerator);
                 chunkGrid[chunk->gridCoords] = chunk;
-                sendTerrainToRenderer(chunk);
-                Physics.addStaticGeometry(std::make_shared<StaticGeometrySource>(chunk->getTerrain()));
+                SystemEvent.publish(Event{EventType::CHUNK_GENERATED_EVENT, std::make_shared<StaticGeometrySource>(chunk->getTerrain())});
+                chunk->addedToRenderer = true;
                 if (!terrainSerializer.fileDataExists) {
-                    terrainSerializer.serialize(chunk->getTerrain());
+                     terrainSerializer.serialize(chunk->getTerrain());
                 }
             }
             it = attributeGenerationFutures.erase(it);
@@ -152,11 +152,6 @@ Chunk* ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
     return chunkGrid.find(gridCoords) != chunkGrid.end() || processingChunks.contains(gridCoords);
-}
-
-void ChunkGenerationPipeline::sendTerrainToRenderer(Chunk* chunk) {
-    Display.getBatchRenderer().addModelToBatch("terrain", chunk->terrain);
-    chunk->addedToRenderer = true;
 }
 
 void ChunkGenerationPipeline::updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX,

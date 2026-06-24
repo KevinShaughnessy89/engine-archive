@@ -9,7 +9,7 @@
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Plane.hpp"
 #include "collision/shapes/Sphere.hpp"
-#include "environment/TerrainTriangle.hpp"
+#include "environment/Triangle.hpp"
 #include "rendering/Model.hpp"
 
 CollisionObject::CollisionObject() {

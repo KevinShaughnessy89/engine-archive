@@ -5,7 +5,7 @@
 #include "collision/CollisionObject.hpp"
 #include "collision/shapes/CollisionShape.hpp"
 #include "collision/shapes/Sphere.hpp"
-#include "environment/TerrainTriangle.hpp"
+#include "environment/Triangle.hpp"
 #include "physics/DynamicObject.hpp"
 #include "physics/PhysicsObject.hpp"
 

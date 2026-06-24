@@ -5,10 +5,10 @@
 #include <iostream>
 
 #include "HeightMapGenerator.hpp"
-#include "Terrain.hpp"
-#include "TerrainGrid.hpp"
+#include "StaticGeometrySource.hpp"
+#include "TriangleGrid.hpp"
 #include "TerrainMeshGenerator.hpp"
-#include "TerrainTriangle.hpp"
+#include "Triangle.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "environment/ChunkManager.hpp"

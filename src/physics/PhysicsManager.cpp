@@ -23,9 +23,6 @@ void PhysicsManager::applyGravity() {
     for (auto& projectile : Projectiles.activeProjectiles) {
         objectForceRegistry.applyForceOnObject(projectile.get(), &Gravity);
     }
-
-    for (auto& enemy : Enemies.enemies) {
-        objectForceRegistry.applyForceOnObject(enemy.get(), &Gravity);
     }
 }
 
@@ -70,4 +67,18 @@ void PhysicsManager::runPhysics(float duration) {
     applyGravity();
     objectForceRegistry.updateForces(duration);
     integrateGlobal(duration);
+}
+
+void PhysicsManager::addStaticGeometry(std::shared_ptr<StaticGeometrySource> obj, int minX, int maxX, int minZ, int maxZ, int gridSize) {
+    staticGeometryRegistry.addStaticGeometry(obj, minX, maxX, minZ, maxZ, gridSize);
+}
+
+std::vector<BroadphaseCandidate> PhysicsManager::sweep() {
+    std::vector<BroadphaseCandidate> results;
+
+    for (auto object : dynamicObjectRegistry) {
+            results.push_back(BroadphaseCandidate(object, staticGeometryRegistry.getStaticGeometry(object->getPosition())));
+    }
+
+    return results;
 }

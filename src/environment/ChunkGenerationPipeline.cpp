@@ -3,14 +3,14 @@
 
 #include "Chunk.hpp"
 #include "HeightMapGenerator.hpp"
-#include "Terrain.hpp"
+#include "StaticGeometrySource.hpp"
 #include "TerrainFileHeader.hpp"
-#include "TerrainGrid.hpp"
+#include "TriangleGrid.hpp"
 #include "TerrainMeshGenerator.hpp"
-#include "TerrainTriangle.hpp"
+#include "Triangle.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
-#include "rendering/DisplayManager.hpp"
+#include "rendering/PhysicsManager.hpp"
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid, int gridSize, int triangleCount,
@@ -83,6 +83,7 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
                 if (!chunk->terrainGenerated) chunk->generateTerrain(terrainMeshGenerator);
                 chunkGrid[chunk->gridCoords] = chunk;
                 sendTerrainToRenderer(chunk);
+                Physics.addStaticGeometry(std::make_shared<StaticGeometrySource>(chunk->getTerrain()));
                 if (!terrainSerializer.fileDataExists) {
                     terrainSerializer.serialize(chunk->getTerrain());
                 }
@@ -116,9 +117,9 @@ Chunk* ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords
 
     TerrainMeshData meshData =
         terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
-    TerrainGrid* terrainGrid =
-        new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), meshData.triangles);
-    Chunk* newChunk = new Chunk(meshData, terrainGrid, gridCoords);
+    TriangleGrid* triangleGrid =
+        new TriangleGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), meshData.triangles);
+    Chunk* newChunk = new Chunk(meshData, triangleGrid, gridCoords);
 
     return newChunk;
 }
@@ -131,7 +132,7 @@ Chunk* ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords
     int maxZ = minZ + gridSize;
 
     std::vector<glm::vec3> meshVertices = terrainSerializer.deserializeMeshVertices(gridCoords);
-    std::vector<TerrainTriangle*> terrainTriangles = terrainSerializer.deserializeTerrainTriangles(gridCoords);
+    std::vector<Triangle*> terrainTriangles = terrainSerializer.deserializeTerrainTriangles(gridCoords);
 
     std::cout << "terrainTriangles.size()=" << terrainTriangles.size() << std::endl;
     //assert (meshVertices.size() > 0 && terrainTriangles.size() > 0);
@@ -139,10 +140,10 @@ Chunk* ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords
     // complete meshData
     TerrainMeshData meshData = terrainMeshGenerator->calculateMeshData(terrainTriangles, meshVertices, minX, minZ, maxX, maxZ);
                 
-     TerrainGrid* terrainGrid =
-        new TerrainGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), meshData.triangles);
+     TriangleGrid* triangleGrid =
+        new TriangleGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), meshData.triangles);
 
-    Chunk* newChunk = new Chunk(meshData, terrainGrid, gridCoords);
+    Chunk* newChunk = new Chunk(meshData, triangleGrid, gridCoords);
 
     updateWorldBounds(minX, minZ, maxX, maxZ);
 

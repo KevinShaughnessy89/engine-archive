@@ -1,12 +1,12 @@
 #include "core/PrecompiledHeader.hpp"
-#include "TerrainGrid.hpp"
+#include "TriangleGrid.hpp"
 
 #include <algorithm>
 
-#include "environment/TerrainTriangle.hpp"
+#include "collision/shapes/Triangle.hpp"
 
-TerrainGrid::TerrainGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
-                         std::vector<TerrainTriangle*>& triangles)
+TriangleGrid::TriangleGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
+                         std::vector<Triangle*>& triangles)
     : gridSize(gridSize), worldMin(worldMin), worldMax(worldMax) {
     width = worldMax.x - worldMin.x;
     depth = worldMax.y - worldMin.y;
@@ -31,7 +31,7 @@ TerrainGrid::TerrainGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
     }
 }
 
-void TerrainGrid::insertTriangle(TerrainTriangle* triangle) {
+void TriangleGrid::insertTriangle(Triangle* triangle) {
     // Convert world coordinates to grid indices
     float normalizedMinX = (triangle->min.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedMinZ = (triangle->min.z - worldMin.y) / (worldMax.y - worldMin.y);
@@ -57,10 +57,10 @@ void TerrainGrid::insertTriangle(TerrainTriangle* triangle) {
     }
 }
 
-std::vector<TerrainTriangle*> TerrainGrid::getTrianglesFromAdjacentGrids(
+std::vector<Triangle*> TriangleGrid::getTrianglesFromAdjacentGrids(
     const glm::vec3& worldPos) {
-    std::vector<TerrainTriangle*> result;
-    std::unordered_set<TerrainTriangle*> uniqueTriangles;
+    std::vector<Triangle*> result;
+    std::unordered_set<Triangle*> uniqueTriangles;
 
     // Min/max grid index trackers
     int minX = std::numeric_limits<int>::max();
@@ -112,10 +112,10 @@ std::vector<TerrainTriangle*> TerrainGrid::getTrianglesFromAdjacentGrids(
     return result;
 }
 
-std::vector<TerrainTriangle*> TerrainGrid::getTrianglesInArea(const glm::vec2& lookMin,
+std::vector<Triangle*> TriangleGrid::getTrianglesInArea(const glm::vec2& lookMin,
                                                               const glm::vec2& lookMax) {
-    std::vector<TerrainTriangle*> result;
-    std::unordered_set<TerrainTriangle*> uniqueTriangles;
+    std::vector<Triangle*> result;
+    std::unordered_set<Triangle*> uniqueTriangles;
 
     float normalizedMinX = (lookMin.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedMinZ = (lookMin.y - worldMin.y) / (worldMax.y - worldMin.y);
@@ -148,8 +148,8 @@ std::vector<TerrainTriangle*> TerrainGrid::getTrianglesInArea(const glm::vec2& l
     return result;
 }
 
-std::vector<TerrainTriangle*> TerrainGrid::getGridTriangles() {
-    std::vector<TerrainTriangle*> result;
+std::vector<Triangle*> TriangleGrid::getGridTriangles() {
+    std::vector<Triangle*> result;
     for (const auto& x : grid) {
         for (const auto& z : x) {
             result.insert(result.end(), z.triangles.begin(), z.triangles.end());

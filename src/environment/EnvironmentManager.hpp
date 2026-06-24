@@ -4,7 +4,7 @@
 
 #include "core/Module.hpp"
 
-#include "environment/Terrain.hpp"
+#include "environment/StaticGeometrySource.hpp"
 
 class ShaderProgram;
 class CameraManager;

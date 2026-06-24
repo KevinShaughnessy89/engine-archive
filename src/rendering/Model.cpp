@@ -3,7 +3,7 @@
 
 #include "collision/shapes/GeometricData.hpp"
 #include "core/Core.hpp"
-#include "environment/TerrainTriangle.hpp"
+#include "environment/Triangle.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/TextureManager.hpp"

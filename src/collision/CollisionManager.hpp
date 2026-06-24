@@ -1,23 +1,16 @@
+#pragma onc
+
 #include "core/PrecompiledHeader.hpp"
-#ifndef _COLLISIONMANAGER
-#define _COLLISIONMANAGER
 
 class PhysicsManager;
-class ProjectileManager;
-class CameraManager;
-class EnvironmentManager;
 struct ContactPoint;
 class PhysicsObject;
-class Terrain;
-class TerrainTriangle;
 class CollisionObject;
 class OctTree;
 // struct OctTree::Node;
-class AABB;
 class FixedRateClock;
 struct CollisionResult;
 class ContactManifold;
-class Ray;
 
 #include <atomic>
 #include <condition_variable>
@@ -25,9 +18,8 @@ class Ray;
 #include <queue>
 #include <thread>
 
+#include "BroadphaseCandidate.hpp"
 #include "collision/ContactResolver.hpp"
-#include "environment/HeightMapGenerator.hpp"
-#include "rendering/CameraUpdateMessage.hpp"
 
 enum class CollisionLevel { ONE, TWO, THREE };
 
@@ -46,7 +38,7 @@ class CollisionManager {
     std::unordered_map<TerrainTriangle*, std::shared_ptr<ContactManifold>> collisions;
     void initOctTree();
     std::vector<std::shared_ptr<ContactManifold>> checkIntersections(
-        float deltaTime, std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects);
+        float deltaTime, std::vector<BroadphaseCandidate> aggregateObjects);
     void updateOctTree();
     void processCollisions(float duration);
     std::vector<TerrainTriangle*> lastTerrainTriangles;
@@ -58,5 +50,3 @@ class CollisionManager {
 
    private:
 };
-
-#endif

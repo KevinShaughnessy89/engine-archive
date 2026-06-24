@@ -9,11 +9,10 @@
 
 #include "common/log.hpp"
 #include "core/Core.hpp"
-#include "environment/Terrain.hpp"
-#include "environment/TerrainGrid.hpp"
+#include "environment/StaticGeometrySource.hpp"
+#include "environment/TriangleGrid.hpp"
 #include "environment/TerrainMeshGenerator.hpp"
-#include "environment/TerrainTriangle.hpp"
-#include "rendering/CameraManager.hpp"
+#include "environment/Triangle.hpp"
 #include "rendering/DisplayManager.hpp"
 
 std::vector<TerrainTriangle*> ChunkManager::getAdjacentGridTriangles(

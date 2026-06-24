@@ -6,8 +6,8 @@
 #include "common/log.hpp"
 #include "core/Core.hpp"
 #include "environment/HeightMapGenerator.hpp"
-#include "environment/Terrain.hpp"
-#include "environment/TerrainTriangle.hpp"
+#include "environment/StaticGeometrySource.hpp"
+#include "collision/shapes/Triangle.hpp"
 #include "rendering/AssetFilePath.hpp"
 #include "rendering/ComputeShader.hpp"
 #include "rendering/DisplayManager.hpp"
@@ -26,7 +26,7 @@ TerrainMeshGenerator::TerrainMeshGenerator(int triangleCount, bool useTriangleSt
 }
 
 TerrainMeshData TerrainMeshGenerator::calculateMeshData(
-    const std::vector<TerrainTriangle*>& terrainTriangles, const std::vector<glm::vec3>& vertices,
+    const std::vector<Triangle*>& terrainTriangles, const std::vector<glm::vec3>& vertices,
     int minX, int minZ, int maxX, int maxZ) {
     TerrainMeshData meshData;
 
@@ -86,7 +86,7 @@ TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, i
                                                        int maxZ) {
     std::vector<glm::vec3> vertices = generateVertices(minX, maxX, minZ, maxZ);
 
-    std::vector<TerrainTriangle*> terrainTriangles = generateTerrainTriangles(vertices);
+    std::vector<Triangle*> terrainTriangles = generateTerrainTriangles(vertices);
 
     TerrainMeshData meshData =
         calculateMeshData(terrainTriangles, vertices, minX, minZ, maxX, maxZ);

@@ -20,6 +20,7 @@
 #include "rendering/LightManager.hpp"`
 #include "rendering/ResourceManager.hpp"
 #include "rendering/TextureManager.hpp"
+#include "core/WorldObjects.hpp"
 
 CameraManager& Camera = Core::Camera();
 CollisionManager& Collision = Core::Collision();
@@ -39,6 +40,7 @@ TextureManager& Textures = Core::Textures();
 EventManager& CollisionEventManager = Core::CollisionEventManager();
 ModuleManager& Modules = Core::Modules();
 EnemyManager& Enemies = Core::Enemies();
+World& WorldObjects = Core::WorldObjects();
 
 TextureManager& Core::Textures() {
     static TextureManager instance;
@@ -145,5 +147,11 @@ ModuleManager& Core::Modules() {
 EnemyManager& Core::Enemies() {
     static EnemyManager instance;
     std::cout << "[Core] EnemyManager constructed\n";
+    return instance;
+}
+
+World& Core::WorldObjects() {
+    static WorldObjects instance;
+    std::cout << "[Core] WorldObjects constructed\n";
     return instance;
 }

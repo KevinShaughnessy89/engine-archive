@@ -6,11 +6,12 @@
 #include "TerrainSerializer.hpp"
 #include "TerrainConfig.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
+#include "collision/ICollisionProvider.hpp"
 
-class TerrainTriangle;
-class Terrain;
+class Triangle;
+class StaticGeometrySource;
 class TerrainMeshGenerator;
-class TerrainGrid;
+class TriangleGrid;
 class HeightMapGenerator;
 
 class ChunkManager {
@@ -23,9 +24,9 @@ class ChunkManager {
     void lookAhead();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
 
-    std::vector<TerrainTriangle*> getAdjacentGridTriangles(const glm::vec3 worldPosition);
-    Terrain* getTerrainAt(const glm::vec3& position);
-    Terrain* getCurrentTerrain();
+    std::vector<Triangle*> getAdjacentGridTriangles(const glm::vec3 worldPosition);
+    StaticGeometrySource* getTerrainAt(const glm::vec3& position);
+    StaticGeometrySource* getCurrentTerrain();
     Chunk* getChunk(const glm::vec3& worldPosition);
     uint32_t hash(uint32_t x);
     std::vector<std::vector<float>> getHeightMap(glm::vec3 worldPosition);

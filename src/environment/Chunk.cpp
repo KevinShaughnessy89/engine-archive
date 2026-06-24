@@ -2,7 +2,7 @@
 #include "environment/Chunk.hpp"
 
 #include "TerrainMeshGenerator.hpp"
-#include "environment/Terrain.hpp"
+#include "environment/StaticGeometrySource.hpp"
 #include "rendering/Model.hpp"
 
 Chunk::Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 gridCoords)

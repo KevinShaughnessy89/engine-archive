@@ -19,6 +19,7 @@ class EventManager;
 class TextureManager;
 class ModuleManager;
 class EnemyManager;
+class WorldObjects;
 
 class Core {
    public:
@@ -46,6 +47,8 @@ class Core {
     static EventManager& CollisionEventManager();
     static ModuleManager& Modules();
     static EnemyManager& Enemies();
+    static WorldObjects& WorldObjects();
+
 };
 
 extern CameraManager& Camera;
@@ -66,3 +69,4 @@ extern TextureManager& Textures;
 extern EventManager& CollisionEventManager;
 extern ModuleManager& Modules;
 extern EnemyManager& Enemies;
+extern WorldObjects& WorldObjects;

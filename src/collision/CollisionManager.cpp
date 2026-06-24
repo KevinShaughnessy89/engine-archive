@@ -17,9 +17,9 @@
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "environment/HeightMapGenerator.hpp"
-#include "environment/Terrain.hpp"
-#include "environment/TerrainGrid.hpp"
-#include "environment/TerrainTriangle.hpp"
+#include "environment/StaticGeometrySource.hpp"
+#include "environment/TriangleGrid.hpp"
+#include "environment/Triangle.hpp"
 #include "physics/DynamicObject.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
@@ -27,7 +27,8 @@
 #include "rendering/CameraManager.hpp"
 #include "rendering/CameraManagerStructs.hpp"
 #include "CollisionPair.hpp"
-
+#include "core/WorldObjects.hpp"
+#include "BroadphaseCandidate.hpp"
 // void CollisionManager::initOctTree() {
 
 //     // Create OctTree root AABB
@@ -68,20 +69,19 @@
 
 
 std::vector<std::shared_ptr<ContactManifold>> CollisionManager::checkIntersections(
-    float deltaTime, std::vector<std::shared_ptr<CollisonObject>> aggregateObjects) {
+    float deltaTime, std::vector<BroadphaseCandidate> aggregateObjects) {
 
     std::vector<std::shared_ptr<ContactManifold>> results;
 
-    for (const auto& sharedPtr1 : aggregateObjects) {
-        auto object1 = sharedPtr1.get();
+    for (const auto& candidate : aggregateObjects) {
+        auto dynamicObject = candidate.dynamicObject.get();
 
         CollisionResult* bestHit = nullptr;
         float bestT = std::numeric_limits<float>::infinity();
 
-        for (const auto& sharedPtr2 : aggregateObjects) {
-            auto object2 = sharedPtr2.get();
-            if (object1 == object2) continue;
-            CollisionResult* result = object2->boundingVolume->collideWith(object1->boundingVolume);
+        for (const auto& staticObjectPointer : candidate.staticGeometry) {
+            auto staticObject = staticObjectPointer.get();
+            CollisionResult* result = staticObject->collideWith(dynamicObject->boundingVolume);
             if (result->collided && result->t < bestT) {
                 if (bestHit) delete bestHit;
                 bestHit = result;
@@ -92,7 +92,7 @@ std::vector<std::shared_ptr<ContactManifold>> CollisionManager::checkIntersectio
         }
 
         if (bestHit) {
-                std::shared_ptr<ContactManifold> newManifold = std::make_shared<ContactManifold>(object, bestTriangle);
+                std::shared_ptr<ContactManifold> newManifold = std::make_shared<ContactManifold>(dynamicObject, bestTriangle);
                 newManifold->update(bestHit, contactResolver);
                 collisions[bestTriangle] = newManifold;
                 results.push_back(newManifold);
@@ -222,22 +222,7 @@ void CollisionManager::checkCameraTerrainCollisions(float duration,
 
 void CollisionManager::processCollisions(float duration) {
 
-    std::vector<std::shared_ptr<PhysicsObject>> aggregateObjects;
-
-    for (auto& object : Physics.dynamicObjectRegistry) {
-        std::shared_ptr<PhysicsObject> obj = object;
-        aggregateObjects.push_back(obj);
-    }
-
-    for (auto& projectile : Projectiles.activeProjectiles) {
-        std::shared_ptr<PhysicsObject> obj = projectile;
-        aggregateObjects.push_back(obj);
-    }
-
-    for (auto& enemy : Enemies.enemies) {
-        std::shared_ptr<PhysicsObject> obj = enemy;
-        aggregateObjects.push_back(obj);
-    }
+    std::vector<BroadphaseCandidate> aggregateObjects = WorldObjects.sweep();
 
     std::vector<std::shared_ptr<ContactManifold>> results =
         checkIntersections(duration, aggregateObjects);

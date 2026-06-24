@@ -5,7 +5,7 @@
 #include "collision/ContactManifold.hpp"
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Sphere.hpp"
-#include "environment/TerrainTriangle.hpp"
+#include "environment/Triangle.hpp"
 #include "physics/DynamicObject.hpp"
 #include "physics/StaticObject.hpp"
 
@@ -642,18 +642,4 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, D
             }
         }
     }
-}
-
-ResolvedConstraint ContactResolver::resolveCollisionConstraint(glm::vec3 position, glm::vec3 velocity, const ContactManifold& manifold) {
-
-    for (auto contact : manifold.contactPoints) {
-        position += contact.normal * contact.penetrationDepth;
-
-        // remove velocity into surface
-        float vn = dot(velocity, contact.normal);
-        if (vn < 0)
-            velocity -= vn * contact.normal;
-    }
-
-    return {position, velocity};
 }

@@ -2,9 +2,10 @@
 
 #include "core/PrecompiledHeader.hpp"
 #include "collision/BroadphaseCandidatePair.hpp"
+#include "collision/CollisionObject.hpp"
+#include "collision/CollisionAliases.hpp"
 
 class ICollisionProvider {
     public:
-        virtual std::vector<std::shared_ptr<BroadphaseCandidatePair>> query(const glm::vec3& position, float radius) = 0;
-        virtual std::vector<std::shared_ptr<BroadphaseCandidatePair>> sweep() = 0;
+        virtual SweepReturnVector sweep() = 0;
 };

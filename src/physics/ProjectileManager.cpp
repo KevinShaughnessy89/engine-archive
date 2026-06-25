@@ -3,7 +3,7 @@
 
 #include "collision/shapes/Ray.hpp"
 #include "core/Core.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightSource.hpp"
 #include "rendering/Model.hpp"

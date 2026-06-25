@@ -14,7 +14,7 @@ class InputHandler;
 class MouseHandling;
 class KeyHandling;
 class DisplayManager;
-class CameraManager;
+class Camera;
 class EventManager;
 class TextureManager;
 class ModuleManager;
@@ -38,7 +38,7 @@ class Core {
     static ProjectileManager& Projectile();
     static LightManager& Light();
     static ResourceManager& Resource();
-    static CameraManager& Camera();
+    static Camera& Camera();
     static ContactResolver& Contact();
     static InputHandler& Input();
     static MouseHandling& Mouse();
@@ -51,7 +51,7 @@ class Core {
 
 };
 
-extern CameraManager& Camera;
+extern Camera& Camera;
 extern CollisionManager& Collision;
 extern EnvironmentManager& Environment;
 extern ChunkManager& Chunks;

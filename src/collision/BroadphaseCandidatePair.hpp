@@ -1,9 +1,11 @@
 #pragma once
 
+#include "CollisionAliases.hpp"
+
 class CollisionObject;
 class CollisionShape;
 
-struct BroadphaseCandidatePair {
-    std::shared_ptr<CollisionObject> objectA;
-    std::shared_ptr<CollisionObject> objectB;
+struct CollisionGeometryCandidatePair {
+    CollisionObjectPtr object;
+    std::vector<CollisionObjectPtr> staticGeometry;
 };

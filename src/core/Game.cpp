@@ -19,7 +19,7 @@
 #include "imgui.h"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/ResourceManager.hpp"

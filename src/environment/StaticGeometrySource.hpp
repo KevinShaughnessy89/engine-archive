@@ -8,7 +8,7 @@
 #include "collision/shapes/Ray.hpp"
 #include "collision/shapes/Triangle.hpp"
 #include "rendering/ModelUpdateable.hpp"
-#include "TriangleGrid.hpp"
+#include "CollisionObjectGrid.hpp"
 #include "TerrainConfig.hpp"
 
 class Triangle;
@@ -16,9 +16,9 @@ class Model;
 
 class StaticGeometrySource : public ModelUpdateable {
    public:
-    TriangleGrid triangleGrid;
+    CollisionObjectGrid triangleGrid;
 
-    StaticGeometrySource(Model* terrainModel, std::vector<Triangle*> triangles,
+    StaticGeometrySource(Model* terrainModel, std::vector<CollisionObject*> objects,
             int gridSize, int minX, int maxX, int minZ, int maxZ, uint32_t currentSeed,
             int triangleCount = TerrainConfig::triangleCount);
     ~StaticGeometrySource () = default;
@@ -30,7 +30,7 @@ class StaticGeometrySource : public ModelUpdateable {
 
     std::vector<UniformData>& updateModelUniforms() override { return latestUniforms; }
 
-    std::vector<Triangle*> getTriangles() { return triangles; }
+    std::vector<CollisionObject*> getObjects() { return objects; }
     glm::mat4 getModelMatrix() { return model->modelMatrix; }
     Model* getModel() { return model; }
 };

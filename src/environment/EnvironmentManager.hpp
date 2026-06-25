@@ -7,7 +7,7 @@
 #include "environment/StaticGeometrySource.hpp"
 
 class ShaderProgram;
-class CameraManager;
+class Camera;
 class ParticleSystem;
 class ChunkManager;
 class Mesh;

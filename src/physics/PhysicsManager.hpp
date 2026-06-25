@@ -6,7 +6,8 @@
 #include "ObjectForceRegistry.hpp"
 #include "collision/ICollisionProvider.hpp"
 #include "StaticGeometryRegistry.hpp"
-
+#include "collision/CollisionAliases.hpp"
+#include "StaticGeometryRegistry.hpp"
 class ObjectForceRegistry;
 class StaticGeometrySource;
 class DynamicObject;
@@ -27,12 +28,12 @@ class PhysicsManager : public ICollisionProvider {
                               std::shared_ptr<DynamicObject> object);
       void applyForceOnObject(std::shared_ptr<DynamicObject> dynamicObject, ObjectForceGenerator* fg);
       void addDynamicObject(std::shared_ptr<DynamicObject> obj);
-      void addStaticGeometry(std::shared_ptr<StaticGeometrySource> obj, int minX, int maxX, int minZ, int maxZ, int gridSize);
+      void addStaticGeometry(StaticGeometrySourcePtr obj, int minX, int maxX, int minZ, int maxZ, int gridSize);
       void runPhysics(float duration);
       void integrateGlobal(float duration);
+      ResolvedConstraint resolveKinematicMove(glm::vec3& newPosition, glm::vec3& newVelocity, CollisionShapePtr boundingVolume);
 
-      std::vector<BroadphaseCandidatePair> sweep() override;
-      std::vector<BroadphaseCandidatePair> query(const glm::vec3& position, float radius) override;
+      SweepReturnPair sweep() override;
 
    protected:
 };

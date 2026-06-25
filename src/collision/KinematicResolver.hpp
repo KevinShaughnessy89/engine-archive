@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ResolvedConstraint.hpp"
+#include "collision/CollisionAliases.hpp"
 
 struct KinematicResolverConfig {
     float thresholdDownSlope = 0.7f;

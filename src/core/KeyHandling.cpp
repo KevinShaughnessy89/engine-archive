@@ -3,7 +3,7 @@
 
 #include "core/KeyObserver.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 
 void KeyHandling::addObserver(KeyObserver* observer) {
     observers.push_back(observer);

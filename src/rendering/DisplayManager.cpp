@@ -10,7 +10,7 @@
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "rendering/BatchRenderer.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/Texture.hpp"

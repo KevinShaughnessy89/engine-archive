@@ -1,6 +1,6 @@
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/LightSource.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "collision/shapes/CollisionShape.hpp"
 

@@ -3,7 +3,7 @@
 
 #include "core/FrameCounter.hpp"
 
-#include "rendering/CameraManagerStructs.hpp"
+#include "rendering/CameraStructs.hpp"
 
 struct CameraUpdateMessage {
     // Position and movement

@@ -6,7 +6,7 @@
 #include "environment/BiomeMapGenerator.hpp"
 #include "environment/TriangleGrid.hpp"
 #include "environment/Triangle.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/Mesh.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"

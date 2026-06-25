@@ -3,10 +3,10 @@
 
 #include <algorithm>
 
-#include "collision/shapes/Triangle.hpp"
+#include "collision/CollisionObject.hpp"
 
 TriangleGrid::TriangleGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
-                         std::vector<Triangle*>& triangles)
+                         std::vector<CollisionObject*>& objects)
     : gridSize(gridSize), worldMin(worldMin), worldMax(worldMax) {
     width = worldMax.x - worldMin.x;
     depth = worldMax.y - worldMin.y;
@@ -26,52 +26,42 @@ TriangleGrid::TriangleGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMa
         }
     }
 
-    for (const auto& triangle : triangles) {
-        insertTriangle(triangle);
+    for (const auto& object : objects) {
+        insertObject(object);
     }
 }
 
-void TriangleGrid::insertTriangle(Triangle* triangle) {
-    // Convert world coordinates to grid indices
-    float normalizedMinX = (triangle->min.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedMinZ = (triangle->min.z - worldMin.y) / (worldMax.y - worldMin.y);
-    float normalizedMaxX = (triangle->max.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedMaxZ = (triangle->max.z - worldMin.y) / (worldMax.y - worldMin.y);
+void TriangleGrid::insertObject(CollisionObject* object) {
+    float normalizedMinX = (object->min.x - worldMin.x) / (worldMax.x - worldMin.x);
+    float normalizedMinZ = (object->min.z - worldMin.y) / (worldMax.y - worldMin.y);
+    float normalizedMaxX = (object->max.x - worldMin.x) / (worldMax.x - worldMin.x);
+    float normalizedMaxZ = (object->max.z - worldMin.y) / (worldMax.y - worldMin.y);
 
     int minGridX = std::min(static_cast<int>(normalizedMinX * numCellsX), numCellsX - 1);
     int minGridZ = std::min(static_cast<int>(normalizedMinZ * numCellsZ), numCellsZ - 1);
     int maxGridX = std::min(static_cast<int>(normalizedMaxX * numCellsX), numCellsX - 1);
     int maxGridZ = std::min(static_cast<int>(normalizedMaxZ * numCellsZ), numCellsZ - 1);
 
-    // Clamp grid indices to valid range
     minGridX = std::max(0, std::min(minGridX, (int)numCellsX - 1));
     minGridZ = std::max(0, std::min(minGridZ, (int)numCellsZ - 1));
     maxGridX = std::max(0, std::min(maxGridX, (int)numCellsX - 1));
     maxGridZ = std::max(0, std::min(maxGridZ, (int)numCellsZ - 1));
 
-    // Insert triangle into grid cells
     for (int x = minGridX; x <= maxGridX; ++x) {
         for (int z = minGridZ; z <= maxGridZ; ++z) {
-            grid[x][z].triangles.push_back(triangle);
+            grid[x][z].objects.push_back(object);
         }
     }
 }
 
-std::vector<Triangle*> TriangleGrid::getTrianglesFromAdjacentGrids(
+std::vector<CollisionObject*> TriangleGrid::getObjectsFromAdjacentGrids(
     const glm::vec3& worldPos) {
-    std::vector<Triangle*> result;
-    std::unordered_set<Triangle*> uniqueTriangles;
+    std::vector<CollisionObject*> result;
+    std::unordered_set<CollisionObject*> uniqueObjects;
 
-    // Min/max grid index trackers
-    int minX = std::numeric_limits<int>::max();
-    int maxX = std::numeric_limits<int>::min();
-    int minZ = std::numeric_limits<int>::max();
-    int maxZ = std::numeric_limits<int>::min();
-
-    // Convert world position to grid coordinates
     float normalizedX = (worldPos.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedZ = (worldPos.z - worldMin.y) / (worldMax.y - worldMin.y);
-   
+
     int centerGridX =
         std::min(static_cast<int>(normalizedX * numCellsX), static_cast<int>(numCellsX) - 1);
     int centerGridZ =
@@ -85,37 +75,28 @@ std::vector<Triangle*> TriangleGrid::getTrianglesFromAdjacentGrids(
             int gridX = centerGridX + dx;
             int gridZ = centerGridZ + dz;
 
-            // Skip if out of bounds
             if (gridX < 0 || gridX >= numCellsX || gridZ < 0 || gridZ >= numCellsZ) {
                 continue;
             }
 
-            // Only update min/max if there are triangles
-            if (!grid[gridX][gridZ].triangles.empty()) {
-                minX = std::min(minX, gridX);
-                maxX = std::max(maxX, gridX);
-                minZ = std::min(minZ, gridZ);
-                maxZ = std::max(maxZ, gridZ);
-            }
-
-            for (auto triangle : grid[gridX][gridZ].triangles) {
-                uniqueTriangles.insert(triangle);
+            for (auto object : grid[gridX][gridZ].objects) {
+                uniqueObjects.insert(object);
             }
         }
     }
 
-    result.reserve(uniqueTriangles.size());
-    for (auto trianglePtr : uniqueTriangles) {
-        result.push_back(trianglePtr);
+    result.reserve(uniqueObjects.size());
+    for (auto objectPtr : uniqueObjects) {
+        result.push_back(objectPtr);
     }
 
     return result;
 }
 
-std::vector<Triangle*> TriangleGrid::getTrianglesInArea(const glm::vec2& lookMin,
-                                                              const glm::vec2& lookMax) {
-    std::vector<Triangle*> result;
-    std::unordered_set<Triangle*> uniqueTriangles;
+std::vector<CollisionObject*> TriangleGrid::getObjectsInArea(
+    const glm::vec2& lookMin, const glm::vec2& lookMax) {
+    std::vector<CollisionObject*> result;
+    std::unordered_set<CollisionObject*> uniqueObjects;
 
     float normalizedMinX = (lookMin.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedMinZ = (lookMin.y - worldMin.y) / (worldMax.y - worldMin.y);
@@ -134,25 +115,25 @@ std::vector<Triangle*> TriangleGrid::getTrianglesInArea(const glm::vec2& lookMin
 
     for (int x = minGridX; x <= maxGridX; ++x) {
         for (int y = minGridZ; y <= maxGridZ; ++y) {
-            for (auto triangle : grid[x][y].triangles) {
-                uniqueTriangles.insert(triangle);
+            for (auto object : grid[x][y].objects) {
+                uniqueObjects.insert(object);
             }
         }
     }
 
-    result.reserve(uniqueTriangles.size());
-    for (auto trianglePtr : uniqueTriangles) {
-        result.push_back(trianglePtr);
+    result.reserve(uniqueObjects.size());
+    for (auto objectPtr : uniqueObjects) {
+        result.push_back(objectPtr);
     }
 
     return result;
 }
 
-std::vector<Triangle*> TriangleGrid::getGridTriangles() {
-    std::vector<Triangle*> result;
+std::vector<CollisionObject*> TriangleGrid::getGridObjects() {
+    std::vector<CollisionObject*> result;
     for (const auto& x : grid) {
         for (const auto& z : x) {
-            result.insert(result.end(), z.triangles.begin(), z.triangles.end());
+            result.insert(result.end(), z.objects.begin(), z.objects.end());
         }
     }
     return result;

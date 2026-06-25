@@ -5,7 +5,7 @@
 
 #include "core/Config.hpp"
 #include "core/Core.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/ShaderProgram.hpp"

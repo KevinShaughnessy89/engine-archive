@@ -15,7 +15,7 @@
 #include "physics/ProjectileManager.hpp"
 #include "physics/StaticObject.hpp"
 #include "rendering/BatchRenderer.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/LightSource.hpp"

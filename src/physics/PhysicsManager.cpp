@@ -52,10 +52,6 @@ void PhysicsManager::integrateGlobal(float duration) {
         object->update(duration);
     }
 
-    for (auto& enemy : Enemies.enemies) {
-        enemy->update(duration);
-    }
-
     Projectiles.update(duration);
 }
 
@@ -70,37 +66,37 @@ void PhysicsManager::runPhysics(float duration) {
     integrateGlobal(duration);
 }
 
-void PhysicsManager::addStaticGeometry(std::shared_ptr<StaticGeometrySource> obj, int minX, int maxX, int minZ, int maxZ, int gridSize) {
+void PhysicsManager::addStaticGeometry(StaticGeometrySourcePtr obj, int minX, int maxX, int minZ, int maxZ, int gridSize) {
     staticGeometryRegistry.addStaticGeometry(obj, minX, maxX, minZ, maxZ, gridSize);
 }
 
-std::vector<BroadphaseCandidatePair> PhysicsManager::sweep() {
-    std::vector<BroadphaseCandidatePair> results;
+SweepReturnPair PhysicsManager::sweep() {
 
-    for (auto object : dynamicObjectRegistry) {
-            results.push_back(BroadphaseCandidatePair(object, staticGeometryRegistry.getStaticGeometry(object->getPosition())));
+    std::vector<CollisionObjectPtr> dynamicObjects = dynamicObjectRegistry;
+
+    std::vector<CollisionGeometryCandidatePair> staticGeometryPairs;
+
+    for (auto dynamicObject : dynamicObjectRegistry) {
+        staticGeometryPairs.push_back({
+            dynamicObject,
+            staticGeometryRegistry.getStaticGeometry(dynamicObject.position);
+        })
     }
 
-    return results;
+    return std::make_pair<staticGeometryPairs, dynamicObjects>;
 }
 
-std::vector<BroadphaseCandidateSingle> PhysicsManager::query(const glm::vec3& position, float radius) {
-    std::vector<BroadphaseCandidateSingle> results;
+ResolvedConstraint PhysicsManager::resolveKinematicMove(glm::vec3& newPosition, glm::vec3& newVelocity, CollisionShape boundingVolume) {
+    
+    std::vector<ContactManifoldPtr> results = Collision.checkIntersectionsAtPoint(newPosition, boundingVolume);
 
-    for (auto object : dynamicObjectRegistry) {
-        if (glm::distance(object->getPosition(), position) <= radius) {
-            results.push_back(BroadphaseCandidateSingle(object));
-        }
-    }
-        
-    results.push_back(BroadphaseCandidateSingle(staticObject));
+    return kinematicResolver.resolveCollisionConstraint(newPosition, newVelocity, results);
 
-    return results;
 }
 
 void PhysicsManager::onChunkCreated(const Event& event) {
     if (event.type == EventType::CHUNK_GENERATED_EVENT) {
-        auto terrainSource = std::get<std::shared_ptr<StaticGeometrySource>>(event.data);
+        auto terrainSource = std::get<StaticGeometrySourcePtr>(event.data);
         Physics.addStaticGeometry(terrainSource, terrainSource->minX, terrainSource->maxX, terrainSource->minZ, terrainSource->maxZ, terrainSource->gridSize);
     }
 }

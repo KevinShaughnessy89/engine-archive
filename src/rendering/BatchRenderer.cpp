@@ -6,7 +6,7 @@
 #include "common/log.hpp"
 #include "core/Core.hpp"
 #include "environment/ChunkManager.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"

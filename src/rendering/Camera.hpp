@@ -16,12 +16,12 @@ class Ray;
 class Triangle;
 class Sphere;
 
-class CameraManager : public KeyObserver, public MouseObserver {
+class Camera : public KeyObserver, public MouseObserver {
     std::unordered_map<int, std::function<void(double)>> cameraKeyBindings;
 
    public:
-    CameraManager();
-    ~CameraManager();
+    Camera();
+    ~Camera();
 
     Sphere* cameraSphere;
     FixedRateClock* clock = nullptr;
@@ -32,7 +32,7 @@ class CameraManager : public KeyObserver, public MouseObserver {
     float verticalVelocity;
     float terminalVelocity;
     float gravity;
-    void insertCallbackFunction(int key, void (CameraManager::*function)(double));
+    void insertCallbackFunction(int key, void (Camera::*function)(double));
     void setcameraKeyBindings();
     void setTerrainHeight(float distanceToGround);
     void setGroundedStatus(bool collisionDetected);
@@ -68,6 +68,7 @@ class CameraManager : public KeyObserver, public MouseObserver {
     void moveForward(double deltaTime);
     void moveLeft(double deltaTime);
     void moveRight(double deltaTime);
+    glm::vec3 getMovementVector(const glm::vec3& freeVector, const glm::vec3& fixedVector);
     void toggleFreelook(double deltaTime);
     void smoothYTransition(float& input);
     glm::vec3 lastValidMovementDirection;

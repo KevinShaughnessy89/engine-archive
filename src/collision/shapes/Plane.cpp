@@ -28,12 +28,12 @@ void Plane::render(const ShaderProgram* shader) {
 
 }
 
-CollisionResult* Plane::collideWith(const CollisionShape* other) const {
+CollisionResultPtr Plane::collideWith(const CollisionShape* other) const {
     return other->collideWithPlane(this);
 }
 
-CollisionResult* Plane::collideWithPlane(const Plane* plane) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr Plane::collideWithPlane(const Plane* plane) const {
+    CollisionResultPtr result = new CollisionResult();
 
     float relativeAngle = glm::dot(this->normal, this->normal);
 
@@ -46,9 +46,9 @@ CollisionResult* Plane::collideWithPlane(const Plane* plane) const {
     return result;
 }
 
-CollisionResult* Plane::collideWithAABB(const AABB* aabb) const {
+CollisionResultPtr Plane::collideWithAABB(const AABB* aabb) const {
     
-    CollisionResult* result = new CollisionResult();
+    CollisionResultPtr result = new CollisionResult();
 
     float rProj = (std::abs(this->normal.x) * aabb->halfExtents.x + std::abs(this->normal.y) * aabb->halfExtents.y
                    + std::abs(this->normal.z) * aabb->halfExtents.z);
@@ -60,40 +60,40 @@ CollisionResult* Plane::collideWithAABB(const AABB* aabb) const {
     return result;
 }
 
-CollisionResult* Plane::collideWithTriangle(const Triangle* triangle) const {
+CollisionResultPtr Plane::collideWithTriangle(const Triangle* triangle) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* Plane::intersectRay(const Ray* ray) const {
+CollisionResultPtr Plane::intersectRay(const Ray* ray) const {
     // Implementation
         return new CollisionResult();
 }
 
-CollisionResult* Plane::collideWithOBB(const OBB* obb) const {
-    // Implementation
-        return new CollisionResult();
-
-}
-
-CollisionResult* Plane::collideWithSphere(const Sphere* sphere) const {
+CollisionResultPtr Plane::collideWithOBB(const OBB* obb) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* Plane::collideWithConvexHull(const ConvexHull* hull) const {
+CollisionResultPtr Plane::collideWithSphere(const Sphere* sphere) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-void Plane::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+CollisionResultPtr Plane::collideWithConvexHull(const ConvexHull* hull) const {
+    // Implementation
+        return new CollisionResult();
+
+}
+
+void Plane::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     other->populateContactManifoldWithPlane(this, manifold, result, contactResolver);
 }
 
-void Plane::populateContactManifoldWithOBB(const OBB* obb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void Plane::populateContactManifoldWithOBB(const OBB* obb, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     int maxContact = 4;
     for (const auto& vertex : obb->currentCorners) {
         if (maxContact > 0) {
@@ -113,12 +113,12 @@ void Plane::populateContactManifoldWithOBB(const OBB* obb, ContactManifold& mani
     }
 }
 
-void Plane::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void Plane::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     contactResolver.addContactPoint(manifold, result->contactPoint.position, result->contactPoint.normal, 
                     PlaneContactDetails::getPenetrationDepth(plane, result->contactPoint.position), this, plane);
 }
 
 
-void Plane::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void Plane::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // Implementation
 }

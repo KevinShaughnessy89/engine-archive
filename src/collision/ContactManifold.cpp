@@ -57,7 +57,7 @@ struct Visitor {
 
 
 }
-void ContactManifold::update(const CollisionResult* result, ContactResolver contactResolver) {
+void ContactManifold::update(const CollisionResultPtr result, ContactResolver contactResolver) {
     ContactManifold newManifold;
 
     CollisionShape* volumeA = std::visit([&](auto* obj) -> auto& {

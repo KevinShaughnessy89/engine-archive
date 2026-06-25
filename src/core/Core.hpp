@@ -1,6 +1,6 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
-
+#include "entt-main/src/entt/entt.hpp"
 class AudioManager;
 class CollisionManager;
 class EnvironmentManager;
@@ -47,7 +47,7 @@ class Core {
     static EventManager& SystemEvent();
     static ModuleManager& Modules();
     static EnemyManager& Enemies();
-    static WorldObjects& WorldObjects();
+    static entt::registry& Registry();
 
 };
 
@@ -69,4 +69,4 @@ extern TextureManager& Textures;
 extern EventManager& SystemEvent;
 extern ModuleManager& Modules;
 extern EnemyManager& Enemies;
-extern WorldObjects& WorldObjects;
+extern entt::registry& Registry;

@@ -61,19 +61,19 @@ void AABB::render(const ShaderProgram* shader) {
 
 }
 
-CollisionResult* AABB::collideWith(const CollisionShape* other) const {
+CollisionResultPtr AABB::collideWith(const CollisionShape* other) const {
     return other->collideWithAABB(this);
 }
 
-CollisionResult* AABB::collideWithPlane(const Plane* plane) const {
+CollisionResultPtr AABB::collideWithPlane(const Plane* plane) const {
     // Implementation
             return new CollisionResult();
 
 }
 
-CollisionResult* AABB::collideWithAABB(const AABB* other) const {
+CollisionResultPtr AABB::collideWithAABB(const AABB* other) const {
     
-    CollisionResult* result = new CollisionResult();
+    CollisionResultPtr result = new CollisionResult();
     
     glm::vec3 distance = glm::abs(this->currentCenter - other->currentCenter);
     glm::vec3 sumHalfExtents = halfExtents + other->halfExtents;
@@ -85,46 +85,46 @@ CollisionResult* AABB::collideWithAABB(const AABB* other) const {
 return result;
 }
 
-CollisionResult* AABB::collideWithTriangle(const Triangle* triangle) const {
+CollisionResultPtr AABB::collideWithTriangle(const Triangle* triangle) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* AABB::intersectRay(const Ray* ray) const {
+CollisionResultPtr AABB::intersectRay(const Ray* ray) const {
     // Implementation
     return new CollisionResult();
 }
 
-CollisionResult* AABB::collideWithOBB(const OBB* obb) const {
+CollisionResultPtr AABB::collideWithOBB(const OBB* obb) const {
     // Implementation
         return new CollisionResult();
 }
 
-CollisionResult* AABB::collideWithSphere(const Sphere* sphere) const {
+CollisionResultPtr AABB::collideWithSphere(const Sphere* sphere) const {
     // Implementation
             return new CollisionResult();
 
 }
 
-CollisionResult* AABB::collideWithConvexHull(const ConvexHull* hull) const {
+CollisionResultPtr AABB::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-void AABB::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void AABB::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // Implementation
 }
 
-void AABB::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void AABB::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // Implementation
 }
 
-void AABB::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void AABB::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // Implementation
 }
 
-void AABB::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void AABB::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // Implementation
 }

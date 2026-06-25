@@ -7,12 +7,12 @@
 #include "collision/shapes/OBB.hpp"
 #include "physics/PhysicsObject.hpp"
 
-CollisionResult* Ray::intersectRay(const CollisionShape* other) const {
+CollisionResultPtr Ray::intersectRay(const CollisionShape* other) const {
     return other->intersectRay(this);
 }
 
-CollisionResult* Ray::intersectAABB(const glm::vec3& min, const glm::vec3& max) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr Ray::intersectAABB(const glm::vec3& min, const glm::vec3& max) const {
+    CollisionResultPtr result = new CollisionResult();
 
     glm::vec3 invDir = 1.0f / direction;
     glm::vec3 t_min = (min - origin) * invDir;
@@ -35,12 +35,12 @@ CollisionResult* Ray::intersectAABB(const glm::vec3& min, const glm::vec3& max) 
     return result;
 }
 
-CollisionResult* Ray::sweepPath(const PhysicsObject* target, const CollisionShape* other) {
+CollisionResultPtr Ray::sweepPath(const PhysicsObject* target, const CollisionShape* other) {
     glm::vec3 move = target->position - target->previousPosition;
     Ray ray(target->previousPosition, glm::normalize(move));
     float distance = glm::length(move);
 
-    CollisionResult* result = other->intersectRay(&ray);
+    CollisionResultPtr result = other->intersectRay(&ray);
 
     return result;
 }

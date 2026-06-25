@@ -1,10 +1,6 @@
+#pragma once
+
 #include "core/PrecompiledHeader.hpp"
-#ifndef _OBJECTFORCEGENERATOR
-#define _OBJECTFORCEGENERATOR
-
-
-
-class DynamicObject;
 
 class ObjectForceGenerator {
     public:

@@ -2,6 +2,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include <glm/glm.hpp>
 #include <vector>
+#include "collision/CollisionAliases.hpp"
 
 enum class FeatureID {
     // Vertices (8)
@@ -24,7 +25,7 @@ class ContactDetails {
     public:
         virtual ~ContactDetails() = default;
         virtual glm::vec3 calculateIntersectionNormal(const glm::vec3& intersectionPoint) const = 0;
-        virtual float calculatePenetrationDepth(const CollisionResult* collisionData) const = 0;
+        virtual float calculatePenetrationDepth(const CollisionResultPtr collisionData) const = 0;
         virtual glm::vec3 getOppositeEdgeCenter(const std::vector<glm::vec3>& points, const glm::vec3& normal) const = 0;
         virtual std::vector<int> getFurthestVertices(const glm::vec3& position) const = 0;
         virtual glm::vec3 getVertexAtIndex(int index) const = 0;

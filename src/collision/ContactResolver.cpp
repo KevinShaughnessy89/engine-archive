@@ -146,7 +146,7 @@ glm::vec3 ContactResolver::findNearestContactPoint(const glm::vec3& point,
 }
 
 void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, float duration) {
-
+ 
     auto getDynamic = [](auto* obj) -> DynamicObject*
     {
         if constexpr (std::is_same_v<std::decay_t<decltype(obj)>, DynamicObject*>)
@@ -159,7 +159,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
     DynamicObject* b = std::visit(getDynamic, manifold.bodyB);
 
     if (a && b) return resolveCollisionImpulse(manifold, a, b, duration);
-    else return resolveCollisionImpulse(manifold, b == nullptr? a : b, duration)
+    else return resolveCollisionImpulse(manifold, b == nullptr ? a : b, duration)
 }
 
 void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, DynamicObject* obj1,

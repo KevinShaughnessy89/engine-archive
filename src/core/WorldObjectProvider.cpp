@@ -1,6 +1,6 @@
 #include "WorldObjectProvider.hpp"
 
-void WorldObjectProvider::addProvider(const std::shared_ptr<ICollisionProvider> provider) {
+void WorldObjectProvider::addProvider(const std::unique_ptr<ICollisionProvider> provider) {
     providers.push_back(provider);
 }
 

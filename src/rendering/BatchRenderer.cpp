@@ -5,12 +5,13 @@
 
 #include "common/log.hpp"
 #include "core/Core.hpp"
+#include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
 #include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
-#include "rendering/sky/SunHelper.hpp"
+#include "components/rendering/Renderable.hpp"
 #include "core/EventManager.hpp"
 #$include "environment/StaticGeometrySource.hpp"
 
@@ -21,7 +22,6 @@ void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
 void BatchRenderer::init() {
     initializeFramebuffer();
     initializeQuad();
-    SystemEvent.subscribe(EventType::CHUNK_GENERATED_EVENT, onChunkCreated);
 }
 
 void BatchRenderer::updateFramebufferWindowSize() {
@@ -118,10 +118,18 @@ void BatchRenderer::renderBatches(double currentTime) {
     GLuint attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDrawBuffers(2, attachments);  // Enable MRT for this draw call
 
-    for (const auto& batchID : renderOrder) {
-        auto& batch = batches[batchID];
+    std::unordered_map<RenderLayer, std::vector<entt::entity>> batches;
 
-        batch.shader->use();
+    auto view = Registry.view<Renderable>();
+
+    for (auto entity : view) {
+        auto t = view.get<Renderable>(entity);
+        batches[t.layer].push_back(entity);
+    }
+
+    for (const auto& currentLayer : renderOrder) {
+
+        auto renderables = batches[currentLayer];
 
         // std::cout << "Batch ID: " << batch.batchID << std::endl;
 
@@ -163,24 +171,30 @@ void BatchRenderer::renderBatches(double currentTime) {
         }
 
         // MODELS
-        for (auto model : batch.models) {
-            std::vector<UniformData> uniforms = model->updateModelUniforms();
-            for (auto& uniform : uniforms) {
-                updateUniform(uniform, batch.shader);
+        for (auto entity : view) {
+            auto& e = Registry.get<Renderable>(entity);
+
+            for (auto& uniform : e.uniforms) {
+                updateUniform(uniform, e.shader);
             }
-            if (model->shouldRender == true) {
-                model->render(batch.shader, this->firstFreeTextureID);
+
+            if (e.shouldRender) {
+                e.model->render(e.shader, this->firstFreeTextureID);
             }
         }
 
         // INSTANCED MODELS
-        for (auto model : batch.instancedModels) {
-            std::vector<UniformData> uniforms = model->updateModelUniforms();
-            for (auto& uniform : uniforms) {
-                updateUniform(uniform, batch.shader);
+
+        auto instancedModels = Registry.view<InstancedRenderable>();
+
+        for (auto entity : instancedModels) {
+            auto& e = Registry.get<InstancedRenderable>(entity);
+
+            for (auto& uniform : e.uniforms) {
+                updateUniform(uniform, e.shader);
             }
-            if (model->shouldRender == true) {
-                model->render(batch.shader, this->firstFreeTextureID);
+            if (e.model->shouldRender == true) {
+                e.model->render(e.shader, this->firstFreeTextureID);
             }
         }
     }
@@ -405,7 +419,7 @@ void BatchRenderer::combine() {
 
 void BatchRenderer::onChunkCreated(const Event& event) {
     if (event.type == EventType::CHUNK_GENERATED_EVENT) {
-        auto terrainSource = std::get<std::shared_ptr<StaticGeometrySource>>(event.data);
+        auto terrainSource = std::get<std::unique_ptr<StaticGeometrySource>>(event.data);
         addModelToBatch("terrain", chunk->terrain);
     }
 }

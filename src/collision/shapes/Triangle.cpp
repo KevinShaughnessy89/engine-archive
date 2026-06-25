@@ -44,33 +44,33 @@ void Triangle::update(Model* model) {
 void Triangle::render(const ShaderProgram* shader) {
 }
 
-CollisionResult* Triangle::collideWith(const CollisionShape* other) const {
+CollisionResultPtr Triangle::collideWith(const CollisionShape* other) const {
     return other->collideWithTriangle(this);
 }
 
-CollisionResult* Triangle::collideWithPlane(const Plane* plane) const {
+CollisionResultPtr Triangle::collideWithPlane(const Plane* plane) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* Triangle::collideWithAABB(const AABB* aabb) const {
+CollisionResultPtr Triangle::collideWithAABB(const AABB* aabb) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* Triangle::collideWithTriangle(const Triangle* triangle) const {
+CollisionResultPtr Triangle::collideWithTriangle(const Triangle* triangle) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* Triangle::intersectRay(const Ray* ray) const {
+CollisionResultPtr Triangle::intersectRay(const Ray* ray) const {
     const float EPSILON = 1e-6f;   // For determinant and t threshold
     const float BARY_EPS = 1e-4f;  // For barycentric slack
 
-    CollisionResult* result = new CollisionResult();
+    CollisionResultPtr result = new CollisionResult();
 
     glm::vec3 v1 = this->vertices[0];
     glm::vec3 v2 = this->vertices[1];
@@ -120,10 +120,10 @@ CollisionResult* Triangle::intersectRay(const Ray* ray) const {
     return result;
 }
 
-CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
+CollisionResultPtr Triangle::intersectRayStraightDown(const Ray* ray) const {
     const float EPSILON = 0.0000001f;
     const float EDGE_EPSILON = 0.01f;
-    CollisionResult* result = new CollisionResult();
+    CollisionResultPtr result = new CollisionResult();
 
     // Check if ray origin is very close to any vertex
     for (int i = 0; i < 3; ++i) {
@@ -138,13 +138,13 @@ CollisionResult* Triangle::intersectRayStraightDown(const Ray* ray) const {
     return intersectRay(ray);
 }
 
-CollisionResult* Triangle::collideWithOBB(const OBB* obb) const {
+CollisionResultPtr Triangle::collideWithOBB(const OBB* obb) const {
     // Implementation
         return new CollisionResult();
 }
 
-CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr Triangle::collideWithSphere(const Sphere* sphere) const {
+    CollisionResultPtr result = new CollisionResult();
 
     // Compute the closest point on the triangle to the sphere center
     glm::vec3 closestPoint = TriangleGeometry::closestPointOnTriangle(this, sphere->currentCenter);
@@ -186,31 +186,31 @@ CollisionResult* Triangle::collideWithSphere(const Sphere* sphere) const {
     return result;
 }
 
-CollisionResult* Triangle::collideWithConvexHull(const ConvexHull* hull) const {
+CollisionResultPtr Triangle::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
     return new CollisionResult();
 }
 
 void Triangle::populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
-                                       const CollisionResult* result,
+                                       const CollisionResultPtr result,
                                        ContactResolver& contactResolver) const {
     other->populateContactManifoldWithTriangle(*this, manifold, result, contactResolver);
 }
 
 void Triangle::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
-                                               const CollisionResult* result,
+                                               const CollisionResultPtr result,
                                                ContactResolver& contactResolver) const {
     // Implementation
 }
 
 void Triangle::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
-                                                const CollisionResult* result,
+                                                const CollisionResultPtr result,
                                                 ContactResolver& contactResolver) const {
     // Implementation
 }
 
 void Triangle::populateContactManifoldWithSphere(
-    const Sphere* sphere, ContactManifold& manifold, const CollisionResult* result,
+    const Sphere* sphere, ContactManifold& manifold, const CollisionResultPtr result,
     ContactResolver& contactResolver) const {  // 1. Closest point on triangle to sphere center
     glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(this, sphere->currentCenter);
 
@@ -242,7 +242,7 @@ void Triangle::populateContactManifoldWithSphere(
 
 void Triangle::populateContactManifoldWithConvexHull(const ConvexHull& convexHull,
                                                      ContactManifold& manifold,
-                                                     const CollisionResult* result,
+                                                     const CollisionResultPtr result,
                                                      ContactResolver& contactResolver) const {
     // Implementation
 }

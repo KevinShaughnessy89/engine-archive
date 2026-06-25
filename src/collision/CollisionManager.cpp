@@ -10,6 +10,7 @@
 #include "CollisionPair.hpp"
 #include "core/WorldObjects.hpp"
 #include "BroadphaseCandidatePair.hpp"
+#include "core/WorldObjectProvider.hpp"
 
 std::vector<ContactManifoldPtr> CollisionManager::checkIntersectionsAtPoint(const glm::vec3& position, CollisionShapePtr incidentVolume) {
 
@@ -59,7 +60,8 @@ std::vector<ContactManifoldPtr> CollisionManager::checkDynamicIntersections(
             
             if (objectA == objectB) continue;
 
-            ContactManifoldPtr result = checkIntersection(objectA->boundingVolume, objectB->boundingVolume);
+            CollisionResultPtr result = objectA->collideWith(objectB);
+
             if (result != nullptr) results.push_back(result);        
         }
     }
@@ -68,13 +70,13 @@ std::vector<ContactManifoldPtr> CollisionManager::checkDynamicIntersections(
 }
 
 
-ContactManifoldPtr CollisionManager::checkIntersection(CollisionShapePtr objectA, CollisionShapePtr objectB) {
-    auto objectA = candidate.objectA.get();
-    auto objectB = candidate.objectB.get();
+CollisionResultPtr CollisionManager::checkIntersection(CollisionShapePtr objectAPtr, CollisionShapePtr objectBPtr) {
+    auto objectA = objectAPtr.get();
+    auto objectB = objectBPtr.get();
 
     CollisionResultPtr result = objectA->collideWith(objectB);
     if (result->collided) {
-        ContactManifoldPtr newManifold = std::make_shared<ContactManifold>(objectA, objectB);
+        ContactManifoldPtr newManifold = std::make_unique<ContactManifold>(objectA, objectB);
         newManifold->update(result, contactResolver);
         return newManifold;
     } else {
@@ -100,7 +102,7 @@ void CollisionManager::processCollisions(float duration) {
         results.insert(results.end(), dynamicIntersectionResults.begin(), dynamicIntersectionResults.end());
     }
 
-    for (auto manifold : results) {
-        contactResolver.resolveCollision(*manifold, duration);
+    for (const auto& manifold : results) {
+        contactResolver.resolveCollisionImpulse(*manifold, duration);
     }
 }

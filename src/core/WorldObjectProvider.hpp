@@ -8,6 +8,6 @@
 class WorldObjectProvider {
     public:
         SweepReturnVector sweep();
-        void addProvider(const std::shared_ptr<ICollisionProvider> provider);
-        std::vector<std::shared_ptr<ICollisionProvider>> providers;
+        void addProvider(const std::unique_ptr<ICollisionProvider> provider);
+        std::vector<std::unique_ptr<ICollisionProvider>> providers;
 }

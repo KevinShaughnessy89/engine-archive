@@ -1,36 +1,22 @@
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
-#include <glm/gtc/random.hpp>
-#include <queue>
-#include <random>
-
-#include "collision/shapes/Ray.hpp"
-#include "collision/shapes/Triangle.hpp"
-#include "rendering/ModelUpdateable.hpp"
-#include "CollisionObjectGrid.hpp"
-#include "TerrainConfig.hpp"
+#include "CollisionShapeGrid.hpp"
+#include "rendering/Model.hpp"
 
 class Triangle;
 class Model;
 
-class StaticGeometrySource : public ModelUpdateable {
+class StaticGeometrySource {
    public:
-    CollisionObjectGrid triangleGrid;
+    CollisionShapeGrid triangleGrid;
+    std::unique_ptr<Model> model;
 
-    StaticGeometrySource(Model* terrainModel, std::vector<CollisionObject*> objects,
+    StaticGeometrySource(std::unique_ptr<Model> model, std::vector<CollisionShape*> shapes,
             int gridSize, int minX, int maxX, int minZ, int maxZ, uint32_t currentSeed,
             int triangleCount = TerrainConfig::triangleCount);
     ~StaticGeometrySource () = default;
 
     int gridSize, minX, maxX, minZ, maxZ;
     uint32_t currentSeed;
-
-    void createModel() override {}
-
-    std::vector<UniformData>& updateModelUniforms() override { return latestUniforms; }
-
-    std::vector<CollisionObject*> getObjects() { return objects; }
-    glm::mat4 getModelMatrix() { return model->modelMatrix; }
-    Model* getModel() { return model; }
 };

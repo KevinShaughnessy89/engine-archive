@@ -1,12 +1,12 @@
 #include "core/PrecompiledHeader.hpp"
-#include "TriangleGrid.hpp"
+#include "CollisionShapeGrid.hpp"
 
 #include <algorithm>
 
-#include "collision/CollisionObject.hpp"
+#include "collision/shapes/CollisionShape.hpp"
 
-TriangleGrid::TriangleGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
-                         std::vector<CollisionObject*>& objects)
+CollisionShapeGrid::CollisionShapeGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
+                         std::vector<CollisionShapePtr>& objects)
     : gridSize(gridSize), worldMin(worldMin), worldMax(worldMax) {
     width = worldMax.x - worldMin.x;
     depth = worldMax.y - worldMin.y;
@@ -16,7 +16,13 @@ TriangleGrid::TriangleGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMa
     int cellWidth = width / numCellsX;
     int cellDepth = depth / numCellsZ;
 
-    grid.resize(numCellsX, std::vector<GridCell>(numCellsZ));
+    // fucking unique ptrs, had to do this to avoid copy constructor calls with grid.resize(numCellsX, std::vector<GridCell>(numCellsZ));
+    grid.clear();
+    grid.resize(numCellsX);
+
+    for (auto& row : grid) {
+        row.resize(numCellsZ);
+    }
 
     for (int x = 0; x < numCellsX; ++x) {
         for (int z = 0; z < numCellsZ; ++z) {
@@ -27,11 +33,11 @@ TriangleGrid::TriangleGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMa
     }
 
     for (const auto& object : objects) {
-        insertObject(object);
+        insertObject(object.get());
     }
 }
 
-void TriangleGrid::insertObject(CollisionObject* object) {
+void CollisionShapeGrid::insertObject(CollisionShape* object) {
     float normalizedMinX = (object->min.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedMinZ = (object->min.z - worldMin.y) / (worldMax.y - worldMin.y);
     float normalizedMaxX = (object->max.x - worldMin.x) / (worldMax.x - worldMin.x);
@@ -54,10 +60,9 @@ void TriangleGrid::insertObject(CollisionObject* object) {
     }
 }
 
-std::vector<CollisionObject*> TriangleGrid::getObjectsFromAdjacentGrids(
+std::vector<CollisionShape*> CollisionShapeGrid::getAdjacentObjects(
     const glm::vec3& worldPos) {
-    std::vector<CollisionObject*> result;
-    std::unordered_set<CollisionObject*> uniqueObjects;
+    std::vector<CollisionShape*> result;
 
     float normalizedX = (worldPos.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedZ = (worldPos.z - worldMin.y) / (worldMax.y - worldMin.y);
@@ -79,24 +84,22 @@ std::vector<CollisionObject*> TriangleGrid::getObjectsFromAdjacentGrids(
                 continue;
             }
 
-            for (auto object : grid[gridX][gridZ].objects) {
-                uniqueObjects.insert(object);
+            for (auto& object : grid[gridX][gridZ].objects) {
+                result.push_back(object);
             }
         }
     }
 
-    result.reserve(uniqueObjects.size());
-    for (auto objectPtr : uniqueObjects) {
-        result.push_back(objectPtr);
-    }
+    std::sort(result.begin(), result.end());
+    result.erase(std::unique(result.begin(), result.end()), result.end());
 
     return result;
 }
 
-std::vector<CollisionObject*> TriangleGrid::getObjectsInArea(
+std::vector<CollisionShape*> CollisionShapeGrid::getObjectsInArea(
     const glm::vec2& lookMin, const glm::vec2& lookMax) {
-    std::vector<CollisionObject*> result;
-    std::unordered_set<CollisionObject*> uniqueObjects;
+    std::vector<CollisionShape*> result;
+    std::unordered_set<CollisionShape*> uniqueObjects;
 
     float normalizedMinX = (lookMin.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedMinZ = (lookMin.y - worldMin.y) / (worldMax.y - worldMin.y);
@@ -129,8 +132,8 @@ std::vector<CollisionObject*> TriangleGrid::getObjectsInArea(
     return result;
 }
 
-std::vector<CollisionObject*> TriangleGrid::getGridObjects() {
-    std::vector<CollisionObject*> result;
+std::vector<CollisionShape*> CollisionShapeGrid::getGridObjects() {
+    std::vector<CollisionShape*> result;
     for (const auto& x : grid) {
         for (const auto& z : x) {
             result.insert(result.end(), z.objects.begin(), z.objects.end());

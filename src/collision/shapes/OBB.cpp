@@ -107,12 +107,12 @@ void OBB::update(Model* model) {
 void OBB::render(const ShaderProgram* shader) {
 }
 
-CollisionResult* OBB::collideWith(const CollisionShape* other) const {
+CollisionResultPtr OBB::collideWith(const CollisionShape* other) const {
     return other->collideWithOBB(this);
 }
 
-CollisionResult* OBB::collideWithPlane(const Plane* plane) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr OBB::collideWithPlane(const Plane* plane) const {
+    CollisionResultPtr result = new CollisionResult();
     float rProj = (std::abs(plane->normal.x) * this->halfExtents.x +
                    std::abs(plane->normal.y) * this->halfExtents.y +
                    std::abs(plane->normal.z) * this->halfExtents.z);
@@ -122,8 +122,8 @@ CollisionResult* OBB::collideWithPlane(const Plane* plane) const {
     return result;
 }
 
-CollisionResult* OBB::collideWithAABB(const AABB* aabb) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr OBB::collideWithAABB(const AABB* aabb) const {
+    CollisionResultPtr result = new CollisionResult();
     if (std::abs(aabb->currentCenter.x - this->currentCenter.x) >
         (aabb->halfExtents.x + this->halfExtents.x)) {
         return result;
@@ -140,8 +140,8 @@ CollisionResult* OBB::collideWithAABB(const AABB* aabb) const {
     return result;
 }
 
-CollisionResult* OBB::collideWithTriangle(const Triangle* triangle) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr OBB::collideWithTriangle(const Triangle* triangle) const {
+    CollisionResultPtr result = new CollisionResult();
 
     // std::cout << "Starting collision test with triangle" << std::endl;
 
@@ -217,11 +217,11 @@ CollisionResult* OBB::collideWithTriangle(const Triangle* triangle) const {
     return result;  // No separating axis found, objects intersect
 }
 
-CollisionResult* OBB::intersectRay(const Ray* ray) const {
+CollisionResultPtr OBB::intersectRay(const Ray* ray) const {
     glm::vec3 intersectionPoint = glm::vec3(0.0f);
     float tmin = 0.0f;    // set to -TRAVEL_MAX to get first hit on line
     float tmax = 100.0f;  // TRAVEL_MAX;
-    CollisionResult* result = new CollisionResult();
+    CollisionResultPtr result = new CollisionResult();
 
     for (int i = 0; i < 3; i++) {
         // Ray is parallel to slab
@@ -248,26 +248,26 @@ CollisionResult* OBB::intersectRay(const Ray* ray) const {
     return result;
 }
 
-CollisionResult* OBB::collideWithOBB(const OBB* obb) const {
+CollisionResultPtr OBB::collideWithOBB(const OBB* obb) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* OBB::collideWithSphere(const Sphere* sphere) const {
+CollisionResultPtr OBB::collideWithSphere(const Sphere* sphere) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* OBB::collideWithConvexHull(const ConvexHull* hull) const {
+CollisionResultPtr OBB::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
         return new CollisionResult();
 
 }
 
 void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactManifold& manifold,
-                                              const CollisionResult* result,
+                                              const CollisionResultPtr result,
                                               ContactResolver& contactResolver) const {
     std::cout << "Populating contact manifold for OBB-Triangle collision" << std::endl;
     // Compute triangle normal and edges
@@ -449,19 +449,19 @@ void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactM
 }
 
 void OBB::populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
-                                  const CollisionResult* result,
+                                  const CollisionResultPtr result,
                                   ContactResolver& contactResolver) const {
     return other->populateContactManifoldWithOBB(this, manifold, result, contactResolver);
 }
 
 void OBB::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
-                                          const CollisionResult* result,
+                                          const CollisionResultPtr result,
                                           ContactResolver& contactResolver) const {
     // Implementation
 }
 
 void OBB::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
-                                           const CollisionResult* result,
+                                           const CollisionResultPtr result,
                                            ContactResolver& contactResolver) const {
     int maxContact = 4;
 
@@ -489,7 +489,7 @@ void OBB::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& 
 
 void OBB::populateContactManifoldWithConvexHull(const ConvexHull& convexHull,
                                                 ContactManifold& manifold,
-                                                const CollisionResult* result,
+                                                const CollisionResultPtr result,
                                                 ContactResolver& contactResolver) const {
     // Implementation
 }

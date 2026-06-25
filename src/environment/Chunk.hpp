@@ -1,12 +1,12 @@
 #pragma once
+#include "CollisionShapeGrid.hpp"
 #include "core/PrecompiledHeader.hpp"
-
 
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 #include "TerrainConfig.hpp"
+#include "StaticGeometrySource.hpp"
+#include "CollisionShapeGrid.hpp"
 
-class TerrainTriangle;
-class Terrain;
 class TerrainMeshGenerator;
 class TerrainGrid;
 
@@ -14,8 +14,8 @@ struct Chunk {
    public:
     glm::ivec2 gridCoords;
 
-    Terrain* terrain = nullptr;
-    TerrainGrid* terrainGrid = nullptr;
+    StaticGeometrySource* terrain = nullptr;
+    CollisionShapeGrid* terrainGrid = nullptr;
 
     static constexpr int size = TerrainConfig::gridSize; // should be kept in sync with ChunkManager::gridSize
     int triangleCount = TerrainConfig::triangleCount; // should be kept in sync with ChunkManager::triangleCount
@@ -27,10 +27,10 @@ struct Chunk {
     int minX, maxX, minZ, maxZ;
     TerrainMeshData meshData;
 
-    Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 gridCoords);
-    Chunk(Terrain* terrain);
+    Chunk(TerrainMeshData meshData, CollisionShapeGrid* terrainGrid, glm::ivec2 gridCoords);
+    Chunk(StaticGeometrySource* terrain);
 
-    std::vector<TerrainTriangle*> getTerrainTriangles();
+    std::vector<CollisionShape*> getTerrainTriangles();
 
     bool generateTerrain(TerrainMeshGenerator* meshGenerator);
 
@@ -41,5 +41,6 @@ struct Chunk {
     glm::vec2 localToWorld(glm::vec3 localCoordinates) const;
 
     std::string getKey() const;
-    Terrain* getTerrain() { return terrain; }
+    StaticGeometrySource* getTerrain() { return terrain; }
+    Model* getModel() { return terrain->model.get(); }
 };

@@ -7,7 +7,7 @@
 
 #include "core/KeyObserver.hpp"
 #include "core/MouseObserver.hpp"
-#include "core/EventManager.hpp"
+#include "CameraManagerStructs.hpp"
 
 class KeyHandling;
 class FixedRateClock;
@@ -26,7 +26,6 @@ class Camera : public KeyObserver, public MouseObserver {
     Sphere* cameraSphere;
     FixedRateClock* clock = nullptr;
     void setClock(FixedRateClock* clock) { this->clock = clock; };
-    UpdateQueue<CameraUpdateMessage> updateQueue;
     Sphere* getSphere() { return cameraSphere; }
     bool wasGrounded;
     float verticalVelocity;
@@ -94,7 +93,6 @@ class Camera : public KeyObserver, public MouseObserver {
     void setCameraKeyBindings();
     void init();
     void Update(double currentTime);
-    void processCompletedCollision(const Event& event);
 
     void DEBUGVARIABLES_CAMERA();
 

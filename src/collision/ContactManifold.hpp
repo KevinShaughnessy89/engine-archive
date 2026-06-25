@@ -1,18 +1,17 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
+#include "collision/CollisionAliases.hpp"
 
-class PhysicsObject;
+class StaticObject;
 class DynamicObject;
 struct CollisionResult;
 class ContactResolver;
 struct ContactPoint;
-class TerrainTriangle;
 
 using Body = std::variant<StaticObject*, DynamicObject*>;
 
 class ContactManifold {
    public:
-    ContactManifold();
     std::vector<ContactPoint*> contacts;
     int numContacts = 0;
     int maxContacts = 4;
@@ -26,7 +25,7 @@ class ContactManifold {
     ContactManifold(ContactManifold&& other) noexcept = default;
     ContactManifold& operator=(ContactManifold&& other) noexcept;
 
-    void update(const CollisionResult* result, ContactResolver contactResolver);
+    void update(const CollisionResultPtr& result, ContactResolver contactResolver);
     bool contactsStillValid(const ContactPoint& contact);
     bool isSeperated = false;
 };

@@ -46,17 +46,17 @@ void Sphere::update(const glm::vec3& newPosition) {
 void Sphere::render(const ShaderProgram* shader) {
 }
 
-CollisionResult* Sphere::collideWith(const CollisionShape* other) const {
+CollisionResultPtr Sphere::collideWith(const CollisionShape* other) const {
     return other->collideWithSphere(this);
 }
 
-CollisionResult* Sphere::collideWithPlane(const Plane* plane) const {
+CollisionResultPtr Sphere::collideWithPlane(const Plane* plane) const {
     // Implementation
     return new CollisionResult();
 }
 
-CollisionResult* Sphere::collideWithAABB(const AABB* aabb) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr Sphere::collideWithAABB(const AABB* aabb) const {
+    CollisionResultPtr result = new CollisionResult();
 
     // find closest point on aabb to sphere
     glm::vec3 closestPoint =
@@ -74,8 +74,8 @@ CollisionResult* Sphere::collideWithAABB(const AABB* aabb) const {
     return result;
 }
 
-CollisionResult* Sphere::collideWithTriangle(const Triangle* triangle) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr Sphere::collideWithTriangle(const Triangle* triangle) const {
+    CollisionResultPtr result = new CollisionResult();
 
     glm::vec3 closestPoint =
         TriangleGeometry::closestPointOnTriangle(triangle, this->currentCenter);
@@ -88,14 +88,14 @@ CollisionResult* Sphere::collideWithTriangle(const Triangle* triangle) const {
     return result;
 }
 
-CollisionResult* Sphere::intersectRay(const Ray* ray) const {
+CollisionResultPtr Sphere::intersectRay(const Ray* ray) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* Sphere::collideWithOBB(const OBB* obb) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr Sphere::collideWithOBB(const OBB* obb) const {
+    CollisionResultPtr result = new CollisionResult();
 
     glm::vec3 closestPoint = obb->currentCorners[0];
     float minDistSq = std::numeric_limits<float>::max();
@@ -144,8 +144,8 @@ CollisionResult* Sphere::collideWithOBB(const OBB* obb) const {
     return result;
 }
 
-CollisionResult* Sphere::collideWithSphere(const Sphere* other) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr Sphere::collideWithSphere(const Sphere* other) const {
+    CollisionResultPtr result = new CollisionResult();
 
     // Calculate the square of the distance between the centers
     float distanceSquared = glm::distance2(other->currentCenter, this->currentCenter);
@@ -162,8 +162,8 @@ CollisionResult* Sphere::collideWithSphere(const Sphere* other) const {
     return result;
 }
 
-CollisionResult* Sphere::collideWithConvexHull(const ConvexHull* hull) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr Sphere::collideWithConvexHull(const ConvexHull* hull) const {
+    CollisionResultPtr result = new CollisionResult();
 
     // Test face normals
     for (const auto& face : hull->currentFaces) {
@@ -206,19 +206,19 @@ CollisionResult* Sphere::collideWithConvexHull(const ConvexHull* hull) const {
 }
 
 void Sphere::populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
-                                     const CollisionResult* result,
+                                     const CollisionResultPtr result,
                                      ContactResolver& contactResolver) const {
     other->populateContactManifoldWithSphere(this, manifold, result, contactResolver);
 }
 
 void Sphere::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
-                                             const CollisionResult* result,
+                                             const CollisionResultPtr result,
                                              ContactResolver& contactResolver) const {
     // Implementation
 }
 
 void Sphere::populateContactManifoldWithSphere(const Sphere* sphere, ContactManifold& manifold,
-                                               const CollisionResult* result,
+                                               const CollisionResultPtr result,
                                                ContactResolver& contactResolver) const {
     glm::vec3 delta = sphere->currentCenter - this->currentCenter;
     float distance = glm::length(delta);
@@ -235,7 +235,7 @@ void Sphere::populateContactManifoldWithSphere(const Sphere* sphere, ContactMani
 
 void Sphere::populateContactManifoldWithTriangle(const Triangle& triangle,
                                                  ContactManifold& manifold,
-                                                 const CollisionResult* result,
+                                                 const CollisionResultPtr result,
                                                  ContactResolver& contactResolver) const {
     // Closest point on triangle to sphere center
     glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(&triangle, currentCenter);
@@ -256,14 +256,14 @@ void Sphere::populateContactManifoldWithTriangle(const Triangle& triangle,
 }
 
 void Sphere::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
-                                              const CollisionResult* result,
+                                              const CollisionResultPtr result,
                                               ContactResolver& contactResolver) const {
     // Implementation
 }
 
 void Sphere::populateContactManifoldWithConvexHull(const ConvexHull& convexHull,
                                                    ContactManifold& manifold,
-                                                   const CollisionResult* result,
+                                                   const CollisionResultPtr result,
                                                    ContactResolver& contactResolver) const {
     // Implementation
 }
@@ -296,11 +296,11 @@ float sweepSphereEdge(const glm::vec3& start, const glm::vec3& dir, const glm::v
     return glm::clamp(t, 0.0f, 1.0f);
 }
 
-CollisionResult* Sphere::sphereSweepAgainstTriangle(const Triangle* triangle) const {
+CollisionResultPtr Sphere::sphereSweepAgainstTriangle(const Triangle* triangle) const {
     glm::vec3 dir = currentCenter - previousCenter;  // movement vector
     float radius = this->radius;
 
-    CollisionResult* result = new CollisionResult();
+    CollisionResultPtr result = new CollisionResult();
 
     // --- Plane test ---
     glm::vec3 planeNormal = triangle->normal;

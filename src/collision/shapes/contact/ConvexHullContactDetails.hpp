@@ -1,5 +1,6 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
+#include "collision/CollisionAliases.hpp"
 
 class ConvexHull;
 class OBB;
@@ -12,7 +13,7 @@ class ConvexHullContactDetails {
     public:
         ConvexHullContactDetails() {}
         static glm::vec3 calculateContactNormal(ConvexHull* hull, const glm::vec3& intersectionPoint);
-        static float calculatePenetrationDepth(ConvexHull* hull, const CollisionResult* collisionData);
+        static float calculatePenetrationDepth(ConvexHull* hull, const CollisionResultPtr collisionData);
         static glm::vec3 getOppositeEdgeCenter(ConvexHull* hull, const std::vector<glm::vec3>& points, const glm::vec3& normal);
         static std::vector<int> getFurthestVertices(ConvexHull* hull, const glm::vec3& position);
         static glm::vec3 getVertexAtIndex(ConvexHull* hull, int index);

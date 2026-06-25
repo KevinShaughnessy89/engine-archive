@@ -13,6 +13,7 @@
 #include "collision/shapes/contact/ConvexHullContactDetails.hpp"
 #include "collision/shapes/geometry/TriangleGeometry.hpp"
 #include "collision/shapes/geometry/ConvexGeometry.hpp"
+#include "collision/CollisionAliases.hpp"
 
 #include <deque>
 
@@ -138,7 +139,7 @@ void ConvexHull::render(const ShaderProgram* shader) {
 
     //     std::cout << "Rendering " << initialFaceRender.size() << " currentFaces:" << std::endl;
     // for (size_t i = 0; i < initialFaceRender.size(); ++i) {
-    //     const std::shared_ptr<Face> face = initialFaceRender[i];
+    //     const std::unique_ptr<Face> face = initialFaceRender[i];
     //     std::cout << "Face " << i << ": "
     //               << "(" << face->vertices[0]].x << ", " << face->vertices[0]].y << ", " << face->vertices[0]].z << ") "
     //               << "(" << face->vertices[1]].x << ", " << face->vertices[1]].y << ", " << face->vertices[1]].z << ") "
@@ -153,15 +154,15 @@ void ConvexHull::render(const ShaderProgram* shader) {
 
 }
 
-CollisionResult* ConvexHull::collideWith(const CollisionShape* other) const {
+CollisionResultPtr ConvexHull::collideWith(const CollisionShape* other) const {
     // return other->collidWithConvexHull(*this);
-    CollisionResult* result = new CollisionResult();
+    CollisionResultPtr result = new CollisionResult();
     // Implement collision logic here
     return result;
 }
 
-CollisionResult* ConvexHull::collideWithPlane(const Plane* plane) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr ConvexHull::collideWithPlane(const Plane* plane) const {
+    CollisionResultPtr result = new CollisionResult();
     bool hasPositive = false;
     bool hasNegative = false;
     float closestDistance = std::numeric_limits<float>::max();
@@ -196,8 +197,8 @@ CollisionResult* ConvexHull::collideWithPlane(const Plane* plane) const {
     return result;
 }
 
-CollisionResult* ConvexHull::collideWithAABB(const AABB* aabb) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr ConvexHull::collideWithAABB(const AABB* aabb) const {
+    CollisionResultPtr result = new CollisionResult();
 
     for (const auto& vertex : this->vertices) {
         if (AABBGeometry::containsPoint(aabb, vertex)) {
@@ -210,8 +211,8 @@ CollisionResult* ConvexHull::collideWithAABB(const AABB* aabb) const {
     return result;
 }
 
-CollisionResult* ConvexHull::collideWithTriangle(const Triangle* triangle) const {
-    CollisionResult* result = new CollisionResult();
+CollisionResultPtr ConvexHull::collideWithTriangle(const Triangle* triangle) const {
+    CollisionResultPtr result = new CollisionResult();
     
     // std::cout << "Triangle min: " << triangle->min.x << ", " << triangle->min.y << ", " << triangle->min.z << std::endl;
     // std::cout << "Triangle max: " << triangle->max.x << ", " << triangle->max.y << ", " << triangle->max.z << std::endl;
@@ -285,9 +286,9 @@ CollisionResult* ConvexHull::collideWithTriangle(const Triangle* triangle) const
     return result;
 }
 
-CollisionResult* ConvexHull::intersectRay(const Ray* ray) const {
+CollisionResultPtr ConvexHull::intersectRay(const Ray* ray) const {
 
-    CollisionResult* result = new CollisionResult();
+    CollisionResultPtr result = new CollisionResult();
     // std::cout << "testing ray against convex hull" << std::endl;
     for (const auto& face : this->currentFaces) {
         result = ray->intersectAABB(face->min, face->max);
@@ -308,29 +309,29 @@ CollisionResult* ConvexHull::intersectRay(const Ray* ray) const {
     return result;  
 }
 
-CollisionResult* ConvexHull::collideWithOBB(const OBB* obb) const {
+CollisionResultPtr ConvexHull::collideWithOBB(const OBB* obb) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* ConvexHull::collideWithSphere(const Sphere* sphere) const {
+CollisionResultPtr ConvexHull::collideWithSphere(const Sphere* sphere) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-CollisionResult* ConvexHull::collideWithConvexHull(const ConvexHull* hull) const {
+CollisionResultPtr ConvexHull::collideWithConvexHull(const ConvexHull* hull) const {
     // Implementation
         return new CollisionResult();
 
 }
 
-void ConvexHull::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifold(const CollisionShape* other, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // return this.populateContactManifoldWithConvexHull(*this);
 }
 
-void ConvexHull::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // 1. Check vertex-face contacts
     float penetrationDepth = 0.0f;
     for (const auto& face : this->currentFaces) {
@@ -366,7 +367,7 @@ void ConvexHull::populateContactManifoldWithAABB(const AABB* aabb, ContactManifo
     }
 }
 
-void ConvexHull::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     for (const auto& face : this->currentFaces) {
         // might need to negate the dot product here
         if (std::abs(glm::dot(result->contactPoint.normal, face->normal)) > 0.707f) { // exclude this->currentFaces that are more than 45 degrees away from parallel with contact normal
@@ -383,6 +384,6 @@ void ConvexHull::populateContactManifoldWithPlane(const Plane* plane, ContactMan
     }
 }
 
-void ConvexHull::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResult* result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithConvexHull(const ConvexHull& convexHull, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // Implementation
 }

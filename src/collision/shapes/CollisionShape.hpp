@@ -3,12 +3,14 @@
 
 #include "collision/shapes/GeometricData.hpp"
 #include "collision/shapes/geometry/ContactGeometry.hpp"
-
+#include "collision/CollisionAliases.hpp"
+#include "collision/CollisionType.hpp"
 
 class Plane;
 class OBB;
 class AABB;
-class PhysicsObject;
+class StaticObject;
+class DynamicObject;
 class Sphere;
 class Ray;
 class ConvexHull;
@@ -27,44 +29,50 @@ class CollisionShape : public ContactGeometry {
     glm::vec3 min;
     glm::vec3 max;
 
-    CollisionShape() {}
-    CollisionShape(glm::vec3 initialCenter);
     virtual void defineBoundingVolume(GeometricData geoData) = 0;
     virtual void update(Model* model) = 0;
-    virtual void render(const ShaderProgram* shader) = 0;
 
-    virtual CollisionResult* collideWith(const CollisionShape* other) const = 0;
-    virtual CollisionResult* collideWithPlane(const Plane* plane) const = 0;
-    virtual CollisionResult* collideWithAABB(const AABB* other) const = 0;
-    virtual CollisionResult* collideWithTriangle(const Triangle* triangle) const = 0;
-    virtual CollisionResult* intersectRay(const Ray* ray) const = 0;
-    virtual CollisionResult* collideWithOBB(const OBB* obb) const = 0;
-    virtual CollisionResult* collideWithSphere(const Sphere* sphere) const = 0;
-    virtual CollisionResult* collideWithConvexHull(const ConvexHull* hull) const = 0;
+    CollisionShape() = default;
+
+    CollisionShape(glm::vec3 initialCenter)
+        : initialCenter(initialCenter),
+        currentCenter(initialCenter),
+        min(glm::vec3(0.0f)),
+        max(glm::vec3(0.0f)) {
+    }
+
+    virtual CollisionResultPtr collideWith(const CollisionShape* other) const = 0;
+    virtual CollisionResultPtr collideWithPlane(const Plane* plane) const = 0;
+    virtual CollisionResultPtr collideWithAABB(const AABB* other) const = 0;
+    virtual CollisionResultPtr collideWithTriangle(const Triangle* triangle) const = 0;
+    virtual CollisionResultPtr intersectRay(const Ray* ray) const = 0;
+    virtual CollisionResultPtr collideWithOBB(const OBB* obb) const = 0;
+    virtual CollisionResultPtr collideWithSphere(const Sphere* sphere) const = 0;
+    virtual CollisionResultPtr collideWithConvexHull(const ConvexHull* hull) const = 0;
 
     virtual void populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
-                                         const CollisionResult* result,
+                                         const CollisionResultPtr result,
                                          ContactResolver& contactResolver) const = 0;
     virtual void populateContactManifoldWithOBB(const OBB* obb, ContactManifold& manifold,
-                                                const CollisionResult* result,
+                                                const CollisionResultPtr result,
                                                 ContactResolver& contactResolver) const = 0;
     virtual void populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
-                                                 const CollisionResult* result,
+                                                 const CollisionResultPtr result,
                                                  ContactResolver& contactResolver) const = 0;
     virtual void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
-                                                  const CollisionResult* result,
+                                                  const CollisionResultPtr result,
                                                   ContactResolver& contactResolver) const = 0;
     virtual void populateContactManifoldWithConvexHull(const ConvexHull& convexHull,
                                                        ContactManifold& manifold,
-                                                       const CollisionResult* result,
+                                                       const CollisionResultPtr result,
                                                        ContactResolver& contactResolver) const = 0;
     virtual void populateContactManifoldWithTriangle(const Triangle& triangle,
                                                      ContactManifold& manifold,
-                                                     const CollisionResult* result,
+                                                     const CollisionResultPtr result,
                                                      ContactResolver& contactResolver) const = 0;
 
     virtual void populateContactManifoldWithSphere(const Sphere* sphere, ContactManifold& manifold,
-                                                   const CollisionResult* result,
+                                                   const CollisionResultPtr result,
                                                    ContactResolver& contactResolver) const = 0;
 
     virtual glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const = 0;
@@ -72,7 +80,4 @@ class CollisionShape : public ContactGeometry {
     virtual glm::vec3 getVertexAtIndex(int index) = 0;
     virtual glm::vec3 getOppositeEdgeCenter(std::pair<glm::vec3, glm::vec3> edge,
                                             glm::vec3 normal) = 0;
-
-    static CollisionType createType(const std::string& typeStr);
-    static std::string toString(const CollisionType type);
 };

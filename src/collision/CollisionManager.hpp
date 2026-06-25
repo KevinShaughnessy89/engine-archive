@@ -12,17 +12,9 @@ class FixedRateClock;
 struct CollisionResult;
 class ContactManifold;
 
-#include <atomic>
-#include <condition_variable>
-#include <deque>
-#include <queue>
-#include <thread>
-
 #include "BroadphaseCandidatePair.hpp"
 #include "collision/ContactResolver.hpp"
 #include "CollisionAliases.hpp"
-
-// Major use of shared_ptr might lead to runtime penalties, has a lot of overhead
 
 class CollisionManager {
    public:
@@ -30,7 +22,7 @@ class CollisionManager {
       ContactResolver contactResolver;
       std::vector<ContactManifoldPtr> checkDynamicIntersections(std::vector<CollisionObjectPtr> aggregateObjects);
       std::vector<ContactManifoldPtr> checkStaticGeometryIntersections(std::vector<CollisionGeometryCandidatePair> aggregateObjects);
-      ContactManifoldPtr checkIntersection(CollisionShapePtr objectA, CollisionShapePtr objectB);
+      ContactManifoldPtr checkIntersection(CollisionShapePtr objectAPtr, CollisionShapePtr objectBPtr);
       std::vector<ContactManifoldPtr> checkIntersectionsAtPoint(const glm::vec3& position, CollisionShapePtr incidentVolume);
       void processCollisions(float duration);
    private:

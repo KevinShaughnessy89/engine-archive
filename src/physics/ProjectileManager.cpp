@@ -1,16 +1,21 @@
 #include "core/PrecompiledHeader.hpp"
 #include "ProjectileManager.hpp"
-
-#include "collision/shapes/Ray.hpp"
 #include "core/Core.hpp"
-#include "rendering/Camera.hpp"
-#include "rendering/DisplayManager.hpp"
-#include "rendering/LightSource.hpp"
 #include "rendering/Model.hpp"
-#include "rendering/ShaderProgram.hpp"
+#include "collision/shapes/CollisionShape.hpp"
+#include "components/physics/Position.hpp"
+#include "components/physics/Velocity.hpp"
+#include "components/physics/InverseMass.hpp"
+#include "components/physics/Acceleration.hpp"
+#include "components/physics/Force.hpp"
+#include "components/rendering/Renderable.hpp"
+#include "components/collision/Collider.hpp"
+#include "collision/shapes/ColliderFactory.hpp"
+#include "rendering/Camera.hpp"
+#include "collision/CollisionType.hpp"
 
 void ProjectileManager::init() {
-    Display.getBatchRenderer().createBatch("projectiles", Display.getShader("model"));
+
 }
 
 void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
@@ -25,35 +30,31 @@ void ProjectileManager::fireProjectile() {
             glm::vec3 velocity = cameraForward * projectileType.force;
             glm::vec3 acceleration = glm::vec3(0.f);
 
-            auto newProjectile = std::make_shared<Projectile>(
-                projectileType.UID, projectileType.filepath, cameraPos, velocity, acceleration,
-                projectileType.inverseMass, projectileType.force, projectileType.boundingVolume);
-
             if (isLoggingEnabled) {
                 std::cout << "Projectile fired - Position: " << glm::to_string(cameraPos)
                           << ", Direction: " << glm::to_string(cameraForward) << std::endl;
             }
-            Display.getBatchRenderer().addModelToBatch("projectiles", newProjectile.get());
+ 
+            entt::entity e = Registry.create();
 
-            activeProjectiles.push_back(newProjectile);
+            auto model = std::make_unique<Model>(projectileType.filepath);
 
-            return;  // Exit early once we find the matching projectile type
+            Registry.emplace<Position>(e, cameraPos);
+            Registry.emplace<Velocity>(e,
+                velocity, 
+                glm::vec3(0.0f)
+            );
+            Registry.emplace<Acceleration>(e, acceleration);
+            Registry.emplace<InverseMass>(e, projectileType.inverseMass);
+            Registry.emplace<Renderable>(e, model);
+            Registry.emplace<Force>(e, projectileType.force);
 
-            // Log warning if projectile type not found
-            std::cerr << "Warning: Projectile type '" << projectileType.UID << "' not found!"
-                      << std::endl;
+            Registry.emplace<Collider>(e, ColliderFactory::createCollisionShape(
+                projectileType.boundingVolume, std::move(model)
+            ));
+
+            projectileEntityRegistry.push_back(e);
         }
-}
-
-void ProjectileManager::update(float deltaTime) {
-    // Update all projectiles
-    for (auto& projectile : activeProjectiles) {
-        projectile->update(deltaTime);
-        projectile->currentLifetime += deltaTime;
-    }
-
-    // Remove expired projectiles
-    removeExpiredProjectiles();
 }
 
 void ProjectileManager::switchProjectileType() {
@@ -65,24 +66,9 @@ void ProjectileManager::switchProjectileType() {
 }
 
 void ProjectileManager::removeExpiredProjectiles() {
-    auto removeCondition = [this](const std::shared_ptr<Projectile>& projectile) {
-        const bool expired = projectile->currentLifetime >= projectile->maxLifetime;
-        if (expired && isLoggingEnabled) {
-            std::cout << "Projectile expired - Lifetime: " << projectile->currentLifetime
-                      << std::endl;
-            // Remove from the batch renderer
-            Display.getBatchRenderer().removeModelFromBatch("projectiles", projectile.get());
-        }
-        return expired;  // std::remove_if needs a bool return
-    };
-
-    activeProjectiles.erase(
-        std::remove_if(activeProjectiles.begin(), activeProjectiles.end(), removeCondition),
-        activeProjectiles.end());  // shared_ptr deletes automatically
 }
 
 void ProjectileManager::clearAllProjectiles() {
-    activeProjectiles.clear();
 }
 
 // Template-based callback registration for better type safety
@@ -122,7 +108,6 @@ void ProjectileManager::mouseButtonEvent(int button, int action, int mods) {
 
 // Utility methods for better debugging and management
 size_t ProjectileManager::getActiveProjectileCount() const {
-    return activeProjectiles.size();
 }
 
 void ProjectileManager::setLogging(bool enabled) {

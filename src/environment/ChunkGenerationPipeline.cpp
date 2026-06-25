@@ -1,10 +1,8 @@
 #include "core/PrecompiledHeader.hpp"
 #include "ChunkGenerationPipeline.hpp"
-
+#include "entt-main/src/entt/entt.hpp"
 #include "Chunk.hpp"
-#include "HeightMapGenerator.hpp"
 #include "StaticGeometrySource.hpp"
-#include "TerrainFileHeader.hpp"
 #include "TriangleGrid.hpp"
 #include "TerrainMeshGenerator.hpp"
 #include "Triangle.hpp"
@@ -71,6 +69,11 @@ void ChunkGenerationPipeline::runPostProcessing() {
     }
 }
 
+void createChunkEntity(Chunk* chunk) {
+    entt::entity e = Registry.create()
+    e.emplace<Renderable>(e, chunk->getModel())
+}
+
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
     currentChunkIteration = 0;
 
@@ -82,7 +85,6 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
             if (chunk->attributeGenerationCompleted) {
                 if (!chunk->terrainGenerated) chunk->generateTerrain(terrainMeshGenerator);
                 chunkGrid[chunk->gridCoords] = chunk;
-                SystemEvent.publish(Event{EventType::CHUNK_GENERATED_EVENT, std::make_shared<StaticGeometrySource>(chunk->getTerrain())});
                 chunk->addedToRenderer = true;
                 if (!terrainSerializer.fileDataExists) {
                      terrainSerializer.serialize(chunk->getTerrain());

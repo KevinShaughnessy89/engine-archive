@@ -1,12 +1,14 @@
+#include "collision/CollisionAliases.hpp"
+
 struct CollisionPair {
-    CollisionResult* result;
+    CollisionResultPtr result;
     CollisionObject* obj1;
     CollisionObject* obj2;
     CollisionLevel level;
     int collisionDuration;
 
     // Constructors
-    CollisionPair(CollisionResult* r, CollisionObject* o1, CollisionObject* o2, CollisionLevel l,
+    CollisionPair(CollisionResultPtr r, CollisionObject* o1, CollisionObject* o2, CollisionLevel l,
                   int duration);
     CollisionPair();
 
@@ -18,7 +20,7 @@ struct CollisionPair {
     ~CollisionPair();                                          // Destructor
 };
 
-CollisionPair::CollisionPair(CollisionResult* r, CollisionObject* o1, CollisionObject* o2,
+CollisionPair::CollisionPair(CollisionResultPtr r, CollisionObject* o1, CollisionObject* o2,
                              CollisionLevel l, int duration)
     : result(r), obj1(o1), obj2(o2), level(l), collisionDuration(duration) {
 }

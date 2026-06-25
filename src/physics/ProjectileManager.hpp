@@ -1,16 +1,6 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
-
-#include <GLFW/glfw3.h>
-
-#include <functional>
-#include <iostream>
-#include <memory>
-#include <string>
-#include <unordered_map>
-#include <vector>
-
-#include "Projectile.hpp"  // Assuming this exists
+#include "entt-main/src/entt/entt.hpp"
 #include "core/Core.hpp"
 #include "core/KeyHandling.hpp"
 #include "core/KeyObserver.hpp"
@@ -19,23 +9,19 @@
 
 class ProjectileManager : public MouseObserver, public KeyObserver {
    private:
-    // Use descriptive names and appropriate containers
-    std::vector<ProjectileAsset> projectileTemplates;  // Templates for creating new projectiles
 
-    // Unified callback system using std::function for flexibility
+   std::vector<ProjectileAsset> projectileTemplates;  // Templates for creating new projectiles
+    std::vector<entt::entity> projectileEntityRegistry;
     std::unordered_map<int, std::function<void()>> keyBindings;
 
     void onKeyEvent(int key, int scancode, int action, int mods) override;
     void onContinuousInput(double deltaTime, const KeyHandling& keyHandler) override;
 
-    // Configuration
     bool isLoggingEnabled = false;
 
-    // Private helper methods
     void removeExpiredProjectiles();
 
    public:
-    // Constructors
     ProjectileManager() { setDefaultKeyBindings(); }
 
     std::vector<std::string> availableProjectileTypes = {"cube", "sphere"};
@@ -57,7 +43,6 @@ class ProjectileManager : public MouseObserver, public KeyObserver {
     // Core projectile management
     void addProjectileAsset(const ProjectileAsset& projectile);
     void fireProjectile();
-    void update(float deltaTime);  // Renamed from integrateGlobal for clarity
     void clearAllProjectiles();
 
     // Callback registration system (improved interface)
@@ -71,7 +56,6 @@ class ProjectileManager : public MouseObserver, public KeyObserver {
 
     // Input handling
     void mouseButtonEvent(int button, int action, int mods) override;
-    std::vector<std::shared_ptr<Projectile>> activeProjectiles;  // Currently active projectiles
 
     // Utility methods
     size_t getActiveProjectileCount() const;

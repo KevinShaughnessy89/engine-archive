@@ -2,5 +2,5 @@
 #include "core/PrecompiledHeader.hpp"
 
 struct BroadphaseCandidateSingle {
-    std::shared_ptr<CollisionObject> object;
+    std::unique_ptr<CollisionObject> object;
 };

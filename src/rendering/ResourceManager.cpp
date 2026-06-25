@@ -1,3 +1,4 @@
+#include "collision/shapes/ColliderFactory.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "ResourceManager.hpp"
 
@@ -261,22 +262,22 @@ void ResourceManager::buildObjects() {
 
     for (const auto& object : ObjectRegistry) {
         Model* model = nullptr;
-        std::shared_ptr<DynamicObject> dynInst = nullptr;
-        std::shared_ptr<StaticObject> staticInst = nullptr;
+        std::unique_ptr<DynamicObject> dynInst = nullptr;
+        std::unique_ptr<StaticObject> staticInst = nullptr;
 
         if (object.filepath.compare("null") != 0) {
             model = new Model(object.filepath);
 
             switch (object.staticFlag) {
                 case 0: {
-                    dynInst = std::make_shared<DynamicObject>(object.UID, model, object.position,
+                    dynInst = std::make_unique<DynamicObject>(object.UID, model, object.position,
                                                               object.boundingVolume);
                     Physics.addDynamicObject(dynInst);
                     // Remember to delete objectInst when done
                     break;
                 }
                 case 1: {
-                    staticInst = std::make_shared<StaticObject>(object.UID, model, object.position,
+                    staticInst = std::make_unique<StaticObject>(object.UID, model, object.position,
                                                                 object.boundingVolume);
                     Physics.addStaticObject(staticInst);
                     // Remember to delete objectInst when done
@@ -309,9 +310,9 @@ void ResourceManager::buildEnemies() {
     for (const auto& enemyAsset : EnemyRegistry) {
         Model* newModel = new Model(enemyAsset.filepath);
 
-        std::shared_ptr<Enemy> newEnemy = nullptr;
+        std::unique_ptr<Enemy> newEnemy = nullptr;
 
-        newEnemy = std::make_shared<Enemy>(enemyAsset.UID, enemyAsset.position, newModel,
+        newEnemy = std::make_unique<Enemy>(enemyAsset.UID, enemyAsset.position, newModel,
                                            enemyAsset.boundingVolume, enemyAsset.health,
                                            enemyAsset.inverseMass);
 
@@ -384,10 +385,10 @@ CollisionType ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc)
     if (doc.HasMember("boundingVolume") && doc["boundingVolume"].IsString()) {
         std::string typeStr = doc["boundingVolume"].GetString();
 
-        if (typeStr == "ConvexHull") return CollisionShape::createType("ConvexHull");
-        if (typeStr == "Plane") return CollisionShape::createType("Plane");
-        if (typeStr == "OBB") return CollisionShape::createType("OBB");
-        if (typeStr == "Sphere") return CollisionShape::createType("Sphere");
+        if (typeStr == "ConvexHull") return ColliderFactory::fromString("ConvexHull");
+        if (typeStr == "Plane") return ColliderFactory::fromString("Plane");
+        if (typeStr == "OBB") return ColliderFactory::fromString("OBB");
+        if (typeStr == "Sphere") return ColliderFactory::fromString("Sphere");
 
         throw std::runtime_error("Invalid shape type: " + typeStr);
     }

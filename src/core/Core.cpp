@@ -15,14 +15,14 @@
 #include "environment/EnvironmentManager.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "rendering/CameraManager.hpp"
+#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"`
 #include "rendering/ResourceManager.hpp"
 #include "rendering/TextureManager.hpp"
-#include "core/WorldObjects.hpp"
 
-CameraManager& Camera = Core::Camera();
+
+Camera& Camera = Core::Camera();
 CollisionManager& Collision = Core::Collision();
 EnvironmentManager& Environment = Core::Environment();
 ChunkManager& Chunks = Core::Chunk();
@@ -40,7 +40,7 @@ TextureManager& Textures = Core::Textures();
 EventManager& EventManager = Core::SystemEvent();
 ModuleManager& Modules = Core::Modules();
 EnemyManager& Enemies = Core::Enemies();
-World& WorldObjects = Core::WorldObjects();
+entt::registry& Registry = Core::Registry();
 
 TextureManager& Core::Textures() {
     static TextureManager instance;
@@ -150,8 +150,10 @@ EnemyManager& Core::Enemies() {
     return instance;
 }
 
-World& Core::WorldObjects() {
-    static WorldObjects instance;
-    std::cout << "[Core] WorldObjects constructed\n";
+entt::registry& Core::Registry() {
+    static entt::registry instance;
+    std::cout << "Created EnTT Registry" << std::endl;
     return instance;
 }
+
+

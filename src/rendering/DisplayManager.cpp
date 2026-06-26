@@ -1,4 +1,3 @@
-#include "core/PrecompiledHeader.hpp"
 #include "DisplayManager.hpp"
 
 #include "ComputeShader.hpp"
@@ -6,6 +5,7 @@
 #include "ShaderProgram.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
@@ -19,6 +19,12 @@ DisplayManager::DisplayManager() {
     orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f,
                                     (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
     perspectiveMatrix = glm::perspective(glm::radians(perspectiveFOV), aspect, nearPlane, farPlane);
+}
+
+DisplayManager::~DisplayManager() {
+    delete modelShader;
+    delete lightShader;
+    delete terrainShader;
 }
 
 void DisplayManager::init() {
@@ -161,3 +167,33 @@ ShaderProgram* DisplayManager::getShader(const std::string shaderType) {
 
     return shader;
 }
+
+ShaderProgram* DisplayManager::getShaderProgramFromID(GLuint id) {
+    if (modelShader && id == modelShader->ID) return modelShader;
+    if (lightShader && id == lightShader->ID) return lightShader;
+    if (terrainShader && id == terrainShader->ID) return terrainShader;
+    if (skyShader && id == skyShader->ID) return skyShader;
+    if (particleShader && id == particleShader->ID) return particleShader;
+    if (sunShader && id == sunShader->ID) return sunShader;
+
+    return nullptr;
+}
+
+GLuint DisplayManager::getModelShaderID() {
+    return modelShader->ID;
+};
+GLuint DisplayManager::getLightShaderID() {
+    return lightShader->ID;
+};
+GLuint DisplayManager::getTerrainShaderID() {
+    return terrainShader->ID;
+};
+GLuint DisplayManager::getSkyShaderID() {
+    return skyShader->ID;
+};
+GLuint DisplayManager::getParticleShaderID() {
+    return particleShader->ID;
+};
+GLuint DisplayManager::getSunShaderID() {
+    return sunShader->ID;
+};

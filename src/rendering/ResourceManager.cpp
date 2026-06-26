@@ -1,26 +1,24 @@
-#include "collision/shapes/ColliderFactory.hpp"
-#include "core/PrecompiledHeader.hpp"
 #include "ResourceManager.hpp"
 
 #include <chrono>
 
-#include "ai/Enemy.hpp"
-#include "ai/EnemyManager.hpp"
-#include "collision/shapes/CollisionShape.hpp"
+// #include "ai/Enemy.hpp"
+// #include "ai/EnemyManager.hpp"
+#include "Camera.hpp"
+#include "collision/shapes/ColliderFactory.hpp"
+#include "components/collision/StaticGeometry.hpp"
+#include "components/rendering/CameraState.hpp"
+#include "components/rendering/Renderable.hpp"
+#include "components/rendering/RenderableUniforms.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
-#include "physics/DynamicObject.hpp"
-#include "physics/PhysicsManager.hpp"
-#include "physics/PhysicsObject.hpp"
-#include "physics/Projectile.hpp"
+#include "entt-main/src/entt/entt.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "physics/StaticObject.hpp"
-#include "rendering/BatchRenderer.hpp"
-#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/LightSource.hpp"
 #include "rendering/Model.hpp"
+#include "rendering/ShaderProgram.hpp"
 
 ResourceManager::ResourceManager() {
     std::cout << "[ResourceManager] Loading Object JSON from " << Config::ObjectPath << "\n";
@@ -56,9 +54,9 @@ ResourceManager::ResourceManager() {
     this->LightSourceRegistry = parseLightSourcesFromJSON(light);
     std::cout << "[ResourceManager] Parsed Light Source Registry\n";
 
-    std::cout << "[Enemy] Parsing Enemy Registry\n";
-    this->EnemyRegistry = parseEnemiesFromJSON(enemy);
-    std::cout << "[ResourceManager] Parsed Enemy Registry\n";
+    // std::cout << "[Enemy] Parsing Enemy Registry\n";
+    // this->EnemyRegistry = parseEnemiesFromJSON(enemy);
+    // std::cout << "[ResourceManager] Parsed Enemy Registry\n";
 
     // std::cout << "[ResourceManager] Parsing Environment Registry\n";
     // this->EnvironmentRegistry = parseEnvironmentFromJSON(environment);
@@ -99,6 +97,7 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(
         ObjectAsset gameAsset;
         gameAsset.UID = object["UID"].GetString();
         gameAsset.filepath = object["filepath"].GetString();
+        gameAsset.shaderType = object["shaderType"].GetString();
         gameAsset.inverseMass = object["inverseMass"].GetFloat();
         gameAsset.staticFlag = object["staticFlag"].GetInt();
         const rapidjson::Value& position = object["position"];
@@ -167,31 +166,31 @@ std::unordered_set<EnvironmentAsset> ResourceManager::parseEnvironmentFromJSON(
     return environment;
 }
 
-std::unordered_set<EnemyAsset> ResourceManager::parseEnemiesFromJSON(
-    const rapidjson::Document& doc) {
-    std::unordered_set<EnemyAsset> enemies;
-    const rapidjson::Value& enemyArray = doc;
-    for (rapidjson::SizeType i = 0; i < enemyArray.Size(); i++) {
-        const rapidjson::Value& object = enemyArray[i];
-        if (!object.IsObject()) {
-            std::cerr << "Error: Expected object in JSON array!" << std::endl;
-            continue;
-        }
+// std::unordered_set<EnemyAsset> ResourceManager::parseEnemiesFromJSON(
+//     const rapidjson::Document& doc) {
+//     std::unordered_set<EnemyAsset> enemies;
+//     const rapidjson::Value& enemyArray = doc;
+//     for (rapidjson::SizeType i = 0; i < enemyArray.Size(); i++) {
+//         const rapidjson::Value& object = enemyArray[i];
+//         if (!object.IsObject()) {
+//             std::cerr << "Error: Expected object in JSON array!" << std::endl;
+//             continue;
+//         }
 
-        EnemyAsset gameAsset;
-        gameAsset.UID = object["UID"].GetString();
-        gameAsset.boundingVolume = getShapeTypeFromJSON(object);
-        gameAsset.filepath = object["filepath"].GetString();
-        gameAsset.health = object["health"].GetInt();
-        const rapidjson::Value& position = object["position"];
-        gameAsset.position.x = position[0].GetFloat();
-        gameAsset.position.y = position[1].GetFloat();
-        gameAsset.position.z = position[2].GetFloat();
-        gameAsset.inverseMass = object["inverseMass"].GetFloat();
-        enemies.insert(gameAsset);
-    }
-    return enemies;
-}
+//         EnemyAsset gameAsset;
+//         gameAsset.UID = object["UID"].GetString();
+//         gameAsset.boundingVolume = getShapeTypeFromJSON(object);
+//         gameAsset.filepath = object["filepath"].GetString();
+//         gameAsset.health = object["health"].GetInt();
+//         const rapidjson::Value& position = object["position"];
+//         gameAsset.position.x = position[0].GetFloat();
+//         gameAsset.position.y = position[1].GetFloat();
+//         gameAsset.position.z = position[2].GetFloat();
+//         gameAsset.inverseMass = object["inverseMass"].GetFloat();
+//         enemies.insert(gameAsset);
+//     }
+//     return enemies;
+// }
 
 std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(
     const rapidjson::Document& doc) {
@@ -243,85 +242,49 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(
     return lights;
 }
 
-void ResourceManager::createBatches() {
-    Display.getBatchRenderer().createBatch(std::string("dynamicObjects"), Display.getModelShader());
-    Display.getBatchRenderer().createBatch(std::string("staticObjects"), Display.getModelShader());
-    Display.getBatchRenderer().createBatch(std::string("enemyObjects"), Display.getModelShader());
-    Display.getBatchRenderer().createBatch(std::string("lights"), Display.getLightShader());
-}
-
 // PhysicsManager should be responsible for lifetime management of these pointers
 void ResourceManager::buildObjects() {
-    Display.getBatchRenderer().addGlobalUniforms(
-        "dynamicObjects", std::make_pair(std::string("view"), glm::mat4(1.0f)),
-        std::make_pair(std::string("projection"), glm::mat4(1.0f)));
-
-    Display.getBatchRenderer().addGlobalUniforms(
-        "staticObjects", std::make_pair(std::string("view"), glm::mat4(1.0f)),
-        std::make_pair(std::string("projection"), glm::mat4(1.0f)));
-
     for (const auto& object : ObjectRegistry) {
-        Model* model = nullptr;
-        std::unique_ptr<DynamicObject> dynInst = nullptr;
-        std::unique_ptr<StaticObject> staticInst = nullptr;
-
         if (object.filepath.compare("null") != 0) {
-            model = new Model(object.filepath);
+            std::unique_ptr<Model> model = std::make_unique<Model>(object.filepath);
 
-            switch (object.staticFlag) {
-                case 0: {
-                    dynInst = std::make_unique<DynamicObject>(object.UID, model, object.position,
-                                                              object.boundingVolume);
-                    Physics.addDynamicObject(dynInst);
-                    // Remember to delete objectInst when done
-                    break;
-                }
-                case 1: {
-                    staticInst = std::make_unique<StaticObject>(object.UID, model, object.position,
-                                                                object.boundingVolume);
-                    Physics.addStaticObject(staticInst);
-                    // Remember to delete objectInst when done
-                    break;
-                }
-                default:
-                    std::cout << "check static flag for object " << object.UID << std::endl;
-                    break;
-            }
+            ShaderProgram* shader = Display.getShader(object.shaderType);
+            Model* rawModelPtr = model.get();
 
-            Display.getBatchRenderer().addModelToBatch(
-                dynInst == nullptr ? "staticObjects" : "dynamicObjects",
-                dynInst == nullptr ? static_cast<PhysicsObject*>(staticInst.get())
-                                   : static_cast<PhysicsObject*>(dynInst.get()));
+            entt::entity e = Registry.create();
+            Registry.emplace<Renderable>(e, rawModelPtr, shader->ID, RenderLayer::Objects, true);
+            Registry.emplace<RenderableUniforms>(e, std::vector<UniformData>());
+
+            if (object.staticFlag) Registry.emplace<StaticGeometry>(e);
         }
     }
 }
-
 void ResourceManager::buildProjectiles() {
     for (const auto& projectile : ProjectileRegistry) {
         Projectiles.addProjectileAsset(projectile);
     }
 }
 
-void ResourceManager::buildEnemies() {
-    Display.getBatchRenderer().addGlobalUniforms(
-        "enemyObjects", std::make_pair(std::string("view"), glm::mat4(1.0f)),
-        std::make_pair(std::string("projection"), glm::mat4(1.0f)));
+// void ResourceManager::buildEnemies() {
+//     Display.getBatchRenderer().addGlobalUniforms(
+//         "enemyObjects", std::make_pair(std::string("view"), glm::mat4(1.0f)),
+//         std::make_pair(std::string("projection"), glm::mat4(1.0f)));
 
-    for (const auto& enemyAsset : EnemyRegistry) {
-        Model* newModel = new Model(enemyAsset.filepath);
+//     for (const auto& enemyAsset : EnemyRegistry) {
+//         Model* newModel = new Model(enemyAsset.filepath);
 
-        std::unique_ptr<Enemy> newEnemy = nullptr;
+//         std::unique_ptr<Enemy> newEnemy = nullptr;
 
-        newEnemy = std::make_unique<Enemy>(enemyAsset.UID, enemyAsset.position, newModel,
-                                           enemyAsset.boundingVolume, enemyAsset.health,
-                                           enemyAsset.inverseMass);
+//         newEnemy = std::make_unique<Enemy>(enemyAsset.UID, enemyAsset.position, newModel,
+//                                            enemyAsset.boundingVolume, enemyAsset.health,
+//                                            enemyAsset.inverseMass);
 
-        Enemies.addEnemy(newEnemy);
+//         Enemies.addEnemy(newEnemy);
 
-        Display.getBatchRenderer().addModelToBatch("enemyObjects",
-                                                   static_cast<PhysicsObject*>(newEnemy.get()));
-    }
-}
+//         Display.getBatchRenderer().addModelToBatch("enemyObjects",
+//                                                    static_cast<PhysicsObject*>(newEnemy.get()));
+//     }
+// }
 
 void ResourceManager::buildLightSources() {
     //   Display.getBatchRenderer().addGlobalUniforms(
@@ -343,8 +306,8 @@ void ResourceManager::buildLightSources() {
 // void ResourceManager::buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager) {
 //   for (auto i = EnvironmentRegistry.begin(); i != EnvironmentRegistry.end(); i++) {
 //       if (i->type.compare("Terrain") == 0) {
-//         Terrain groundPlane(i->texturePath.c_str(), i->size, i->xOffset, i->yOffset, i->zOffset);
-//         m_EnvironmentManager.addObject(groundPlane);
+//         Terrain groundPlane(i->texturePath.c_str(), i->size, i->xOffset, i->yOffset,
+//         i->zOffset); m_EnvironmentManager.addObject(groundPlane);
 //     }
 //   }
 // }
@@ -359,12 +322,27 @@ void ResourceManager::setCameraValues() {
             continue;
         }
 
+        entt::entity e = Registry.create();
+        CameraState& cameraState = Registry.emplace<CameraState>(e);
+
         Camera.setMaxYawRate(object["maxYaw"].GetFloat());
         Camera.setMaxPitchRate(object["maxPitch"].GetFloat());
         const rapidjson::Value& cameraPosition = object["cameraPosition"];
-        Camera.setCameraPOS(cameraPosition[0].GetFloat(), cameraPosition[1].GetFloat(),
-                            cameraPosition[2].GetFloat());
+        cameraState.cameraPosition =
+            glm::vec3(cameraPosition[0].GetFloat(), cameraPosition[1].GetFloat(),
+                      cameraPosition[2].GetFloat());
+
         Camera.setCameraSpeed(object["cameraSpeed"].GetFloat());
+
+        ShapeData& shapeData = Registry.emplace<ShapeData>(e);
+        shapeData.owner = e;
+        shapeData.type = CollisionType::Sphere;
+        SphereData sphereData = ColliderFactory::addSphere(Registry, e);
+        sphereData.currentCenter = glm::vec3(cameraState.cameraPosition.x,
+                                             cameraState.cameraPosition.y + sphereData.radius / 2.f,
+                                             cameraState.cameraPosition.z);
+        sphereData.radius =
+            1.5f / 2;  // probably better to write this camera creation logic somewhere else
     }
 }
 
@@ -393,4 +371,8 @@ CollisionType ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc)
         throw std::runtime_error("Invalid shape type: " + typeStr);
     }
     throw std::runtime_error("Missing or invalid 'type' field in JSON");
+}
+
+void ResourceManager::addModel(GLuint shaderKey, std::unique_ptr<Model> model) {
+    modelRegistry[shaderKey] = std::move(model);
 }

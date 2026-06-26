@@ -1,13 +1,12 @@
 #include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGING
 
+#include "ChunkManager.hpp"
 #include "EnvironmentManager.hpp"
-
 #include "common/log.hpp"
 #include "core/Core.hpp"
 #include "environment/ParticleSystem.hpp"
 #include "rendering/DisplayManager.hpp"
-#include "rendering/ModelUpdateable.hpp"
 #include "rendering/sky/SkyGradient.hpp"
 #include "rendering/sky/Skybox.hpp"
 #include "rendering/sky/SunModel.hpp"
@@ -20,7 +19,6 @@ EnvironmentManager::~EnvironmentManager() {
 
 void EnvironmentManager::init() {
     particleSystem = new ParticleSystem();
-    createBatches();
 }
 
 void EnvironmentManager::update(double deltaTime) {
@@ -48,4 +46,8 @@ void EnvironmentManager::createBatches() {
         "weather", std::make_pair(std::string("projection"), glm::mat4(1.0f)),
         std::make_pair(std::string("viewPos"), glm::vec3(0.f)),
         std::make_pair(std::string("view"), glm::mat4(1.0f)));
+}
+
+std::vector<entt::entity> getStaticGeometryAtPoint(glm::vec3 point) {
+    return Chunks.getAdjacentGridTriangles(point);
 }

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "entt-main/src/entt/entt.hpp"
-#include "core/PrecompiledHeader.hpp"
-#include "collision/QuickHull/QuickHull.hpp"
 #include "collision/CollisionType.hpp"
+#include "collision/QuickHull/QuickHull.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entt.hpp"
 
 struct TriangleData {
     static int triangleIndex;
@@ -41,8 +41,7 @@ struct OBBData {
     glm::vec3 halfExtents;
 };
 
-
-struct PlaneData {   
+struct PlaneData {
     glm::vec3 normal;
     float offset;
     glm::vec3 pointOnPlane;
@@ -71,15 +70,8 @@ struct ConvexHullData {
 };
 
 struct ShapeData {
-    union {
-        TriangleData triangle;
-        SphereData   sphere;
-        OBBData  obb;
-        PlaneData plane;
-        AABBData aabb;
-        RayData ray;
-        ConvexHullData convexHull;
-    };
+    std::variant<TriangleData, SphereData, OBBData, PlaneData, AABBData, RayData, ConvexHullData>
+        data;
     CollisionType type;
     entt::entity owner;
 };

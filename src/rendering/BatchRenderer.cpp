@@ -1,23 +1,25 @@
+#include "components/rendering/CameraState.hpp"
+#include "components/rendering/RenderableUniforms.hpp"
 #include "core/PrecompiledHeader.hpp"
 // #define ENABLE_LOGGING
 
 #include "BatchRenderer.hpp"
-
+#include "TextureManager.hpp"
 #include "common/log.hpp"
+#include "components/environment/BiomeState.hpp"
+#include "components/environment/WorldBounds.hpp"
+#include "components/rendering/InstancedRenderable.hpp"
+#include "components/rendering/Renderable.hpp"
+#include "components/rendering/SunState.hpp"
 #include "core/Core.hpp"
+#include "core/EventManager.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
+#include "environment/StaticGeometrySource.hpp"
 #include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
-#include "components/rendering/Renderable.hpp"
-#include "core/EventManager.hpp"
-#$include "environment/StaticGeometrySource.hpp"
-
-void BatchRenderer::createBatch(std::string batchID, ShaderProgram* shader) {
-    batches[batchID] = ShaderBatch(batchID, shader);
-}
 
 void BatchRenderer::init() {
     initializeFramebuffer();
@@ -109,6 +111,34 @@ void printVariant(const std::string& name, const UniformValue& value) {
     std::cout << std::endl;
 }
 
+void BatchRenderer::updateGlobalUniforms() {
+    auto& cam = Registry.get<CameraState>(Registry.view<CameraState>().front());
+    auto& sun = Registry.get<SunState>(Registry.view<SunState>().front());
+    auto& world = Registry.get<WorldBounds>(Registry.view<WorldBounds>().front());
+    auto& biome = Registry.get<BiomeState>(Registry.view<BiomeState>().front());
+
+    for (auto& u : globalUniforms) {
+        if (u.name == "viewPos") {
+            u.value = cam.cameraPosition;
+        } else if (u.name == "view") {
+            u.value = Camera.getViewMatrix();
+        } else if (u.name == "projection") {
+            u.value = Display.getPerspectiveMatrix();
+        } else if (u.name == "sunPosition") {
+            u.value = sun.position;
+        } else if (u.name == "worldMin") {
+            u.value = world.worldMin;
+        } else if (u.name == "worldMax") {
+            u.value = world.worldMax;
+        } else if (u.name == "globalMinHeight") {
+            u.value = world.globalMinHeight;
+        } else if (u.name == "globalMaxHeight") {
+            u.value = world.globalMaxHeight;
+        } else if (u.name == "biomeType") {
+            u.value = biome.biomeType;
+        }
+    }
+}
 void BatchRenderer::renderBatches(double currentTime) {
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
     glViewport(0, 0, windowWidth, windowHeight);
@@ -127,59 +157,39 @@ void BatchRenderer::renderBatches(double currentTime) {
         batches[t.layer].push_back(entity);
     }
 
-    for (const auto& currentLayer : renderOrder) {
+    for (const auto currentLayer : renderOrder) {
+        auto& renderables = batches[currentLayer];
 
-        auto renderables = batches[currentLayer];
+        ShaderProgram* shader =
+            Display.getShaderProgramFromID(Registry.get<Renderable>(renderables.front()).shaderID);
 
-        // std::cout << "Batch ID: " << batch.batchID << std::endl;
+        shader->use();
 
         // GLOBAL UNIFORMS
-        for (const auto& uniform : batch.globalUniforms) {
-            UniformData newData;
-            newData.name = uniform.name;
-            if (uniform.name == "biomeType") {
-                newData.value = uniform.value;
-            } else if (uniform.name == "viewPos") {
-                glm::vec3 cameraPos = Camera.getCameraPosition();
-                newData.value = cameraPos;
-            } else if (uniform.name == "projection") {
-                newData.value = Display.getPerspectiveMatrix();
-            } else if (uniform.name == "view") {
-                newData.value = Camera.getViewMatrix(currentTime);
-            } else if (uniform.name == "sunPosition") {
-                glm::vec3 sunPosition, discard;
-                SunHelper::updateSunPosition(sunPosition, discard);
-                newData.value = sunPosition;
-            } else if (uniform.name == "worldMin") {
-                newData.value = Chunks.getWorldMin();
-            } else if (uniform.name == "worldMax") {
-                newData.value = Chunks.getWorldMax();
-            } else if (uniform.name == "globalMinHeight") {
-                newData.value = Chunks.getGlobalMinHeight();
-            } else if (uniform.name == "globalMaxHeight") {
-                newData.value = Chunks.getGlobalMaxHeight();
-            } else {
-                newData.value = uniform.value;
-            }
-            updateUniform(newData, batch.shader);
+        updateGlobalUniforms();
+        for (auto& uniform : globalUniforms) {
+            updateUniform(uniform, shader);
         }
 
         // GLOBAL TEXTURES
         firstFreeTextureID = 0;
-        for (const auto& texture : batch.globalTextures) {
-            updateTextureUniform(texture, batch.shader);
+        for (const auto& texture : Textures.globalTextureUniforms) {
+            updateTextureUniform(texture, shader);
         }
 
         // MODELS
-        for (auto entity : view) {
-            auto& e = Registry.get<Renderable>(entity);
+        for (auto renderable : renderables) {
+            auto renderableUniforms = Registry.try_get<RenderableUniforms>(renderable);
+            auto renderableData = Registry.get<Renderable>(renderable);
 
-            for (auto& uniform : e.uniforms) {
-                updateUniform(uniform, e.shader);
+            if (renderableUniforms && !renderableUniforms->uniforms.empty()) {
+                for (auto& uniform : renderableUniforms->uniforms) {
+                    updateUniform(uniform, shader);
+                }
             }
 
-            if (e.shouldRender) {
-                e.model->render(e.shader, this->firstFreeTextureID);
+            if (renderableData.shouldRender) {
+                renderableData.model->render(shader, this->firstFreeTextureID);
             }
         }
 
@@ -187,14 +197,20 @@ void BatchRenderer::renderBatches(double currentTime) {
 
         auto instancedModels = Registry.view<InstancedRenderable>();
 
-        for (auto entity : instancedModels) {
-            auto& e = Registry.get<InstancedRenderable>(entity);
+        for (auto renderable : instancedModels) {
+            auto& e = Registry.get<InstancedRenderable>(renderable);
+            auto renderableUniforms = Registry.try_get<RenderableUniforms>(renderable);
 
-            for (auto& uniform : e.uniforms) {
-                updateUniform(uniform, e.shader);
+            // update per-renderable uniforms (same as normal models)
+            if (renderableUniforms && !renderableUniforms->uniforms.empty()) {
+                for (auto& uniform : renderableUniforms->uniforms) {
+                    updateUniform(uniform, shader);
+                }
             }
-            if (e.model->shouldRender == true) {
-                e.model->render(e.shader, this->firstFreeTextureID);
+
+            // render
+            if (e.shouldRender) {
+                e.model->render(shader, this->firstFreeTextureID);
             }
         }
     }
@@ -230,7 +246,7 @@ void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader) {
     }
 }
 
-void BatchRenderer::updateTextureUniform(TextureUniformData uniform, ShaderProgram* shader) {
+void BatchRenderer::updateTextureUniform(const TextureUniformData uniform, ShaderProgram* shader) {
     // std::cout << "Updating texture uniform: " << uniform.name << std::endl;
     // std::cout << "Texture ID: " << this->textureId << std::endl;
     // std::cout << "Texture value: " << uniform.value << std::endl;
@@ -415,11 +431,4 @@ void BatchRenderer::combine() {
     combineShader->setInt("bloomBlur", 1);
 
     drawQuad();
-}
-
-void BatchRenderer::onChunkCreated(const Event& event) {
-    if (event.type == EventType::CHUNK_GENERATED_EVENT) {
-        auto terrainSource = std::get<std::unique_ptr<StaticGeometrySource>>(event.data);
-        addModelToBatch("terrain", chunk->terrain);
-    }
 }

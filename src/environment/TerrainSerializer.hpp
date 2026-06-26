@@ -1,12 +1,12 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
-#include "TerrainFileReader.hpp"
 #include "TerrainFileHeader.hpp"
+#include "TerrainFileReader.hpp"
 #include "common/PairHash.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/StaticGeometrySource.hpp"
-#include "rendering/MeshStructs.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
+#include "rendering/MeshStructs.hpp"
+
 
 class Terrain;
 class Model;
@@ -21,9 +21,8 @@ struct MeshVertexBlob {
 
     friend std::ostream& operator<<(std::ostream& os, const MeshVertexBlob& vertex) {
         os << vertex.px << " " << vertex.py << " " << vertex.pz << " " << vertex.pw << " "
-           << vertex.nx << " " << vertex.ny << " " << vertex.nz << " "
-           << vertex.u  << " " << vertex.v << " "
-           << vertex.tx << " " << vertex.ty << " " << vertex.tz << " "
+           << vertex.nx << " " << vertex.ny << " " << vertex.nz << " " << vertex.u << " "
+           << vertex.v << " " << vertex.tx << " " << vertex.ty << " " << vertex.tz << " "
            << vertex.bx << " " << vertex.by << " " << vertex.bz;
         return os;
     }
@@ -43,14 +42,14 @@ class TerrainSerializer {
     bool fileExists();
     void serialize(StaticGeometrySource* terrain);
     std::vector<glm::vec3> deserializeMeshVertices(const glm::ivec2& gridCoords);
-    std::vector<Triangle*> deserializeTerrainTriangles(const glm::ivec2& gridCoords);    
+    std::vector<Triangle*> deserializeTerrainTriangles(const glm::ivec2& gridCoords);
     void generateDataIndex();
 
     std::vector<glm::vec3> fromBlobMeshVertices(std::vector<MeshVertexBlob> blobData);
 
     std::vector<MeshVertexBlob> toBlobMeshVertices(Model* model);
 
-    std::vector<TerrainTriangle*> fromBlobTerrainTriangles(
+    std::vector<entt::entity> fromBlobTerrainTriangles(
         std::vector<TerrainTriangleBlob> terrainTriangles);
 
     std::vector<TerrainTriangleBlob> toBlobTerrainTriangles(

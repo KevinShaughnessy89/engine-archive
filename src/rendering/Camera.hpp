@@ -5,9 +5,10 @@
 #include <condition_variable>
 #include <thread>
 
+#include "CameraManagerStructs.hpp"
 #include "core/KeyObserver.hpp"
 #include "core/MouseObserver.hpp"
-#include "CameraManagerStructs.hpp"
+
 
 class KeyHandling;
 class FixedRateClock;
@@ -96,7 +97,7 @@ class Camera : public KeyObserver, public MouseObserver {
 
     void DEBUGVARIABLES_CAMERA();
 
-    glm::mat4 getViewMatrix(double currentTime);
+    glm::mat4 getViewMatrix();
     glm::vec3 getCameraForward();
     void processUpdateQueue(float deltaTime);
 

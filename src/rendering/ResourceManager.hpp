@@ -1,11 +1,7 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include <future>
 
-#include "ai/EnemyAssetStruct.hpp"
-#include "core/Module.hpp"
-
+#include "core/PrecompiledHeader.hpp"
 #include "physics/ProjectileManagerStructs.hpp"
 
 class Model;
@@ -17,6 +13,7 @@ enum class CollisionType : int;
 struct ObjectAsset {
     std::string UID;
     std::string filepath;
+    std::string shaderType;
     float inverseMass;
     float initialAcceleration;
     int staticFlag;
@@ -78,12 +75,12 @@ struct LightAsset {
     size_t operator()(const LightAsset& T) const { return std::hash<std::string>()(T.UID); }
 };
 
-namespace std {
-template <>
-struct hash<EnemyAsset> {
-    std::size_t operator()(const EnemyAsset& asset) const noexcept { return asset(asset); }
-};
-}  // namespace std
+// namespace std {
+// template <>
+// struct hash<EnemyAsset> {
+//     std::size_t operator()(const EnemyAsset& asset) const noexcept { return asset(asset); }
+// };
+// }  // namespace std
 
 namespace std {
 template <>
@@ -132,7 +129,7 @@ class ResourceManager {
     std::unordered_set<ProjectileAsset> parseProjectilesFromJSON(const rapidjson::Document& doc);
     std::unordered_set<LightAsset> parseLightSourcesFromJSON(const rapidjson::Document& doc);
     std::unordered_set<EnvironmentAsset> parseEnvironmentFromJSON(const rapidjson::Document& doc);
-    std::unordered_set<EnemyAsset> parseEnemiesFromJSON(const rapidjson::Document& doc);
+    // std::unordered_set<EnemyAsset> parseEnemiesFromJSON(const rapidjson::Document& doc);
     CollisionType getShapeTypeFromJSON(const rapidjson::Value& doc);
 
    private:
@@ -146,6 +143,8 @@ class ResourceManager {
     std::unordered_set<ObjectAsset> ObjectRegistry;
     std::unordered_set<ProjectileAsset> ProjectileRegistry;
     std::unordered_set<LightAsset> LightSourceRegistry;
-    std::unordered_set<EnemyAsset> EnemyRegistry;
-    // std::unordered_set<EnvironmentAsset> EnvironmentRegistry;
+    // std::unordered_set<EnemyAsset> EnemyRegistry;
+
+    std::unordered_map<GLuint, std::unique_ptr<Model>> modelRegistry;
+    void addModel(GLuint shaderKey, std::unique_ptr<Model> model);
 };

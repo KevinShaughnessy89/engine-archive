@@ -1,7 +1,7 @@
 #pragma once
 
 struct Sleep {
-    bool awake = true;
+    bool isAwake = true;
     double sleepTimer = 0.0;
     bool forceApplied = false;
 };

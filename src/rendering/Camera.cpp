@@ -1,14 +1,14 @@
-#include "core/PrecompiledHeader.hpp"
 #include "Camera.hpp"
 
 #include "ShaderProgram.hpp"
+#include "collision/ContactManifold.hpp"
 #include "core/Core.hpp"
 #include "core/EventManager.hpp"
 #include "core/FixedRateClock.hpp"
 #include "core/Game.hpp"
 #include "core/KeyHandling.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/DisplayManager.hpp"
-#include "collision/ContactManifold.hpp"
 
 glm::vec3 WORLD_UP_AXIS = glm::vec3(0.0f, 1.0f, 0.0f);
 glm::vec3 WORLD_FORWARD_AXIS = glm::vec3(0.0f, 0.0f, -1.0f);
@@ -74,7 +74,7 @@ void Camera::mouseCursorEvent(double xposIn, double yposIn) {
 
     setYaw(glm::radians(xOffset));
     setPitch(glm::radians(yOffset));
-        // update Front, Right and Up Vectors using the updated Euler angles
+    // update Front, Right and Up Vectors using the updated Euler angles
 }
 
 Camera::~Camera() {
@@ -105,8 +105,6 @@ Camera::Camera() {
     verticalVelocity = 0.0f;
     sphereRadius = 1.5f;
     setCameraKeyBindings();
-    cameraSphere = new Sphere(
-        {cameraPosition.x, cameraPosition.y + sphereRadius / 2.f, cameraPosition.z}, sphereRadius);
 }
 
 void Camera::init() {
@@ -149,26 +147,33 @@ void Camera::Update(double deltaTime) {
 
         if (isGrounded && wasGrounded) {
             cameraTarget = cameraPosition + deltaCameraPOS;
-            cameraTarget.y = cameraPosition.y; // don't remember why I have to do this, possibly to prevent free floating movement
-            glm::vec3 desiredCameraVelocity = (cameraTarget - previousPosition) / static_cast<float>(deltaTime);
+            cameraTarget.y = cameraPosition.y;  // don't remember why I have to do this, possibly to
+                                                // prevent free floating movement
+            glm::vec3 desiredCameraVelocity =
+                (cameraTarget - previousPosition) / static_cast<float>(deltaTime);
 
-            ResolvedConstraint resolvedConstraint = Physics.resolveKinematicMove(cameraTarget, desiredCameraVelocity, cameraSphere);
+            ResolvedConstraint resolvedConstraint =
+                Physics.resolveKinematicMove(cameraTarget, desiredCameraVelocity, cameraSphere);
 
-            // Handle special case of no intersections. The returned position and velocity from Physics is junk on this branch
-            if (resolvedConstraint.isGrounded == false && (resolvedMotion.position == glm::vec3(std::numeric_limits<float>::infinity()) || 
-                resolvedMotion.velocity == glm::vec3(std::numeric_limits<float>::infinity()))) {
-                    isGrounded = false;
+            // Handle special case of no intersections. The returned position and velocity from
+            // Physics is junk on this branch
+            if (resolvedConstraint.isGrounded == false &&
+                (resolvedMotion.position == glm::vec3(std::numeric_limits<float>::infinity()) ||
+                 resolvedMotion.velocity == glm::vec3(std::numeric_limits<float>::infinity()))) {
+                isGrounded = false;
             } else if (resolvedConstraint.isGrounded == false) {
-                assert(resolvedMotion.position != glm::vec3(std::numeric_limits<float>::infinity()) && 
-                resolvedMotion.velocity != glm::vec3(std::numeric_limits<float>::infinity()));
-                
+                assert(
+                    resolvedMotion.position != glm::vec3(std::numeric_limits<float>::infinity()) &&
+                    resolvedMotion.velocity != glm::vec3(std::numeric_limits<float>::infinity()));
+
                 isGrounded = false;
                 cameraVelocity = resolvedConstraint.velocity;
                 cameraPosition = resolvedConstraint.position;
             } else {
                 // There is an intersection, resolve motion
-                assert(resolvedMotion.position != glm::vec3(std::numeric_limits<float>::infinity()) && 
-                resolvedMotion.velocity != glm::vec3(std::numeric_limits<float>::infinity()));
+                assert(
+                    resolvedMotion.position != glm::vec3(std::numeric_limits<float>::infinity()) &&
+                    resolvedMotion.velocity != glm::vec3(std::numeric_limits<float>::infinity()));
 
                 glm::vec3 diff = resolvedConstraint.position - cameraPosition;
 
@@ -183,9 +188,8 @@ void Camera::Update(double deltaTime) {
                 isGrounded = resolvedConstraint.isGrounded;
             }
         }
-    } else if (cameraMode == CameraMode::FREE) {          
+    } else if (cameraMode == CameraMode::FREE) {
         cameraPosition = cameraPosition + deltaCameraPOS;
-
     }
 
     cameraLookAt = cameraPosition + cameraForward;
@@ -196,12 +200,11 @@ void Camera::Update(double deltaTime) {
 
     deltaCameraPOS = glm::vec3(0.0f);
 
-     //DEBUGVARIABLES_CAMERA();
+    // DEBUGVARIABLES_CAMERA();
 }
 
 glm::vec3 Camera::getMovementVector(const glm::vec3& freeVector, const glm::vec3& fixedVector) {
-    if (cameraMode == CameraMode::FREE)
-        return freeVector;
+    if (cameraMode == CameraMode::FREE) return freeVector;
 
     // FIXED mode: flatten and normalize, fall back to last valid direction
     glm::vec3 mv = fixedVector;
@@ -215,33 +218,31 @@ glm::vec3 Camera::getMovementVector(const glm::vec3& freeVector, const glm::vec3
 }
 
 void Camera::moveForward(double deltaTime) {
-    deltaCameraPOS += getMovementVector(
-        cameraForward,
-        glm::vec3(cameraForward.x, 0.0f, cameraForward.z)
-    ) * cameraSpeed * (float)deltaTime;
+    deltaCameraPOS +=
+        getMovementVector(cameraForward, glm::vec3(cameraForward.x, 0.0f, cameraForward.z)) *
+        cameraSpeed * (float)deltaTime;
 }
 
 void Camera::moveBackward(double deltaTime) {
-    deltaCameraPOS -= getMovementVector(
-        cameraForward,
-        glm::vec3(cameraForward.x, 0.0f, cameraForward.z)
-    ) * cameraSpeed * (float)deltaTime;
+    deltaCameraPOS -=
+        getMovementVector(cameraForward, glm::vec3(cameraForward.x, 0.0f, cameraForward.z)) *
+        cameraSpeed * (float)deltaTime;
 }
 
 // doesn't work very well near 90 degrees of pitch
 void Camera::moveRight(double deltaTime) {
-    deltaCameraPOS += getMovementVector(
-        glm::cross(cameraForward, cameraUp),
-        glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z))
-    ) * cameraSpeed * (float)deltaTime;
+    deltaCameraPOS +=
+        getMovementVector(glm::cross(cameraForward, cameraUp),
+                          glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z))) *
+        cameraSpeed * (float)deltaTime;
 }
 
 // doesn't work very well near 90 degrees of pitch
 void Camera::moveLeft(double deltaTime) {
-    deltaCameraPOS -= getMovementVector(
-        glm::cross(cameraForward, cameraUp),
-        glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z))
-    ) * cameraSpeed * (float)deltaTime;
+    deltaCameraPOS -=
+        getMovementVector(glm::cross(cameraForward, cameraUp),
+                          glm::cross(cameraForward, glm::vec3(cameraUp.x, 0.0f, cameraUp.z))) *
+        cameraSpeed * (float)deltaTime;
 }
 float wrapAngle(float angle) {
     const float TWO_PI = glm::two_pi<float>();
@@ -265,7 +266,7 @@ void Camera::setYaw(float radians) {
     yaw = wrapAngle(yaw);
 }
 
-glm::mat4 Camera::getViewMatrix(double currentTime) {
+glm::mat4 Camera::getViewMatrix() {
     return glm::lookAtRH(cameraPosition, cameraPosition + cameraForward, WORLD_UP_AXIS);
 }
 

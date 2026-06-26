@@ -207,7 +207,7 @@ glm::vec3 TriangleGeometry::barycentricToWorld(const Triangle* triangle,
            triangle->vertices[2] * barycentric.z;
 }
 
-bool TriangleGeometry::checkVertexIntersection(const Ray* ray, const glm::vec3& vertex,
+bool TriangleGeometry::checkVertexIntersection(const RayData& ray, const glm::vec3& vertex,
                                                float epsilon) {
     // Calculate the vector from ray origin to vertex
     glm::vec3 v = vertex - ray->origin;
@@ -235,7 +235,7 @@ bool TriangleGeometry::checkVertexIntersection(const Ray* ray, const glm::vec3& 
     }
 }
 
-bool TriangleGeometry::checkEdgeIntersection(const Ray* ray, const glm::vec3& v1,
+bool TriangleGeometry::checkEdgeIntersection(const RayData& ray, const glm::vec3& v1,
                                              const glm::vec3& v2, float epsilon) {
     // Calculate edge vector
     glm::vec3 edge = glm::normalize(v2 - v1);
@@ -269,7 +269,7 @@ bool TriangleGeometry::checkEdgeIntersection(const Ray* ray, const glm::vec3& v1
     }
 }
 
-float TriangleGeometry::getDistanceAlongNormal(const Triangle* triangle, const Ray* ray) {
+float TriangleGeometry::getDistanceAlongNormal(const Triangle* triangle, const RayData& ray) {
     glm::vec3 edge1 = triangle->vertices[1] - triangle->vertices[0];
     glm::vec3 edge2 = triangle->vertices[2] - triangle->vertices[0];
 

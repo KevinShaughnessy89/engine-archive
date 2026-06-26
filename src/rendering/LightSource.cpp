@@ -1,86 +1,49 @@
-#include "core/PrecompiledHeader.hpp"
 #include "rendering/LightSource.hpp"
-#include "rendering/Camera.hpp"
+
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/ShaderProgram.hpp"
-#include "collision/shapes/CollisionShape.hpp"
 
-LightSource::LightSource(std::string UID, Model* model, int type, glm::vec3 position, glm::vec3 direction, glm::vec3 ambient, 
-                         glm::vec3 diffuse, glm::vec3 specular, float constant, float linear, float quadratic,
-                         float cutOff, float outerCutOff)
-                        : PhysicsObject(UID, position, model, CollisionType::OBB) {
-    this->position = position;
-    this->direction = direction;
-    this->ambient = ambient;
-    this->diffuse = diffuse;
-    this->specular = specular;
-    this->constant = constant;
-    this->linear = linear;
-    this->quadratic = quadratic;
-    this->cutOff = cutOff;
-    this->outerCutOff = outerCutOff;
-    this->type = type;
-    if (type == 0) {
-        this->DirectionalLightStruct = DirectionalLight(this->direction, this->ambient, this->diffuse, this->specular);
-    }
-    if (type == 1) {
-        this->PointLightStruct = PointLight(this->position, this->constant, this->linear, this->quadratic, this->ambient, 
-               this->diffuse, this->specular);
-    }
-    if (type == 2) {
-        this->SpotLightStruct = SpotLight(this->position, this->constant, this->linear, this->quadratic, this->direction, this->ambient, 
-               this->diffuse, this->specular, this->cutOff, this->outerCutOff);
-    }
+DirectionalLight LightSource::createDirectionalStruct(const LightSourceState& light) {
+    return DirectionalLight(light.direction, light.ambient, light.diffuse, light.specular);
 }
 
-DirectionalLight LightSource::createDirectionalStruct() {
-    return DirectionalLight(this->direction, this->ambient, this->diffuse, this->specular);
+PointLight LightSource::createPointLightStruct(const LightSourceState& light) {
+    return PointLight(light.position, light.constant, light.linear, light.quadratic, light.ambient,
+                      light.diffuse, light.specular);
 }
 
-PointLight LightSource::createPointLightStruct() {
-    return PointLight(this->position, this->constant, this->linear, this->quadratic, this->ambient, 
-               this->diffuse, this->specular);
+SpotLight LightSource::createSpotLightStruct(const LightSourceState& light) {
+    return SpotLight(light.position, light.constant, light.linear, light.quadratic, light.direction,
+                     light.ambient, light.diffuse, light.specular, light.cutOff, light.outerCutOff);
 }
 
-SpotLight LightSource::createSpotLightStruct() {
-    return SpotLight(this->position, this->constant, this->linear, this->quadratic, this->direction, this->ambient, 
-               this->diffuse, this->specular, this->cutOff, this->outerCutOff);
+void LightSource::setDirectionalShaders(const LightSourceState& light, ShaderProgram* shader) {
+    shader->setVec3("DirLight.direction", light.direction);
+    shader->setVec3("DirLight.ambient", light.ambient);
+    shader->setVec3("DirLight.diffuse", light.diffuse);
+    shader->setVec3("DirLight.specular", light.specular);
 }
 
-void LightSource::setDirectionalShaders(ShaderProgram* shader) {
-    shader->setVec3("DirLight.direction", this->direction);
-    shader->setVec3("DirLight.ambient", this->ambient);
-    shader->setVec3("DirLight.diffuse", this->diffuse);
-    shader->setVec3("DirLight.specular", this->specular);
+void LightSource::setPointShaders(const LightSourceState& light, ShaderProgram* shader, int index) {
+    std::string base = "pointLights[" + std::to_string(index) + "].";
+    shader->setVec3(base + "position", light.position);
+    shader->setVec3(base + "ambient", light.ambient);
+    shader->setVec3(base + "diffuse", light.diffuse);
+    shader->setVec3(base + "specular", light.specular);
+    shader->setFloat(base + "constant", light.constant);
+    shader->setFloat(base + "linear", light.linear);
+    shader->setFloat(base + "quadratic", light.quadratic);
 }
 
-void LightSource::setPointShaders(ShaderProgram* shader) {
-    for (int i = 0; i < 100; i++) {
-        shader->setVec3("pointLights[" + std::to_string(i) + "].position" , this->position);
-        shader->setVec3("pointLights[" + std::to_string(i) + "].ambient" , this->ambient);
-        shader->setVec3("pointLights[" + std::to_string(i) + "].diffuse" , this->diffuse);
-        shader->setVec3("pointLights[" + std::to_string(i) + "].specular" , this->specular);
-        shader->setFloat("pointLights[" + std::to_string(i) + "].constant" , this->constant);
-        shader->setFloat("pointLights[" + std::to_string(i) + "].linear" , this->linear);
-        shader->setFloat("pointLights[" + std::to_string(i) + "].quadratic" , this->quadratic);
-    }
-}
-
-void LightSource::setSpotshaders(ShaderProgram* shader) {
-        shader->setVec3("spotLight.position" , this->position);
-        shader->setVec3("spotLight.direction" , this->ambient);
-        shader->setVec3("spotLight.diffuse" , this->diffuse);
-        shader->setVec3("spotLight.specular" , this->specular);
-        shader->setFloat("spotLight.constant" , this->constant);
-        shader->setFloat("spotLight.linear" , this->linear);
-        shader->setFloat("spotLight.quadratic" , this->quadratic);
-        shader->setFloat("spotLight.outerCutOff" , this->outerCutOff);
-        shader->setFloat("spotLight.cutOff", this->cutOff);
-}
-
-void LightSource::update(float duration) {
-    return;
-}
-
-void LightSource::integrate(float duration) {
-    return;
+void LightSource::setSpotShaders(const LightSourceState& light, ShaderProgram* shader) {
+    shader->setVec3("spotLight.position", light.position);
+    shader->setVec3("spotLight.direction", light.direction);
+    shader->setVec3("spotLight.ambient", light.ambient);
+    shader->setVec3("spotLight.diffuse", light.diffuse);
+    shader->setVec3("spotLight.specular", light.specular);
+    shader->setFloat("spotLight.constant", light.constant);
+    shader->setFloat("spotLight.linear", light.linear);
+    shader->setFloat("spotLight.quadratic", light.quadratic);
+    shader->setFloat("spotLight.cutOff", light.cutOff);
+    shader->setFloat("spotLight.outerCutOff", light.outerCutOff);
 }

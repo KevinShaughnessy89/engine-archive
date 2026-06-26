@@ -1,4 +1,3 @@
-#include "core/PrecompiledHeader.hpp"
 #include "TerrainSerializer.hpp"
 
 #include <filesystem>
@@ -6,14 +5,16 @@
 
 #include "HeightMapGenerator.hpp"
 #include "StaticGeometrySource.hpp"
-#include "TriangleGrid.hpp"
 #include "TerrainMeshGenerator.hpp"
+#include "TriangleGrid.hpp"
 #include "collision/shapes/Triangle.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/ChunkManager.hpp"
 #include "rendering/MeshStructs.hpp"
 #include "rendering/Model.hpp"
+
 
 TerrainSerializer::TerrainSerializer() {
     if (fileExists()) {
@@ -43,8 +44,8 @@ std::vector<MeshVertexBlob> TerrainSerializer::toBlobMeshVertices(Model* model) 
     return out;
 }
 
-std::vector<glm::vec3> TerrainSerializer::fromBlobMeshVertices(std::vector<MeshVertexBlob> blobData) {
-
+std::vector<glm::vec3> TerrainSerializer::fromBlobMeshVertices(
+    std::vector<MeshVertexBlob> blobData) {
     std::vector<glm::vec3> out;
 
     for (const auto v : blobData) {
@@ -75,11 +76,11 @@ std::vector<Triangle*> TerrainSerializer::fromBlobTerrainTriangles(
     out.reserve(terrainTriangles.size());
 
     for (const auto t : terrainTriangles) {
-        //std::cout << "indices: " << t.index1 << ", " << t.index2 << ", " << t.index3 << std::endl;
+        // std::cout << "indices: " << t.index1 << ", " << t.index2 << ", " << t.index3 <<
+        // std::endl;
         out.emplace_back(
             new Triangle(glm::vec3(t.vax, t.vay, t.vaz), glm::vec3(t.vbx, t.vby, t.vbz),
-                                glm::vec3(t.vca, t.vcy, t.vcz), t.index1, t.index2, t.index3
-            ));
+                         glm::vec3(t.vca, t.vcy, t.vcz), t.index1, t.index2, t.index3));
     }
 
     return out;
@@ -136,8 +137,10 @@ void TerrainSerializer::serialize(StaticGeometrySource* terrain) {
 
     uint64_t endIndexPosition = data.tellp();
 
-    int32_t gridX = terrain->minX / 10; // should be kept in sync with Chunk::size and ChunkManager::gridSize
-    int32_t gridZ = terrain->minZ / 10; // should be kept in sync with Chunk::size and ChunkManager::gridSize
+    int32_t gridX =
+        terrain->minX / 10;  // should be kept in sync with Chunk::size and ChunkManager::gridSize
+    int32_t gridZ =
+        terrain->minZ / 10;  // should be kept in sync with Chunk::size and ChunkManager::gridSize
 
     index.write(reinterpret_cast<char*>(&gridX), sizeof(int32_t));
     index.write(reinterpret_cast<char*>(&gridZ), sizeof(int32_t));
@@ -158,7 +161,8 @@ std::vector<glm::vec3> TerrainSerializer::deserializeMeshVertices(const glm::ive
     return fromBlobMeshVertices(blobs);
 }
 
-std::vector<TerrainTriangle*> TerrainSerializer::deserializeTerrainTriangles(const glm::ivec2& gridCoords) {
+std::vector<entt::entity> TerrainSerializer::deserializeTerrainTriangles(
+    const glm::ivec2& gridCoords) {
     TerrainFileReader reader(gridCoords, dataIndex);
     if (!reader.isValid()) return {};
 
@@ -188,5 +192,4 @@ void TerrainSerializer::generateDataIndex() {
     while (index.read(reinterpret_cast<char*>(&entry), sizeof(entry))) {
         dataIndex[glm::ivec2(entry.gridX, entry.gridZ)] = entry;
     }
-
 }

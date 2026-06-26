@@ -1,6 +1,6 @@
 #pragma once
 
-#include "rendering/BatchRendererStructs.hpp"
+#include "rendering/UniformData.hpp"
 
 struct ShaderUniforms {
     std::vector<UniformData> values;

@@ -1,6 +1,7 @@
 #pragma once
+#include "collision/CollisionType.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "collision/shapes/CollisionShape.hpp"
+
 
 struct ProjectileAsset {
     std::string UID;

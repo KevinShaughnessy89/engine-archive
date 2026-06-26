@@ -10,7 +10,7 @@
 #include "collision/shapes/geometry/GeometryObject.hpp"
 #include "collision/ContactResolver.hpp"
 
-bool ConvexHullContactDetails::faceAABBIntersection(const Triangle* face, const AABB* aabb)  {
+bool ConvexHullContactDetails::faceAABBIntersection(const Triangle* face, const AABBData& aabb)  {
     // Get face vertices
     glm::vec3 v0 = face->vertices[0];
     glm::vec3 v1 = face->vertices[1];
@@ -21,18 +21,18 @@ bool ConvexHullContactDetails::faceAABBIntersection(const Triangle* face, const 
     float d = -glm::dot(n, v0);
 
     // Project OBB onto face normal - radius of obb projection on plane
-    float r = aabb->halfExtents.x * std::abs(n.x) +
-              aabb->halfExtents.y * std::abs(n.y) +
-              aabb->halfExtents.z * std::abs(n.z);
+    float r = aabb.halfExtents.x * std::abs(n.x) +
+              aabb.halfExtents.y * std::abs(n.y) +
+              aabb.halfExtents.z * std::abs(n.z);
 
     // Compute distance of OBB center to face plane
-    float s = glm::dot(n, aabb->currentCenter) + d;
+    float s = glm::dot(n, aabb.currentCenter) + d;
 
     // No intersection if OBB is too far from face plane
     if (std::abs(s) > r) return false;
 
     // Compute intersection point
-    glm::vec3 intersectionPoint = aabb->currentCenter - s * n;
+    glm::vec3 intersectionPoint = aabb.currentCenter - s * n;
 
     // Check if intersection point is inside the face
     glm::vec3 edge0 = v1 - v0;
@@ -80,7 +80,7 @@ bool ConvexHullContactDetails::edgeEdgeIntersection(const glm::vec3& p1, const g
     return false;
 }
 
-float ConvexHullContactDetails::calculatePenetrationDepthAABB(const ConvexHull* hull, const AABB* aabb)  {
+float ConvexHullContactDetails::calculatePenetrationDepthAABB(const ConvexHullData& hull, const AABBData& aabb)  {
     static const std::array<glm::vec3, 3> principalAxes = {
         glm::vec3(1.0f, 0.0f, 0.0f),
         glm::vec3(0.0f, 1.0f, 0.0f),
@@ -106,7 +106,7 @@ float ConvexHullContactDetails::calculatePenetrationDepthAABB(const ConvexHull* 
     return minPenetration;
 }
 
-float ConvexHullContactDetails::calculatePenetrationAlongAxisAABB(const ConvexHull* hull, const AABB* aabb, const glm::vec3& axis)  {
+float ConvexHullContactDetails::calculatePenetrationAlongAxisAABB(const ConvexHullData& hull, const AABBData& aabb, const glm::vec3& axis)  {
     float minA, maxA, minB, maxB;
     ConvexGeometry::projectHullOntoAxis(hull, axis, minA, maxA);
     AABBGeometry::projectAABBOntoAxis(aabb, axis, minB, maxB);
@@ -114,7 +114,7 @@ float ConvexHullContactDetails::calculatePenetrationAlongAxisAABB(const ConvexHu
     return std::min(maxA - minB, maxB - minA);
 }
 
-float ConvexHullContactDetails::calculatePenetrationDepthOBB(const ConvexHull* hull, const OBBData& obb)  {
+float ConvexHullContactDetails::calculatePenetrationDepthOBB(const ConvexHullData& hull, const OBBData& obb)  {
     float minPenetration = std::numeric_limits<float>::max();
 
     // Check hull face normals
@@ -125,7 +125,7 @@ float ConvexHullContactDetails::calculatePenetrationDepthOBB(const ConvexHull* h
     }
 
     // Check OBB axes
-    for (const auto& axis : obb->currentAxes) {
+    for (const auto& axis : obb.currentAxes) {
         float penetration = calculatePenetrationAlongAxisOBB(hull, obb, axis);
         if (penetration < 0) return -1; // Separating axis found
         minPenetration = std::min(minPenetration, penetration);
@@ -148,7 +148,7 @@ float ConvexHullContactDetails::calculatePenetrationDepthOBB(const ConvexHull* h
     return minPenetration;
 }
 
-float ConvexHullContactDetails::calculatePenetrationAlongAxisOBB(const ConvexHull* hull, const OBBData& obb, const glm::vec3& axis)  {
+float ConvexHullContactDetails::calculatePenetrationAlongAxisOBB(const ConvexHullData& hull, const OBBData& obb, const glm::vec3& axis)  {
     float minA, maxA, minB, maxB;
     ConvexGeometry::projectHullOntoAxis(hull, axis, minA, maxA);
     OBBGeometry::projectOBBOntoAxis(obb, axis, minB, maxB);
@@ -167,7 +167,7 @@ float ConvexHullContactDetails::calculateEdgeEdgePenetrationDepth(const glm::vec
 
 
 
-float ConvexHullContactDetails::getPointPenetrationDepth(const ConvexHull* hull, const OBBData& obb, const glm::vec3& point, const glm::vec3& collisionNormal)  {
+float ConvexHullContactDetails::getPointPenetrationDepth(const ConvexHullData& hull, const OBBData& obb, const glm::vec3& point, const glm::vec3& collisionNormal)  {
     float min, max;
     float hullProjection = glm::dot(point, collisionNormal);
     OBBGeometry::projectOBBOntoAxis(obb, collisionNormal, min, max);

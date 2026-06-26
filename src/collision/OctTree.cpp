@@ -6,7 +6,7 @@
 #include "collision/CollisionObject.hpp"
 
 
-std::vector<CollisionObject*> OctTree::query(const AABB* area) const {
+std::vector<CollisionObject*> OctTree::query(const AABBData& area) const {
         std::vector<CollisionObject*> result;
         queryRecursive(root, area, result);
         return result;
@@ -58,7 +58,7 @@ void OctTree::subdivide(Node* node) {
         newCenter.y += ((i & 2) ? quarterSize.y : -quarterSize.y);
         newCenter.z += ((i & 4) ? quarterSize.z : -quarterSize.z);
         
-        AABB* newAABB = new AABB(newCenter, quarterSize);
+        AABBData& newAABB = new AABB(newCenter, quarterSize);
         Node* newChild = new Node(newAABB);
         node->children[i] = newChild;
     }
@@ -74,7 +74,7 @@ void OctTree::subdivide(Node* node) {
     node->objects.clear();
 }
 
-void OctTree::queryRecursive(const Node* node, const AABB* area, std::vector<CollisionObject*>& result) const {
+void OctTree::queryRecursive(const Node* node, const AABBData& area, std::vector<CollisionObject*>& result) const {
     if (!node->boundary->collideWith(area)) {
         return;
     }

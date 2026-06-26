@@ -1,10 +1,8 @@
+#pragma once
+#include "components/collision/ShapeData.hpp"
 #include "core/PrecompiledHeader.hpp"
-#ifndef _PHYSICSPROPERTIESCALCULATOR
-#define _PHYSICSPROPERTIESCALCULATOR
+#include "entt-main/src/entt/entt.hpp"
 
-
-
-class DynamicObject;
 class OBB;
 class ConvexHull;
 class Sphere;
@@ -18,7 +16,7 @@ struct PhysicsProperties {
 class PhysicsPropertiesCalculatorBase {
    public:
     virtual ~PhysicsPropertiesCalculatorBase() = default;
-    virtual PhysicsProperties calculateBaseProperties(DynamicObject& obj) = 0;
+    virtual PhysicsProperties calculateBaseProperties(entt::entity& e) = 0;
 
     // Add other pure virtual functions as needed
 };
@@ -31,7 +29,7 @@ class PhysicsPropertiesCalculator : public PhysicsPropertiesCalculatorBase {
 
    public:
     PhysicsPropertiesCalculator(BoundingCollisionType* boundingVolume) : bv(boundingVolume) {}
-    PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
+    PhysicsProperties calculateBaseProperties(entt::entity& e) override;
 };
 
 // Template specializations
@@ -42,10 +40,10 @@ class PhysicsPropertiesCalculator<Sphere> : public PhysicsPropertiesCalculatorBa
 
    public:
     PhysicsPropertiesCalculator(Sphere* boundingVolume) : bv(boundingVolume) {}
-    PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
-    glm::mat3 calculateInertiaTensorLocal(DynamicObject& obj);
-    glm::mat3 calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor);
-    glm::vec3 calculateCentroid(DynamicObject& obj);
+    PhysicsProperties calculateBaseProperties(entt::entity& e) override;
+    glm::mat3 calculateInertiaTensorLocal(entt::entity& e);
+    glm::mat3 calculatePrincipleAxes(glm::mat3 inertiaTensor);
+    glm::vec3 calculateCentroid(entt::entity& e);
 };
 
 template <>
@@ -56,24 +54,22 @@ class PhysicsPropertiesCalculator<OBB> : public PhysicsPropertiesCalculatorBase 
    public:
     PhysicsPropertiesCalculator(OBBData& boundingVolume) : bv(boundingVolume) {}
 
-    PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
-    glm::mat3 calculateInertiaTensorLocal(DynamicObject& obj);
-    glm::mat3 calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor);
+    PhysicsProperties calculateBaseProperties(entt::entity& e) override;
+    glm::mat3 calculateInertiaTensorLocal(entt::entity& e);
+    glm::mat3 calculatePrincipleAxes(glm::mat3 inertiaTensor);
 
-    glm::vec3 calculateCentroid(DynamicObject& obj);
+    glm::vec3 calculateCentroid(entt::entity& e);
 };
 
 template <>
 class PhysicsPropertiesCalculator<ConvexHull> : public PhysicsPropertiesCalculatorBase {
    private:
-    ConvexHull* bv;
+    ConvexHullData& bv;
 
    public:
-    PhysicsPropertiesCalculator(ConvexHull* boundingVolume) : bv(boundingVolume) {}
-    PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
-    glm::mat3 calculateInertiaTensorLocal(DynamicObject& obj);
-    glm::mat3 calculatePrincipleAxes(DynamicObject& obj, glm::mat3 inertiaTensor);
-    glm::vec3 calculateCentroid(DynamicObject& obj);
+    PhysicsPropertiesCalculator(ConvexHullData& boundingVolume) : bv(boundingVolume) {}
+    PhysicsProperties calculateBaseProperties(entt::entity& e) override;
+    glm::mat3 calculateInertiaTensorLocal(entt::entity& e);
+    glm::mat3 calculatePrincipleAxes(glm::mat3 inertiaTensor);
+    glm::vec3 calculateCentroid(entt::entity& e);
 };
-
-#endif

@@ -1,11 +1,11 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include <filesystem>
 #include <mutex>
 
+#include "UniformData.hpp"
 #include "core/Core.hpp"
 #include "core/Module.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/Texture.hpp"
 
 struct TextureFile {
@@ -42,6 +42,7 @@ class TextureManager : public Module {
     Texture* getTextureAs(const std::string currentName, const std::string newName);
     void setUniform(const std::string& name, std::string uniform);
     void addTexture(const std::string& name, Texture* texture) { textures[name] = texture; }
+    std::vector<TextureUniformData> globalTextureUniforms = {};
 
    private:
     std::vector<std::future<void>> loadingTextures;

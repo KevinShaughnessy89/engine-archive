@@ -43,7 +43,7 @@ class CollisionShape : public ContactGeometry {
 
     virtual CollisionResultPtr collideWith(const CollisionShape* other) const = 0;
     virtual CollisionResultPtr collideWithPlane(const PlaneData& plane) const = 0;
-    virtual CollisionResultPtr collideWithAABB(const AABB* other) const = 0;
+    virtual CollisionResultPtr collideWithAABB(const AABBData& other) const = 0;
     virtual CollisionResultPtr collideWithTriangle(const Triangle* triangle) const = 0;
     virtual CollisionResultPtr intersectRay(const Ray* ray) const = 0;
     virtual CollisionResultPtr collideWithOBB(const OBBData& obb) const = 0;
@@ -56,7 +56,7 @@ class CollisionShape : public ContactGeometry {
     virtual void populateContactManifoldWithOBB(const OBBData& obb, ContactManifold& manifold,
                                                 const CollisionResultPtr result,
                                                 ContactResolver& contactResolver) const = 0;
-    virtual void populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
+    virtual void populateContactManifoldWithAABB(const AABBData& aabb, ContactManifold& manifold,
                                                  const CollisionResultPtr result,
                                                  ContactResolver& contactResolver) const = 0;
     virtual void populateContactManifoldWithPlane(const PlaneData& plane, ContactManifold& manifold,

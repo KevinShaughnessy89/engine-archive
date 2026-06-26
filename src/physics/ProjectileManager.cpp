@@ -1,21 +1,18 @@
-#include "core/PrecompiledHeader.hpp"
 #include "ProjectileManager.hpp"
-#include "core/Core.hpp"
-#include "rendering/Model.hpp"
-#include "collision/shapes/Sphere.hpp"
-#include "components/physics/Position.hpp"
-#include "components/physics/Velocity.hpp"
-#include "components/physics/InverseMass.hpp"
-#include "components/physics/Acceleration.hpp"
-#include "components/physics/Force.hpp"
-#include "components/rendering/Renderable.hpp"
-#include "components/collision/Collider.hpp"
-#include "collision/shapes/ColliderFactory.hpp"
-#include "rendering/Camera.hpp"
+
 #include "collision/CollisionType.hpp"
+#include "collision/shapes/ColliderFactory.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/Sphere.hpp"
+#include "components/physics/PhysicsComponents.hpp"
+#include "components/rendering/CameraState.hpp"
+#include "components/rendering/Renderable.hpp"
+#include "core/Core.hpp"
+#include "entt-main/src/entt/entt.hpp"
+#include "rendering/CameraManagerStructs.hpp"
+#include "rendering/Model.hpp"
 
 void ProjectileManager::init() {
-
 }
 
 void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
@@ -25,8 +22,12 @@ void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
 void ProjectileManager::fireProjectile() {
     for (const auto& projectileType : projectileTemplates)
         if (projectileType.UID == currentProjectileType) {
-            const auto cameraPos = Camera.getCameraPosition();
-            const auto cameraForward = Camera.getCameraForward();
+            auto view = Registry.view<CameraState>();
+            auto& cameraEntity = *view.begin();
+            CameraState cameraState = view.get<CameraState>(cameraEntity);
+
+            const auto cameraPos = cameraState.cameraPosition;
+            const auto cameraForward = cameraState.cameraForward;
             glm::vec3 velocity = cameraForward * projectileType.force;
             glm::vec3 acceleration = glm::vec3(0.f);
 
@@ -34,26 +35,29 @@ void ProjectileManager::fireProjectile() {
                 std::cout << "Projectile fired - Position: " << glm::to_string(cameraPos)
                           << ", Direction: " << glm::to_string(cameraForward) << std::endl;
             }
- 
+
             entt::entity e = Registry.create();
 
             auto model = std::make_unique<Model>(projectileType.filepath);
 
             Registry.emplace<Position>(e, cameraPos);
-            Registry.emplace<Velocity>(e,
-                velocity, 
-                glm::vec3(0.0f)
-            );
+            Registry.emplace<Velocity>(e, velocity, glm::vec3(0.0f));
             Registry.emplace<Acceleration>(e, acceleration);
             Registry.emplace<InverseMass>(e, projectileType.inverseMass);
-            Registry.emplace<Renderable>(e, model);
+            Registry.emplace<Renderable>(e, model.get());
             Registry.emplace<Force>(e, projectileType.force);
 
-            switch(projectileType.boundingVolume) {
-                case CollisionType::Sphere:
+            switch (projectileType.boundingVolume) {
+                case CollisionType::Sphere: {
                     SphereData& data = ColliderFactory::addSphere(Registry, e);
-                    Sphere::defineBoundingVolume(data, model->calculateGeometricData())
-
+                    Sphere::defineBoundingVolume(data, model->calculateGeometricData());
+                    break;
+                }
+                case CollisionType::OBB: {
+                    OBBData& data = ColliderFactory::addOBB(Registry, e);
+                    OBB::defineBoundingVolume(data, model->calculateGeometricData());
+                    break;
+                }
             }
 
             projectileEntityRegistry.push_back(e);

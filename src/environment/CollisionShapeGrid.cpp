@@ -1,12 +1,16 @@
-#include "core/PrecompiledHeader.hpp"
 #include "CollisionShapeGrid.hpp"
 
 #include <algorithm>
 
-#include "collision/shapes/CollisionShape.hpp"
+#include "components/collision/ShapeData.hpp"
+#include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entity/fwd.hpp"
+#include "entt-main/src/entt/entt.hpp"
+
 
 CollisionShapeGrid::CollisionShapeGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
-                         std::vector<CollisionShapePtr>& objects)
+                                       std::vector<entt::entity> objects)
     : gridSize(gridSize), worldMin(worldMin), worldMax(worldMax) {
     width = worldMax.x - worldMin.x;
     depth = worldMax.y - worldMin.y;
@@ -16,7 +20,6 @@ CollisionShapeGrid::CollisionShapeGrid(float gridSize, glm::vec2 worldMin, glm::
     int cellWidth = width / numCellsX;
     int cellDepth = depth / numCellsZ;
 
-    // fucking unique ptrs, had to do this to avoid copy constructor calls with grid.resize(numCellsX, std::vector<GridCell>(numCellsZ));
     grid.clear();
     grid.resize(numCellsX);
 
@@ -32,16 +35,18 @@ CollisionShapeGrid::CollisionShapeGrid(float gridSize, glm::vec2 worldMin, glm::
         }
     }
 
-    for (const auto& object : objects) {
-        insertObject(object.get());
+    for (auto& object : objects) {
+        insertObject(object);
     }
 }
 
-void CollisionShapeGrid::insertObject(CollisionShape* object) {
-    float normalizedMinX = (object->min.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedMinZ = (object->min.z - worldMin.y) / (worldMax.y - worldMin.y);
-    float normalizedMaxX = (object->max.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedMaxZ = (object->max.z - worldMin.y) / (worldMax.y - worldMin.y);
+void CollisionShapeGrid::insertObject(entt::entity object) {
+    ShapeData& shapeData = Registry.get<ShapeData>(object);
+
+    float normalizedMinX = (shapeData.data.min.x - worldMin.x) / (worldMax.x - worldMin.x);
+    float normalizedMinZ = (shapeData.data.min.z - worldMin.y) / (worldMax.y - worldMin.y);
+    float normalizedMaxX = (shapeData.data.max.x - worldMin.x) / (worldMax.x - worldMin.x);
+    float normalizedMaxZ = (shapeData.data.max.z - worldMin.y) / (worldMax.y - worldMin.y);
 
     int minGridX = std::min(static_cast<int>(normalizedMinX * numCellsX), numCellsX - 1);
     int minGridZ = std::min(static_cast<int>(normalizedMinZ * numCellsZ), numCellsZ - 1);
@@ -60,9 +65,8 @@ void CollisionShapeGrid::insertObject(CollisionShape* object) {
     }
 }
 
-std::vector<CollisionShape*> CollisionShapeGrid::getAdjacentObjects(
-    const glm::vec3& worldPos) {
-    std::vector<CollisionShape*> result;
+std::vector<entt::entity> CollisionShapeGrid::getAdjacentObjects(const glm::vec3& worldPos) {
+    std::vector<entt::entity> result;
 
     float normalizedX = (worldPos.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedZ = (worldPos.z - worldMin.y) / (worldMax.y - worldMin.y);
@@ -96,10 +100,10 @@ std::vector<CollisionShape*> CollisionShapeGrid::getAdjacentObjects(
     return result;
 }
 
-std::vector<CollisionShape*> CollisionShapeGrid::getObjectsInArea(
-    const glm::vec2& lookMin, const glm::vec2& lookMax) {
-    std::vector<CollisionShape*> result;
-    std::unordered_set<CollisionShape*> uniqueObjects;
+std::vector<entt::entity> CollisionShapeGrid::getObjectsInArea(const glm::vec2& lookMin,
+                                                               const glm::vec2& lookMax) {
+    std::vector<entt::entity> result;
+    std::unordered_set<entt::entity> uniqueObjects;
 
     float normalizedMinX = (lookMin.x - worldMin.x) / (worldMax.x - worldMin.x);
     float normalizedMinZ = (lookMin.y - worldMin.y) / (worldMax.y - worldMin.y);
@@ -132,8 +136,8 @@ std::vector<CollisionShape*> CollisionShapeGrid::getObjectsInArea(
     return result;
 }
 
-std::vector<CollisionShape*> CollisionShapeGrid::getGridObjects() {
-    std::vector<CollisionShape*> result;
+std::vector<entt::entity> CollisionShapeGrid::getGridObjects() {
+    std::vector<entt::entity> result;
     for (const auto& x : grid) {
         for (const auto& z : x) {
             result.insert(result.end(), z.objects.begin(), z.objects.end());

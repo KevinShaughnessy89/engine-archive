@@ -1,12 +1,11 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include "Chunk.hpp"
 #include "ChunkGenerationPipeline.hpp"
-#include "TerrainSerializer.hpp"
 #include "TerrainConfig.hpp"
-#include "environment/TerrainMeshGeneratorStructs.hpp"
+#include "TerrainSerializer.hpp"
 #include "collision/ICollisionProvider.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "environment/TerrainMeshGeneratorStructs.hpp"
 
 class Triangle;
 class StaticGeometrySource;
@@ -24,9 +23,8 @@ class ChunkManager {
     void lookAhead();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
 
-    std::vector<Triangle*> getAdjacentGridTriangles(const glm::vec3 worldPosition);
+    std::vector<entt::entity> getAdjacentGridTriangles(const glm::vec3 worldPosition);
     StaticGeometrySource* getTerrainAt(const glm::vec3& position);
-    StaticGeometrySource* getCurrentTerrain();
     Chunk* getChunk(const glm::vec3& worldPosition);
     uint32_t hash(uint32_t x);
     std::vector<std::vector<float>> getHeightMap(glm::vec3 worldPosition);
@@ -58,16 +56,16 @@ class ChunkManager {
 
     int getGridSize() { return gridSize; }
 
-    int gridSize = TerrainConfig::gridSize; // should be kept in sync with Chunk::size
-    int lookUpRadius = TerrainConfig::gridSize; // should be kept in sync with Chunk::size
-    int triangleCount = TerrainConfig::triangleCount; // should be kept in sync with Chunk::triangleCount
+    int gridSize = TerrainConfig::gridSize;      // should be kept in sync with Chunk::size
+    int lookUpRadius = TerrainConfig::gridSize;  // should be kept in sync with Chunk::size
+    int triangleCount =
+        TerrainConfig::triangleCount;  // should be kept in sync with Chunk::triangleCount
     bool useTriangleStrips = TerrainConfig::useTriangleStrips;
     bool isLoaded = false;
     bool isLoading = false;
     int totalChunksLoading = 0;
     int totalChunksLoaded = 0;
 
-    Terrain* currentTerrain;
     glm::vec2 currentGridMax;
     glm::vec2 currentGridMin;
 

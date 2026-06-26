@@ -1,8 +1,7 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
-
-
 #include "rendering/MeshStructs.hpp"
+
 
 class Texture;
 class TerrainTriangle;
@@ -15,7 +14,7 @@ struct TerrainMeshData {
     std::vector<std::vector<float>> heightMap2D;
     std::vector<float> normalHeightMap;
     std::vector<Texture*> textures;
-    std::vector<TerrainTriangle*> triangles;
+    std::vector<entt::entity> triangles;
     float minHeight = std::numeric_limits<float>::max();
     float maxHeight = std::numeric_limits<float>::lowest();
 };

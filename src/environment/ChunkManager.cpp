@@ -1,25 +1,24 @@
 #include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGING
 
-#include "ChunkManager.hpp"
-
 #include <condition_variable>
 #include <ctime>
 #include <thread>
 
+#include "ChunkManager.hpp"
 #include "common/log.hpp"
+#include "components/rendering/CameraState.hpp"
 #include "core/Core.hpp"
 #include "environment/StaticGeometrySource.hpp"
-#include "environment/TriangleGrid.hpp"
 #include "environment/TerrainMeshGenerator.hpp"
 #include "environment/Triangle.hpp"
+#include "environment/TriangleGrid.hpp"
 #include "rendering/DisplayManager.hpp"
 
-std::vector<TerrainTriangle*> ChunkManager::getAdjacentGridTriangles(
-    const glm::vec3 worldPosition) {
+std::vector<entt::entity> ChunkManager::getAdjacentGridTriangles(const glm::vec3 worldPosition) {
     auto centerGrid = Chunk::worldToChunkIndex(worldPosition);
 
-    std::vector<TerrainTriangle*> result;
+    std::vector<entt::entity> result;
 
     // Check 3x3 grid: center cell + 8 adjacent cells
     for (int dx = -1; dx <= 1; ++dx) {
@@ -53,18 +52,6 @@ void ChunkManager::init() {
     genPipeline.isLoaded = false;
     genPipeline.isLoading = true;
 
-    Display.getBatchRenderer().createBatch("terrain", Display.getTerrainShader());
-    Display.getBatchRenderer().addGlobalUniforms(
-        "terrain", std::make_pair<std::string, glm::vec3>("viewPos", glm::vec3(0.0f)),
-        std::make_pair(std::string("model"), glm::mat4(1.0f)),
-        std::make_pair(std::string("projection"), glm::mat4(1.0f)),
-        std::make_pair(std::string("view"), glm::mat4(1.0f)),
-        std::make_pair(std::string("sunPosition"), glm::vec3(0.f)),
-        std::make_pair(std::string("worldMin"), glm::vec3(0.f)),
-        std::make_pair(std::string("globalMinHeight"), 0.f),
-        std::make_pair(std::string("globalMaxHeight"), 0.f),
-        std::make_pair(std::string("worldMax"), glm::vec3(0.f)));
-
     lookAhead();
     std::cout << "Completed initial lookAhead" << std::endl;
 
@@ -78,7 +65,10 @@ void ChunkManager::update() {
 }
 
 void ChunkManager::lookAhead() {
-    glm::vec3 cameraPosition = Camera.getCameraPosition();
+    auto view = Registry.view<CameraState>();
+    CameraState& cameraState = Registry.get<CameraState>(view.front());
+
+    glm::vec3 cameraPosition = cameraState.cameraPosition;
     glm::ivec2 initialGridCoords = Chunk::worldToChunkIndex(cameraPosition);
     for (int x = initialGridCoords.x - lookUpRadius; x <= initialGridCoords.x + lookUpRadius; x++) {
         for (int z = initialGridCoords.y - lookUpRadius; z <= initialGridCoords.y + lookUpRadius;
@@ -121,14 +111,10 @@ std::vector<std::vector<float>> ChunkManager::getHeightMap(glm::vec3 worldPositi
     return heightMap;
 }
 
-Terrain* ChunkManager::getTerrainAt(const glm::vec3& position) {
+StaticGeometrySource* ChunkManager::getTerrainAt(const glm::vec3& position) {
     glm::ivec2 chunkIndices = Chunk::worldToChunkIndex(position);
     auto it = chunkGrid.find(chunkIndices);
     return (it != chunkGrid.end()) ? it->second->terrain : nullptr;
-}
-
-Terrain* ChunkManager::getCurrentTerrain() {
-    return currentTerrain;
 }
 
 bool ChunkManager::chunkExistsDeployed(const glm::ivec2& gridCoords) const {

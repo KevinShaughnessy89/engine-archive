@@ -197,7 +197,7 @@ CollisionResultPtr ConvexHull::collideWithPlane(const PlaneData& plane) const {
     return result;
 }
 
-CollisionResultPtr ConvexHull::collideWithAABB(const AABB* aabb) const {
+CollisionResultPtr ConvexHull::collideWithAABB(const AABBData& aabb) const {
     CollisionResultPtr result = new CollisionResult();
 
     for (const auto& vertex : this->vertices) {
@@ -286,7 +286,7 @@ CollisionResultPtr ConvexHull::collideWithTriangle(const Triangle* triangle) con
     return result;
 }
 
-CollisionResultPtr ConvexHull::intersectRay(const Ray* ray) const {
+CollisionResultPtr ConvexHull::intersectRay(const RayData& ray) const {
 
     CollisionResultPtr result = new CollisionResult();
     // std::cout << "testing ray against convex hull" << std::endl;
@@ -321,7 +321,7 @@ CollisionResultPtr ConvexHull::collideWithSphere(const Sphere* sphere) const {
 
 }
 
-CollisionResultPtr ConvexHull::collideWithConvexHull(const ConvexHull* hull) const {
+CollisionResultPtr ConvexHull::collideWithConvexHull(const ConvexHullData& hull) const {
     // Implementation
         return new CollisionResult();
 
@@ -331,7 +331,7 @@ void ConvexHull::populateContactManifold(const CollisionShape* other, ContactMan
     // return this.populateContactManifoldWithConvexHull(*this);
 }
 
-void ConvexHull::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithAABB(const AABBData& aabb, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     // 1. Check vertex-face contacts
     float penetrationDepth = 0.0f;
     for (const auto& face : this->currentFaces) {
@@ -349,8 +349,8 @@ void ConvexHull::populateContactManifoldWithAABB(const AABB* aabb, ContactManifo
     // for (const auto& edge : m_edges) {
     //     for (const auto& obbEdge : OBB::edgeIndices) {
     //         glm::vec3 point;
-    //         glm::vec3 obbCorner1 = obb->currentCorners[obbEdge.first];
-    //         glm::vec3 obbCorner2 = obb->currentCorners[obbEdge.second];
+    //         glm::vec3 obbCorner1 = obb.currentCorners[obbEdge.first];
+    //         glm::vec3 obbCorner2 = obb.currentCorners[obbEdge.second];
     //         if (edgeEdgeIntersection(edge.first, edge.second, obbCorner1, obbCorner2, point)) {
     //             contactResolver.addContactPoint(manifold, point, calculateEdgeEdgeNormal(edge.first, edge.second, obbCorner1, obbCorner2), 
     //                             calculateEdgeEdgePenetrationDepth(point, edge.first, edge.second, obbCorner1, obbCorner2), this, &obb);

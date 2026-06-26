@@ -14,11 +14,11 @@ class OctTree {
     public:
         
         struct Node {
-            AABB* boundary;
+            AABBData& boundary;
             std::vector<CollisionObject*> objects;
             Node* children[8];
             
-            Node(AABB* b) : boundary(b) {
+            Node(AABBData& b) : boundary(b) {
                 for (int i = 0; i < 8; i++) {
                     children[i] = nullptr;
                 }
@@ -30,7 +30,7 @@ class OctTree {
         int maxDepth;
         int maxObjectsPerNode;
 
-        OctTree(AABB* worldBounds, int maxDepth = 8, int maxObjectsPerNode = 8)
+        OctTree(AABBData& worldBounds, int maxDepth = 8, int maxObjectsPerNode = 8)
             : root(new Node(worldBounds)), maxDepth(maxDepth), maxObjectsPerNode(maxObjectsPerNode) {}
             
         template <typename Iter>
@@ -66,7 +66,7 @@ class OctTree {
             }
         }
 
-        std::vector<CollisionObject*> query(const AABB* area) const;
+        std::vector<CollisionObject*> query(const AABBData& area) const;
         std::vector<Node*> getNodes();
         
 
@@ -74,5 +74,5 @@ class OctTree {
         void getNodesRecursive(Node* node, std::vector<Node*>& result);
         void insertRecursive(Node* node, CollisionObject* object, int depth);
         void subdivide(Node* node);
-        void queryRecursive(const Node* node, const AABB* area, std::vector<CollisionObject*>& result) const;
+        void queryRecursive(const Node* node, const AABBData& area, std::vector<CollisionObject*>& result) const;
 };

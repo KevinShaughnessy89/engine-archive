@@ -1,8 +1,5 @@
+#pragma once
 #include "core/PrecompiledHeader.hpp"
-#ifndef _DISPLAY
-#define _DISPLAY
-
-
 #include "rendering/BatchRenderer.hpp"
 
 class ShaderProgram;
@@ -13,11 +10,7 @@ class ComputeShader;
 class DisplayManager {
    public:
     DisplayManager();
-    ~DisplayManager() {
-        delete modelShader;
-        delete lightShader;
-        delete terrainShader;
-    }
+    ~DisplayManager();
     BatchRenderer batchRenderer;
     ShaderProgram* getShader(const std::string shaderType);
     ShaderProgram* getModelShader();
@@ -55,6 +48,14 @@ class DisplayManager {
     float screenWidth = Config::SCREEN_WIDTH;
     float screenHeight = Config::SCREEN_HEIGHT;
     float aspect;
+    GLuint getModelShaderID();
+    GLuint getLightShaderID();
+    GLuint getTerrainShaderID();
+    GLuint getSkyShaderID();
+    GLuint getParticleShaderID();
+    GLuint getSunShaderID();
+    ShaderProgram* getShaderProgramFromID(GLuint id);
+
     ShaderProgram* modelShader;
     ShaderProgram* lightShader;
     ShaderProgram* terrainShader;
@@ -68,5 +69,3 @@ class DisplayManager {
     glm::mat4 perspectiveMatrix;
     glm::mat4 getPerspectiveMatrix() { return perspectiveMatrix; }
 };
-
-#endif

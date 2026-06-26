@@ -1,23 +1,34 @@
 #pragma once
 
-#include "core/PrecompiledHeader.hpp"
-#include "components/collision/ShapeData.hpp"
-#include "entt-main/src/entt/entity/fwd.hpp"
-#include "entt-main/src/entt/entt.hpp"
 #include "collision/CollisionType.hpp"
-
+#include "components/collision/ShapeData.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entt.hpp"
+#
 class ColliderFactory {
-    public:
-    static OBBData& addOBB(entt::registry& reg, entt::entity e) {
-        return reg.emplace<OBBData>(e);
+   public:
+    static OBBData& addOBB(entt::registry& reg, entt::entity& e) {
+        ShapeData& shapeData = reg.emplace<ShapeData>(e);
+        shapeData.type = CollisionType::OBB;
+        shapeData.owner = e;
+        shapeData.data = OBBData{};
+        return std::get<OBBData>(shapeData.data);
     }
 
-    static SphereData& addSphere(entt::registry& reg, entt::entity e) {
-        return reg.emplace<SphereData>(e);
+    static SphereData& addSphere(entt::registry& reg, entt::entity& e) {
+        ShapeData& shapeData = reg.emplace<ShapeData>(e);
+        shapeData.type = CollisionType::Sphere;
+        shapeData.owner = e;
+        shapeData.data = SphereData{};
+        return std::get<SphereData>(shapeData.data);
     }
 
-    static TriangleData& addTriangle(entt::registry& reg, entt::entity e) {
-        return reg.emplace<TriangleData>(e);
+    static TriangleData& addTriangle(entt::registry& reg, entt::entity& e) {
+        ShapeData& shapeData = reg.emplace<ShapeData>(e);
+        shapeData.type = CollisionType::Triangle;
+        shapeData.owner = e;
+        shapeData.data = TriangleData{};
+        return std::get<TriangleData>(shapeData.data);
     }
 
     static CollisionType fromString(const std::string& typeStr) {
@@ -29,6 +40,5 @@ class ColliderFactory {
         return CollisionType::OBB;
 
         throw std::invalid_argument("Unknown type: " + typeStr);
-}
-
+    }
 };

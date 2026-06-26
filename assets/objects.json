@@ -9,6 +9,7 @@
             0.0,
             0.0
         ],
-        "boundingVolume": "OBB"
+        "boundingVolume": "OBB",
+        "shaderType": "model"
     }
 ]

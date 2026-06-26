@@ -1,9 +1,10 @@
 #pragma once
+#include "TerrainConfig.hpp"
 #include "core/PrecompiledHeader.hpp"
-
+#include "entt-main/src/entt/entt.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 #include "rendering/Model.hpp"
-#include "TerrainConfig.hpp"
+
 
 class TerrainTriangle;
 class Texture;
@@ -27,7 +28,7 @@ class TerrainMeshGenerator {
 
     Model* createModelFromMeshData(TerrainMeshData& meshData);
 
-    TerrainMeshData calculateMeshData(const std::vector<TerrainTriangle*>& terrainTriangles,
+    TerrainMeshData calculateMeshData(const std::vector<entt::entity>& terrainTriangles,
                                       const std::vector<glm::vec3>& vertices, int minX, int minZ,
                                       int maxX, int maxZ);
 
@@ -45,7 +46,7 @@ class TerrainMeshGenerator {
     std::vector<unsigned int> generateStripIndices();
     std::vector<unsigned int> generateQuadIndices();
     std::vector<glm::vec3> calculateSmoothNormals(
-        const std::vector<TerrainTriangle*>& terrainTriangles);
+        const std::vector<entt::entity>& terrainTriangles);
     std::vector<glm::vec2> generateNormalizedUVs(const std::vector<glm::vec3>& vertices);
 
     std::vector<glm::vec3> calculateTangents(const std::vector<unsigned int>& indices,
@@ -68,7 +69,7 @@ class TerrainMeshGenerator {
                                                  float minHeight, float maxHeight, int minX,
                                                  int minZ, int maxX, int maxZ);
 
-    std::vector<TerrainTriangle*> generateTerrainTriangles(std::vector<glm::vec3>& vertices);
+    std::vector<entt::entity> generateTerrainTriangles(std::vector<glm::vec3>& vertices);
 
-    bool triangleContainsVertex(TerrainTriangle* searchTriangle, unsigned int index);
+    bool triangleContainsVertex(entt::entity searchTriangle, unsigned int index);
 };

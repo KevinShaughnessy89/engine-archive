@@ -1,10 +1,9 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include "collision/CollisionObject.hpp"
-
-#include "rendering/BatchRendererStructs.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/ModelUpdateable.hpp"
+#include "rendering/UniformData.hpp"
+
 
 class Model;
 class CollisionShape;

@@ -3,5 +3,5 @@
 #include "core/PrecompiledHeader.hpp"
 
 struct InverseMass {
-    glm::vec3 value;
+    float value;
 };

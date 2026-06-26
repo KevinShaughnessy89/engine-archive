@@ -57,13 +57,13 @@ CollisionResultPtr Sphere::collideWithPlane(const PlaneData& plane) const {
     return new CollisionResult();
 }
 
-CollisionResultPtr Sphere::collideWithAABB(const AABB* aabb) const {
+CollisionResultPtr Sphere::collideWithAABB(const AABBData& aabb) const {
     CollisionResultPtr result = new CollisionResult();
 
     // find closest point on aabb to sphere
     glm::vec3 closestPoint =
-        glm::clamp(this->currentCenter, aabb->currentCenter - aabb->halfExtents,
-                   aabb->currentCenter + aabb->halfExtents);
+        glm::clamp(this->currentCenter, aabb.currentCenter - aabb.halfExtents,
+                   aabb.currentCenter + aabb.halfExtents);
 
     // Calculate the distance between the sphere center and the closest point on the AABB
     float distance = glm::distance(this->currentCenter, closestPoint);
@@ -90,7 +90,7 @@ CollisionResultPtr Sphere::collideWithTriangle(const Triangle* triangle) const {
     return result;
 }
 
-CollisionResultPtr Sphere::intersectRay(const Ray* ray) const {
+CollisionResultPtr Sphere::intersectRay(const RayData& ray) const {
     // Implementation
         return new CollisionResult();
 
@@ -99,11 +99,11 @@ CollisionResultPtr Sphere::intersectRay(const Ray* ray) const {
 CollisionResultPtr Sphere::collideWithOBB(const OBBData& obb) const {
     CollisionResultPtr result = new CollisionResult();
 
-    glm::vec3 closestPoint = obb->currentCorners[0];
+    glm::vec3 closestPoint = obb.currentCorners[0];
     float minDistSq = std::numeric_limits<float>::max();
 
     // Check vertices
-    for (const auto& corner : obb->currentCorners) {
+    for (const auto& corner : obb.currentCorners) {
         float distSq = glm::distance2(this->currentCenter, corner);
         if (distSq < minDistSq) {
             minDistSq = distSq;
@@ -114,15 +114,15 @@ CollisionResultPtr Sphere::collideWithOBB(const OBBData& obb) const {
     // Check edges
     for (int i = 0; i < 4; ++i) {
         glm::vec3 edgePoint = GeometryObject::closestPointOnLine(
-            this->currentCenter, obb->currentCorners[i], obb->currentCorners[(i + 1) % 4]);
+            this->currentCenter, obb.currentCorners[i], obb.currentCorners[(i + 1) % 4]);
         float distSq = glm::distance2(this->currentCenter, edgePoint);
         if (distSq < minDistSq) {
             minDistSq = distSq;
             closestPoint = edgePoint;
         }
 
-        edgePoint = GeometryObject::closestPointOnLine(this->currentCenter, obb->currentCorners[i],
-                                                       obb->currentCorners[i + 4]);
+        edgePoint = GeometryObject::closestPointOnLine(this->currentCenter, obb.currentCorners[i],
+                                                       obb.currentCorners[i + 4]);
         distSq = glm::distance2(this->currentCenter, edgePoint);
         if (distSq < minDistSq) {
             minDistSq = distSq;
@@ -130,8 +130,8 @@ CollisionResultPtr Sphere::collideWithOBB(const OBBData& obb) const {
         }
 
         edgePoint =
-            GeometryObject::closestPointOnLine(this->currentCenter, obb->currentCorners[i + 4],
-                                               obb->currentCorners[((i + 1) % 4) + 4]);
+            GeometryObject::closestPointOnLine(this->currentCenter, obb.currentCorners[i + 4],
+                                               obb.currentCorners[((i + 1) % 4) + 4]);
         distSq = glm::distance2(this->currentCenter, edgePoint);
         if (distSq < minDistSq) {
             minDistSq = distSq;
@@ -164,7 +164,7 @@ CollisionResultPtr Sphere::collideWithSphere(const Sphere* other) const {
     return result;
 }
 
-CollisionResultPtr Sphere::collideWithConvexHull(const ConvexHull* hull) const {
+CollisionResultPtr Sphere::collideWithConvexHull(const ConvexHullData& hull) const {
     CollisionResultPtr result = new CollisionResult();
 
     // Test face normals
@@ -213,7 +213,7 @@ void Sphere::populateContactManifold(const CollisionShape* other, ContactManifol
     other->populateContactManifoldWithSphere(this, manifold, result, contactResolver);
 }
 
-void Sphere::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
+void Sphere::populateContactManifoldWithAABB(const AABBData& aabb, ContactManifold& manifold,
                                              const CollisionResultPtr result,
                                              ContactResolver& contactResolver) const {
     // Implementation

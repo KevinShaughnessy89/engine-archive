@@ -39,15 +39,15 @@ class ConvexGeometry : public GeometryObject {
     public:
 
         ConvexGeometry();
-        static void buildHull(ConvexHull* hull);
-        static bool buildMeshComponents(ConvexHull* hull);
-        static void createAdjacencyList(ConvexHull* hull);
-        static void weldVerticesAndUpdateIndices(ConvexHull* hull, float threshold);
-        static void postProcessing(ConvexHull* hull);
-        static float calculateSolidAngle(const ConvexHull* hull, int vertexIndex, const Triangle* triangle);
-        static bool isCornerVertex(const ConvexHull* hull, int vertexIndex);
-        static void projectHullOntoAxis(const ConvexHull* hull, const glm::vec3& axis, float& min, float& max);
+        static void buildHull(ConvexHullData& hull);
+        static bool buildMeshComponents(ConvexHullData& hull);
+        static void createAdjacencyList(ConvexHullData& hull);
+        static void weldVerticesAndUpdateIndices(ConvexHullData& hull, float threshold);
+        static void postProcessing(ConvexHullData& hull);
+        static float calculateSolidAngle(const ConvexHullData& hull, int vertexIndex, const Triangle* triangle);
+        static bool isCornerVertex(const ConvexHullData& hull, int vertexIndex);
+        static void projectHullOntoAxis(const ConvexHullData& hull, const glm::vec3& axis, float& min, float& max);
         static glm::vec3 calculateEdgeEdgeNormal(const glm::vec3& edge1Start, const glm::vec3& edge1End, const glm::vec3& edge2Start, const glm::vec3& edge2End);
-        static std::vector<glm::vec3> getEdges(const ConvexHull* hull);
-        static glm::vec3 findNormalAtPoint(const ConvexHull* hull, const glm::vec3& point);
+        static std::vector<glm::vec3> getEdges(const ConvexHullData& hull);
+        static glm::vec3 findNormalAtPoint(const ConvexHullData& hull, const glm::vec3& point);
 };

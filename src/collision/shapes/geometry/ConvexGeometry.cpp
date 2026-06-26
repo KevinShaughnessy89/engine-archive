@@ -7,14 +7,14 @@
 
 ConvexGeometry::ConvexGeometry() {}
 
-void ConvexGeometry::buildHull(ConvexHull* hull) {
+void ConvexGeometry::buildHull(ConvexHullData& hull) {
     float threshold = 1.0f;
     buildMeshComponents(hull);
     createAdjacencyList(hull);
     weldVerticesAndUpdateIndices(hull, threshold);
 }
 
-bool ConvexGeometry::buildMeshComponents(ConvexHull* hull) {
+bool ConvexGeometry::buildMeshComponents(ConvexHullData& hull) {
     assert(hull->indices.size() % 3 == 0);
 
     for (int i = 0; i < hull->indices.size(); i += 3) {
@@ -41,7 +41,7 @@ bool ConvexGeometry::buildMeshComponents(ConvexHull* hull) {
 }
 
 
-bool ConvexGeometry::isCornerVertex(const ConvexHull* hull, int vertexIndex) {
+bool ConvexGeometry::isCornerVertex(const ConvexHullData& hull, int vertexIndex) {
     float totalSolidAngle = 0.0f;
     for (int triangleIndex : hull->adjacencyList[vertexIndex]) {
         float angle = calculateSolidAngle(hull, vertexIndex, hull->initialFaces[triangleIndex]);
@@ -55,7 +55,7 @@ bool ConvexGeometry::isCornerVertex(const ConvexHull* hull, int vertexIndex) {
     return totalSolidAngle >= 0.1f * glm::pi<float>();
 }
 
-float ConvexGeometry::calculateSolidAngle(const ConvexHull* hull, int vertexIndex, const Triangle* triangle) {
+float ConvexGeometry::calculateSolidAngle(const ConvexHullData& hull, int vertexIndex, const Triangle* triangle) {
     glm::vec3 v = hull->vertices[vertexIndex];
     
     std::vector<glm::vec3> edges;
@@ -92,7 +92,7 @@ float ConvexGeometry::calculateSolidAngle(const ConvexHull* hull, int vertexInde
 }
 
 
-void ConvexGeometry::createAdjacencyList(ConvexHull* hull) {
+void ConvexGeometry::createAdjacencyList(ConvexHullData& hull) {
     hull->adjacencyList.resize(hull->initialFaces.size(), std::vector<int>(3));
     for (int i = 0; i <  hull->initialFaces.size(); i++) {
         for (int j = 0; j < 3; j++) {
@@ -102,7 +102,7 @@ void ConvexGeometry::createAdjacencyList(ConvexHull* hull) {
     }
 }
 
-void ConvexGeometry::weldVerticesAndUpdateIndices(ConvexHull* hull, float threshold) {
+void ConvexGeometry::weldVerticesAndUpdateIndices(ConvexHullData& hull, float threshold) {
     
     for (size_t i = 0; i < hull->vertices.size(); ++i) {
         for (size_t j = i + 1; j < hull->vertices.size(); ) {
@@ -146,7 +146,7 @@ glm::vec3 ConvexGeometry::calculateEdgeEdgeNormal(const glm::vec3& edge1Start, c
 }
 
 
-void ConvexGeometry::projectHullOntoAxis(const ConvexHull* hull, const glm::vec3& axis, float& min, float& max) {
+void ConvexGeometry::projectHullOntoAxis(const ConvexHullData& hull, const glm::vec3& axis, float& min, float& max) {
     for (size_t i = 1; i < hull->vertices.size(); ++i) {
         float projection = glm::dot(hull->vertices[i], axis);
         min = std::min(min, projection);
@@ -154,7 +154,7 @@ void ConvexGeometry::projectHullOntoAxis(const ConvexHull* hull, const glm::vec3
     }
 }
 
-std::vector<glm::vec3> ConvexGeometry::getEdges(const ConvexHull* hull) {
+std::vector<glm::vec3> ConvexGeometry::getEdges(const ConvexHullData& hull) {
 
     std::unordered_set<glm::vec3, Vector3Hash> edgeSet;
 
@@ -167,7 +167,7 @@ std::vector<glm::vec3> ConvexGeometry::getEdges(const ConvexHull* hull) {
     return std::vector<glm::vec3>(edgeSet.begin(), edgeSet.end());
 }
 
-glm::vec3 ConvexGeometry::findNormalAtPoint(const ConvexHull* hull, const glm::vec3& point) {
+glm::vec3 ConvexGeometry::findNormalAtPoint(const ConvexHullData& hull, const glm::vec3& point) {
     for (const auto& face : hull->currentFaces) {
         if (TriangleGeometry::isPointInTriangle(face, point)) {
             return face->normal;

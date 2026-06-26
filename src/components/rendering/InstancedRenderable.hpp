@@ -1,17 +1,17 @@
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
-#include "rendering/Texture.hpp"
 #include "rendering/RenderLayer.hpp"
-#include "rendering/BatchRendererStructs.hpp"
+#include "rendering/Texture.hpp"
+#include "rendering/UniformData.hpp"
+
 
 class ShaderProgram;
 class Model;
 
 struct InstancedRenderable {
     Model* model;
-    ShaderProgram* shader;
+    GLuint* shaderID;
     RenderLayer layer;
-    std::vector<UniformData> uniforms;
     bool shouldRender = false;
 };

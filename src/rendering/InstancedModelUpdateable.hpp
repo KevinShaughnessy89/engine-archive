@@ -1,9 +1,10 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
 #include <functional>
 
-#include "BatchRendererStructs.hpp"
+#include "UniformData.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/InstancedModel.hpp"
+
 
 class ShaderProgram;
 class InstancedModel;

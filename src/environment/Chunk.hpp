@@ -15,7 +15,6 @@ struct Chunk {
     glm::ivec2 gridCoords;
 
     StaticGeometrySource* terrain = nullptr;
-    CollisionShapeGrid* terrainGrid = nullptr;
 
     static constexpr int size = TerrainConfig::gridSize; // should be kept in sync with ChunkManager::gridSize
     int triangleCount = TerrainConfig::triangleCount; // should be kept in sync with ChunkManager::triangleCount
@@ -27,7 +26,7 @@ struct Chunk {
     int minX, maxX, minZ, maxZ;
     TerrainMeshData meshData;
 
-    Chunk(TerrainMeshData meshData, CollisionShapeGrid* terrainGrid, glm::ivec2 gridCoords);
+    Chunk(TerrainMeshData meshData, glm::ivec2 gridCoords);
     Chunk(StaticGeometrySource* terrain);
 
     std::vector<CollisionShape*> getTerrainTriangles();

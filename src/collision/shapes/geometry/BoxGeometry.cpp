@@ -1,10 +1,6 @@
 #include "core/PrecompiledHeader.hpp"
 #include "BoxGeometry.hpp"
-
 #include "collision/shapes/OBB.hpp"
-#include "collision/shapes/Triangle.hpp"
-#include "physics/PhysicsObject.hpp"
-#include "rendering/Model.hpp"
 
 std::vector<EdgeSet> BoxGeometry::oppositeFaceIndices = {
     {std::make_pair(0, 1),
@@ -35,13 +31,13 @@ std::vector<EdgeSet> BoxGeometry::oppositeFaceIndices = {
 const std::vector<std::pair<int, int>> BoxGeometry::edgeIndices = {
     {0, 1}, {1, 3}, {3, 2}, {2, 0}, {4, 5}, {5, 7}, {7, 6}, {6, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 
-void BoxGeometry::projectOBBOntoAxis(const OBB* obb, const glm::vec3& axis, float& min,
+void BoxGeometry::projectOBBOntoAxis(const OBBData& obb, const glm::vec3& axis, float& min,
                                      float& max) {
-    float centerProjection = glm::dot(obb->currentCenter, axis);
+    float centerProjection = glm::dot(obb.currentCenter, axis);
     float radiusProjection = 0.0f;
 
     for (int i = 0; i < 3; i++) {
-        radiusProjection += std::abs(glm::dot(obb->currentAxes[i], axis)) * obb->halfExtents[i];
+        radiusProjection += std::abs(glm::dot(obb.currentAxes[i], axis)) * obb.halfExtents[i];
     }
 
     min = centerProjection - radiusProjection;
@@ -71,49 +67,49 @@ bool BoxGeometry::projectionsOverlap(float min1, float max1, float min2, float m
     return true;
 }
 
-glm::vec3 BoxGeometry::getClosestPointOnOBB(const OBB* obb, const glm::vec3& point) {
-    glm::vec3 d = point - obb->currentCenter;
-    glm::vec3 result = obb->currentCenter;
+glm::vec3 BoxGeometry::getClosestPointOnOBB(const OBBData& obb, const glm::vec3& point) {
+    glm::vec3 d = point - obb.currentCenter;
+    glm::vec3 result = obb.currentCenter;
 
     for (int i = 0; i < 3; i++) {
-        float dist = glm::dot(d, obb->currentAxes[i]);
-        dist = std::max(-obb->halfExtents[i], std::min(obb->halfExtents[i], dist));
-        result += obb->currentAxes[i] * dist;
+        float dist = glm::dot(d, obb.currentAxes[i]);
+        dist = std::max(-obb.halfExtents[i], std::min(obb.halfExtents[i], dist));
+        result += obb.currentAxes[i] * dist;
     }
 
     return result;
 }
 
-bool BoxGeometry::isPointInside(const OBB* obb, const glm::vec3& point) {
-    glm::vec3 d = point - obb->currentCenter;
+bool BoxGeometry::isPointInside(const OBBData& obb, const glm::vec3& point) {
+    glm::vec3 d = point - obb.currentCenter;
 
     for (int i = 0; i < 3; i++) {
-        float dist = std::abs(glm::dot(d, obb->currentAxes[i]));
-        if (dist > obb->halfExtents[i]) {
+        float dist = std::abs(glm::dot(d, obb.currentAxes[i]));
+        if (dist > obb.halfExtents[i]) {
             return false;
         }
     }
     return true;
 }
 
-void BoxGeometry::getPointPenetration(const OBB* obb, const glm::vec3& point, glm::vec3& normal,
+void BoxGeometry::getPointPenetration(const OBBData& obb, const glm::vec3& point, glm::vec3& normal,
                                       float& penetration) {
-    glm::vec3 d = point - obb->currentCenter;
+    glm::vec3 d = point - obb.currentCenter;
     float minPenetration = std::numeric_limits<float>::max();
 
     for (int i = 0; i < 3; i++) {
-        float dist = glm::dot(d, obb->currentAxes[i]);
-        float pen1 = obb->halfExtents[i] - dist;  // Penetration to positive face
-        float pen2 = obb->halfExtents[i] + dist;  // Penetration to negative face
+        float dist = glm::dot(d, obb.currentAxes[i]);
+        float pen1 = obb.halfExtents[i] - dist;  // Penetration to positive face
+        float pen2 = obb.halfExtents[i] + dist;  // Penetration to negative face
 
         if (pen1 < minPenetration) {
             minPenetration = pen1;
-            normal = obb->currentAxes[i];
+            normal = obb.currentAxes[i];
         }
 
         if (pen2 < minPenetration) {
             minPenetration = pen2;
-            normal = -obb->currentAxes[i];
+            normal = -obb.currentAxes[i];
         }
     }
     penetration = minPenetration;

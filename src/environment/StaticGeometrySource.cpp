@@ -18,5 +18,5 @@ StaticGeometrySource::StaticGeometrySource(std::unique_ptr<Model> model, std::ve
       maxZ(maxZ),
       currentSeed(currentSeed) {
     this->model = std::move(model);
-    this->triangleGrid = CollisionShapeGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), shapes);
+    this->collisionGrid = CollisionShapeGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), shapes);
 }

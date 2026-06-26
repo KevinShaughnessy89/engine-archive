@@ -20,9 +20,9 @@ class ConvexHullContactDetails {
         // static FeatureID getFeatureID(ConvexHull* hull, const glm::vec3& point);
         static bool faceAABBIntersection(const Triangle* face, const AABB* aabb);
         static bool edgeEdgeIntersection(const glm::vec3& p1, const glm::vec3& p2, const glm::vec3& p3, const glm::vec3& p4, glm::vec3& intersectionPoint);
-        static float getPointPenetrationDepth(const ConvexHull* hull, const OBB* obb, const glm::vec3& point, const glm::vec3& collisionNormal);
-        static float calculatePenetrationDepthOBB(const ConvexHull* hull, const OBB* obb);
-        static float calculatePenetrationAlongAxisOBB(const ConvexHull* hull, const OBB* obb, const glm::vec3& axis);
+        static float getPointPenetrationDepth(const ConvexHull* hull, const OBBData& obb, const glm::vec3& point, const glm::vec3& collisionNormal);
+        static float calculatePenetrationDepthOBB(const ConvexHull* hull, const OBBData& obb);
+        static float calculatePenetrationAlongAxisOBB(const ConvexHull* hull, const OBBData& obb, const glm::vec3& axis);
         static float calculatePenetrationDepthAABB(const ConvexHull* hull, const AABB* aabb);
         static float calculatePenetrationAlongAxisAABB(const ConvexHull* hull, const AABB* aabb, const glm::vec3& axis);
         static float calculateEdgeEdgePenetrationDepth(const glm::vec3& intersectionPoint,

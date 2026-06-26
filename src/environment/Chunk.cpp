@@ -5,8 +5,8 @@
 #include "environment/StaticGeometrySource.hpp"
 #include "rendering/Model.hpp"
 
-Chunk::Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 gridCoords)
-    : meshData(meshData), gridCoords(gridCoords), terrainGrid(terrainGrid) {
+Chunk::Chunk(TerrainMeshData meshData, glm::ivec2 gridCoords)
+    : meshData(meshData), gridCoords(gridCoords) {
     minX = gridCoords.x * size;
     maxX = gridCoords.x * size + size;
     minZ = gridCoords.y * size;
@@ -15,9 +15,8 @@ Chunk::Chunk(TerrainMeshData meshData, TerrainGrid* terrainGrid, glm::ivec2 grid
     terrainGenerated = false;
 }
 
-Chunk::Chunk(Terrain* terrain) {
+Chunk::Chunk(StaticGeometrySource* terrain) {
     this->terrain = terrain;
-    this->terrainGrid = terrain->triangleGrid;
     this->gridCoords = Chunk::worldToChunkIndex(glm::vec3(terrain->minX, 0.0f, terrain->minZ));
     this->minX = terrain->minX;
     this->maxX = terrain->maxX;
@@ -27,7 +26,7 @@ Chunk::Chunk(Terrain* terrain) {
     terrainGenerated = true;
 }
 
-std::vector<TerrainTriangle*> Chunk::getTerrainTriangles() {
+std::vector<CollisionShape*> Chunk::getTerrainTriangles() {
     return terrain->getTerrainTriangles();
 }
 

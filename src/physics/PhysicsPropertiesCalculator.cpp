@@ -22,7 +22,7 @@ PhysicsProperties PhysicsPropertiesCalculator<OBB>::calculateBaseProperties(Dyna
 }
 
 glm::mat3 PhysicsPropertiesCalculator<OBB>::calculateInertiaTensorLocal(DynamicObject& obj) {
-    OBB* obb = dynamic_cast<OBB*>(obj.boundingVolume);
+    OBBData& obb = dynamic_cast<OBBData&>(obj.boundingVolume);
     float height = obb->max.x - obb->min.x;
     float width = obb->max.y - obb->min.y;
     float depth = obb->max.z - obb->min.z;
@@ -64,7 +64,7 @@ glm::mat3 PhysicsPropertiesCalculator<OBB>::calculatePrincipleAxes(DynamicObject
 }
 
 glm::vec3 PhysicsPropertiesCalculator<OBB>::calculateCentroid(DynamicObject& obj) {
-    OBB* obb = dynamic_cast<OBB*>(obj.boundingVolume);
+    OBBData& obb = dynamic_cast<OBBData&>(obj.boundingVolume);
     glm::vec3 centroid = glm::vec3(0.0f);
     for (int i = 0; i < 3; i++) {
         centroid[i] = (obb->max[i] + obb->min[i]) * 0.5f;

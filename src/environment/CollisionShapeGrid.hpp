@@ -30,4 +30,14 @@ class CollisionShapeGrid {
                                                    const glm::vec2& worldMax);
     std::vector<CollisionShape*> getGridObjects();
     std::vector<CollisionShape*> getAdjacentObjects(const glm::vec3& worldPos);
+
+    std::vector<CollisionShape*> getAllObjects() { 
+        std::vector<CollisionShape*> results;
+        for (auto row : grid) {
+            for (auto col : row) {
+                auto temp = [row][col].objects;
+                results.insert(results.end(), temp.begin(), temp.end());
+            }
+        }
+    }
 };

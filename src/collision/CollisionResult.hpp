@@ -13,7 +13,7 @@ struct CollisionResult {
                     float penetrationDepth)
         : collided(collided),
           contactPoint(intersectionPoint, normal, penetrationDepth) {}
-    CollisionResult(CollisionResult& other)
+    CollisionResult(const CollisionResult& other)
         : collided(other.collided),
           contactPoint(other.contactPoint) {}
 };

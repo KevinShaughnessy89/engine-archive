@@ -161,7 +161,7 @@ CollisionResultPtr ConvexHull::collideWith(const CollisionShape* other) const {
     return result;
 }
 
-CollisionResultPtr ConvexHull::collideWithPlane(const Plane* plane) const {
+CollisionResultPtr ConvexHull::collideWithPlane(const PlaneData& plane) const {
     CollisionResultPtr result = new CollisionResult();
     bool hasPositive = false;
     bool hasNegative = false;
@@ -309,7 +309,7 @@ CollisionResultPtr ConvexHull::intersectRay(const Ray* ray) const {
     return result;  
 }
 
-CollisionResultPtr ConvexHull::collideWithOBB(const OBB* obb) const {
+CollisionResultPtr ConvexHull::collideWithOBB(const OBBData& obb) const {
     // Implementation
         return new CollisionResult();
 
@@ -367,7 +367,7 @@ void ConvexHull::populateContactManifoldWithAABB(const AABB* aabb, ContactManifo
     }
 }
 
-void ConvexHull::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
+void ConvexHull::populateContactManifoldWithPlane(const PlaneData& plane, ContactManifold& manifold, const CollisionResultPtr result, ContactResolver& contactResolver) const {
     for (const auto& face : this->currentFaces) {
         // might need to negate the dot product here
         if (std::abs(glm::dot(result->contactPoint.normal, face->normal)) > 0.707f) { // exclude this->currentFaces that are more than 45 degrees away from parallel with contact normal

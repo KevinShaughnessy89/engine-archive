@@ -1,67 +1,79 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
 
-#include "collision/shapes/CollisionShape.hpp"
 #include "collision/shapes/contact/AABBContactDetails.hpp"
 #include "collision/shapes/geometry/AABBGeometry.hpp"
 #include "collision/CollisionAliases.hpp"
+#include "components/collision/ShapeData.hpp"
+#include "collision/CollisionResult.hpp"
 
-class Plane;
-class Sphere;
-class Triangle;
-class Ray;
-class OBB;
-class ConvexHull;
 class ContactManifold;
-class ShaderProgram;
-class Model;
-class PhysicsObject;
+class ContactResolver;
 
-class AABB : public CollisionShape {
+class AABB {
    public:
-    glm::vec3 halfExtents;
+    // Geometry setup
+    static void defineBoundingVolume(AABBData& aabbData, const GeometricData& geoData);
+    static void update(AABBData& aabbData, Model* model);
 
-    AABB();
-    AABB(glm::vec3 center, glm::vec3 halfExtents);
+    // Collisions
+    static CollisionResult collideWithPlane(AABBData& aabb, const PlaneData& plane);
+    static CollisionResult collideWithAABB(AABBData& aabb, const AABBData& other);
+    static CollisionResult collideWithTriangle(AABBData& aabb, const TriangleData& triangle);
+    static CollisionResult intersectRay(AABBData& aabb, const RayData& ray);
+    static CollisionResult collideWithOBB(AABBData& aabb, const OBBData& obb);
+    static CollisionResult collideWithSphere(AABBData& aabb, const SphereData& sphere);
+    static CollisionResult collideWithConvexHull(AABBData& aabb, const ConvexHullData& hull);
 
-    void defineBoundingVolume(GeometricData geoData);
-    void update(Model* model);
+    // Contact manifolds
+    static void populateContactManifold(AABBData& aabb, const PlaneData& plane,
+                                        ContactManifold& manifold,
+                                        const CollisionResult& result,
+                                        ContactResolver& contactResolver);
 
-    CollisionResultPtr collideWith(const CollisionShape* other) const override;
-    CollisionResultPtr collideWithPlane(const Plane* plane) const override;
-    CollisionResultPtr collideWithAABB(const AABB* other) const override;
-    CollisionResultPtr collideWithTriangle(const Triangle* triangle) const override;
-    CollisionResultPtr intersectRay(const Ray* ray) const override;
-    CollisionResultPtr collideWithOBB(const OBB* obb) const override;
-    CollisionResultPtr collideWithSphere(const Sphere* sphere) const override;
-    CollisionResultPtr collideWithConvexHull(const ConvexHull* hull) const override;
-
-    void populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
-                                 const CollisionResultPtr result,
-                                 ContactResolver& contactResolver) const override;
-    void populateContactManifoldWithOBB(const OBB* obb, ContactManifold& manifold,
-                                        const CollisionResultPtr result,
-                                        ContactResolver& contactResolver) const override {}
-    void populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
-                                         const CollisionResultPtr result,
-                                         ContactResolver& contactResolver) const override;
-    void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
-                                          const CollisionResultPtr result,
-                                          ContactResolver& contactResolver) const override;
-    void populateContactManifoldWithConvexHull(const ConvexHull& convexHull,
+    static void populateContactManifoldWithOBB(AABBData& aabb, const OBBData& obb,
                                                ContactManifold& manifold,
-                                               const CollisionResultPtr result,
-                                               ContactResolver& contactResolver) const override;
-    void populateContactManifoldWithTriangle(const Triangle& triangle, ContactManifold& manifold,
-                                             const CollisionResultPtr result,
-                                             ContactResolver& contactResolver) const override {}
+                                               const CollisionResult& result,
+                                               ContactResolver& contactResolver);
 
-    void populateContactManifoldWithSphere(const Sphere* sphere, ContactManifold& manifold,
-                                           const CollisionResultPtr result,
-                                           ContactResolver& contactResolver) const override {}
+    static void populateContactManifoldWithAABB(AABBData& aabb, const AABBData& other,
+                                                ContactManifold& manifold,
+                                                const CollisionResult& result,
+                                                ContactResolver& contactResolver);
 
-    glm::vec3 calculateContactNormal(const glm::vec3 intersectionPoint) const override {return glm::vec3(0.0f);}
-    std::vector<int> getFurthestVertices(const glm::vec3& point) {return std::vector<int>();}
-    glm::vec3 getVertexAtIndex(int index) {return glm::vec3(0.0f);}
-    glm::vec3 getOppositeEdgeCenter(std::pair<glm::vec3, glm::vec3> edge, glm::vec3 normal) {return glm::vec3(0.0f);}
+    static void populateContactManifoldWithPlane(AABBData& aabb, const PlaneData& plane,
+                                                 ContactManifold& manifold,
+                                                 const CollisionResult& result,
+                                                 ContactResolver& contactResolver);
+
+    static void populateContactManifoldWithConvexHull(AABBData& aabb,
+                                                      const ConvexHullData& convexHull,
+                                                      ContactManifold& manifold,
+                                                      const CollisionResult& result,
+                                                      ContactResolver& contactResolver);
+
+    static void populateContactManifoldWithTriangle(AABBData& aabb,
+                                                    const TriangleData& triangle,
+                                                    ContactManifold& manifold,
+                                                    const CollisionResult& result,
+                                                    ContactResolver& contactResolver);
+
+    static void populateContactManifoldWithSphere(AABBData& aabb,
+                                                  const SphereData& sphere,
+                                                  ContactManifold& manifold,
+                                                  const CollisionResult& result,
+                                                  ContactResolver& contactResolver);
+
+    // Helpers operating on data
+    static glm::vec3 calculateContactNormal(const AABBData& aabb,
+                                            const glm::vec3& intersectionPoint);
+
+    static std::vector<int> getFurthestVertices(const AABBData& aabb,
+                                                const glm::vec3& point);
+
+    static glm::vec3 getVertexAtIndex(const AABBData& aabb, int index);
+
+    static glm::vec3 getOppositeEdgeCenter(const AABBData& aabb,
+                                           const std::pair<glm::vec3, glm::vec3>& edge,
+                                           const glm::vec3& normal);
 };

@@ -1,3 +1,4 @@
+#include "GeometricData.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "Sphere.hpp"
 
@@ -17,6 +18,7 @@
 #include "physics/PhysicsObject.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
+#include "components/collision/ShapeData.hpp"
 
 Sphere::Sphere() {
 }
@@ -24,13 +26,13 @@ Sphere::Sphere() {
 Sphere::Sphere(glm::vec3 center, float radius) : CollisionShape(center), radius(radius) {
 }
 
-void Sphere::defineBoundingVolume(GeometricData geoData) {
-    this->max = geoData.max;
-    this->min = geoData.min;
+void Sphere::defineBoundingVolume(SphereData& sphereData, GeometricData geoData) {
+    sphereData.max = geoData.max;
+    sphereData.min = geoData.min;
 
-    initialCenter = (max + min) / 2.0f;
-    this->radius = (max.x - min.x) / 2;
-    currentCenter = initialCenter;
+    sphereData.initialCenter = (max + min) / 2.0f;
+    sphereData.radius = (max.x - min.x) / 2;
+    sphereData.currentCenter = initialCenter;
 }
 
 void Sphere::update(Model* model) {
@@ -50,7 +52,7 @@ CollisionResultPtr Sphere::collideWith(const CollisionShape* other) const {
     return other->collideWithSphere(this);
 }
 
-CollisionResultPtr Sphere::collideWithPlane(const Plane* plane) const {
+CollisionResultPtr Sphere::collideWithPlane(const PlaneData& plane) const {
     // Implementation
     return new CollisionResult();
 }
@@ -94,7 +96,7 @@ CollisionResultPtr Sphere::intersectRay(const Ray* ray) const {
 
 }
 
-CollisionResultPtr Sphere::collideWithOBB(const OBB* obb) const {
+CollisionResultPtr Sphere::collideWithOBB(const OBBData& obb) const {
     CollisionResultPtr result = new CollisionResult();
 
     glm::vec3 closestPoint = obb->currentCorners[0];
@@ -255,7 +257,7 @@ void Sphere::populateContactManifoldWithTriangle(const Triangle& triangle,
                                     &triangle);
 }
 
-void Sphere::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
+void Sphere::populateContactManifoldWithPlane(const PlaneData& plane, ContactManifold& manifold,
                                               const CollisionResultPtr result,
                                               ContactResolver& contactResolver) const {
     // Implementation

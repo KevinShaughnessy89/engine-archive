@@ -51,10 +51,10 @@ class PhysicsPropertiesCalculator<Sphere> : public PhysicsPropertiesCalculatorBa
 template <>
 class PhysicsPropertiesCalculator<OBB> : public PhysicsPropertiesCalculatorBase {
    private:
-    OBB* bv;
+    OBBData& bv;
 
    public:
-    PhysicsPropertiesCalculator(OBB* boundingVolume) : bv(boundingVolume) {}
+    PhysicsPropertiesCalculator(OBBData& boundingVolume) : bv(boundingVolume) {}
 
     PhysicsProperties calculateBaseProperties(DynamicObject& obj) override;
     glm::mat3 calculateInertiaTensorLocal(DynamicObject& obj);

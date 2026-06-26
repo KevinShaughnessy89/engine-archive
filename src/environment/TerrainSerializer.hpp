@@ -4,6 +4,7 @@
 #include "TerrainFileReader.hpp"
 #include "TerrainFileHeader.hpp"
 #include "common/PairHash.hpp"
+#include "environment/StaticGeometrySource.hpp"
 #include "rendering/MeshStructs.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 
@@ -40,9 +41,10 @@ class TerrainSerializer {
    public:
     TerrainSerializer();
     bool fileExists();
-    void serialize(Terrain* terrain);
+    void serialize(StaticGeometrySource* terrain);
     std::vector<glm::vec3> deserializeMeshVertices(const glm::ivec2& gridCoords);
-    std::vector<TerrainTriangle*> deserializeTerrainTriangles(const glm::ivec2& gridCoords);    void generateDataIndex();
+    std::vector<Triangle*> deserializeTerrainTriangles(const glm::ivec2& gridCoords);    
+    void generateDataIndex();
 
     std::vector<glm::vec3> fromBlobMeshVertices(std::vector<MeshVertexBlob> blobData);
 
@@ -52,7 +54,7 @@ class TerrainSerializer {
         std::vector<TerrainTriangleBlob> terrainTriangles);
 
     std::vector<TerrainTriangleBlob> toBlobTerrainTriangles(
-        std::vector<TerrainTriangle*> terrainTriangles);
+        std::vector<Triangle*> terrainTriangles);
 
     std::unordered_map<glm::ivec2, TerrainFileIndexEntry, PairHash_1, PairEqual_1> dataIndex;
     bool fileDataExists = false;

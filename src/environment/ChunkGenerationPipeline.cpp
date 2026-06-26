@@ -1,3 +1,4 @@
+#include "CollisionShapeGrid.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "ChunkGenerationPipeline.hpp"
 #include "entt-main/src/entt/entt.hpp"
@@ -6,9 +7,9 @@
 #include "TriangleGrid.hpp"
 #include "TerrainMeshGenerator.hpp"
 #include "Triangle.hpp"
-#include "core/Config.hpp"
 #include "core/Core.hpp"
-#include "rendering/PhysicsManager.hpp"
+#include "components/environment/StaticGeometry.hpp"
+#include "components/rendering/Renderable.hpp"
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid, int gridSize, int triangleCount,
@@ -70,8 +71,9 @@ void ChunkGenerationPipeline::runPostProcessing() {
 }
 
 void createChunkEntity(Chunk* chunk) {
-    entt::entity e = Registry.create()
-    e.emplace<Renderable>(e, chunk->getModel())
+    entt::entity e = Registry.create();
+    Registry.emplace<Renderable>(e, chunk->getModel());
+    Registry.emplace<StaticGeometryTriangle>(e, chunk->getTerrain());
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
@@ -86,6 +88,7 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
                 if (!chunk->terrainGenerated) chunk->generateTerrain(terrainMeshGenerator);
                 chunkGrid[chunk->gridCoords] = chunk;
                 chunk->addedToRenderer = true;
+                createChunkEntity(chunk);
                 if (!terrainSerializer.fileDataExists) {
                      terrainSerializer.serialize(chunk->getTerrain());
                 }
@@ -119,9 +122,7 @@ Chunk* ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords
 
     TerrainMeshData meshData =
         terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
-    TriangleGrid* triangleGrid =
-        new TriangleGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), meshData.triangles);
-    Chunk* newChunk = new Chunk(meshData, triangleGrid, gridCoords);
+    Chunk* newChunk = new Chunk(meshData, gridCoords);
 
     return newChunk;
 }

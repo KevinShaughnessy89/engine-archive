@@ -1,13 +1,10 @@
 #include "core/PrecompiledHeader.hpp"
 #include "ContactResolver.hpp"
-
 #include "collision/CollisionManager.hpp"
 #include "collision/ContactManifold.hpp"
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Sphere.hpp"
-#include "environment/Triangle.hpp"
-#include "physics/DynamicObject.hpp"
-#include "physics/StaticObject.hpp"
+#include "collision/shapes/Triangle.hpp"
 
 ContactResolver::ContactResolver() {
     gompertzNodes = populateGompertzLookUp();
@@ -105,16 +102,12 @@ ContactPoint::ContactPoint() {
 }
 
 void ContactResolver::addContactPoint(ContactManifold& manifold, const glm::vec3& position,
-                                      const glm::vec3& normal, float penetrationDepth,
-                                      const CollisionShape* boundingVolumeA,
-                                      const CollisionShape* boundingVolumeB) {
+                                      const glm::vec3& normal, float penetrationDepth) {
     if (manifold.numContacts < manifold.maxContacts) {
         ContactPoint* contact = new ContactPoint;
         contact->position = position;
         contact->normal = normal;
         contact->penetrationDepth = penetrationDepth;
-        // contact->idBodyA = boundingVolumeA->getFeatureID(position);
-        // contact->idBodyB = boundingVolumeB->getFeatureID(position);
         manifold.contacts.push_back(contact);
         manifold.numContacts++;
     }
@@ -146,24 +139,12 @@ glm::vec3 ContactResolver::findNearestContactPoint(const glm::vec3& point,
 }
 
 void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, float duration) {
- 
-    auto getDynamic = [](auto* obj) -> DynamicObject*
-    {
-        if constexpr (std::is_same_v<std::decay_t<decltype(obj)>, DynamicObject*>)
-            return obj;
-        else
-            return nullptr;
-    };
 
-    DynamicObject* a = std::visit(getDynamic, manifold.bodyA);
-    DynamicObject* b = std::visit(getDynamic, manifold.bodyB);
 
-    if (a && b) return resolveCollisionImpulse(manifold, a, b, duration);
-    else return resolveCollisionImpulse(manifold, b == nullptr ? a : b, duration)
 }
 
-void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, DynamicObject* obj1,
-                                       DynamicObject* obj2, const float duration) {
+void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, entt::entity obj1,
+                                       entt::entity obj2, const float duration) {
     if (manifold.contacts.empty()) {
         return;
     }
@@ -430,7 +411,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, D
     std::cout << "Object 2 Angular Velocity: " << glm::to_string(obj2->angularVelocity) << "\n";
 }
 
-void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, DynamicObject* dynamObj,
+void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, entt::entity dynamObj,
                                        float duration) {
     Sphere* dynamObjSphere = dynamObj->getBoundingSphere();
 

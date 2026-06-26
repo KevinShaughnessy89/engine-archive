@@ -3,7 +3,6 @@
 #include "collision/ContactManifold.hpp"
 #include "collision/ContactResolver.hpp"
 #include "collision/shapes/AABB.hpp"
-#include "collision/shapes/CollisionShape.hpp"
 #include "collision/shapes/ConvexHull.hpp"
 #include "collision/shapes/Plane.hpp"
 #include "collision/shapes/Ray.hpp"
@@ -11,9 +10,7 @@
 #include "collision/shapes/contact/OBBContactDetails.hpp"
 #include "collision/shapes/geometry/BoxGeometry.hpp"
 #include "collision/shapes/geometry/OBBGeometry.hpp"
-#include "physics/DynamicObject.hpp"
 #include "rendering/Model.hpp"
-#include "rendering/ShaderProgram.hpp"
 
 //     6----7
 //    /|   /|
@@ -21,171 +18,111 @@
 //   | 4--|-5
 //   |/   |/
 //   0----1
-OBB::OBB() {
-    initialCorners.resize(8);
-    currentCorners.resize(8);
-    initialCenter = glm::vec3(0.0f);
-    currentCenter = glm::vec3(0.0f);
-    min = glm::vec3(0.0f);
-    max = glm::vec3(0.0f);
-    halfExtents = glm::vec3(0.0f);
-}
 
-void OBB::defineBoundingVolume(GeometricData geoData) {
-    this->max = geoData.max;
-    this->min = geoData.min;
+void OBB::defineBoundingVolume(OBBData& obb, const GeometricData& geoData) {
+    obb.max = geoData.max;
+    obb.min = geoData.min;
 
-    initialAxes = {
-        glm::normalize(glm::vec3(max.x - min.x, 0.0f, 0.0f)),
-        glm::normalize(glm::vec3(0.0f, max.y - min.y, 0.0f)),
-        glm::normalize(glm::vec3(0.0f, 0.0f, max.z - min.z)),
+    obb.initialAxes = {
+        glm::normalize(glm::vec3(obb.max.x - obb.min.x, 0.0f, 0.0f)),
+        glm::normalize(glm::vec3(0.0f, obb.max.y - obb.min.y, 0.0f)),
+        glm::normalize(glm::vec3(0.0f, 0.0f, obb.max.z - obb.min.z)),
     };
 
-    // Ensure the axes are orthogonal (they should be, but floating-point errors can occur)
-    // initialAxes[2] = glm::cross(axes[0], axes[1]);
-    initialAxes[1] = glm::cross(initialAxes[2], initialAxes[0]);
+    obb.initialAxes[1] = glm::cross(obb.initialAxes[2], obb.initialAxes[0]);
 
-    // Normalize again to ensure unit vectors
-    for (auto& axis : initialAxes) {
+    for (auto& axis : obb.initialAxes) {
         axis = glm::normalize(axis);
     }
 
-    // Calculate the range for each axis
-    float rangeX = (max.x - min.x);
-    float rangeY = (max.y - min.y);
-    float rangeZ = (max.z - min.z);
+    float rangeX = obb.max.x - obb.min.x;
+    float rangeY = obb.max.y - obb.min.y;
+    float rangeZ = obb.max.z - obb.min.z;
 
-    // Calculate the currentCenter using the actual range
-    glm::vec3 initialCenter =
-        glm::vec3((max.x + min.x) / 2.0f, (max.y + min.y) / 2.0f, (max.z + min.z) / 2.0f);
+    glm::vec3 initialCenter = glm::vec3(
+        (obb.max.x + obb.min.x) / 2.0f,
+        (obb.max.y + obb.min.y) / 2.0f,
+        (obb.max.z + obb.min.z) / 2.0f
+    );
 
-    // Calculate half-width obb->halfExtents using the range
-    halfExtents = glm::vec3(rangeX / 2.0f, rangeY / 2.0f, rangeZ / 2.0f);
+    obb.halfExtents = glm::vec3(rangeX / 2.0f, rangeY / 2.0f, rangeZ / 2.0f);
 
-    this->currentCenter = initialCenter;
-    this->initialCenter = initialCenter;
+    obb.currentCenter = initialCenter;
+    obb.initialCenter = initialCenter;
 
-    initialCorners[0] = glm::vec3(-halfExtents.x, -halfExtents.y, -halfExtents.z);
-    initialCorners[1] = glm::vec3(halfExtents.x, -halfExtents.y, -halfExtents.z);
-    initialCorners[2] = glm::vec3(-halfExtents.x, halfExtents.y, -halfExtents.z);
-    initialCorners[3] = glm::vec3(halfExtents.x, halfExtents.y, -halfExtents.z);
-    initialCorners[4] = glm::vec3(-halfExtents.x, -halfExtents.y, halfExtents.z);
-    initialCorners[5] = glm::vec3(halfExtents.x, -halfExtents.y, halfExtents.z);
-    initialCorners[6] = glm::vec3(-halfExtents.x, halfExtents.y, halfExtents.z);
-    initialCorners[7] = glm::vec3(halfExtents.x, halfExtents.y, halfExtents.z);
+    obb.initialCorners.resize(8);
+    obb.initialCorners[0] = glm::vec3(-obb.halfExtents.x, -obb.halfExtents.y, -obb.halfExtents.z);
+    obb.initialCorners[1] = glm::vec3( obb.halfExtents.x, -obb.halfExtents.y, -obb.halfExtents.z);
+    obb.initialCorners[2] = glm::vec3(-obb.halfExtents.x,  obb.halfExtents.y, -obb.halfExtents.z);
+    obb.initialCorners[3] = glm::vec3( obb.halfExtents.x,  obb.halfExtents.y, -obb.halfExtents.z);
+    obb.initialCorners[4] = glm::vec3(-obb.halfExtents.x, -obb.halfExtents.y,  obb.halfExtents.z);
+    obb.initialCorners[5] = glm::vec3( obb.halfExtents.x, -obb.halfExtents.y,  obb.halfExtents.z);
+    obb.initialCorners[6] = glm::vec3(-obb.halfExtents.x,  obb.halfExtents.y,  obb.halfExtents.z);
+    obb.initialCorners[7] = glm::vec3( obb.halfExtents.x,  obb.halfExtents.y,  obb.halfExtents.z);
 
-    currentCorners = initialCorners;
+    obb.currentCorners = obb.initialCorners;
 }
 
-void OBB::update(Model* model) {
-    currentCenter = initialCenter;
-    currentCorners =
-        initialCorners;  // gotta reset so model matrix transformation don't over accumulate.
-    for (int i = 0; i < this->currentCorners.size(); i++) {
-        this->currentCorners[i] =
-            glm::vec3(model->modelMatrix * glm::vec4(this->currentCorners[i], 1.0f));
+void OBB::update(OBBData& obb, Model* model) {
+    obb.currentCorners = obb.initialCorners;
+
+    for (auto& corner : obb.currentCorners) {
+        corner = glm::vec3(model->modelMatrix * glm::vec4(corner, 1.0f));
     }
-    glm::vec3 worldMin = this->currentCorners[0];
-    glm::vec3 worldMax = this->currentCorners[0];
-    for (const auto& currentCorners : this->currentCorners) {
-        worldMin = glm::min(worldMin, currentCorners);
-        worldMax = glm::max(worldMax, currentCorners);
-    }
-    this->currentCenter = glm::vec3(model->modelMatrix * glm::vec4(this->currentCenter, 1.0f));
 
-    min = glm::vec3(currentCenter.x - halfExtents.x, currentCenter.y - halfExtents.y,
-                    currentCenter.z - halfExtents.z);
-    max = glm::vec3(currentCenter.x + halfExtents.x, currentCenter.y + halfExtents.y,
-                    currentCenter.z + halfExtents.z);
+    obb.currentCenter = glm::vec3(model->modelMatrix * glm::vec4(obb.initialCenter, 1.0f));
 
-    glm::mat3 rotationOnly = glm::mat3(model->modelMatrix);  // strips translation
-    currentAxes[0] = rotationOnly[0];                        // x-axis
-    currentAxes[1] = rotationOnly[1];                        // y-axis
-    currentAxes[2] = rotationOnly[2];                        // z-axis
+    obb.min = obb.currentCenter - obb.halfExtents;
+    obb.max = obb.currentCenter + obb.halfExtents;
+
+    glm::mat3 rotationOnly = glm::mat3(model->modelMatrix);
+    obb.currentAxes[0] = rotationOnly[0];
+    obb.currentAxes[1] = rotationOnly[1];
+    obb.currentAxes[2] = rotationOnly[2];
 }
 
-void OBB::render(const ShaderProgram* shader) {
-}
+CollisionResult OBB::collideWithPlane(OBBData& obb, const PlaneData& plane) {
+    CollisionResult result;
 
-CollisionResultPtr OBB::collideWith(const CollisionShape* other) const {
-    return other->collideWithOBB(this);
-}
-
-CollisionResultPtr OBB::collideWithPlane(const Plane* plane) const {
-    CollisionResultPtr result = new CollisionResult();
-    float rProj = (std::abs(plane->normal.x) * this->halfExtents.x +
-                   std::abs(plane->normal.y) * this->halfExtents.y +
-                   std::abs(plane->normal.z) * this->halfExtents.z);
-    float distance = glm::dot(plane->normal, this->currentCenter) - plane->offset;
-    result->collided = std::abs(distance) <= rProj;
+    float rProj = (std::abs(plane.normal.x) * obb.halfExtents.x +
+                   std::abs(plane.normal.y) * obb.halfExtents.y +
+                   std::abs(plane.normal.z) * obb.halfExtents.z);
+    float distance = glm::dot(plane.normal, obb.currentCenter) - plane.offset;
+    result.collided = std::abs(distance) <= rProj;
 
     return result;
 }
 
-CollisionResultPtr OBB::collideWithAABB(const AABB* aabb) const {
-    CollisionResultPtr result = new CollisionResult();
-    if (std::abs(aabb->currentCenter.x - this->currentCenter.x) >
-        (aabb->halfExtents.x + this->halfExtents.x)) {
-        return result;
-    }
-    if (std::abs(aabb->currentCenter.y - this->currentCenter.y) >
-        (aabb->halfExtents.y + this->halfExtents.y)) {
-        return result;
-    }
-    if (std::abs(aabb->currentCenter.z - this->currentCenter.z) >
-        (aabb->halfExtents.z + this->halfExtents.z)) {
-        return result;
-    }
-    result->collided = true;
+CollisionResult OBB::collideWithAABB(OBBData& obb, const AABBData& aabb) {
+    CollisionResult result;
+
+    if (std::abs(aabb.currentCenter.x - obb.currentCenter.x) > (aabb.halfExtents.x + obb.halfExtents.x)) return result;
+    if (std::abs(aabb.currentCenter.y - obb.currentCenter.y) > (aabb.halfExtents.y + obb.halfExtents.y)) return result;
+    if (std::abs(aabb.currentCenter.z - obb.currentCenter.z) > (aabb.halfExtents.z + obb.halfExtents.z)) return result;
+
+    result.collided = true;
     return result;
 }
 
-CollisionResultPtr OBB::collideWithTriangle(const Triangle* triangle) const {
-    CollisionResultPtr result = new CollisionResult();
-
-    // std::cout << "Starting collision test with triangle" << std::endl;
+CollisionResult OBB::collideWithTriangle(OBBData& obb, const TriangleData& triangle) {
+    CollisionResult result;
 
     std::vector<glm::vec3> axes;
 
-    // for (int i = 0; i < 8; i++) {
-    //     std::cout << "Corner " << i << ": " << glm::to_string(this->currentCorners[i]) <<
-    //     std::endl;
-    // }
-
-    // OBB axes (normalized)
     std::array<glm::vec3, 3> obbAxes = {
-        glm::normalize(this->currentCorners[1] - this->currentCorners[0]),
-        glm::normalize(this->currentCorners[2] - this->currentCorners[0]),
-        glm::normalize(this->currentCorners[4] - this->currentCorners[0])};
-
-    // // Ensure axes are outward-pointing
-    // for (auto& axis : obbAxes) {
-    //     if (glm::dot(axis, this->currentCorners[0] - currentCenter) < 0) {
-    //         axis = -axis;
-    //         // std::cout << "flipped an axis" << std::endl;
-    //     }
-    // }
+        glm::normalize(obb.currentCorners[1] - obb.currentCorners[0]),
+        glm::normalize(obb.currentCorners[2] - obb.currentCorners[0]),
+        glm::normalize(obb.currentCorners[4] - obb.currentCorners[0])
+    };
 
     axes.insert(axes.end(), obbAxes.begin(), obbAxes.end());
+    axes.push_back(triangle.normal);
 
-    // Triangle normal
-    axes.push_back(triangle->normal);
-    // std::cout << "Triangle normal: " << glm::to_string(-triangle->normal) << std::endl;
-
-    // std::cout << "OBB Edges:" << std::endl;
-    // for (int i = 0; i < 3; ++i) {
-    //     std::cout << "Edge " << i << ": " << glm::to_string(obbAxes[i]) << std::endl;
-    // }
-
-    // Cross products of OBB edges and triangle edges
-    std::array<glm::vec3, 3> triEdges = {triangle->vertices[1] - triangle->vertices[0],
-                                         triangle->vertices[2] - triangle->vertices[1],
-                                         triangle->vertices[0] - triangle->vertices[2]};
-
-    // std::cout << "Triangle Edges:" << std::endl;
-    // for (int i = 0; i < 3; ++i) {
-    //     std::cout << "Edge " << i << ": " << glm::to_string(triEdges[i]) << std::endl;
-    // }
+    std::array<glm::vec3, 3> triEdges = {
+        triangle.vertices[1] - triangle.vertices[0],
+        triangle.vertices[2] - triangle.vertices[1],
+        triangle.vertices[0] - triangle.vertices[2]
+    };
 
     for (const auto& obbAxis : obbAxes) {
         for (const auto& triEdge : triEdges) {
@@ -197,107 +134,130 @@ CollisionResultPtr OBB::collideWithTriangle(const Triangle* triangle) const {
         }
     }
 
-    // for (int i = 0; i < axes.size(); i++) {
-    //     std::cout << "axis " << i << ": " << glm::to_string(axes[i]) << std::endl;
-    // }
-
-    // Test all axes
-    // std::cout << "Testing separation axes:" << std::endl;
     for (const auto& axis : axes) {
-        // std::cout << "Testing axis: " << glm::to_string(axis) << std::endl;
         if (!OBBGeometry::testAxisSeparation(
-                this, axis,
-                {triangle->vertices[0], triangle->vertices[1], triangle->vertices[2]})) {
-            return result;  // Separating axis found, no intersection
+                obb, axis,
+                {triangle.vertices[0], triangle.vertices[1], triangle.vertices[2]})) {
+            return result;
         }
     }
 
-    // std::cout << "No separating axis found, objects intersect" << std::endl;
-    result->collided = true;
-    return result;  // No separating axis found, objects intersect
-}
-
-CollisionResultPtr OBB::intersectRay(const Ray* ray) const {
-    glm::vec3 intersectionPoint = glm::vec3(0.0f);
-    float tmin = 0.0f;    // set to -TRAVEL_MAX to get first hit on line
-    float tmax = 100.0f;  // TRAVEL_MAX;
-    CollisionResultPtr result = new CollisionResult();
-
-    for (int i = 0; i < 3; i++) {
-        // Ray is parallel to slab
-        if (std::abs(ray->direction[i]) <
-            Config::EPSILON) {  // small value used to handle precision issues in floating-point
-                                // comparisons.
-                                // No hit if origin not within slab
-            if (ray->origin[i] < this->min[i] || ray->origin[i] > this->max[i]) return result;
-        }
-        float ood = 1.0f / ray->direction[i];
-        float t1 = (this->min[i] - ray->origin[i]) * ood;
-        float t2 = (this->max[i] - ray->origin[i]) * ood;
-        // Make t1 be intersection with near plane, t2 with far plane
-        if (t1 > t2) std::swap(t1, t2);
-
-        if (t1 > tmin) tmin = t1;
-        if (t2 < tmax) tmax = t2;
-        // indicates that the ray's intersection interval with the slabs is empty or invalid.
-        if (tmin > tmax) return result;
-    }
-
-    result->collided = true;
-    result->contactPoint.position = ray->origin + ray->direction * tmin;
+    result.collided = true;
     return result;
 }
 
-CollisionResultPtr OBB::collideWithOBB(const OBB* obb) const {
-    // Implementation
-        return new CollisionResult();
+CollisionResult OBB::intersectRay(OBBData& obb, const RayData& ray) {
+    CollisionResult result;
 
+    float tmin = 0.0f;
+    float tmax = 100.0f;
+
+    for (int i = 0; i < 3; i++) {
+        if (std::abs(ray.direction[i]) < Config::EPSILON) {
+            if (ray.origin[i] < obb.min[i] || ray.origin[i] > obb.max[i]) return result;
+        }
+        float ood = 1.0f / ray.direction[i];
+        float t1 = (obb.min[i] - ray.origin[i]) * ood;
+        float t2 = (obb.max[i] - ray.origin[i]) * ood;
+        if (t1 > t2) std::swap(t1, t2);
+        if (t1 > tmin) tmin = t1;
+        if (t2 < tmax) tmax = t2;
+        if (tmin > tmax) return result;
+    }
+
+    result.collided = true;
+    result.contactPoint.position = ray.origin + ray.direction * tmin;
+    return result;
 }
 
-CollisionResultPtr OBB::collideWithSphere(const Sphere* sphere) const {
-    // Implementation
-        return new CollisionResult();
-
+CollisionResult OBB::collideWithOBB(OBBData& obb, const OBBData& other) {
+    return CollisionResult();
 }
 
-CollisionResultPtr OBB::collideWithConvexHull(const ConvexHull* hull) const {
-    // Implementation
-        return new CollisionResult();
-
+CollisionResult OBB::collideWithSphere(OBBData& obb, const SphereData& sphere) {
+    return CollisionResult();
 }
 
-void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactManifold& manifold,
-                                              const CollisionResultPtr result,
-                                              ContactResolver& contactResolver) const {
+CollisionResult OBB::collideWithConvexHull(OBBData& obb, const ConvexHullData& hull) {
+    return CollisionResult();
+}
+
+void OBB::populateContactManifold(OBBData& obb, const PlaneData& plane,
+                                  ContactManifold& manifold,
+                                  const CollisionResult& result,
+                                  ContactResolver& contactResolver) {
+    // Implementation
+}
+
+void OBB::populateContactManifoldWithOBB(OBBData& obb, const OBBData& other,
+                                         ContactManifold& manifold,
+                                         const CollisionResult& result,
+                                         ContactResolver& contactResolver) {
+    // Implementation
+}
+
+void OBB::populateContactManifoldWithAABB(OBBData& obb, const AABBData& aabb,
+                                          ContactManifold& manifold,
+                                          const CollisionResult& result,
+                                          ContactResolver& contactResolver) {
+    // Implementation
+}
+
+void OBB::populateContactManifoldWithPlane(OBBData& obb, const PlaneData& plane,
+                                           ContactManifold& manifold,
+                                           const CollisionResult& result,
+                                           ContactResolver& contactResolver) {
+    int maxContact = 4;
+
+    for (const auto& vertex : obb.currentCorners) {
+        if (maxContact > 0) {
+            float distance = glm::dot(plane.normal, vertex) - plane.offset;
+
+            if (glm::epsilonEqual(distance, 0.0f, Config::EPSILON)) {
+                contactResolver.addContactPoint(manifold, vertex, plane.normal, 0.0f);
+                maxContact--;
+            } else if (distance < 0) {
+                contactResolver.addContactPoint(manifold, vertex, plane.normal, -distance);
+                maxContact--;
+            }
+        }
+    }
+}
+
+void OBB::populateContactManifoldWithConvexHull(OBBData& obb, const ConvexHullData& convexHull,
+                                                ContactManifold& manifold,
+                                                const CollisionResult& result,
+                                                ContactResolver& contactResolver) {
+    // Implementation
+}
+
+void OBB::populateContactManifoldWithTriangle(OBBData& obb, const TriangleData& triangle,
+                                              ContactManifold& manifold,
+                                              const CollisionResult& result,
+                                              ContactResolver& contactResolver) {
     std::cout << "Populating contact manifold for OBB-Triangle collision" << std::endl;
-    // Compute triangle normal and edges
+
     glm::vec3 edge1 = triangle.vertices[1] - triangle.vertices[0];
     glm::vec3 edge2 = triangle.vertices[2] - triangle.vertices[0];
     glm::vec3 triangleNormal = glm::normalize(glm::cross(edge1, edge2));
 
-    // Test all potential separating axes using SAT (Separated Axis Theorem)
     std::vector<glm::vec3> testAxes;
 
-    // Add OBB face normals
-    testAxes.push_back(currentAxes[0]);
-    testAxes.push_back(currentAxes[1]);
-    testAxes.push_back(currentAxes[2]);
-
-    // Add triangle normal
+    testAxes.push_back(obb.currentAxes[0]);
+    testAxes.push_back(obb.currentAxes[1]);
+    testAxes.push_back(obb.currentAxes[2]);
     testAxes.push_back(triangleNormal);
 
-    // Add cross products of OBB edges with triangle edges
     glm::vec3 triangleEdges[3] = {edge1, edge2, triangle.vertices[0] - triangle.vertices[2]};
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            glm::vec3 crossProduct = glm::cross(currentAxes[i], triangleEdges[j]);
-            if (glm::length(crossProduct) > 1e-6f) {  // Avoid near-zero vectors
+            glm::vec3 crossProduct = glm::cross(obb.currentAxes[i], triangleEdges[j]);
+            if (glm::length(crossProduct) > 1e-6f) {
                 testAxes.push_back(glm::normalize(crossProduct));
             }
         }
     }
 
-    // Find the axis with minimum overlap (MTV - Minimum Translation Vector)
     float minOverlap = std::numeric_limits<float>::max();
     glm::vec3 separatingAxis;
     bool separated = false;
@@ -305,9 +265,10 @@ void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactM
     for (const glm::vec3& axis : testAxes) {
         float obbMin, obbMax, triMin, triMax, overlap;
 
-        BoxGeometry::projectOBBOntoAxis(this, axis, obbMin, obbMax);
-        BoxGeometry::projectTriangleOntoAxis(triangle.vertices[0], triangle.vertices[1],
-                                             triangle.vertices[2], axis, triMin, triMax);
+        BoxGeometry::projectOBBOntoAxis(obb, axis, obbMin, obbMax);
+        BoxGeometry::projectTriangleOntoAxis(
+            triangle.vertices[0], triangle.vertices[1], triangle.vertices[2],
+            axis, triMin, triMax);
 
         if (!BoxGeometry::projectionsOverlap(obbMin, obbMax, triMin, triMax, overlap)) {
             separated = true;
@@ -318,43 +279,33 @@ void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactM
             minOverlap = overlap;
             separatingAxis = axis;
 
-            // Ensure normal points from OBB to triangle
             glm::vec3 triangleCenter =
                 (triangle.vertices[0] + triangle.vertices[1] + triangle.vertices[2]) / 3.0f;
-            glm::vec3 obbToTri = triangleCenter - currentCenter;
-            if (glm::dot(separatingAxis, obbToTri) < 0) {
+            if (glm::dot(separatingAxis, triangleCenter - obb.currentCenter) < 0) {
                 separatingAxis = -separatingAxis;
             }
         }
     }
 
-    if (separated) {
-        return;  // No collision
-    }
+    if (separated) return;
 
-    // Generate contact points
-    // Strategy: Find triangle vertices inside OBB, then find OBB vertices inside triangle,
-    // then find edge-edge intersection points
-
-    // 1. Check triangle vertices inside OBB
-    glm::vec3 triangleVerts[3] = {triangle.vertices[0], triangle.vertices[1], triangle.vertices[2]};
+    // 1. Triangle vertices inside OBB
     for (int i = 0; i < 3; i++) {
-        if (BoxGeometry::isPointInside(this, triangleVerts[i])) {
+        if (BoxGeometry::isPointInside(obb, triangle.vertices[i])) {
             glm::vec3 normal;
             float penetration;
-            BoxGeometry::getPointPenetration(this, triangleVerts[i], normal, penetration);
+            BoxGeometry::getPointPenetration(obb, triangle.vertices[i], normal, penetration);
             std::cout << "added triangle vertex to contact manifold" << std::endl;
-            contactResolver.addContactPoint(manifold, triangleVerts[i], normal, penetration, this,
-                                            &triangle);
+            contactResolver.addContactPoint(manifold, triangle.vertices[i], normal, penetration);
         }
     }
 
+    // 2. OBB vertices inside triangle
     for (int i = 0; i < 8; i++) {
-        // Check if OBB vertex is inside triangle using barycentric coordinates
-        glm::vec3 v = currentCorners[i];
+        glm::vec3 v = obb.currentCorners[i];
         glm::vec3 v0v1 = triangle.vertices[1] - triangle.vertices[0];
         glm::vec3 v0v2 = triangle.vertices[2] - triangle.vertices[0];
-        glm::vec3 v0v = v - triangle.vertices[0];
+        glm::vec3 v0v  = v - triangle.vertices[0];
 
         float dot00 = glm::dot(v0v2, v0v2);
         float dot01 = glm::dot(v0v2, v0v1);
@@ -368,78 +319,67 @@ void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactM
 
         if (u >= 0 && w >= 0 && u + w <= 1) {
             std::cout << "barycentric test passed" << std::endl;
-            // Point is inside triangle, check if it's on the correct side
-            glm::vec3 pointToTrianglePlane = v - triangle.vertices[0];
-            float distanceToPlane = glm::dot(pointToTrianglePlane, triangleNormal);
-
+            float distanceToPlane = glm::dot(v - triangle.vertices[0], triangleNormal);
             if (std::abs(distanceToPlane) < minOverlap) {
                 std::cout << "Added OBB vertex to contact manifold" << std::endl;
                 contactResolver.addContactPoint(manifold, v, triangleNormal,
-                                                std::abs(distanceToPlane), this, &triangle);
+                                                std::abs(distanceToPlane));
             }
         }
     }
 
-    // 3. If we have few contact points, try edge-edge intersections
+    // 3. Edge-edge fallback
     if (manifold.contacts.size() < 2) {
-        // Find the closest point on triangle to OBB currentCenter
-        glm::vec3 closestOnTriangle = triangle.vertices[0];  // Start with first vertex
-        float minDistSq =
-            glm::dot(triangle.vertices[0] - currentCenter, triangle.vertices[0] - currentCenter);
+        glm::vec3 closestOnTriangle = triangle.vertices[0];
+        float minDistSq = glm::dot(triangle.vertices[0] - obb.currentCenter,
+                                   triangle.vertices[0] - obb.currentCenter);
 
-        // Check other vertices
-        float dist1 =
-            glm::dot(triangle.vertices[1] - currentCenter, triangle.vertices[1] - currentCenter);
-        float dist2 =
-            glm::dot(triangle.vertices[2] - currentCenter, triangle.vertices[2] - currentCenter);
+        float dist1 = glm::dot(triangle.vertices[1] - obb.currentCenter,
+                               triangle.vertices[1] - obb.currentCenter);
+        float dist2 = glm::dot(triangle.vertices[2] - obb.currentCenter,
+                               triangle.vertices[2] - obb.currentCenter);
 
-        if (dist1 < minDistSq) {
-            closestOnTriangle = triangle.vertices[1];
-            minDistSq = dist1;
-        }
-        if (dist2 < minDistSq) {
-            closestOnTriangle = triangle.vertices[2];
-            minDistSq = dist2;
-        }
+        if (dist1 < minDistSq) { closestOnTriangle = triangle.vertices[1]; minDistSq = dist1; }
+        if (dist2 < minDistSq) { closestOnTriangle = triangle.vertices[2]; minDistSq = dist2; }
 
-        // Check closest points on edges
-        glm::vec3 edges[3] = {triangle.vertices[1] - triangle.vertices[0],
-                              triangle.vertices[2] - triangle.vertices[1],
-                              triangle.vertices[0] - triangle.vertices[2]};
-        glm::vec3 edgeStarts[3] = {triangle.vertices[0], triangle.vertices[1],
-                                   triangle.vertices[2]};
+        glm::vec3 edges[3] = {
+            triangle.vertices[1] - triangle.vertices[0],
+            triangle.vertices[2] - triangle.vertices[1],
+            triangle.vertices[0] - triangle.vertices[2]
+        };
+        glm::vec3 edgeStarts[3] = {
+            triangle.vertices[0],
+            triangle.vertices[1],
+            triangle.vertices[2]
+        };
 
         for (int i = 0; i < 3; i++) {
-            glm::vec3 toCenter = currentCenter - edgeStarts[i];
-            float t = glm::dot(toCenter, edges[i]) / glm::dot(edges[i], edges[i]);
+            float t = glm::dot(obb.currentCenter - edgeStarts[i], edges[i]) /
+                      glm::dot(edges[i], edges[i]);
             t = std::max(0.0f, std::min(1.0f, t));
-
             glm::vec3 pointOnEdge = edgeStarts[i] + edges[i] * t;
-            float distSq = glm::dot(pointOnEdge - currentCenter, pointOnEdge - currentCenter);
-
+            float distSq = glm::dot(pointOnEdge - obb.currentCenter,
+                                    pointOnEdge - obb.currentCenter);
             if (distSq < minDistSq) {
                 closestOnTriangle = pointOnEdge;
                 minDistSq = distSq;
             }
         }
 
-        // Get closest point on OBB to the closest triangle point
-        glm::vec3 closestOnOBB = BoxGeometry::getClosestPointOnOBB(this, closestOnTriangle);
+        glm::vec3 closestOnOBB = BoxGeometry::getClosestPointOnOBB(obb, closestOnTriangle);
         glm::vec3 contactVector = closestOnTriangle - closestOnOBB;
         float contactDistance = glm::length(contactVector);
 
         if (contactDistance > 1e-6f && contactDistance < minOverlap && manifold.contacts.empty()) {
-            glm::vec3 contactNormal = glm::normalize(contactVector);
-            glm::vec3 contactPoint = (closestOnOBB + closestOnTriangle) * 0.5f;
             std::cout << "Added edge-edge contact to manifold" << std::endl;
-            contactResolver.addContactPoint(manifold, contactPoint, contactNormal, contactDistance,
-                                            this, &triangle);
+            contactResolver.addContactPoint(manifold,
+                                            (closestOnOBB + closestOnTriangle) * 0.5f,
+                                            glm::normalize(contactVector),
+                                            contactDistance);
         }
     }
 
-    // Ensure we don't have too many contact points (limit to 4 for stability)
     if (manifold.contacts.size() > 4) {
-        // Keep the 4 points with maximum penetration
         std::sort(manifold.contacts.begin(), manifold.contacts.end(),
                   [](const ContactPoint* a, const ContactPoint* b) {
                       return a->penetrationDepth > b->penetrationDepth;
@@ -448,48 +388,27 @@ void OBB::populateContactManifoldWithTriangle(const Triangle& triangle, ContactM
     }
 }
 
-void OBB::populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
-                                  const CollisionResultPtr result,
-                                  ContactResolver& contactResolver) const {
-    return other->populateContactManifoldWithOBB(this, manifold, result, contactResolver);
-}
-
-void OBB::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
-                                          const CollisionResultPtr result,
-                                          ContactResolver& contactResolver) const {
+void OBB::populateContactManifoldWithSphere(OBBData& obb, const SphereData& sphere,
+                                            ContactManifold& manifold,
+                                            const CollisionResult& result,
+                                            ContactResolver& contactResolver) {
     // Implementation
 }
 
-void OBB::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
-                                           const CollisionResultPtr result,
-                                           ContactResolver& contactResolver) const {
-    int maxContact = 4;
-
-    // face-plane detection:
-
-    // vertex-plane detection
-    for (const auto& vertex : this->currentCorners) {
-        if (maxContact > 0) {
-            // Calculate signed distance from vertex to plane
-            float distance = glm::dot(plane->normal, vertex) - plane->offset;
-
-            if (glm::epsilonEqual(distance, 0.0f, Config::EPSILON)) {
-                // Vertex is very close to the plane
-                contactResolver.addContactPoint(manifold, vertex, plane->normal, 0.0f, this, plane);
-                maxContact--;
-            } else if (distance < 0) {
-                // Vertex is on the "wrong" side of the plane
-                contactResolver.addContactPoint(manifold, vertex, plane->normal, -distance, this,
-                                                plane);
-                maxContact--;
-            }
-        }
-    }
+glm::vec3 OBB::calculateContactNormal(const OBBData& obb, const glm::vec3& intersectionPoint) {
+    return glm::vec3(0.0f);
 }
 
-void OBB::populateContactManifoldWithConvexHull(const ConvexHull& convexHull,
-                                                ContactManifold& manifold,
-                                                const CollisionResultPtr result,
-                                                ContactResolver& contactResolver) const {
-    // Implementation
+std::vector<int> OBB::getFurthestVertices(const OBBData& obb, const glm::vec3& point) {
+    return std::vector<int>();
+}
+
+glm::vec3 OBB::getVertexAtIndex(const OBBData& obb, int index) {
+    return glm::vec3(0.0f);
+}
+
+glm::vec3 OBB::getOppositeEdgeCenter(const OBBData& obb,
+                                     const std::pair<glm::vec3, glm::vec3>& edge,
+                                     const glm::vec3& normal) {
+    return glm::vec3(0.0f);
 }

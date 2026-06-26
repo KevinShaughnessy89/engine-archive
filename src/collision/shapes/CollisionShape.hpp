@@ -42,24 +42,24 @@ class CollisionShape : public ContactGeometry {
     }
 
     virtual CollisionResultPtr collideWith(const CollisionShape* other) const = 0;
-    virtual CollisionResultPtr collideWithPlane(const Plane* plane) const = 0;
+    virtual CollisionResultPtr collideWithPlane(const PlaneData& plane) const = 0;
     virtual CollisionResultPtr collideWithAABB(const AABB* other) const = 0;
     virtual CollisionResultPtr collideWithTriangle(const Triangle* triangle) const = 0;
     virtual CollisionResultPtr intersectRay(const Ray* ray) const = 0;
-    virtual CollisionResultPtr collideWithOBB(const OBB* obb) const = 0;
+    virtual CollisionResultPtr collideWithOBB(const OBBData& obb) const = 0;
     virtual CollisionResultPtr collideWithSphere(const Sphere* sphere) const = 0;
     virtual CollisionResultPtr collideWithConvexHull(const ConvexHull* hull) const = 0;
 
     virtual void populateContactManifold(const CollisionShape* other, ContactManifold& manifold,
                                          const CollisionResultPtr result,
                                          ContactResolver& contactResolver) const = 0;
-    virtual void populateContactManifoldWithOBB(const OBB* obb, ContactManifold& manifold,
+    virtual void populateContactManifoldWithOBB(const OBBData& obb, ContactManifold& manifold,
                                                 const CollisionResultPtr result,
                                                 ContactResolver& contactResolver) const = 0;
     virtual void populateContactManifoldWithAABB(const AABB* aabb, ContactManifold& manifold,
                                                  const CollisionResultPtr result,
                                                  ContactResolver& contactResolver) const = 0;
-    virtual void populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
+    virtual void populateContactManifoldWithPlane(const PlaneData& plane, ContactManifold& manifold,
                                                   const CollisionResultPtr result,
                                                   ContactResolver& contactResolver) const = 0;
     virtual void populateContactManifoldWithConvexHull(const ConvexHull& convexHull,

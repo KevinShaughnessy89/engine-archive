@@ -1,50 +1,65 @@
 #pragma once
 
 #include "core/PrecompiledHeader.hpp"
-
+#include "components/physics/PhysicsComponents.hpp"
 #include "GravityForceGenerator.hpp"
 #include "ObjectForceRegistry.hpp"
-#include "StaticGeometryRegistry.hpp"
-#include "collision/ResolvedConstraint.hpp"
+#include "entt-main/src/entt/entt.hpp"
 
-class ObjectForceRegistry;
 class StaticGeometrySource;
 
 class PhysicsManager {
-   public:
-      // FORCE
-      GravityForceGenerator Gravity;
-
-      PhysicsManager() {}
-      StaticGeometryRegistry staticGeometryRegistry;
-      std::vector<std::unique_ptr<DynamicObject>> dynamicObjectRegistry;
+public:
+    GravityForceGenerator gravityForceGenerator;
       ObjectForceRegistry objectForceRegistry;
-      void init();
-      void printObjectLibrary();
-      void applyGravity();
-      void applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force,
-                              std::unique_ptr<DynamicObject> object);
-      void applyForceOnObject(std::unique_ptr<DynamicObject> dynamicObject, ObjectForceGenerator* fg);
-      void addDynamicObject(std::unique_ptr<DynamicObject> obj);
-      void addStaticGeometry(StaticGeometrySourcePtr obj, int minX, int maxX, int minZ, int maxZ, int gridSize);
-      void runPhysics(float duration);
-      void integrateGlobal(float duration);
-      ResolvedConstraint resolveKinematicMove(glm::vec3& newPosition, glm::vec3& newVelocity, CollisionShapePtr boundingVolume);
+    PhysicsManager();
 
-      void updateIitw(DynamicObject& obj);
+    void init();
 
-      glm::vec3 localToWorldPoint (DynamicObject& obj, glm::vec3 localPoint);
-      glm::vec3 localToWorldVector(DynamicObject& obj, glm::vec3 localVector);
-      glm::vec3 worldToLocalPoint (DynamicObject& obj, glm::vec3 worldPoint);
-      glm::vec3 worldToLocalVector(DynamicObject& obj, glm::vec3 worldVector);
-      glm::vec3 getVelocityAtPoint(const DynamicObject& obj, const glm::vec3& point);
+    void runPhysics(float duration);
 
-      void addForce(DynamicObject& obj, const glm::vec3& force);
-      void addForceAtPoint(DynamicObject& obj, glm::vec3 worldPoint, glm::vec3 worldForce);
+    void applyGravity(float duration);
 
-      bool shouldSleep(const DynamicObject& obj, float duration);
-      void update(DynamicObject& obj, float duration);
-      void integrate(DynamicObject& obj, float duration); 
+    void integrateGlobal(float duration);
 
-   protected:
+    void applyProjectileForce(glm::vec3 position,
+                              glm::vec3 direction,
+                              float force,
+                              entt::entity entity);
+
+    void applyForceOnObject(entt::entity entity,
+                            const glm::vec3& force);
+
+    void updateIitw(Orientation& o, Inertia& inertia);
+
+    glm::vec3 localToWorldPoint(const Position& pos,
+                                const Orientation& rot,
+                                glm::vec3 localPoint);
+
+    glm::vec3 localToWorldVector(const Orientation& rot,
+                                 glm::vec3 localVector);
+
+    glm::vec3 worldToLocalPoint(const Position& pos,
+                                const Orientation& rot,
+                                glm::vec3 worldPoint);
+
+    glm::vec3 worldToLocalVector(const Orientation& rot,
+                                glm::vec3 worldVector);
+
+    glm::vec3 getVelocityAtPoint(const Velocity& velocity,
+                                 const glm::vec3& angularVelocity,
+                                 const Position& pos,
+                                 const glm::vec3& point);
+
+    void addForce(entt::entity e, const glm::vec3& force);
+
+    void addForceAtPoint(entt::entity e,
+                         glm::vec3 worldPoint,
+                         glm::vec3 worldForce);
+
+    bool shouldSleep(entt::entity e, float duration);
+
+    void update(entt::entity e, float duration);
+
+    void integrate(entt::entity e, float duration);
 };

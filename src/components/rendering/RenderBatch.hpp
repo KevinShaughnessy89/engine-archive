@@ -8,6 +8,6 @@ class ShaderProgram;
 class Model;
 
 struct RenderBatch {
-    RenderLayer layer;
+    RenderLayer layer;`
     std::vector<UniformData> uniforms;
 };

@@ -9,7 +9,7 @@ class GravityForceGenerator : public ObjectForceGenerator {
    public:
     GravityForceGenerator() {}
     glm::vec3 gravity = glm::vec3(0.0f, -40.0f, 0.0f);
-    void updateForce(DynamicObject* obj, float duration) override;
+    void updateForce(entt::registry& reg, entt::entity& e, float duration) override;
 };
 
 #endif

@@ -2,7 +2,7 @@
 #include "ProjectileManager.hpp"
 #include "core/Core.hpp"
 #include "rendering/Model.hpp"
-#include "collision/shapes/CollisionShape.hpp"
+#include "collision/shapes/Sphere.hpp"
 #include "components/physics/Position.hpp"
 #include "components/physics/Velocity.hpp"
 #include "components/physics/InverseMass.hpp"
@@ -49,9 +49,12 @@ void ProjectileManager::fireProjectile() {
             Registry.emplace<Renderable>(e, model);
             Registry.emplace<Force>(e, projectileType.force);
 
-            Registry.emplace<Collider>(e, ColliderFactory::createCollisionShape(
-                projectileType.boundingVolume, std::move(model)
-            ));
+            switch(projectileType.boundingVolume) {
+                case CollisionType::Sphere:
+                    SphereData& data = ColliderFactory::addSphere(Registry, e);
+                    Sphere::defineBoundingVolume(data, model->calculateGeometricData())
+
+            }
 
             projectileEntityRegistry.push_back(e);
         }

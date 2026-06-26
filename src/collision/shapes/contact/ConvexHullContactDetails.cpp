@@ -114,7 +114,7 @@ float ConvexHullContactDetails::calculatePenetrationAlongAxisAABB(const ConvexHu
     return std::min(maxA - minB, maxB - minA);
 }
 
-float ConvexHullContactDetails::calculatePenetrationDepthOBB(const ConvexHull* hull, const OBB* obb)  {
+float ConvexHullContactDetails::calculatePenetrationDepthOBB(const ConvexHull* hull, const OBBData& obb)  {
     float minPenetration = std::numeric_limits<float>::max();
 
     // Check hull face normals
@@ -148,7 +148,7 @@ float ConvexHullContactDetails::calculatePenetrationDepthOBB(const ConvexHull* h
     return minPenetration;
 }
 
-float ConvexHullContactDetails::calculatePenetrationAlongAxisOBB(const ConvexHull* hull, const OBB* obb, const glm::vec3& axis)  {
+float ConvexHullContactDetails::calculatePenetrationAlongAxisOBB(const ConvexHull* hull, const OBBData& obb, const glm::vec3& axis)  {
     float minA, maxA, minB, maxB;
     ConvexGeometry::projectHullOntoAxis(hull, axis, minA, maxA);
     OBBGeometry::projectOBBOntoAxis(obb, axis, minB, maxB);
@@ -167,7 +167,7 @@ float ConvexHullContactDetails::calculateEdgeEdgePenetrationDepth(const glm::vec
 
 
 
-float ConvexHullContactDetails::getPointPenetrationDepth(const ConvexHull* hull, const OBB* obb, const glm::vec3& point, const glm::vec3& collisionNormal)  {
+float ConvexHullContactDetails::getPointPenetrationDepth(const ConvexHull* hull, const OBBData& obb, const glm::vec3& point, const glm::vec3& collisionNormal)  {
     float min, max;
     float hullProjection = glm::dot(point, collisionNormal);
     OBBGeometry::projectOBBOntoAxis(obb, collisionNormal, min, max);

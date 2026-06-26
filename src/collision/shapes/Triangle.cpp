@@ -48,7 +48,7 @@ CollisionResultPtr Triangle::collideWith(const CollisionShape* other) const {
     return other->collideWithTriangle(this);
 }
 
-CollisionResultPtr Triangle::collideWithPlane(const Plane* plane) const {
+CollisionResultPtr Triangle::collideWithPlane(const PlaneData& plane) const {
     // Implementation
         return new CollisionResult();
 
@@ -138,7 +138,7 @@ CollisionResultPtr Triangle::intersectRayStraightDown(const Ray* ray) const {
     return intersectRay(ray);
 }
 
-CollisionResultPtr Triangle::collideWithOBB(const OBB* obb) const {
+CollisionResultPtr Triangle::collideWithOBB(const OBBData& obb) const {
     // Implementation
         return new CollisionResult();
 }
@@ -203,7 +203,7 @@ void Triangle::populateContactManifoldWithAABB(const AABB* aabb, ContactManifold
     // Implementation
 }
 
-void Triangle::populateContactManifoldWithPlane(const Plane* plane, ContactManifold& manifold,
+void Triangle::populateContactManifoldWithPlane(const PlaneData& plane, ContactManifold& manifold,
                                                 const CollisionResultPtr result,
                                                 ContactResolver& contactResolver) const {
     // Implementation

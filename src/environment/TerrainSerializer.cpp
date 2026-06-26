@@ -8,7 +8,7 @@
 #include "StaticGeometrySource.hpp"
 #include "TriangleGrid.hpp"
 #include "TerrainMeshGenerator.hpp"
-#include "Triangle.hpp"
+#include "collision/shapes/Triangle.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "environment/ChunkManager.hpp"
@@ -55,11 +55,11 @@ std::vector<glm::vec3> TerrainSerializer::fromBlobMeshVertices(std::vector<MeshV
 }
 
 std::vector<TerrainTriangleBlob> TerrainSerializer::toBlobTerrainTriangles(
-    std::vector<TerrainTriangle*> terrainTriangles) {
+    std::vector<Triangle*> terrainTriangles) {
     std::vector<TerrainTriangleBlob> out;
     out.reserve(terrainTriangles.size());
 
-    for (TerrainTriangle* t : terrainTriangles) {
+    for (Triangle* t : terrainTriangles) {
         out.push_back(TerrainTriangleBlob{t->vertices[0].x, t->vertices[0].y, t->vertices[0].z,
                                           t->vertices[1].x, t->vertices[1].y, t->vertices[1].z,
                                           t->vertices[2].x, t->vertices[2].y, t->vertices[2].z,
@@ -69,23 +69,23 @@ std::vector<TerrainTriangleBlob> TerrainSerializer::toBlobTerrainTriangles(
     return out;
 }
 
-std::vector<TerrainTriangle*> TerrainSerializer::fromBlobTerrainTriangles(
+std::vector<Triangle*> TerrainSerializer::fromBlobTerrainTriangles(
     std::vector<TerrainTriangleBlob> terrainTriangles) {
-    std::vector<TerrainTriangle*> out;
+    std::vector<Triangle*> out;
     out.reserve(terrainTriangles.size());
 
     for (const auto t : terrainTriangles) {
         //std::cout << "indices: " << t.index1 << ", " << t.index2 << ", " << t.index3 << std::endl;
         out.emplace_back(
-            new TerrainTriangle(glm::vec3(t.vax, t.vay, t.vaz), glm::vec3(t.vbx, t.vby, t.vbz),
-                                glm::vec3(t.vca, t.vcy, t.vcz), t.index1, t.index2, t.index3,
-                            nullptr, nullptr, nullptr));
+            new Triangle(glm::vec3(t.vax, t.vay, t.vaz), glm::vec3(t.vbx, t.vby, t.vbz),
+                                glm::vec3(t.vca, t.vcy, t.vcz), t.index1, t.index2, t.index3
+            ));
     }
 
     return out;
 }
 
-void TerrainSerializer::serialize(Terrain* terrain) {
+void TerrainSerializer::serialize(StaticGeometrySource* terrain) {
     std::string dataFilePath = Config::ProjectRootDir + "/assets/terrain_data.bin";
     std::string indexFilePath = Config::ProjectRootDir + "/assets/terrain_data_index.bin";
 
@@ -110,10 +110,7 @@ void TerrainSerializer::serialize(Terrain* terrain) {
 
     std::vector<MeshVertexBlob> modelBlobData = toBlobMeshVertices(terrain->getModel());
     std::vector<TerrainTriangleBlob> terrainTriangleBlobData =
-        toBlobTerrainTriangles(terrain->getTerrainTriangles());
-
-    std::vector<std::vector<float>>& heightMap =
-        Chunks.genPipeline.terrainMeshGenerator->heightMapGenerator->heightMap;
+        toBlobTerrainTriangles(terrain->getAllObjects());
 
     static int chunkCount = 0;
 

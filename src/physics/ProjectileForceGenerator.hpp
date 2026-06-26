@@ -1,9 +1,8 @@
-#include "core/PrecompiledHeader.hpp"
-#ifndef _PROJECTILEFORCEGENERATOR
-#define _PROJECTILEFORCEGENERATOR
+#pragma once
 
+#include "core/PrecompiledHeader.hpp"
 #include "ObjectForceGenerator.hpp"
-class DynamicObject;
+#include "entt-main/src/entt/entt.hpp"
 
 class ProjectileForceGenerator : public ObjectForceGenerator {
 
@@ -18,6 +17,5 @@ class ProjectileForceGenerator : public ObjectForceGenerator {
         glm::vec3 direction;
         float force;
         glm::vec3 projectileForce;
-        void updateForce(DynamicObject* object, float duration);        
+        void updateForce(entt::registry& reg, entt::entity& e, float duration);        
 };
-#endif

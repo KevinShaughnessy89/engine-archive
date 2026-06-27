@@ -1,10 +1,11 @@
 #include "Ray.hpp"
 
 CollisionResult Ray::intersectRay(const ShapeData& other) const {
+    return CollisionResult();
 }
 
 CollisionResult Ray::intersectAABB(const glm::vec3& min, const glm::vec3& max) const {
-    // CollisionResult result;
+    CollisionResult result;
 
     // glm::vec3 invDir = 1.0f / direction;
     // glm::vec3 t_min = (min - origin) * invDir;
@@ -24,7 +25,7 @@ CollisionResult Ray::intersectAABB(const glm::vec3& min, const glm::vec3& max) c
 
     // result->collided = t_near <= t_far && t_far > 0;
 
-    // return result;
+    return result;
 }
 
 CollisionResult Ray::sweepPath(const ShapeData& target, const ShapeData& other) {
@@ -38,7 +39,3 @@ CollisionResult Ray::sweepPath(const ShapeData& target, const ShapeData& other) 
 
     return CollisionResult();
 }
-
-// void Ray::update(PhysicsObject& physicsObject) {
-//     return;
-// }

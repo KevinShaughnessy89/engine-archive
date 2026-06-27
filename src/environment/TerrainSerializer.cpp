@@ -15,7 +15,6 @@
 #include "rendering/MeshStructs.hpp"
 #include "rendering/Model.hpp"
 
-
 TerrainSerializer::TerrainSerializer() {
     if (fileExists()) {
         generateDataIndex();
@@ -56,11 +55,11 @@ std::vector<glm::vec3> TerrainSerializer::fromBlobMeshVertices(
 }
 
 std::vector<TerrainTriangleBlob> TerrainSerializer::toBlobTerrainTriangles(
-    std::vector<Triangle*> terrainTriangles) {
+    std::vector<TriangleData&> terrainTriangles) {
     std::vector<TerrainTriangleBlob> out;
     out.reserve(terrainTriangles.size());
 
-    for (Triangle* t : terrainTriangles) {
+    for (TriangleData& t : terrainTriangles) {
         out.push_back(TerrainTriangleBlob{t->vertices[0].x, t->vertices[0].y, t->vertices[0].z,
                                           t->vertices[1].x, t->vertices[1].y, t->vertices[1].z,
                                           t->vertices[2].x, t->vertices[2].y, t->vertices[2].z,
@@ -70,9 +69,9 @@ std::vector<TerrainTriangleBlob> TerrainSerializer::toBlobTerrainTriangles(
     return out;
 }
 
-std::vector<Triangle*> TerrainSerializer::fromBlobTerrainTriangles(
+std::vector<TriangleData&> TerrainSerializer::fromBlobTerrainTriangles(
     std::vector<TerrainTriangleBlob> terrainTriangles) {
-    std::vector<Triangle*> out;
+    std::vector<TriangleData&> out;
     out.reserve(terrainTriangles.size());
 
     for (const auto t : terrainTriangles) {

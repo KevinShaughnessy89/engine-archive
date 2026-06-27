@@ -1,7 +1,7 @@
-#include "core/PrecompiledHeader.hpp"
 #include "environment/Chunk.hpp"
 
 #include "TerrainMeshGenerator.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/StaticGeometrySource.hpp"
 #include "rendering/Model.hpp"
 
@@ -26,14 +26,14 @@ Chunk::Chunk(StaticGeometrySource* terrain) {
     terrainGenerated = true;
 }
 
-std::vector<CollisionShape*> Chunk::getTerrainTriangles() {
-    return terrain->getTerrainTriangles();
+std::vector<entt::entity> Chunk::getTerrainTriangles() {
+    return terrain->getAllObjects();
 }
 
 bool Chunk::generateTerrain(TerrainMeshGenerator* meshGenerator) {
-    Model* terrainModel = meshGenerator->createModelFromMeshData(meshData);
-    this->terrain = new StaticGeometrySource(terrainModel, meshData.triangles, size, minX, maxX,
-                                minZ, maxZ, triangleCount);
+    std::unique_ptr<Model> terrainModel = meshGenerator->createModelFromMeshData(meshData);
+    this->terrain = new StaticGeometrySource(std::move(terrainModel), meshData.triangles, size,
+                                             minX, maxX, minZ, maxZ, triangleCount);
 
     if (terrainModel && terrain) {
         return true;

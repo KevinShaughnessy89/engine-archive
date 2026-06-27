@@ -3,6 +3,7 @@
 
 #include "collision/ContactManifold.hpp"
 #include "collision/ContactResolver.hpp"
+#include "common/PairHash.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/PrecompiledHeader.hpp"
 
@@ -37,25 +38,29 @@ class CollisionManager {
     void init();
 
     std::unordered_map<entt::entity, ContactManifold> thisFrameCollisions;
-    std::unordered_map<std::pair<std::type_index, std::type_index>, DetectionCallback>
+    std::unordered_map<std::pair<std::type_index, std::type_index>, DetectionCallback,
+                       PairHash_typeindex_stdPair>
         detectionDispatch;
-    std::unordered_map<std::pair<std::type_index, std::type_index>, ManifoldCallback>
+    std::unordered_map<std::pair<std::type_index, std::type_index>, ManifoldCallback,
+                       PairHash_typeindex_stdPair>
         manifoldDispatch;
 
     template <typename A, typename B>
-    void registerDetectionFn(DetectionCallback fn) {
+    void registerDetectionFn(
+        std::function<CollisionResult(const ShapeData&, const ShapeData&)> fn) {
         auto key = std::make_pair(std::type_index(typeid(A)), std::type_index(typeid(B)));
-        this->detectionDispatch[key] = fn;
+        detectionDispatch[key] = fn;
 
         if constexpr (!std::is_same_v<A, B>) {
             auto reverseKey =
-                std::make_pair(std::type_index(typeid(B)), std::type_index(typeid(A)));
-            detectionDispatch[reverseKey] = [fn](const ShapeData& a, const ShapeData& b) {
-                fn(b, a);  // flip args so your handler always gets the right types
+                std::make_pair(std::type_index(typeid(A)), std::type_index(typeid(B)));
+
+            detectionDispatch[reverseKey] = [fn](const ShapeData& a,
+                                                 const ShapeData& b) -> CollisionResult {
+                return fn(b, a);
             };
         }
     }
-
     template <typename A, typename B>
     void registerManifoldFn(ManifoldCallback fn) {
         auto key = std::make_pair(std::type_index(typeid(A)), std::type_index(typeid(B)));
@@ -66,7 +71,7 @@ class CollisionManager {
                 std::make_pair(std::type_index(typeid(B)), std::type_index(typeid(A)));
             detectionDispatch[reverseKey] = [fn](const ShapeData& a, const ShapeData& b,
                                                  ContactManifold& manifold, CollisionResult& result,
-                                                 ContactResolver& resolver) {
+                                                 ContactResolver& resolver) -> ContactManifold {
                 fn(b, a, manifold, result, resolver);  // flip only the shapes
             };
         }

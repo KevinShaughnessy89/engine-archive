@@ -1,14 +1,15 @@
-#include "core/PrecompiledHeader.hpp"
 #include "ParticleSystem.hpp"
 
 #include <glm/gtc/random.hpp>
 
 #include "core/Config.hpp"
 #include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/ShaderProgram.hpp"
+
 
 ParticleSystem::ParticleSystem() {
     maxParticles = 2000;
@@ -21,10 +22,6 @@ ParticleSystem::ParticleSystem() {
     gravity = glm::vec3(0.0f, Config::GRAVITY, 0.0f);
     terminalVelocity = -9.81f;
     createModel();
-}
-
-std::vector<UniformData>& ParticleSystem::updateModelUniforms() {
-    return latestUniforms;
 }
 
 void ParticleSystem::createModel() {
@@ -40,8 +37,6 @@ void ParticleSystem::createModel() {
         0, 2, 3,  // first triangle (top-left, bottom-left, bottom-right)
         0, 3, 1   // second triangle (top-left, bottom-right, top-right)
     };
-
-    model = new InstancedModel(std::move(quadVertices), std::move(quadIndices));
 }
 
 Particle ParticleSystem::createParticle() {

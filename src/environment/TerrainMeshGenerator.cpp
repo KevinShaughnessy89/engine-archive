@@ -63,7 +63,7 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
     return meshData;
 }
 
-Model* TerrainMeshGenerator::createModelFromMeshData(TerrainMeshData& meshData) {
+std::unique_ptr<Model> TerrainMeshGenerator::createModelFromMeshData(TerrainMeshData& meshData) {
     std::vector<GLuint> textures =
         generateHeightMapTexture(meshData.normalHeightMap, meshData.minHeight, meshData.maxHeight,
                                  meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
@@ -76,10 +76,11 @@ Model* TerrainMeshGenerator::createModelFromMeshData(TerrainMeshData& meshData) 
     meshData.textures.push_back(tangentMap);
     meshData.textures.push_back(bitangentMap);
 
-    Model* terrainModel = new Model(meshData.meshVertices, meshData.indices, meshData.textures);
+    std::unique_ptr<Model> terrainModel =
+        std::make_unique<Model>(meshData.meshVertices, meshData.indices, meshData.textures);
     terrainModel->useTriangleStrips(useTriangleStrips);
 
-    return terrainModel;
+    return std::move(terrainModel);
 }
 
 TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, int maxX, int minZ,

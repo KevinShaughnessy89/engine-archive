@@ -5,7 +5,6 @@
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 #include "rendering/Model.hpp"
 
-
 class TerrainTriangle;
 class Texture;
 class Model;
@@ -26,7 +25,7 @@ class TerrainMeshGenerator {
 
     TerrainMeshGenerator(int triangleCount, bool useTriangleStrips);
 
-    Model* createModelFromMeshData(TerrainMeshData& meshData);
+    std::unique_ptr<Model> createModelFromMeshData(TerrainMeshData& meshData);
 
     TerrainMeshData calculateMeshData(const std::vector<entt::entity>& terrainTriangles,
                                       const std::vector<glm::vec3>& vertices, int minX, int minZ,

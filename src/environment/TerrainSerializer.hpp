@@ -7,7 +7,6 @@
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 #include "rendering/MeshStructs.hpp"
 
-
 class Terrain;
 class Model;
 class TerrainTriangle;
@@ -42,7 +41,7 @@ class TerrainSerializer {
     bool fileExists();
     void serialize(StaticGeometrySource* terrain);
     std::vector<glm::vec3> deserializeMeshVertices(const glm::ivec2& gridCoords);
-    std::vector<Triangle*> deserializeTerrainTriangles(const glm::ivec2& gridCoords);
+    std::vector<TriangleData&> deserializeTerrainTriangles(const glm::ivec2& gridCoords);
     void generateDataIndex();
 
     std::vector<glm::vec3> fromBlobMeshVertices(std::vector<MeshVertexBlob> blobData);
@@ -53,7 +52,7 @@ class TerrainSerializer {
         std::vector<TerrainTriangleBlob> terrainTriangles);
 
     std::vector<TerrainTriangleBlob> toBlobTerrainTriangles(
-        std::vector<Triangle*> terrainTriangles);
+        std::vector<TriangleData&> terrainTriangles);
 
     std::unordered_map<glm::ivec2, TerrainFileIndexEntry, PairHash_1, PairEqual_1> dataIndex;
     bool fileDataExists = false;

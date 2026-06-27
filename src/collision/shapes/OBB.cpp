@@ -406,8 +406,8 @@ void OBB::populateContactManifoldWithTriangle(const ShapeData& obb, const ShapeD
 
     if (manifold.contacts.size() > 4) {
         std::sort(manifold.contacts.begin(), manifold.contacts.end(),
-                  [](const ContactPoint* a, const ContactPoint* b) {
-                      return a->penetrationDepth > b->penetrationDepth;
+                  [](const ContactPoint a, const ContactPoint b) {
+                      return a.penetrationDepth > b.penetrationDepth;
                   });
         manifold.contacts.resize(4);
     }

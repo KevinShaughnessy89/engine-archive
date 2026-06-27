@@ -1,11 +1,13 @@
 #include "AABBGeometry.hpp"
 
 #include "collision/shapes/AABB.hpp"
+#include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
-
+#include "entt-main/src/entt/entt.hpp"
 
 std::array<glm::vec3, 8> AABBGeometry::getAABBCorners(const AABBData& aabb) {
     std::array<glm::vec3, 8> corners;
+
     for (int i = 0; i < 8; ++i) {
         corners[i] =
             glm::vec3(aabb.currentCenter.x + ((i & 4) ? aabb.halfExtents.x : -aabb.halfExtents.x),

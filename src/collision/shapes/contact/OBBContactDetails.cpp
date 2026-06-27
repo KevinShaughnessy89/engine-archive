@@ -1,20 +1,21 @@
-#include "core/PrecompiledHeader.hpp"
 #include "OBBContactDetails.hpp"
-#include "collision/shapes/OBB.hpp"
 
-glm::vec3 OBBContactDetails::calculateContactNormal(const OBBData& obb, const glm::vec3& intersectionPoint) {
- 
+#include "core/PrecompiledHeader.hpp"
+
+glm::vec3 OBBContactDetails::calculateContactNormal(const OBBData& obb,
+                                                    const glm::vec3& intersectionPoint) {
     if (obb.currentCorners.size() != 8) {
         return glm::vec3(0.0f);
     }
-    const float NORMAL_EPSILON = 0.0001f; // should be a little higher just in case compared to Config::EPSILON
+    const float NORMAL_EPSILON =
+        0.0001f;  // should be a little higher just in case compared to Config::EPSILON
     const int faces[6][4] = {
-        {0, 1, 2, 3}, // Front
-        {4, 5, 6, 7}, // Back
-        {0, 1, 5, 4}, // Top
-        {2, 3, 7, 6}, // Bottom
-        {0, 3, 7, 4}, // Left
-        {1, 2, 6, 5}  // Right
+        {0, 1, 2, 3},  // Front
+        {4, 5, 6, 7},  // Back
+        {0, 1, 5, 4},  // Top
+        {2, 3, 7, 6},  // Bottom
+        {0, 3, 7, 4},  // Left
+        {1, 2, 6, 5}   // Right
     };
     for (int i = 0; i < 6; ++i) {
         glm::vec3 p0 = obb.currentCorners[faces[i][0]];

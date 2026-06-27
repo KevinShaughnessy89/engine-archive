@@ -8,7 +8,7 @@ struct UniformData {
     UniformValue value;
     bool isDirty;
     UniformData(std::string name, UniformValue value) : name(name), value(value) {}
-    UniformData() : name("null"), value(0), {}
+    UniformData() : name("null"), value(0) {}
 };
 
 struct TextureUniformData {

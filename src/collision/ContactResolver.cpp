@@ -41,8 +41,8 @@ std::vector<float> ContactResolver::populateGompertzLookUp() {
     return lookUp;
 }
 
-float ContactResolver::calculateContactWeight(ContactPoint* contact, float duration) {
-    int index = contact->numFrames;
+float ContactResolver::calculateContactWeight(ContactPoint contact, float duration) {
+    int index = contact.numFrames;
     // Ensure we don't go out of bounds of our lookup table
     if (index >= gompertzNodes.size() - 1) {
         index = gompertzNodes.size() - 1;
@@ -104,10 +104,10 @@ ContactPoint::ContactPoint() {
 void ContactResolver::addContactPoint(ContactManifold& manifold, const glm::vec3& position,
                                       const glm::vec3& normal, float penetrationDepth) {
     if (manifold.numContacts < manifold.maxContacts) {
-        ContactPoint* contact = new ContactPoint;
-        contact->position = position;
-        contact->normal = normal;
-        contact->penetrationDepth = penetrationDepth;
+        ContactPoint contact;
+        contact.position = position;
+        contact.normal = normal;
+        contact.penetrationDepth = penetrationDepth;
         manifold.contacts.push_back(contact);
         manifold.numContacts++;
     }
@@ -115,7 +115,7 @@ void ContactResolver::addContactPoint(ContactManifold& manifold, const glm::vec3
 
 bool ContactResolver::isCornerInContact(const glm::vec3& corner, const ContactManifold& manifold) {
     for (const auto& contact : manifold.contacts) {
-        if (glm::distance(corner, contact->position) < Config::EPSILON) {
+        if (glm::distance(corner, contact.position) < Config::EPSILON) {
             return true;
         }
     }
@@ -199,36 +199,36 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
         float maxPenetration = 0.0f;
 
         for (const auto& contact : manifold.contacts) {
-            glm::vec3 relativeVelocity = velocityAtPoint(vel2, pos2, contact->position) -
-                                         velocityAtPoint(vel1, pos1, contact->position);
-            float normalVelocity = glm::dot(relativeVelocity, contact->normal);
+            glm::vec3 relativeVelocity = velocityAtPoint(vel2, pos2, contact.position) -
+                                         velocityAtPoint(vel1, pos1, contact.position);
+            float normalVelocity = glm::dot(relativeVelocity, contact.normal);
             if (normalVelocity > 0.0f) movingAwayCount++;
-            if (contact->penetrationDepth <= slop) shallowCount++;
-            maxPenetration = std::max(maxPenetration, contact->penetrationDepth);
+            if (contact.penetrationDepth <= slop) shallowCount++;
+            maxPenetration = std::max(maxPenetration, contact.penetrationDepth);
         }
     }
 
     for (const auto& contact : manifold.contacts) {
-        glm::vec3 ra = contact->position - pos1.value;
-        glm::vec3 rb = contact->position - pos2.value;
+        glm::vec3 ra = contact.position - pos1.value;
+        glm::vec3 rb = contact.position - pos2.value;
 
-        glm::vec3 relativeVelocity = velocityAtPoint(vel2, pos2, contact->position) -
-                                     velocityAtPoint(vel1, pos1, contact->position);
-        float normalVelocity = glm::dot(relativeVelocity, contact->normal);
+        glm::vec3 relativeVelocity = velocityAtPoint(vel2, pos2, contact.position) -
+                                     velocityAtPoint(vel1, pos1, contact.position);
+        float normalVelocity = glm::dot(relativeVelocity, contact.normal);
 
-        bool needsPositionCorrection = contact->penetrationDepth > slop;
+        bool needsPositionCorrection = contact.penetrationDepth > slop;
         bool needsVelocityResolution = normalVelocity <= 0.0f;
 
         if (enableLogging) {
-            std::cout << "Contact position: " << glm::to_string(contact->position) << "\n";
-            std::cout << "Contact normal: " << glm::to_string(contact->normal) << "\n";
-            std::cout << "Penetration depth: " << contact->penetrationDepth << "\n";
+            std::cout << "Contact position: " << glm::to_string(contact.position) << "\n";
+            std::cout << "Contact normal: " << glm::to_string(contact.normal) << "\n";
+            std::cout << "Penetration depth: " << contact.penetrationDepth << "\n";
             std::cout << "Normal velocity: " << normalVelocity << "\n";
         }
 
         if (needsVelocityResolution) {
-            glm::vec3 raCrossN = glm::cross(ra, contact->normal);
-            glm::vec3 rbCrossN = glm::cross(rb, contact->normal);
+            glm::vec3 raCrossN = glm::cross(ra, contact.normal);
+            glm::vec3 rbCrossN = glm::cross(rb, contact.normal);
             glm::vec3 Iinv_raCrossN = inertia1.inverseInertiaTensorWorld * raCrossN;
             glm::vec3 Iinv_rbCrossN = inertia2.inverseInertiaTensorWorld * rbCrossN;
 
@@ -238,7 +238,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
 
             if (impulseDenominator < 1e-6f) continue;
 
-            float baumgarte = (beta / duration) * std::max(contact->penetrationDepth - slop, 0.0f);
+            float baumgarte = (beta / duration) * std::max(contact.penetrationDepth - slop, 0.0f);
 
             float j = 0.0f;
             if (std::abs(normalVelocity) < velocityThreshold) {
@@ -266,7 +266,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
 
             j = std::max(j, 0.0f);
 
-            if (contact->penetrationDepth < slop * 2.0f &&
+            if (contact.penetrationDepth < slop * 2.0f &&
                 j > resterImpulseLimit / (invMass1.value + invMass2.value)) {
                 j = resterImpulseLimit / (invMass1.value + invMass2.value);
                 if (enableLogging) {
@@ -276,7 +276,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
 
             if (j > maxImpulse) j = maxImpulse;
 
-            glm::vec3 normalImpulse = j * contact->normal;
+            glm::vec3 normalImpulse = j * contact.normal;
 
             vel1.linear -= invMass1.value * normalImpulse;
             vel2.linear += invMass2.value * normalImpulse;
@@ -310,11 +310,11 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
             }
 
             // Recalculate relative velocity after normal impulse for friction
-            relativeVelocity = velocityAtPoint(vel2, pos2, contact->position) -
-                               velocityAtPoint(vel1, pos1, contact->position);
-            normalVelocity = glm::dot(relativeVelocity, contact->normal);
+            relativeVelocity = velocityAtPoint(vel2, pos2, contact.position) -
+                               velocityAtPoint(vel1, pos1, contact.position);
+            normalVelocity = glm::dot(relativeVelocity, contact.normal);
 
-            glm::vec3 tangentialVelocity = relativeVelocity - normalVelocity * contact->normal;
+            glm::vec3 tangentialVelocity = relativeVelocity - normalVelocity * contact.normal;
             float tangentialSpeed = glm::length(tangentialVelocity);
 
             if (tangentialSpeed > 1e-6f) {
@@ -356,8 +356,8 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
         }
 
         if (needsPositionCorrection) {
-            float correctionMagnitude = percent * (contact->penetrationDepth - slop);
-            glm::vec3 positionCorrection = correctionMagnitude * contact->normal;
+            float correctionMagnitude = percent * (contact.penetrationDepth - slop);
+            glm::vec3 positionCorrection = correctionMagnitude * contact.normal;
 
             if (glm::length(positionCorrection) > maxLinearCorrection) {
                 positionCorrection = glm::normalize(positionCorrection) * maxLinearCorrection;
@@ -464,17 +464,17 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
             std::cout << "=====================================\n";
         }
 
-        glm::vec3 r = contact->position - pos.value;
+        glm::vec3 r = contact.position - pos.value;
         glm::vec3 velocityAtContact = vel.linear + glm::cross(vel.angular, r);
-        float normalVelocity = glm::dot(velocityAtContact, contact->normal);
+        float normalVelocity = glm::dot(velocityAtContact, contact.normal);
 
-        bool needsPositionCorrection = contact->penetrationDepth > slop;
+        bool needsPositionCorrection = contact.penetrationDepth > slop;
         bool needsVelocityResolution = normalVelocity <= 0.0f;
 
         if (enableLogging) {
-            std::cout << "Contact position: " << glm::to_string(contact->position) << "\n";
-            std::cout << "Contact normal: " << glm::to_string(contact->normal) << "\n";
-            std::cout << "Penetration depth: " << contact->penetrationDepth << "\n";
+            std::cout << "Contact position: " << glm::to_string(contact.position) << "\n";
+            std::cout << "Contact normal: " << glm::to_string(contact.normal) << "\n";
+            std::cout << "Penetration depth: " << contact.penetrationDepth << "\n";
             std::cout << "Normal velocity: " << normalVelocity << "\n";
             std::cout << "Velocity at contact: " << glm::to_string(velocityAtContact) << "\n";
             std::cout << "Dynamic Object Velocity: " << glm::to_string(vel.linear) << "\n";
@@ -482,13 +482,13 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
         }
 
         if (needsVelocityResolution) {
-            glm::vec3 rCrossN = glm::cross(r, contact->normal);
+            glm::vec3 rCrossN = glm::cross(r, contact.normal);
             glm::vec3 Iinv_rCrossN = inertia.inverseInertiaTensorWorld * rCrossN;
             float impulseDenominator = invMass.value + glm::dot(rCrossN, Iinv_rCrossN);
 
             if (impulseDenominator < 1e-6f) continue;
 
-            float baumgarte = (beta / duration) * std::max(contact->penetrationDepth - slop, 0.0f);
+            float baumgarte = (beta / duration) * std::max(contact.penetrationDepth - slop, 0.0f);
 
             float j = 0.0f;
             if (std::abs(normalVelocity) < velocityThreshold) {
@@ -513,7 +513,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
 
             j = std::max(j, 0.0f);
 
-            if (contact->penetrationDepth < slop * 2.0f && j > resterImpulseLimit / invMass.value) {
+            if (contact.penetrationDepth < slop * 2.0f && j > resterImpulseLimit / invMass.value) {
                 j = resterImpulseLimit / invMass.value;
                 if (enableLogging) {
                     std::cout << "SHALLOW PENETRATION - Reduced impulse\n";
@@ -522,7 +522,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
 
             if (j > maxImpulse) j = maxImpulse;
 
-            glm::vec3 normalImpulse = j * contact->normal;
+            glm::vec3 normalImpulse = j * contact.normal;
 
             vel.linear += invMass.value * normalImpulse;
             vel.angular += inertia.inverseInertiaTensorWorld * glm::cross(r, normalImpulse) *
@@ -546,9 +546,9 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
 
             // Recalculate velocity after normal impulse for friction
             velocityAtContact = vel.linear + glm::cross(vel.angular, r);
-            normalVelocity = glm::dot(velocityAtContact, contact->normal);
+            normalVelocity = glm::dot(velocityAtContact, contact.normal);
 
-            glm::vec3 tangentialVelocity = velocityAtContact - normalVelocity * contact->normal;
+            glm::vec3 tangentialVelocity = velocityAtContact - normalVelocity * contact.normal;
             float tangentialSpeed = glm::length(tangentialVelocity);
 
             if (tangentialSpeed > 1e-6f) {
@@ -580,8 +580,8 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
         }
 
         if (needsPositionCorrection) {
-            float correctionMagnitude = percent * (contact->penetrationDepth - slop);
-            glm::vec3 positionCorrection = correctionMagnitude * contact->normal;
+            float correctionMagnitude = percent * (contact.penetrationDepth - slop);
+            glm::vec3 positionCorrection = correctionMagnitude * contact.normal;
 
             if (glm::length(positionCorrection) > maxLinearCorrection) {
                 positionCorrection = glm::normalize(positionCorrection) * maxLinearCorrection;

@@ -1,11 +1,11 @@
 #pragma once
 #include "CollisionShapeGrid.hpp"
-#include "core/PrecompiledHeader.hpp"
-
-#include "environment/TerrainMeshGeneratorStructs.hpp"
-#include "TerrainConfig.hpp"
 #include "StaticGeometrySource.hpp"
-#include "CollisionShapeGrid.hpp"
+#include "TerrainConfig.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entt.hpp"
+#include "environment/TerrainMeshGeneratorStructs.hpp"
+
 
 class TerrainMeshGenerator;
 class TerrainGrid;
@@ -16,8 +16,10 @@ struct Chunk {
 
     StaticGeometrySource* terrain = nullptr;
 
-    static constexpr int size = TerrainConfig::gridSize; // should be kept in sync with ChunkManager::gridSize
-    int triangleCount = TerrainConfig::triangleCount; // should be kept in sync with ChunkManager::triangleCount
+    static constexpr int size =
+        TerrainConfig::gridSize;  // should be kept in sync with ChunkManager::gridSize
+    int triangleCount =
+        TerrainConfig::triangleCount;  // should be kept in sync with ChunkManager::triangleCount
 
     bool attributeGenerationCompleted = false;
     bool addedToRenderer = false;
@@ -29,7 +31,7 @@ struct Chunk {
     Chunk(TerrainMeshData meshData, glm::ivec2 gridCoords);
     Chunk(StaticGeometrySource* terrain);
 
-    std::vector<CollisionShape*> getTerrainTriangles();
+    std::vector<entt::entity> getTerrainTriangles();
 
     bool generateTerrain(TerrainMeshGenerator* meshGenerator);
 

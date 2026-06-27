@@ -1,15 +1,17 @@
-#include "CollisionShapeGrid.hpp"
-#include "core/PrecompiledHeader.hpp"
 #include "ChunkGenerationPipeline.hpp"
-#include "entt-main/src/entt/entt.hpp"
+
 #include "Chunk.hpp"
+#include "CollisionShapeGrid.hpp"
 #include "StaticGeometrySource.hpp"
-#include "TriangleGrid.hpp"
 #include "TerrainMeshGenerator.hpp"
 #include "Triangle.hpp"
-#include "core/Core.hpp"
+#include "TriangleGrid.hpp"
 #include "components/environment/StaticGeometry.hpp"
 #include "components/rendering/Renderable.hpp"
+#include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entt.hpp"
+
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid, int gridSize, int triangleCount,
@@ -52,13 +54,13 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-       /* if (isLoading && terrainSerializer.fileDataExists) {
-            attributeGenerationFutures.emplace_back(std::async(
-                std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
-        } else { */
-            attributeGenerationFutures.emplace_back(std::async(
-                std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
-      //  }
+        /* if (isLoading && terrainSerializer.fileDataExists) {
+             attributeGenerationFutures.emplace_back(std::async(
+                 std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords);
+         })); } else { */
+        attributeGenerationFutures.emplace_back(std::async(
+            std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
+        //  }
 
         currentChunkIteration++;
     }
@@ -90,7 +92,7 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
                 chunk->addedToRenderer = true;
                 createChunkEntity(chunk);
                 if (!terrainSerializer.fileDataExists) {
-                     terrainSerializer.serialize(chunk->getTerrain());
+                    terrainSerializer.serialize(chunk->getTerrain());
                 }
             }
             it = attributeGenerationFutures.erase(it);
@@ -128,23 +130,24 @@ Chunk* ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords
 }
 
 Chunk* ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords) {
-
     int minX = gridCoords.x * gridSize;
     int maxX = minX + gridSize;
     int minZ = gridCoords.y * gridSize;
     int maxZ = minZ + gridSize;
 
     std::vector<glm::vec3> meshVertices = terrainSerializer.deserializeMeshVertices(gridCoords);
-    std::vector<Triangle*> terrainTriangles = terrainSerializer.deserializeTerrainTriangles(gridCoords);
+    std::vector<TriangleData&> terrainTriangles =
+        terrainSerializer.deserializeTerrainTriangles(gridCoords);
 
     std::cout << "terrainTriangles.size()=" << terrainTriangles.size() << std::endl;
-    //assert (meshVertices.size() > 0 && terrainTriangles.size() > 0);
+    // assert (meshVertices.size() > 0 && terrainTriangles.size() > 0);
 
     // complete meshData
-    TerrainMeshData meshData = terrainMeshGenerator->calculateMeshData(terrainTriangles, meshVertices, minX, minZ, maxX, maxZ);
-                
-     TriangleGrid* triangleGrid =
-        new TriangleGrid(gridSize, glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), meshData.triangles);
+    TerrainMeshData meshData = terrainMeshGenerator->calculateMeshData(
+        terrainTriangles, meshVertices, minX, minZ, maxX, maxZ);
+
+    TriangleGrid* triangleGrid = new TriangleGrid(gridSize, glm::vec2(minX, minZ),
+                                                  glm::vec2(maxX, maxZ), meshData.triangles);
 
     Chunk* newChunk = new Chunk(meshData, triangleGrid, gridCoords);
 

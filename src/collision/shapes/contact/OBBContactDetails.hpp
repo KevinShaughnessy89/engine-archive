@@ -1,10 +1,12 @@
 #pragma once
+#include "components/collision/ShapeData.hpp"
 #include "core/PrecompiledHeader.hpp"
+
 
 class OBB;
 
 class OBBContactDetails {
-public:
+   public:
     OBBContactDetails() {}
     // Pass the shape instead of just the data
     glm::vec3 calculateContactNormal(const OBBData& obb, const glm::vec3& intersectionPoint);

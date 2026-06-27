@@ -3,6 +3,7 @@
 #include "core/PrecompiledHeader.hpp"
 // #define ENABLE_LOGGING
 #include "BatchRenderer.hpp"
+#include "CameraConstants.hpp"
 #include "TextureManager.hpp"
 #include "common/log.hpp"
 #include "components/environment/BiomeState.hpp"
@@ -119,7 +120,8 @@ void BatchRenderer::updateGlobalUniforms() {
         if (u.name == "viewPos") {
             u.value = cam.cameraPosition;
         } else if (u.name == "view") {
-            u.value = Camera.getViewMatrix();
+            u.value = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
+                                    CameraConstants::WORLD_UP_AXIS);
         } else if (u.name == "projection") {
             u.value = Display.getPerspectiveMatrix();
         } else if (u.name == "sunPosition") {
@@ -139,11 +141,10 @@ void BatchRenderer::updateGlobalUniforms() {
 }
 
 glm::mat4 calculateModelMatrix(entt::entity e) {
-    auto& [position, orientation] = Registry.get<Position, Orientation>(e);
-
+    auto& position = Registry.get<Position>(e).value;
+    auto& orientation = Registry.get<Orientation>(e);
     glm::mat4 T = glm::translate(glm::mat4(1.0f), position);
-    glm::mat4 R = glm::mat4_cast(orientation.rotationMatrix);
-
+    glm::mat4 R = glm::mat4(orientation.rotationMatrix);
     return T * R;
 }
 
@@ -192,6 +193,7 @@ void BatchRenderer::renderBatches(double currentTime) {
             switch (currentLayer) {
                 case RenderLayer::Sun: {
                     SunState& sunState = Registry.get<SunState>(entity);
+                    if (sunState.position.y < -SunHelper::radius) continue;
 
                     SunHelper::updateSunPosition(sunState.position, sunState.colour);
                     glm::mat4 model = calculateModelMatrix(entity);
@@ -233,7 +235,23 @@ void BatchRenderer::renderBatches(double currentTime) {
                     }
                 }
             }
-            renderableData.model->render(shader, this->firstFreeTextureID);
+
+            if (currentLayer == RenderLayer::Skybox) {
+                glDepthFunc(GL_LEQUAL);
+                glDisable(GL_CULL_FACE);
+                renderableData.model->render(shader, this->firstFreeTextureID);
+                glEnable(GL_CULL_FACE);
+                glDepthFunc(GL_LESS);
+            }
+            if (currentLayer == RenderLayer::Sun) {
+                glDepthMask(GL_FALSE);
+                glEnable(GL_DEPTH_TEST);
+                glDisable(GL_CULL_FACE);
+                renderableData.model->render(shader, this->firstFreeTextureID);
+                glEnable(GL_CULL_FACE);  // Restore if you use it elsewhere
+                glDepthMask(GL_TRUE);
+            } else
+                renderableData.model->render(shader, this->firstFreeTextureID);
         }
 
         // INSTANCED MODELS

@@ -15,6 +15,7 @@ struct CameraState {
     glm::vec3 cameraUp = glm::vec3(0.0f);
     glm::vec3 cameraTarget = glm::vec3(0.0f);
     glm::vec3 cameraLookAt = glm::vec3(0.0f, 0.0f, 0.0f);
+    glm::vec3 previousPosition = glm::vec3(0.f);
 
     // Rotation
     glm::quat orientation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);

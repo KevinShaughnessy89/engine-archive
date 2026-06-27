@@ -4,7 +4,7 @@ enum class RenderLayer : uint8_t {
     Skybox,
     Sun,
     Terrain,
-    Model,
+    Objects,
     Weather,
     Projectiles,
 };

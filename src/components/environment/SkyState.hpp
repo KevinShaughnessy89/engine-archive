@@ -2,13 +2,13 @@
 
 struct SkyState {
     float time;
-    vec3 sunDirection;
-    vec3 colour;
+    glm::vec3 sunDirection;
+    glm::vec3 colour;
     float size;
     float intensity;
 
     // Sky colors
-    vec3 top;
-    vec3 horizon;
-    vec3 bottom;
-}
+    glm::vec3 top;
+    glm::vec3 horizon;
+    glm::vec3 bottom;
+};

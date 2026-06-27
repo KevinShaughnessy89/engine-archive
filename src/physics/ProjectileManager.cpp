@@ -11,6 +11,7 @@
 #include "entt-main/src/entt/entt.hpp"
 #include "rendering/CameraManagerStructs.hpp"
 #include "rendering/Model.hpp"
+#include "rendering/RenderLayer.hpp"
 
 void ProjectileManager::init() {
 }
@@ -44,7 +45,7 @@ void ProjectileManager::fireProjectile() {
             Registry.emplace<Velocity>(e, velocity, glm::vec3(0.0f));
             Registry.emplace<Acceleration>(e, acceleration);
             Registry.emplace<InverseMass>(e, projectileType.inverseMass);
-            Registry.emplace<Renderable>(e, model.get());
+            Registry.emplace<Renderable>(e, model.get(), RenderLayer::Projectiles, true);
             Registry.emplace<Force>(e, projectileType.force);
 
             switch (projectileType.boundingVolume) {

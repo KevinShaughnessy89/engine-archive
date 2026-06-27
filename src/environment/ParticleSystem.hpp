@@ -1,9 +1,6 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
 
-
-#include "rendering/InstancedModelUpdateable.hpp"
-
 class ShaderProgram;
 class InstancedModel;
 
@@ -17,7 +14,7 @@ struct Particle {
     float size;
 };
 
-class ParticleSystem : public InstancedModelUpdateable {
+class ParticleSystem {
    public:
     ParticleSystem();
     ~ParticleSystem() = default;
@@ -30,9 +27,6 @@ class ParticleSystem : public InstancedModelUpdateable {
     void setParticleColor(const glm::vec4& startColor, const glm::vec4& endColor);
     void updateBufferData();
     InstancedMeshVertex particleToInstancedVertex(const Particle& p);
-    void createModel() override;
-    void render(ShaderProgram* shader, int firstFreeTextureID) override;
-    std::vector<UniformData>& updateModelUniforms();
 
    private:
     std::vector<Particle> particles;

@@ -1,4 +1,3 @@
-#include "core/PrecompiledHeader.hpp"
 #include "Game.hpp"
 
 #include "Config.hpp"
@@ -6,11 +5,11 @@
 #include "FrameCounter.hpp"
 #include "audio/AudioManager.hpp"
 #include "collision/CollisionManager.hpp"
-#include "collision/ContactResolver.hpp"
 #include "core/InputHandler.hpp"
 #include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
 #include "core/MouseHandling.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "core/SystemUtilities.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
@@ -108,7 +107,7 @@ bool Game::init() {
     glPrimitiveRestartIndex(0xFFFF);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEBUG_OUTPUT);
-    
+
     std::cout << "OpenGL state initialized.\n";
 
     std::cout << glGetString(GL_VERSION) << std::endl;
@@ -131,23 +130,17 @@ bool Game::init() {
     clock120 = new FixedRateClock(120);
     clock240 = new FixedRateClock(240);
 
-    Camera.setClock(clock120);
-
     clock240->registerCallback([](float deltaTime) {
         float dt = static_cast<float>(deltaTime) / 1e9;
         Physics.runPhysics(dt);
         Collision.processCollisions(dt);
     });
 
-    clock120->registerCallback([](float deltaTime) { Camera.processUpdateQueue(deltaTime); });
-
     // EVENT HANDLING
     Input.addKeyObserver(&Camera);
     Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
     Input.addMouseObserver(&Camera);
-    EventHandler.subscribe(EventType::COLLISION_EVENT, Camera.processCompletedCollision);
-    WorldObjects.addProvider(&Physics);
 
     // ASSET MANAGEMENT
 
@@ -218,7 +211,7 @@ GameState Game::updateMenu() {
 
 void Game::updateWorld(double deltaTime, double currentTime) {
     Input.processContinuousKeyboardInput(deltaTime);
-    Camera.Update(deltaTime);
+    cameraController.Update(deltaTime);
     Chunks.update();
     Environment.update(deltaTime);
     Global::frameCounter++;
@@ -281,13 +274,10 @@ void Game::run() {
         now = glfwGetTime();
         double swapTime = now - lastSwapTime;
         lastSwapTime = now;
-        
 
-
-      //  printf("update time: %f ms\n", dtUpdate * 1000.0);
-      //  printf("render time: %f ms\n", renderTime * 1000.0);
-      //  printf("swap time: %f ms\n", swapTime * 1000.0);
-
+        //  printf("update time: %f ms\n", dtUpdate * 1000.0);
+        //  printf("render time: %f ms\n", renderTime * 1000.0);
+        //  printf("swap time: %f ms\n", swapTime * 1000.0);
     }
 
     glfwTerminate();

@@ -1,23 +1,59 @@
 #pragma once
+
+#include <numbers>
+
 #include "core/PrecompiledHeader.hpp"
+#include "rendering/MeshStructs.hpp"
 
-#include "SunHelper.hpp"
-
-#include "rendering/ModelUpdateable.hpp"
 
 class ShaderProgram;
 
-class SunModel : public ModelUpdateable {
+class SunModel {
    public:
-    SunModel();
-    ~SunModel();
+    std::vector<MeshVertex> vertices;
+    std::vector<unsigned int> indices;
 
-    void createModel() override;
-    void render(ShaderProgram* shader, int lastFreeTextureID) override;
-    std::vector<UniformData>& updateModelUniforms();
+    SunModel() {
+        const int sectors = 36;
+        const int stacks = 18;
 
-   private:
-    glm::vec3 sunPosition = glm::vec3(0.0f);
-    glm::vec3 sunColour = glm::vec3(0.0f);
-    glm::vec3 sunDirection = glm::vec3(0.0f);
+        // Generate vertices
+        for (int i = 0; i <= stacks; ++i) {
+            float stackAngle = i * std::numbers::pi_v<float> / stacks;  // 0 to Ï€
+            float xy = sin(stackAngle);                                 // sin instead of cos
+            float z = cos(stackAngle);                                  // cos instead of sin
+
+            for (int j = 0; j <= sectors; ++j) {
+                float sectorAngle = j * 2 * std::numbers::pi_v<float> / sectors;
+
+                float x = xy * cos(sectorAngle);
+                float y = xy * sin(sectorAngle);
+
+                vertices.push_back({{x, y, z, 1.0f},
+                                    {0.0f, 0.0f, 0.0f},
+                                    {0.f, 0.f},
+                                    {0.f, 0.f, 0.f},
+                                    {0.f, 0.f, 0.f}});
+            }
+        }
+
+        for (int i = 0; i < stacks; ++i) {
+            int k1 = i * (sectors + 1);
+            int k2 = k1 + sectors + 1;
+
+            for (int j = 0; j < sectors; ++j, ++k1, ++k2) {
+                if (i != 0) {
+                    indices.push_back(k1);
+                    indices.push_back(k2);
+                    indices.push_back(k1 + 1);
+                }
+
+                if (i != (stacks - 1)) {
+                    indices.push_back(k1 + 1);
+                    indices.push_back(k2);
+                    indices.push_back(k2 + 1);
+                }
+            }
+        }
+    };
 };

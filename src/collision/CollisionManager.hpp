@@ -31,9 +31,8 @@ class CollisionManager {
     std::vector<ContactManifold> checkIntersectionsAtPoint(const glm::vec3& position,
                                                            const ShapeData& incidentVolume);
     void processCollisions(float duration);
-    ContactManifold CollisionManager::populateManifold(const ShapeData& objectA,
-                                                       const ShapeData& objectB,
-                                                       CollisionResult result);
+    ContactManifold populateManifold(const ShapeData& objectA, const ShapeData& objectB,
+                                     CollisionResult result);
     void initDispatch();
     void init();
 

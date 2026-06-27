@@ -1,13 +1,10 @@
 #pragma once
+#include "collision/CollisionType.hpp"
+class Model;
 
-#include "physics/DynamicObject.hpp"
-
-class Enemy : public DynamicObject {
+class Enemy {
    public:
-    Enemy(std::string UID, glm::vec3 position, Model* model, CollisionType boundingVolume,
-          int health, float inverseMass);
+    Enemy();
 
-    int health;
-
-    void runInference();
+    //     void runInference();
 };

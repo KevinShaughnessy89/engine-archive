@@ -1,10 +1,10 @@
-#include "core/PrecompiledHeader.hpp"
-#ifndef _GAME
-#define _GAME
+#pragma once
 
 #include "core/FixedRateClock.hpp"
 #include "core/KeyObserver.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "gui/MainMenu.hpp"
+#include "rendering/CameraController.hpp"
 
 class Core;
 
@@ -14,6 +14,7 @@ class Game : public KeyObserver {
    private:
     GLFWwindow* window;
     Core* systemCore;
+    CameraController cameraController;
 
    public:
     Game();
@@ -35,5 +36,3 @@ class Game : public KeyObserver {
     bool clocksStarted = false;
     bool isInitializationComplete = false;
 };
-
-#endif

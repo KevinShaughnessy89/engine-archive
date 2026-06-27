@@ -11,7 +11,7 @@ struct ContactPoint;
 
 class ContactManifold {
    public:
-    std::vector<ContactPoint*> contacts;
+    std::vector<ContactPoint> contacts;
     int numContacts = 0;
     int maxContacts = 4;
     entt::entity a;

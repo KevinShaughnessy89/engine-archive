@@ -3,7 +3,6 @@
 #include "ChunkGenerationPipeline.hpp"
 #include "TerrainConfig.hpp"
 #include "TerrainSerializer.hpp"
-#include "collision/ICollisionProvider.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 

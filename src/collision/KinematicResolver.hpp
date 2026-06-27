@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ResolvedConstraint.hpp"
-#include "collision/CollisionAliases.hpp"
+#include "collision/ContactManifold.hpp"
 
 struct KinematicResolverConfig {
     float thresholdDownSlope = 0.7f;
@@ -9,8 +9,8 @@ struct KinematicResolverConfig {
 };
 
 class KinematicResolver {
-
-    public:
-        ResolvedConstraint resolveCollisionConstraint(glm::vec3 position, glm::vec3 velocity, const std::vector<ContactManifoldPtr>& manifold);
-        bool checkIsGrounded(const glm::vec3& normal);
+   public:
+    ResolvedConstraint resolveCollisionConstraint(glm::vec3 position, glm::vec3 velocity,
+                                                  const std::vector<ContactManifold>& manifold);
+    bool checkIsGrounded(const glm::vec3& normal);
 };

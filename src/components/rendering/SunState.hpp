@@ -7,4 +7,7 @@ struct SunState {
     float intensity;
     float time;
     float size;
+    float elevation;
+    float azimuth;
+    glm::vec3 top, horizon, bottom;
 };

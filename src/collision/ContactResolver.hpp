@@ -1,8 +1,8 @@
 #pragma once
 
-#include "core/PrecompiledHeader.hpp"
 #include "CollisionResult.hpp"
 #include "ContactPoint.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 
 class ContactManifold;
@@ -20,19 +20,16 @@ class ContactResolver {
     float calculateContactWeight(ContactPoint* contact, float duration);
     void addContactPoint(ContactManifold& manifold, const glm::vec3& position,
                          const glm::vec3& normal, float penetrationDepth);
-    void resolveCollisionImpulse(const ContactManifold& manifold, entt::entity obj1, entt::entity obj2,
-                          const float duration);
-    void resolveCollisionImpulse(const ContactManifold& manifold, entt::entity dynamObj, float duration);
-    void resolveCollisionImpulse(const ContactManifold&, float duration);
+    void resolveCollisionImpulse(const ContactManifold& manifold, const float duration,
+                                 entt::entity object1, entt::entity object2);
+    void resolveCollisionImpulse(const ContactManifold& manifold, const float duration,
+                                 entt::entity object);
     // FeatureID* getAABBFeatureID(const glm::vec3& pointCoordinates);
     glm::vec3 calculateMomentArm(const ContactManifold& manifold, entt::entity object);
-    glm::vec3 calculateSingleContactMomentArm(const ContactManifold& manifold,
-                                              entt::entity object);
+    glm::vec3 calculateSingleContactMomentArm(const ContactManifold& manifold, entt::entity object);
     glm::vec3 calculateTwoContactMomentArm(const ContactManifold& manifold, entt::entity object);
-    glm::vec3 calculateThreeContactMomentArm(const ContactManifold& manifold,
-                                             entt::entity object);
-    glm::vec3 calculateMultiContactMomentArm(const ContactManifold& manifold,
-                                             entt::entity object);
+    glm::vec3 calculateThreeContactMomentArm(const ContactManifold& manifold, entt::entity object);
+    glm::vec3 calculateMultiContactMomentArm(const ContactManifold& manifold, entt::entity object);
     bool isCornerInContact(const glm::vec3& corner, const ContactManifold& manifold);
     glm::vec3 findNearestContactPoint(const glm::vec3& point, const ContactManifold& manifold);
 };

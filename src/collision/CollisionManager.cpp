@@ -1,9 +1,10 @@
 #include "CollisionManager.hpp"
 
-#include "CollisionPair.hpp"
 #include "collision/CollisionResult.hpp"
-#include "collision/CollisionType.hpp"
 #include "collision/ContactManifold.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/Sphere.hpp"
+#include "collision/shapes/Triangle.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "components/physics/PhysicsComponents.hpp"
 #include "core/Core.hpp"
@@ -11,6 +12,10 @@
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/EnvironmentManager.hpp"
+
+void CollisionManager::init() {
+    initDispatch();
+}
 
 std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
     const glm::vec3& position, const ShapeData& incidentVolume) {
@@ -31,8 +36,9 @@ std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
     for (auto candidate : aggregateCandidates) {
         ShapeData& shapeData = Registry.get<ShapeData>(candidate);
         CollisionResult result = checkIntersection(shapeData, incidentVolume);
-        if (result.collided)
-            results.push_back(populateContactManifold(result, shapeData, incidentVolume));
+        if (result.collided) {
+            results.push_back(populateManifold(incidentVolume, shapeData, result));
+        }
     }
 
     return results;
@@ -51,8 +57,9 @@ std::vector<ContactManifold> CollisionManager::checkStaticGeometryIntersections(
 
         for (auto staticEntity : staticCandidates) {
             ShapeData& staticShape = Registry.get<ShapeData>(staticEntity);
-            ContactManifold result = checkIntersection(dynamicShape, staticShape);
-            if (result.size() > 0) results.push_back(result);
+            CollisionResult result = checkIntersection(dynamicShape, staticShape);
+            if (result.collided)
+                results.push_back(populateManifold(staticShape, dynamicShape, result));
         }
     }
 
@@ -70,8 +77,8 @@ std::vector<ContactManifold> CollisionManager::checkDynamicIntersections(
             ShapeData& shapeA = Registry.get<ShapeData>(entityA);
             ShapeData& shapeB = Registry.get<ShapeData>(entityB);
 
-            ContactManifold result = checkIntersection(shapeA, shapeB);
-            if (result.size() > 0) results.push_back(result);
+            CollisionResult result = checkIntersection(shapeA, shapeB);
+            if (result.collided) results.push_back(populateManifold(shapeA, shapeB, result));
         }
     }
 
@@ -94,30 +101,49 @@ void CollisionManager::processCollisions(float duration) {
     results.insert(results.end(), dynamicResults.begin(), dynamicResults.end());
 
     for (const auto& manifold : results) {
-        // TODO: resolve collision impulse
-        // contactResolver.resolveCollisionImpulse(manifold, duration);
+        contactResolver.resolveCollisionImpulse(manifold, duration, manifold.a, manifold.b);
     }
 }
 
-std::unordered_map<int, std::unordered_map<int, Callback>> dispatch;
+void CollisionManager::initDispatch() {
+    // As long as first template type matches the static functions class these will be in order
+    registerDetectionFn<SphereData, SphereData>(Sphere::collideWithSphere);
+    registerDetectionFn<SphereData, OBBData>(Sphere::collideWithOBB);
+    registerDetectionFn<SphereData, TriangleData>(Sphere::collideWithTriangle);
 
-dispatch[CollisionType::Sphere][CollisionType::Sphere] = Sphere::collideWithSphere;
-dispatch[CollisionType::Sphere][CollisionType::OBB] = Sphere::collideWithOBB;
-dispatch[CollisionType::Sphere][CollisionType::Triangle] = Sphere::collideWithTriangle;
+    registerDetectionFn<OBBData, SphereData>(OBB::collideWithSphere);
+    registerDetectionFn<OBBData, OBBData>(OBB::collideWithOBB);
+    registerDetectionFn<OBBData, TriangleData>(OBB::collideWithTriangle);
 
-dispatch[CollisionType::OBB][CollisionType::Sphere] = OBB::collideWithSphere;
-dispatch[CollisionType::OBB][CollisionType::OBB] = OBB::collideWithOBB;
-dispatch[CollisionType::OBB][CollisionType::Triangle] = OBB::collideWithTriangle;
+    registerDetectionFn<TriangleData, SphereData>(Triangle::collideWithSphere);
+    registerDetectionFn<TriangleData, OBBData>(Triangle::collideWithOBB);
+    registerDetectionFn<TriangleData, TriangleData>(Triangle::collideWithTriangle);
 
-dispatch[CollisionType::Triangle][CollisionType::Sphere] = Triangle::collideWithSphere;
-dispatch[CollisionType::Triangle][CollisionType::OBB] = Triangle::collideWithOBB;
-dispatch[CollisionType::Triangle][CollisionType::Triangle] = Triangle::collideWithTriangle;
+    registerManifoldFn<SphereData, SphereData>(Sphere::populateContactManifoldWithSphere);
+    registerManifoldFn<SphereData, OBBData>(Sphere::populateContactManifoldWithOBB);
+    registerManifoldFn<SphereData, TriangleData>(Sphere::populateContactManifoldWithTriangle);
+
+    registerManifoldFn<OBBData, SphereData>(OBB::populateContactManifoldWithSphere);
+    registerManifoldFn<OBBData, OBBData>(OBB::populateContactManifoldWithOBB);
+    registerManifoldFn<OBBData, TriangleData>(OBB::populateContactManifoldWithTriangle);
+
+    registerManifoldFn<TriangleData, SphereData>(Triangle::populateContactManifoldWithSphere);
+    registerManifoldFn<TriangleData, OBBData>(Triangle::populateContactManifoldWithOBB);
+    registerManifoldFn<TriangleData, TriangleData>(Triangle::populateContactManifoldWithTriangle);
+}
 
 CollisionResult CollisionManager::checkIntersection(const ShapeData& objectA,
                                                     const ShapeData& objectB) {
-    CollisionResult result;
+    return std::visit(
+        [&](const auto& a, const auto& b) -> CollisionResult {
+            auto key = std::make_pair(std::type_index(typeid(a)), std::type_index(typeid(b)));
+            auto it = detectionDispatch.find(key);
+            if (it == detectionDispatch.end())
+                throw std::runtime_error("No collision handler registered for these types");
+            return it->second(objectA, objectB);
+        },
+        objectA.data, objectB.data);
 
-    return dispatch[objectA.type][objectB.type];
     // if (result->collided) {
     //     return result;
     //     ContactManifold newManifold = std::make_unique<ContactManifold>(objectA, objectB);
@@ -128,74 +154,20 @@ CollisionResult CollisionManager::checkIntersection(const ShapeData& objectA,
     // }
 }
 
-using ManifoldCallback = std::function<void(const ShapeData&, const ShapeData&, ContactManifold&,
-                                            const CollisionResult&, ContactResolver&)>;
+ContactManifold CollisionManager::populateManifold(const ShapeData& objectA,
+                                                   const ShapeData& objectB,
+                                                   CollisionResult result) {
+    ContactManifold manifold(objectA.owner, objectB.owner);
 
-std::unordered_map<int, std::unordered_map<int, ManifoldCallback>> manifoldDispatch;
+    std::visit(
+        [&](const auto& a, const auto& b) -> void {
+            auto key = std::make_pair(std::type_index(typeid(a)), std::type_index(typeid(b)));
+            auto it = manifoldDispatch.find(key);
+            if (it == manifoldDispatch.end())
+                throw std::runtime_error("No collision handler registered for these types");
+            return it->second(objectA, objectB, manifold, result, contactResolver);
+        },
+        objectA.data, objectB.data);
 
-std::unordered_map<int, std::unordered_map<int, Callback>> manifoldDispatch;
-manifoldDispatch[CollisionType::Sphere][CollisionType::Sphere] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        Sphere::populateContactManifoldWithSphere(std::get<SphereData>(a.data),
-                                                  std::get<SphereData>(b.data), m, r, cr);
-    };
-
-manifoldDispatch[CollisionType::Sphere][CollisionType::OBB] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        Sphere::populateContactManifoldWithOBB(std::get<SphereData>(a.data),
-                                               std::get<OBBData>(b.data), m, r, cr);
-    };
-
-manifoldDispatch[CollisionType::Sphere][CollisionType::Triangle] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        Sphere::populateContactManifoldWithTriangle(std::get<SphereData>(a.data),
-                                                    std::get<TriangleData>(b.data), m, r, cr);
-    };
-
-manifoldDispatch[CollisionType::OBB][CollisionType::Sphere] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        OBB::populateContactManifoldWithSphere(std::get<OBBData>(a.data),
-                                               std::get<SphereData>(b.data), m, r, cr);
-    };
-
-manifoldDispatch[CollisionType::OBB][CollisionType::OBB] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        OBB::populateContactManifoldWithOBB(std::get<OBBData>(a.data), std::get<OBBData>(b.data), m,
-                                            r, cr);
-    };
-
-manifoldDispatch[CollisionType::OBB][CollisionType::Triangle] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        OBB::populateContactManifoldWithTriangle(std::get<OBBData>(a.data),
-                                                 std::get<TriangleData>(b.data), m, r, cr);
-    };
-
-manifoldDispatch[CollisionType::Triangle][CollisionType::Sphere] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        Triangle::populateContactManifoldWithSphere(std::get<TriangleData>(a.data),
-                                                    std::get<SphereData>(b.data), m, r, cr);
-    };
-
-manifoldDispatch[CollisionType::Triangle][CollisionType::OBB] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        Triangle::populateContactManifoldWithOBB(std::get<TriangleData>(a.data),
-                                                 std::get<OBBData>(b.data), m, r, cr);
-    };
-
-manifoldDispatch[CollisionType::Triangle][CollisionType::Triangle] =
-    [](const ShapeData& a, const ShapeData& b, ContactManifold& m, const CollisionResult& r,
-       ContactResolver& cr) {
-        Triangle::populateContactManifoldWithTriangle(std::get<TriangleData>(a.data),
-                                                      std::get<TriangleData>(b.data), m, r, cr);
-    };
-ContactManifold populatManifold(CollisionResult result, const ShapeData& objectA,
-                                const ShapeData& objectB) {
+    return manifold;
 }

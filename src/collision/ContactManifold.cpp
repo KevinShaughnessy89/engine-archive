@@ -1,13 +1,6 @@
-#include "core/PrecompiledHeader.hpp"
 #include "ContactManifold.hpp"
 
-#include "ContactResolver.hpp"
-#include "collision/CollisionObject.hpp"
-#include "collision/shapes/CollisionShape.hpp"
-#include "collision/shapes/Sphere.hpp"
-#include "environment/Triangle.hpp"
-#include "physics/DynamicObject.hpp"
-#include "physics/PhysicsObject.hpp"
+#include "core/PrecompiledHeader.hpp"
 
 // bool ContactManifold::operator==(const ContactManifold& other) const {
 //     return bodyA->UID == other.bodyA->UID && bodyB->UID == other.bodyB->UID &&
@@ -43,66 +36,51 @@
 //     return h1 ^ (h2 << 1) ^ (h3 << 1) ^ (h4 << 1) ^ (h5 << 1);
 // }
 
-bool ContactManifold::contactsStillValid(const ContactPoint& current) {
-    for (const auto& contact : contacts) {
-        if (*contact == current) return true;
-    }
-    return false;
-}
+// bool ContactManifold::contactsStillValid(const ContactPoint& current) {
+//     for (const auto& contact : contacts) {
+//         if (*contact == current) return true;
+//     }
+//     return false;
+// }
 
-struct Visitor {
-    void operator()(auto* obj) {
+// void ContactManifold::update(const CollisionResultPtr result, ContactResolver contactResolver) {
+//     ContactManifold newManifold;
 
-    }
+//     volumeA->populateContactManifold(volumeB, newManifold, result, contactResolver);
 
+//     contacts.erase(std::remove_if(contacts.begin(), contacts.end(),
+//                                   [&newContacts = newManifold.contacts,
+//                                    &numContacts = this->numContacts](ContactPoint* oldContact) {
+//                                       auto it = std::find_if(
+//                                           newContacts.begin(), newContacts.end(),
+//                                           [&oldContact](const ContactPoint* newContact) {
+//                                               return *oldContact == *newContact;
+//                                           });
+//                                       if (it != newContacts.end()) {
+//                                           // Update existing contact
+//                                           oldContact->position = (*it)->position;
+//                                           oldContact->normal = (*it)->normal;
+//                                           oldContact->penetrationDepth = (*it)->penetrationDepth;
+//                                           oldContact->numFrames++;
+//                                           // Mark this new contact as processed
+//                                           newContacts.erase(it);
+//                                           return false;  // Keep this contact
+//                                       }
+//                                       numContacts--;
+//                                       return true;  // Remove this contact
+//                                   }),
+//                    contacts.end());
 
-}
-void ContactManifold::update(const CollisionResultPtr result, ContactResolver contactResolver) {
-    ContactManifold newManifold;
+//     if (numContacts == 0 && newManifold.contacts.size() == 0) {
+//         isSeperated = true;
+//         return;
+//     }
 
-    CollisionShape* volumeA = std::visit([&](auto* obj) -> auto& {
-        return obj->getBoundingVolume();
-    }, bodyA);
-
-    CollisionShape* volumeB = std::visit([&](auto* obj) -> auto& {
-        return obj->getBoundingVolume();
-    }, bodyB);
-
-    volumeA->populateContactManifold(volumeB, newManifold, result, contactResolver);
-
-    contacts.erase(std::remove_if(contacts.begin(), contacts.end(),
-                                  [&newContacts = newManifold.contacts,
-                                   &numContacts = this->numContacts](ContactPoint* oldContact) {
-                                      auto it = std::find_if(
-                                          newContacts.begin(), newContacts.end(),
-                                          [&oldContact](const ContactPoint* newContact) {
-                                              return *oldContact == *newContact;
-                                          });
-                                      if (it != newContacts.end()) {
-                                          // Update existing contact
-                                          oldContact->position = (*it)->position;
-                                          oldContact->normal = (*it)->normal;
-                                          oldContact->penetrationDepth = (*it)->penetrationDepth;
-                                          oldContact->numFrames++;
-                                          // Mark this new contact as processed
-                                          newContacts.erase(it);
-                                          return false;  // Keep this contact
-                                      }
-                                      numContacts--;
-                                      return true;  // Remove this contact
-                                  }),
-                   contacts.end());
-
-    if (numContacts == 0 && newManifold.contacts.size() == 0) {
-        isSeperated = true;
-        return;
-    }
-
-    // Add remaining new contacts
-    for (const auto& newContact : newManifold.contacts) {
-        if (numContacts < maxContacts) {
-            contacts.push_back(newContact);
-            numContacts++;
-        }
-    }
-}
+//     // Add remaining new contacts
+//     for (const auto& newContact : newManifold.contacts) {
+//         if (numContacts < maxContacts) {
+//             contacts.push_back(newContact);
+//             numContacts++;
+//         }
+//     }
+// }

@@ -30,7 +30,6 @@
 #include "RenderLayer.hpp"
 #include "UniformData.hpp"
 
-
 class BatchRenderer {
    public:
     BatchRenderer() {}
@@ -60,7 +59,7 @@ class BatchRenderer {
     void renderBatches(double currentTime);
     void updateGlobalUniforms();
     void updateTextureUniform(TextureUniformData uniform, ShaderProgram* shader);
-    void updateUniform(UniformData& uniform, ShaderProgram* shader);
+    void updateUniform(const UniformData& uniform, ShaderProgram* shader);
 
     void init();
     void updateFramebufferWindowSize();

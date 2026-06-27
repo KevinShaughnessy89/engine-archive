@@ -4,7 +4,11 @@
 #include "ChunkManager.hpp"
 #include "EnvironmentManager.hpp"
 #include "common/log.hpp"
+#include "components/rendering/Renderable.hpp"
+#include "components/rendering/SkyState.hpp"
+#include "components/rendering/SunState.hpp"
 #include "core/Core.hpp"
+#include "entt-main/src/entt/entt.hpp"
 #include "environment/ParticleSystem.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/sky/SkyGradient.hpp"
@@ -19,6 +23,15 @@ EnvironmentManager::~EnvironmentManager() {
 
 void EnvironmentManager::init() {
     particleSystem = new ParticleSystem();
+    auto skyboxEntity = Registry.create();
+    auto sunEntity = Registry.create();
+
+    auto& [sunRenderable, sunState] = Registry.emplace<Renderable, SunState>(sunEntity);
+    auto& [skyRenderable, skyState] = Registry.emplace<Renderable, SkyState>(sunEntity);
+
+    this->skybox = std::make_unique<Skybox>();
+    this->sunModel = std::make_unique<SunModel>();
+    this->skyGradient = std::make_unique<SkyGradient>();
 }
 
 void EnvironmentManager::update(double deltaTime) {

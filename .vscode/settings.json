@@ -2,6 +2,9 @@
     "editor.formatOnSave": true,
     "editor.inlayHints.enabled": "off",
     "editor.hover.delay": 1000,
+    "window.autoDetectColorScheme": true,
+    "workbench.preferredDarkColorTheme": "Dark Modern",
+    "workbench.preferredLightColorTheme": "Light Modern",
     "files.associations": {
         "ostream": "cpp",
         "any": "cpp",

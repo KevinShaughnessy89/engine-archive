@@ -1,66 +1,61 @@
 #pragma once
 
-#include "core/PrecompiledHeader.hpp"
-#include "components/collision/ShapeData.hpp"
 #include "collision/CollisionResult.hpp"
+#include "components/collision/ShapeData.hpp"
+#include "core/PrecompiledHeader.hpp"
 
+class Model;
+class ContactResolver;
 class ContactManifold;
 
 class Sphere {
-public:
-    Sphere();
-    Sphere(glm::vec3 center, float radius);
+   public:
+    Sphere() = default;
 
     // Geometry setup
     static void defineBoundingVolume(SphereData& sphereData, const GeometricData& geoData);
-    static void update(SphereData& sphereData, Model* model);
+    static void update(SphereData& sphereData, const Model* model);
 
     // Collisions
-    static CollisionResult collideWithPlane(SphereData& sphere, const PlaneData& plane);
-    static CollisionResult collideWithAABB(SphereData& sphere, const AABBData& aabb);
-    static CollisionResult collideWithTriangle(SphereData& sphere, const TriangleData& triangle);
-    static CollisionResult intersectRay(SphereData& sphere, const RayData& ray);
-    static CollisionResult collideWithOBB(SphereData& sphere, const OBBData& obb);
-    static CollisionResult collideWithSphere(SphereData& sphere, const SphereData& other);
-    static CollisionResult collideWithConvexHull(SphereData& sphere, const ConvexHullData& hull);
+    static CollisionResult collideWithPlane(const ShapeData& sphere, const ShapeData& plane);
+    static CollisionResult collideWithAABB(const ShapeData& sphere, const ShapeData& aabb);
+    static CollisionResult collideWithTriangle(const ShapeData& sphere, const ShapeData& triangle);
+    static CollisionResult intersectRay(const ShapeData& sphere, const ShapeData& ray);
+    static CollisionResult collideWithOBB(const ShapeData& sphere, const ShapeData& obb);
+    static CollisionResult collideWithSphere(const ShapeData& sphere, const ShapeData& other);
+    static CollisionResult collideWithConvexHull(const ShapeData& sphere, const ShapeData& hull);
 
-    static CollisionResult sphereSweepAgainstTriangle(SphereData& sphere, const TriangleData& triangle);
+    static CollisionResult sphereSweepAgainstTriangle(const ShapeData& sphere,
+                                                      const ShapeData& triangle);
 
-    // Contact manifolds
-    static void populateContactManifold(SphereData& sphere, const PlaneData& plane,
-                                        ContactManifold& manifold,
-                                        const CollisionResult& result,
-                                        ContactResolver& contactResolver);
+    static void populateContactManifoldWithOBB(const ShapeData& sphere, const ShapeData& obb,
+                                               ContactManifold& manifold,
+                                               const CollisionResult& result,
+                                               ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithOBB(SphereData& sphere, const OBBData& obb,
+    static void populateContactManifoldWithAABB(const ShapeData& sphere, const ShapeData& aabb,
                                                 ContactManifold& manifold,
                                                 const CollisionResult& result,
                                                 ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithAABB(SphereData& sphere, const AABBData& aabb,
-                                                ContactManifold& manifold,
-                                                const CollisionResult& result,
-                                                ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithPlane(SphereData& sphere, const PlaneData& plane,
+    static void populateContactManifoldWithPlane(const ShapeData& sphere, const ShapeData& plane,
                                                  ContactManifold& manifold,
                                                  const CollisionResult& result,
                                                  ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithConvexHull(SphereData& sphere,
-                                                      const ConvexHullData& convexHull,
+    static void populateContactManifoldWithConvexHull(const ShapeData& sphere,
+                                                      const ShapeData& convexHull,
                                                       ContactManifold& manifold,
                                                       const CollisionResult& result,
                                                       ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithTriangle(SphereData& sphere,
-                                                    const TriangleData& triangle,
+    static void populateContactManifoldWithTriangle(const ShapeData& sphere,
+                                                    const ShapeData& triangle,
                                                     ContactManifold& manifold,
                                                     const CollisionResult& result,
                                                     ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithSphere(SphereData& sphere,
-                                                  const SphereData& other,
+    static void populateContactManifoldWithSphere(const ShapeData& sphere, const ShapeData& other,
                                                   ContactManifold& manifold,
                                                   const CollisionResult& result,
                                                   ContactResolver& contactResolver);
@@ -69,8 +64,7 @@ public:
     static glm::vec3 calculateContactNormal(const SphereData& sphere,
                                             const glm::vec3& intersectionPoint);
 
-    static std::vector<int> getFurthestVertices(const SphereData& sphere,
-                                                 const glm::vec3& point);
+    static std::vector<int> getFurthestVertices(const SphereData& sphere, const glm::vec3& point);
 
     static glm::vec3 getVertexAtIndex(const SphereData& sphere, int index);
 

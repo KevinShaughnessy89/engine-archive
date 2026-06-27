@@ -1,3 +1,4 @@
+#include <typeindex>
 #pragma onc
 
 #include "collision/ContactManifold.hpp"
@@ -11,6 +12,10 @@ class OctTree;
 // struct OctTree::Node;
 struct CollisionResult;
 class ContactManifold;
+
+using ManifoldCallback = std::function<void(const ShapeData&, const ShapeData&, ContactManifold&,
+                                            const CollisionResult&, ContactResolver&)>;
+using DetectionCallback = std::function<CollisionResult(const ShapeData&, const ShapeData&)>;
 
 class CollisionManager {
    public:
@@ -26,8 +31,47 @@ class CollisionManager {
     std::vector<ContactManifold> checkIntersectionsAtPoint(const glm::vec3& position,
                                                            const ShapeData& incidentVolume);
     void processCollisions(float duration);
+    ContactManifold CollisionManager::populateManifold(const ShapeData& objectA,
+                                                       const ShapeData& objectB,
+                                                       CollisionResult result);
+    void initDispatch();
+    void init();
 
     std::unordered_map<entt::entity, ContactManifold> thisFrameCollisions;
+    std::unordered_map<std::pair<std::type_index, std::type_index>, DetectionCallback>
+        detectionDispatch;
+    std::unordered_map<std::pair<std::type_index, std::type_index>, ManifoldCallback>
+        manifoldDispatch;
+
+    template <typename A, typename B>
+    void registerDetectionFn(DetectionCallback fn) {
+        auto key = std::make_pair(std::type_index(typeid(A)), std::type_index(typeid(B)));
+        this->detectionDispatch[key] = fn;
+
+        if constexpr (!std::is_same_v<A, B>) {
+            auto reverseKey =
+                std::make_pair(std::type_index(typeid(B)), std::type_index(typeid(A)));
+            detectionDispatch[reverseKey] = [fn](const ShapeData& a, const ShapeData& b) {
+                fn(b, a);  // flip args so your handler always gets the right types
+            };
+        }
+    }
+
+    template <typename A, typename B>
+    void registerManifoldFn(ManifoldCallback fn) {
+        auto key = std::make_pair(std::type_index(typeid(A)), std::type_index(typeid(B)));
+        this->manifoldDispatch[key] = fn;
+
+        if constexpr (!std::is_same_v<A, B>) {
+            auto reverseKey =
+                std::make_pair(std::type_index(typeid(B)), std::type_index(typeid(A)));
+            detectionDispatch[reverseKey] = [fn](const ShapeData& a, const ShapeData& b,
+                                                 ContactManifold& manifold, CollisionResult& result,
+                                                 ContactResolver& resolver) {
+                fn(b, a, manifold, result, resolver);  // flip only the shapes
+            };
+        }
+    }
 
    private:
 };

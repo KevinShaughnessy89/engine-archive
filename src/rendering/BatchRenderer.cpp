@@ -2,24 +2,22 @@
 #include "components/rendering/RenderableUniforms.hpp"
 #include "core/PrecompiledHeader.hpp"
 // #define ENABLE_LOGGING
-
 #include "BatchRenderer.hpp"
 #include "TextureManager.hpp"
 #include "common/log.hpp"
 #include "components/environment/BiomeState.hpp"
 #include "components/environment/WorldBounds.hpp"
+#include "components/physics/PhysicsComponents.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "components/rendering/SunState.hpp"
 #include "core/Core.hpp"
-#include "core/EventManager.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
-#include "environment/StaticGeometrySource.hpp"
-#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
+#include "sky/SunHelper.hpp"
 
 void BatchRenderer::init() {
     initializeFramebuffer();
@@ -139,6 +137,16 @@ void BatchRenderer::updateGlobalUniforms() {
         }
     }
 }
+
+glm::mat4 calculateModelMatrix(entt::entity e) {
+    auto& [position, orientation] = Registry.get<Position, Orientation>(e);
+
+    glm::mat4 T = glm::translate(glm::mat4(1.0f), position);
+    glm::mat4 R = glm::mat4_cast(orientation.rotationMatrix);
+
+    return T * R;
+}
+
 void BatchRenderer::renderBatches(double currentTime) {
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
     glViewport(0, 0, windowWidth, windowHeight);
@@ -158,10 +166,10 @@ void BatchRenderer::renderBatches(double currentTime) {
     }
 
     for (const auto currentLayer : renderOrder) {
-        auto& renderables = batches[currentLayer];
+        auto& renderableEntities = batches[currentLayer];
 
-        ShaderProgram* shader =
-            Display.getShaderProgramFromID(Registry.get<Renderable>(renderables.front()).shaderID);
+        ShaderProgram* shader = Display.getShaderProgramFromID(
+            Registry.get<Renderable>(renderableEntities.front()).shaderID);
 
         shader->use();
 
@@ -178,19 +186,54 @@ void BatchRenderer::renderBatches(double currentTime) {
         }
 
         // MODELS
-        for (auto renderable : renderables) {
-            auto renderableUniforms = Registry.try_get<RenderableUniforms>(renderable);
-            auto renderableData = Registry.get<Renderable>(renderable);
+        for (auto entity : renderableEntities) {
+            auto renderableData = Registry.get<Renderable>(entity);
+            if (!renderableData.shouldRender) continue;
+            switch (currentLayer) {
+                case RenderLayer::Sun: {
+                    SunState& sunState = Registry.get<SunState>(entity);
 
-            if (renderableUniforms && !renderableUniforms->uniforms.empty()) {
-                for (auto& uniform : renderableUniforms->uniforms) {
-                    updateUniform(uniform, shader);
+                    SunHelper::updateSunPosition(sunState.position, sunState.colour);
+                    glm::mat4 model = calculateModelMatrix(entity);
+
+                    // std::cout << "sunPosition: (" << sunPosition.x << ", " << sunPosition.y << ",
+                    // " << sunPosition.z << ")" << std::endl;
+                    updateUniform(UniformData("sunPosition", sunState.position), shader);
+                    updateUniform(UniformData("sunColour", sunState.colour), shader);
+                    updateUniform(UniformData("intensity", 1.0f), shader);
+
+                    float time = SunHelper::calculateTimeOfDay();
+                    updateUniform(UniformData("time", time), shader);
+
+                    break;
+                }
+                case RenderLayer::Terrain: {
+                    glm::mat4 modelMatrix = calculateModelMatrix(entity);
+                    updateUniform(UniformData("model", modelMatrix), shader);
+
+                    float maxHeight = Chunks.getGlobalMaxHeight();
+                    float minHeight = Chunks.getGlobalMinHeight();
+
+                    updateUniform(UniformData("globalMinHeight", modelMatrix), shader);
+                    updateUniform(UniformData("globalMaxHeight", modelMatrix), shader);
+
+                    glm::vec2 worldMin = Chunks.getWorldMin();
+                    glm::vec2 worldMax = Chunks.getWorldMax();
+
+                    updateUniform(UniformData("worldMin", worldMin), shader);
+                    updateUniform(UniformData("worldMax", worldMax), shader);
+
+                    break;
+                }
+                default: {
+                    case RenderLayer::Skybox: {
+                        glm::mat4 modelMatrix = calculateModelMatrix(entity);
+                        updateUniform(UniformData("model", modelMatrix), shader);
+                        break;
+                    }
                 }
             }
-
-            if (renderableData.shouldRender) {
-                renderableData.model->render(shader, this->firstFreeTextureID);
-            }
+            renderableData.model->render(shader, this->firstFreeTextureID);
         }
 
         // INSTANCED MODELS
@@ -220,7 +263,7 @@ void BatchRenderer::renderBatches(double currentTime) {
     // glEnable(GL_BLEND);
 }
 
-void BatchRenderer::updateUniform(UniformData& uniform, ShaderProgram* shader) {
+void BatchRenderer::updateUniform(const UniformData& uniform, ShaderProgram* shader) {
     // printVariant(uniform.name, uniform.value);
 
     if (std::holds_alternative<float>(uniform.value)) {

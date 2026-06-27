@@ -1,10 +1,11 @@
+#pragma once
+#include "core/Module.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entity/fwd.hpp"
-#ifndef _ENVIRONMENTMANAGER
-#define _ENVIRONMENTMANAGER
-
-#include "core/Module.hpp"
 #include "environment/StaticGeometrySource.hpp"
+#include "rendering/sky/SkyGradient.hpp"
+#include "rendering/sky/Skybox.hpp"
+#include "rendering/sky/SunModel.hpp"
 
 class ShaderProgram;
 class Camera;
@@ -16,6 +17,9 @@ struct MeshVertex;
 
 class EnvironmentManager {
    public:
+    std::unique_ptr<SunModel> sunModel;
+    std::unique_ptr<SkyGradient> skyGradient;
+    std::unique_ptr<Skybox> skybox;
     EnvironmentManager();
     ~EnvironmentManager();
     void init();
@@ -26,5 +30,3 @@ class EnvironmentManager {
    private:
     ParticleSystem* particleSystem;
 };
-
-#endif

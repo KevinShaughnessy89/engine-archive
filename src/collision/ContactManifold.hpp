@@ -1,6 +1,7 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
 #include "collision/CollisionAliases.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entt.hpp"
 
 class StaticObject;
 class DynamicObject;
@@ -8,31 +9,16 @@ struct CollisionResult;
 class ContactResolver;
 struct ContactPoint;
 
-using Body = std::variant<StaticObject*, DynamicObject*>;
-
 class ContactManifold {
    public:
     std::vector<ContactPoint*> contacts;
     int numContacts = 0;
     int maxContacts = 4;
-    Body bodyA;
-    Body bodyB;
+    entt::entity a;
+    entt::entity b;
 
-    std::size_t hash() const;
-    bool operator==(const ContactManifold& other) const;
     ContactManifold() = default;
-    ContactManifold(Body bodyA, Body bodyB) : bodyA(bodyA), bodyB(bodyB) {}
-    ContactManifold(ContactManifold&& other) noexcept = default;
-    ContactManifold& operator=(ContactManifold&& other) noexcept;
+    ContactManifold(entt::entity a, entt::entity b) : a(a), b(b) {}
 
-    void update(const CollisionResultPtr& result, ContactResolver contactResolver);
-    bool contactsStillValid(const ContactPoint& contact);
     bool isSeperated = false;
 };
-
-namespace std {
-template <>
-struct hash<ContactManifold> {
-    std::size_t operator()(const ContactManifold& cm) const { return cm.hash(); }
-};
-}  // namespace std

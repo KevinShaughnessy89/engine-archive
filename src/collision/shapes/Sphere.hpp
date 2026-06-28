@@ -62,7 +62,9 @@ class Sphere {
 
     // Helpers operating on data
     static glm::vec3 calculateContactNormal(const SphereData& sphere,
-                                            const glm::vec3& intersectionPoint);
+                                            const glm::vec3& intersectionPoint) {
+        return glm::vec3(0.f);
+    }
 
     static std::vector<int> getFurthestVertices(const SphereData& sphere, const glm::vec3& point);
 

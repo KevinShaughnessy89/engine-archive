@@ -22,14 +22,12 @@ class InstancedMesh : public Mesh {
                   Texture* texture);
 
     void setupMesh();
-    void render(ShaderProgram* shader, int firstFreeTextureId = 0,
-                const std::vector<InstancedMeshVertex>& bufferData = {});
+    void render(ShaderProgram* shader, int firstFreeTextureId = 0);
 
     GLuint instancedVBO = 0;
     GLuint instancedVAO = 0;
     int maxInstances = 100000;
 
-   private:
     std::vector<MeshVertex> instancedVertices;
     std::vector<InstancedMeshVertex> instancedBufferData;
 };

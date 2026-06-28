@@ -39,28 +39,7 @@ class BatchRenderer {
                                             RenderLayer::Terrain, RenderLayer::Objects,
                                             RenderLayer::Weather, RenderLayer::Projectiles};
 
-    std::vector<UniformData> globalUniforms = {UniformData("biomeType", glm::vec3(0.0f)),
-
-                                               UniformData("viewPos", glm::vec3(0.0f)),
-
-                                               UniformData("projection", glm::mat4(1.0f)),
-
-                                               UniformData("view", glm::mat4(1.0f)),
-
-                                               UniformData("sunPosition", glm::vec3(0.0f)),
-
-                                               UniformData("worldMin", glm::vec3(0.0f)),
-
-                                               UniformData("worldMax", glm::vec3(0.0f)),
-
-                                               UniformData("globalMinHeight", 0.0f),
-
-                                               UniformData("globalMaxHeight", 0.0f)};
-
     void renderBatches(double currentTime);
-    void updateGlobalUniforms();
-    void updateTextureUniform(TextureUniformData uniform, ShaderProgram* shader);
-    void updateUniform(const UniformData& uniform, ShaderProgram* shader);
 
     void init();
     void updateFramebufferWindowSize();

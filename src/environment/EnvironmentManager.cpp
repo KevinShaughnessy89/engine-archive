@@ -28,27 +28,26 @@ void EnvironmentManager::init() {
 
     this->skybox = std::make_unique<Skybox>();
     this->sunModel = std::make_unique<SunModel>();
-    std::unique_ptr<Model> particleModelPtr = particleSystem->createModel();
 
     auto& sunRenderable = Registry.emplace<Renderable>(
-        sunEntity, sunModel.get(), Display.getSunShaderID(), RenderLayer::Sun, true);
+        sunEntity, sunModel->getModel(), Display.getSunShaderID(), RenderLayer::Sun, true);
     auto& sunState = Registry.emplace<SunState>(sunEntity);
 
     auto& skyRenderable = Registry.emplace<Renderable>(
-        skyboxEntity, skybox.get(), Display.getSkyShaderID(), RenderLayer::Skybox, true);
+        skyboxEntity, skybox->getModel(), Display.getSkyShaderID(), RenderLayer::Skybox, true);
 
     auto& skyState = Registry.emplace<SkyState>(skyboxEntity);
 
     auto weatherEntity = Registry.create();
     auto& weatherRenderable = Registry.emplace<InstancedRenderable>(
-        weatherEntity, particleModelPtr.get(), particleModelPtr->bufferData,
-        Display.getParticleShaderID(), RenderLayer::Weather, true);
+        weatherEntity, particleSystem->getModel(), Display.getParticleShaderID(),
+        RenderLayer::Weather, true);
 }
 
 void EnvironmentManager::update(double deltaTime) {
     particleSystem->update(deltaTime);
 }
 
-std::vector<entt::entity> getStaticGeometryAtPoint(glm::vec3 point) {
+std::vector<entt::entity> EnvironmentManager::getStaticGeometryAtPoint(const glm::vec3 point) {
     return Chunks.getAdjacentGridTriangles(point);
 }

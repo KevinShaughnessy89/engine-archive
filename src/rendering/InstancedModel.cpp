@@ -1,5 +1,6 @@
-#include "core/PrecompiledHeader.hpp"
 #include "InstancedModel.hpp"
+
+#include "core/PrecompiledHeader.hpp"
 
 InstancedModel::InstancedModel() : Model() {
 }
@@ -25,9 +26,14 @@ InstancedModel::InstancedModel(std::vector<MeshVertex>&& vertices,
     instancedMeshes.emplace_back(std::move(vertices), std::move(indices), std::move(textures));
 }
 
-void InstancedModel::render(ShaderProgram* shader, int firstFreeTextureID,
-                            std::vector<InstancedMeshVertex> bufferData) {
+void InstancedModel::render(ShaderProgram* shader, int firstFreeTextureID) {
     for (auto& mesh : instancedMeshes) {
-        mesh.render(shader, firstFreeTextureID, bufferData);
+        mesh.render(shader, firstFreeTextureID);
+    }
+}
+
+void InstancedModel::updateBufferData(std::vector<InstancedMeshVertex>&& bufferData) {
+    for (auto& mesh : instancedMeshes) {
+        mesh.instancedBufferData = std::move(bufferData);
     }
 }

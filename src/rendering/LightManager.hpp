@@ -1,6 +1,8 @@
 #pragma once
 
+#include "LightType.hpp"
 #include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entity/fwd.hpp"
 #include "rendering/LightSource.hpp"
 
 class ShaderProgram;
@@ -15,13 +17,12 @@ class LightManager {
     static int numPointLights;
     static int numSpotLights;
     void printUBOShaderData();
-    void PrintRegistries();
-    std::vector<LightSource*> LightSourceRegistry;
-    std::vector<DirectionalLight> DirectionalStructRegistry;
-    std::vector<PointLight> PointStructRegistry;
-    std::vector<SpotLight> SpotStructRegistry;
+    std::vector<entt::entity> LightSourceRegistry;
+    std::vector<entt::entity> DirectionalStructRegistry;
+    std::vector<entt::entity> PointStructRegistry;
+    std::vector<entt::entity> SpotStructRegistry;
     void Draw(ShaderProgram* shader);
-    void addLightSource(LightSource* light);
+    void addLightSource(entt::entity light);
     void initUBOs();
     void updateUBOs();
 

@@ -134,6 +134,7 @@ void ParticleSystem::updateBufferData() {
     for (const auto& p : particles) {
         bufferData.push_back(particleToInstancedVertex(p));
     }
+    model->updateBufferData(std::move(bufferData));
 }
 
 void ParticleSystem::setParticleLifetime(float minLifetime, float maxLifetime) {

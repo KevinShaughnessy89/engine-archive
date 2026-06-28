@@ -1,7 +1,7 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
 #include "InstancedMesh.hpp"
 #include "Model.hpp"
+#include "core/PrecompiledHeader.hpp"
 
 class InstancedModel : public Model {
    public:
@@ -14,7 +14,6 @@ class InstancedModel : public Model {
     InstancedModel(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices,
                    std::vector<Texture*>&& textures);
     std::vector<InstancedMesh> instancedMeshes;
-
-    void render(ShaderProgram* shader, int firstFreeTextureID,
-                std::vector<InstancedMeshVertex> bufferData);
+    void updateBufferData(std::vector<InstancedMeshVertex>&& bufferData);
+    void render(ShaderProgram* shader, int firstFreeTextureID);
 };

@@ -4,7 +4,7 @@
 
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/MeshStructs.hpp"
-
+#include "rendering/Model.hpp"
 
 class ShaderProgram;
 
@@ -12,6 +12,7 @@ class SunModel {
    public:
     std::vector<MeshVertex> vertices;
     std::vector<unsigned int> indices;
+    std::unique_ptr<Model> model;
 
     SunModel() {
         const int sectors = 36;
@@ -55,5 +56,9 @@ class SunModel {
                 }
             }
         }
-    };
+
+        this->model = std::move(std::make_unique<Model>(std::move(vertices), std::move(indices)));
+    }
+
+    Model* getModel() { return model.get(); }
 };

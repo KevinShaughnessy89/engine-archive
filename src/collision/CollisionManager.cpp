@@ -53,7 +53,7 @@ std::vector<ContactManifold> CollisionManager::checkStaticGeometryIntersections(
         ShapeData& dynamicShape = Registry.get<ShapeData>(dynamicEntity);
 
         std::vector<entt::entity> staticCandidates =
-            Environment.getStaticGeometryAtPoint(position.value);
+            Environment.getStaticGeometryAtPoint(position.current);
 
         for (auto staticEntity : staticCandidates) {
             ShapeData& staticShape = Registry.get<ShapeData>(staticEntity);

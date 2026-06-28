@@ -9,11 +9,11 @@
 #include "core/Core.hpp"
 #include "environment/EnvironmentState.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/Texture.hpp"
 #include "rendering/sky/SunHelper.hpp"
 
-
-glm::mat4 calculateModelMatrix(entt::entity entity) {
-    auto& position = Registry.get<Position>(entity).value;
+glm::mat4 UniformUpdater::calculateModelMatrix(entt::entity entity) {
+    auto& position = Registry.get<Position>(entity).current;
     auto& orientation = Registry.get<Orientation>(entity);
     glm::mat4 T = glm::translate(glm::mat4(1.0f), position);
     glm::mat4 R = glm::mat4(orientation.rotationMatrix);
@@ -64,17 +64,14 @@ void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity e
     }
 }
 
-void BatchRenderer::updateGlobalUniforms() {
+void UniformUpdater::updateGlobalUniforms(ShaderProgram* shader) {
     auto& cam = Registry.get<CameraState>(Registry.view<CameraState>().front());
 
-    for (auto& u : globalUniforms) {
-        if (u.name == "view") {
-            u.value = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
-                                    CameraConstants::WORLD_UP_AXIS);
-        } else if (u.name == "projection") {
-            u.value = Display.getPerspectiveMatrix();
-        }
-    }
+    updateUniform(UniformData("view", glm::lookAtRH(cam.cameraPosition,
+                                                    cam.cameraPosition + cam.cameraForward,
+                                                    CameraConstants::WORLD_UP_AXIS)),
+                  shader);
+    updateUniform(UniformData("projection", Display.getPerspectiveMatrix()), shader);
 }
 
 void UniformUpdater::updateUniforms(const InstancedRenderable& renderable, entt::entity entity) {

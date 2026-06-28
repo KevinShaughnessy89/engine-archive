@@ -5,7 +5,6 @@
 #include "audio/AudioManager.hpp"
 #include "collision/CollisionManager.hpp"
 #include "collision/ContactResolver.hpp"
-#include "core/EventManager.hpp"
 #include "core/InputHandler.hpp"
 #include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
@@ -21,7 +20,7 @@
 #include "rendering/ResourceManager.hpp"
 #include "rendering/TextureManager.hpp"
 
-Camera& Camera = Core::CameraManager();
+Camera& CameraManager = Core::CameraManager();
 CollisionManager& Collision = Core::Collision();
 EnvironmentManager& Environment = Core::Environment();
 ChunkManager& Chunks = Core::Chunk();
@@ -36,7 +35,6 @@ InputHandler& Input = Core::Input();
 DisplayManager& Display = Core::Display();
 AudioManager& Audio = Core::Audio();
 TextureManager& Textures = Core::Textures();
-EventManager& EventManager = Core::SystemEvent();
 ModuleManager& Modules = Core::Modules();
 EnemyManager& Enemies = Core::Enemies();
 entt::registry& Registry = Core::Registry();

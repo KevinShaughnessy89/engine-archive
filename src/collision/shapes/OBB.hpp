@@ -1,7 +1,8 @@
 #pragma once
-#include "collision/CollisionAliases.hpp"
+#include "collision/CollisionResult.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/PrecompiledHeader.hpp"
+
 
 class ContactManifold;
 class ContactResolver;

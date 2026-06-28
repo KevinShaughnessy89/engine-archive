@@ -13,7 +13,6 @@
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
 
-
 void BatchRenderer::init() {
     initializeFramebuffer();
     initializeQuad();
@@ -131,15 +130,12 @@ void BatchRenderer::renderBatches(double currentTime) {
         shader->use();
 
         // GLOBAL UNIFORMS
-        updateGlobalUniforms();
-        for (auto& uniform : globalUniforms) {
-            updateUniform(uniform, shader);
-        }
+        uniformUpdater.updateGlobalUniforms(shader);
 
         // GLOBAL TEXTURES
         TextureState::firstFreeTextureID = 0;
         for (const auto& texture : Textures.globalTextureUniforms) {
-            updateTextureUniform(texture, shader);
+            uniformUpdater.updateTextureUniform(texture, shader);
         }
 
         // MODELS
@@ -177,14 +173,12 @@ void BatchRenderer::renderBatches(double currentTime) {
                 switch (renderData.layer) {
                     case RenderLayer::Weather: {
                         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-                        renderData.model->render(shader, TextureState::firstFreeTextureID,
-                                                 renderData.bufferData);
+                        renderData.model->render(shader, TextureState::firstFreeTextureID);
                         glDisable(GL_BLEND);
                         glDisable(GL_PROGRAM_POINT_SIZE);
                     }
                     default: {
-                        renderData.model->render(shader, TextureState::firstFreeTextureID,
-                                                 renderData.bufferData);
+                        renderData.model->render(shader, TextureState::firstFreeTextureID);
                     }
                 }
             }

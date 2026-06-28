@@ -1,5 +1,5 @@
+#pragma once
 #include <typeindex>
-#pragma onc
 
 #include "collision/ContactManifold.hpp"
 #include "collision/ContactResolver.hpp"
@@ -69,9 +69,9 @@ class CollisionManager {
         if constexpr (!std::is_same_v<A, B>) {
             auto reverseKey =
                 std::make_pair(std::type_index(typeid(B)), std::type_index(typeid(A)));
-            detectionDispatch[reverseKey] = [fn](const ShapeData& a, const ShapeData& b,
-                                                 ContactManifold& manifold, CollisionResult& result,
-                                                 ContactResolver& resolver) -> ContactManifold {
+            manifoldDispatch[reverseKey] =
+                [fn](const ShapeData& a, const ShapeData& b, ContactManifold& manifold,
+                     const CollisionResult& result, ContactResolver& resolver) -> void {
                 fn(b, a, manifold, result, resolver);  // flip only the shapes
             };
         }

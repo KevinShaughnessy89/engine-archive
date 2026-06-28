@@ -1,16 +1,16 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-#include "entt-main/src/entt/entt.hpp"
 #include "core/Core.hpp"
 #include "core/KeyHandling.hpp"
 #include "core/KeyObserver.hpp"
 #include "core/MouseObserver.hpp"
+#include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entt.hpp"
 #include "physics/ProjectileManagerStructs.hpp"
+
 
 class ProjectileManager : public MouseObserver, public KeyObserver {
    private:
-
-   std::vector<ProjectileAsset> projectileTemplates;  // Templates for creating new projectiles
+    std::vector<ProjectileAsset> projectileTemplates;  // Templates for creating new projectiles
     std::vector<entt::entity> projectileEntityRegistry;
     std::unordered_map<int, std::function<void()>> keyBindings;
 
@@ -58,7 +58,6 @@ class ProjectileManager : public MouseObserver, public KeyObserver {
     void mouseButtonEvent(int button, int action, int mods) override;
 
     // Utility methods
-    size_t getActiveProjectileCount() const;
     void setLogging(bool enabled);
     std::vector<std::string> getAvailableProjectileTypes() const;
 };

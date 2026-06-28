@@ -117,10 +117,8 @@ class ResourceManager {
     void buildObjects();
     void buildProjectiles();
     void buildLightSources();
-    void buildEnemies();
     void setCameraValues();
     void getAssetRegistryInfo();
-    void createBatches();
     void addTextureAsync(std::future<void>&& textureProcess);
     void processLoadingTextures();
 

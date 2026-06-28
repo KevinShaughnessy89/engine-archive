@@ -10,6 +10,7 @@
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "rendering/CameraManagerStructs.hpp"
+#include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/RenderLayer.hpp"
 
@@ -45,7 +46,8 @@ void ProjectileManager::fireProjectile() {
             Registry.emplace<Velocity>(e, velocity, glm::vec3(0.0f));
             Registry.emplace<Acceleration>(e, acceleration);
             Registry.emplace<InverseMass>(e, projectileType.inverseMass);
-            Registry.emplace<Renderable>(e, model.get(), RenderLayer::Projectiles, true);
+            Registry.emplace<Renderable>(e, model.get(), Display.getModelShaderID(),
+                                         RenderLayer::Projectiles, true);
             Registry.emplace<Force>(e, projectileType.force);
 
             switch (projectileType.boundingVolume) {
@@ -112,10 +114,6 @@ void ProjectileManager::mouseButtonEvent(int button, int action, int mods) {
     } else if (isLoggingEnabled) {
         std::cout << "No callback registered for mouse button: " << button << std::endl;
     }
-}
-
-// Utility methods for better debugging and management
-size_t ProjectileManager::getActiveProjectileCount() const {
 }
 
 void ProjectileManager::setLogging(bool enabled) {

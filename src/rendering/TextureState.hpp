@@ -1,5 +1,5 @@
 #pragma once
 
 namespace TextureState {
-int firstFreeTextureID = 0;
+inline int firstFreeTextureID = 0;
 }

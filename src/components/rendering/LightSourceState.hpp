@@ -1,7 +1,9 @@
 #pragma once
 
+#include "rendering/LightType.hpp"
+
 struct LightSourceState {
-    int type;
+    LightType type;
     glm::vec3 position;
     glm::vec3 direction;
     float cutOff;

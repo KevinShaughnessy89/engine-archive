@@ -7,11 +7,6 @@
 #include "core/PrecompiledHeader.hpp"
 
 class KeyHandling;
-class FixedRateClock;
-class Terrain;
-class Ray;
-class Triangle;
-class Sphere;
 
 class Camera : public KeyObserver, public MouseObserver {
     std::unordered_map<int, std::function<void(double)>> cameraKeyBindings;

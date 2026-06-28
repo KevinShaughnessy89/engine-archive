@@ -8,6 +8,7 @@
 #include "components/collision/ShapeData.hpp"
 #include "components/physics/PhysicsComponents.hpp"
 #include "core/Core.hpp"
+#include "entt-main/src/entt/entity/fwd.hpp"
 #include "entt-main/src/entt/entt.hpp"
 
 void PhysicsManager::init() {
@@ -71,7 +72,7 @@ void PhysicsManager::updateIitw(Orientation& rot, Inertia& i) {
 
 glm::vec3 PhysicsManager::localToWorldPoint(const Position& pos, const Orientation& rot,
                                             glm::vec3 localPoint) {
-    return pos.value + rot.rotationMatrix * localPoint;
+    return pos.current + rot.rotationMatrix * localPoint;
 }
 
 glm::vec3 PhysicsManager::localToWorldVector(const Orientation& rot, glm::vec3 localVector) {
@@ -80,7 +81,7 @@ glm::vec3 PhysicsManager::localToWorldVector(const Orientation& rot, glm::vec3 l
 
 glm::vec3 PhysicsManager::worldToLocalPoint(const Position& pos, const Orientation& rot,
                                             glm::vec3 worldPoint) {
-    return glm::transpose(rot.rotationMatrix) * (worldPoint - pos.value);
+    return glm::transpose(rot.rotationMatrix) * (worldPoint - pos.current);
 }
 
 glm::vec3 PhysicsManager::worldToLocalVector(const Orientation& rot, glm::vec3 worldVector) {
@@ -89,7 +90,7 @@ glm::vec3 PhysicsManager::worldToLocalVector(const Orientation& rot, glm::vec3 w
 
 glm::vec3 PhysicsManager::getVelocityAtPoint(const Velocity& vel, const glm::vec3& angularVelocity,
                                              const Position& pos, const glm::vec3& point) {
-    return vel.linear + glm::cross(vel.angular, point - pos.value);
+    return vel.linear + glm::cross(vel.angular, point - pos.current);
 }
 
 void PhysicsManager::addForce(entt::entity e, const glm::vec3& force) {
@@ -127,7 +128,7 @@ void PhysicsManager::addForceAtPoint(entt::entity e, glm::vec3 worldPoint, glm::
 
     force.accumulated += normalForce + tangentialForce;
 
-    glm::vec3 momentArm = worldPoint - pos.value;
+    glm::vec3 momentArm = worldPoint - pos.current;
     glm::vec3 worldTorque = glm::cross(momentArm, worldForce);
 
     torque.worldTorqueAccumulated += worldTorque;
@@ -182,4 +183,70 @@ void PhysicsManager::update(entt::entity e, float duration) {
 
     force.accumulated = glm::vec3(0.0f);
     torque.worldTorqueAccumulated = glm::vec3(0.0f);
+}
+
+void PhysicsManager::integrate(entt::entity e, float duration) {
+    auto& position = Registry.get<Position>(e);
+    auto& acceleration = Registry.get<Acceleration>(e);
+    auto& velocity = Registry.get<Velocity>(e);
+    auto& force = Registry.get<Force>(e);
+    auto& torque = Registry.get<Torque>(e);
+    auto& inertia = Registry.get<Inertia>(e);
+    auto& inverseMass = Registry.get<InverseMass>(e);
+    auto& damping = Registry.get<Damping>(e);
+    auto& orientation = Registry.get<Orientation>(e);
+
+    // Calculate total acceleration for this frame
+    glm::vec3 totalAcceleration = acceleration.linear + force.accumulated * inverseMass.value;
+    glm::vec3 totalAngularAcceleration =
+        acceleration.angular + inertia.inverseInertiaTensorLocal *
+                                   worldToLocalVector(orientation, force.worldTorqueAccumulated);
+
+    // Update velocities
+    velocity.linear += totalAcceleration * duration;
+    velocity.angular += totalAngularAcceleration * duration;
+
+    // Apply damping
+    velocity.linear *= pow(damping.linear, duration);
+    velocity.angular *= pow(damping.angular, duration);
+
+    // Update positions
+    glm::vec3 deltaPosition = velocity.linear * duration;
+    glm::vec3 deltaAngularPosition = velocity.angular * duration;
+
+    translate(position, orientation, deltaPosition);
+    rotate(orientation, deltaAngularPosition);
+    updateIitw(orientation, inertia);
+
+    // Clear forces
+    force.accumulated = glm::vec3(0.0f);
+    torque.worldTorqueAccumulated = glm::vec3(0.0f);
+    torque.localTorqueAccumulated = glm::vec3(0.0f);
+}
+
+void PhysicsManager::translate(Position& position, Orientation& orientation,
+                               const glm::vec3& translation) {
+    position.previous = position.current;
+    position.current += translation;
+    orientation.translationMatrix = glm::translate(glm::mat4(1.0f), position.current);
+}
+
+void PhysicsManager::rotate(Orientation& orientation, const glm::vec3& rotationAngle) {
+    if (glm::length(rotationAngle) < Config::EPSILON) {
+        return;
+    }
+
+    float angle = glm::length(rotationAngle);
+    glm::vec3 axis = glm::normalize(rotationAngle);
+
+    glm::mat3 deltaRotation = glm::mat3(glm::rotate(glm::mat4(1.0f), angle, axis));
+
+    orientation.rotationMatrix = orientation.rotationMatrix * deltaRotation;
+
+    // Re-orthonormalize
+    orientation.rotationMatrix[0] = glm::normalize(glm::vec3(orientation.rotationMatrix[0]));
+    orientation.rotationMatrix[2] =
+        glm::normalize(glm::cross(orientation.rotationMatrix[0], orientation.rotationMatrix[1]));
+    orientation.rotationMatrix[1] =
+        glm::cross(orientation.rotationMatrix[2], orientation.rotationMatrix[0]);
 }

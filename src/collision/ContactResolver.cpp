@@ -169,7 +169,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
     // Helper: replaces obj->getVelocityAtPoint(p)
     // = linear + cross(angular, r)  where r = p - position
     auto velocityAtPoint = [](const Velocity& vel, const Position& pos, const glm::vec3& point) {
-        glm::vec3 r = point - pos.value;
+        glm::vec3 r = point - pos.current;
         return vel.linear + glm::cross(vel.angular, r);
     };
 
@@ -209,8 +209,8 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
     }
 
     for (const auto& contact : manifold.contacts) {
-        glm::vec3 ra = contact.position - pos1.value;
-        glm::vec3 rb = contact.position - pos2.value;
+        glm::vec3 ra = contact.position - pos1.current;
+        glm::vec3 rb = contact.position - pos2.current;
 
         glm::vec3 relativeVelocity = velocityAtPoint(vel2, pos2, contact.position) -
                                      velocityAtPoint(vel1, pos1, contact.position);
@@ -374,9 +374,9 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
                 glm::vec3 obj2Correction = (invMass2.value / totalInverseMass) * positionCorrection;
 
                 if (invMass1.value > 0.0f) {
-                    pos1.value += obj1Correction;
+                    pos1.current += obj1Correction;
                     if (invMass1.value > 0.0f) {
-                        pos1.value += obj1Correction;
+                        pos1.current += obj1Correction;
 
                         glm::vec3 angularCorrection1 = inertia1.inverseInertiaTensorWorld *
                                                        glm::cross(ra, obj1Correction * 0.1f);
@@ -389,7 +389,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
                     }
 
                     if (invMass2.value > 0.0f) {
-                        pos2.value += obj2Correction;
+                        pos2.current += obj2Correction;
 
                         glm::vec3 angularCorrection2 = inertia2.inverseInertiaTensorWorld *
                                                        glm::cross(rb, obj2Correction * 0.1f);
@@ -450,7 +450,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
             float maxPenetration = 0.0f;
 
             for (const auto& c : manifold.contacts) {
-                glm::vec3 r = c.position - pos.value;
+                glm::vec3 r = c.position - pos.current;
                 glm::vec3 velocityAtContact = vel.linear + glm::cross(vel.angular, r);
                 float normalVelocity = glm::dot(velocityAtContact, c.normal);
                 if (normalVelocity > 0.0f) movingAwayCount++;
@@ -464,7 +464,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
             std::cout << "=====================================\n";
         }
 
-        glm::vec3 r = contact.position - pos.value;
+        glm::vec3 r = contact.position - pos.current;
         glm::vec3 velocityAtContact = vel.linear + glm::cross(vel.angular, r);
         float normalVelocity = glm::dot(velocityAtContact, contact.normal);
 
@@ -592,7 +592,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
             }
 
             if (invMass.value > 0.0f) {
-                pos.value += positionCorrection;
+                pos.current += positionCorrection;
 
                 glm::vec3 angularCorrection =
                     inertia.inverseInertiaTensorWorld * glm::cross(r, positionCorrection * 0.1f);

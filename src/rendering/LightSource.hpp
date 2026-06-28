@@ -1,8 +1,8 @@
 #pragma once
 
+#include "LightType.hpp"
 #include "components/rendering/LightSourceState.hpp"
 #include "core/PrecompiledHeader.hpp"
-
 
 class ShaderProgram;
 
@@ -83,8 +83,6 @@ struct SpotLight {
           cutOff(cutOff),
           outerCutOff(outerCutOff) {}
 };
-
-enum class LightType { Directional = 0, Point = 1, Spot = 2 };
 
 class LightSource {
    public:

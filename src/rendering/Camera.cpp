@@ -112,7 +112,7 @@ void Camera::moveForward(double deltaTime) {
     state.deltaCameraPOS +=
         getMovementVector(state.cameraForward,
                           glm::vec3(state.cameraForward.x, 0.0f, state.cameraForward.z)) *
-        CameraConstants::cameraSpeed * (float)deltaTime;
+        state.cameraSpeed * (float)deltaTime;
 }
 
 void Camera::moveBackward(double deltaTime) {
@@ -120,7 +120,7 @@ void Camera::moveBackward(double deltaTime) {
     state.deltaCameraPOS -=
         getMovementVector(state.cameraForward,
                           glm::vec3(state.cameraForward.x, 0.0f, state.cameraForward.z)) *
-        CameraConstants::cameraSpeed * (float)deltaTime;
+        state.cameraSpeed * (float)deltaTime;
 }
 
 // doesn't work very well near 90 degrees of pitch
@@ -130,7 +130,7 @@ void Camera::moveRight(double deltaTime) {
         getMovementVector(
             glm::cross(state.cameraForward, state.cameraUp),
             glm::cross(state.cameraForward, glm::vec3(state.cameraUp.x, 0.0f, state.cameraUp.z))) *
-        CameraConstants::cameraSpeed * (float)deltaTime;
+        state.cameraSpeed * (float)deltaTime;
 }
 
 // doesn't work very well near 90 degrees of pitch
@@ -140,7 +140,7 @@ void Camera::moveLeft(double deltaTime) {
         getMovementVector(
             glm::cross(state.cameraForward, state.cameraUp),
             glm::cross(state.cameraForward, glm::vec3(state.cameraUp.x, 0.0f, state.cameraUp.z))) *
-        CameraConstants::cameraSpeed * (float)deltaTime;
+        state.cameraSpeed * (float)deltaTime;
 }
 
 float wrapAngle(float angle) {

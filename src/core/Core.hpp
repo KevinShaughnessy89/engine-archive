@@ -1,6 +1,7 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
+
 class AudioManager;
 class CollisionManager;
 class EnvironmentManager;
@@ -15,7 +16,6 @@ class MouseHandling;
 class KeyHandling;
 class DisplayManager;
 class Camera;
-class EventManager;
 class TextureManager;
 class ModuleManager;
 class EnemyManager;
@@ -43,7 +43,6 @@ class Core {
     static MouseHandling& Mouse();
     static KeyHandling& Keyboard();
     static DisplayManager& Display();
-    static EventManager& SystemEvent();
     static ModuleManager& Modules();
     static EnemyManager& Enemies();
     static entt::registry& Registry();
@@ -64,7 +63,6 @@ extern InputHandler& Input;
 extern DisplayManager& Display;
 extern AudioManager& Audio;
 extern TextureManager& Textures;
-extern EventManager& SystemEvent;
 extern ModuleManager& Modules;
 extern EnemyManager& Enemies;
 extern entt::registry& Registry;

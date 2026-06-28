@@ -6,10 +6,8 @@
 // #include "ai/EnemyManager.hpp"
 #include "Camera.hpp"
 #include "collision/shapes/ColliderFactory.hpp"
-#include "components/collision/StaticGeometry.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/Renderable.hpp"
-#include "components/rendering/RenderableUniforms.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
@@ -253,9 +251,6 @@ void ResourceManager::buildObjects() {
 
             entt::entity e = Registry.create();
             Registry.emplace<Renderable>(e, rawModelPtr, shader->ID, RenderLayer::Objects, true);
-            Registry.emplace<RenderableUniforms>(e, std::vector<UniformData>());
-
-            if (object.staticFlag) Registry.emplace<StaticGeometry>(e);
         }
     }
 }
@@ -325,14 +320,14 @@ void ResourceManager::setCameraValues() {
         entt::entity e = Registry.create();
         CameraState& cameraState = Registry.emplace<CameraState>(e);
 
-        Camera.setMaxYawRate(object["maxYaw"].GetFloat());
-        Camera.setMaxPitchRate(object["maxPitch"].GetFloat());
+        CameraManager.setMaxYawRate(object["maxYaw"].GetFloat());
+        CameraManager.setMaxPitchRate(object["maxPitch"].GetFloat());
         const rapidjson::Value& cameraPosition = object["cameraPosition"];
         cameraState.cameraPosition =
             glm::vec3(cameraPosition[0].GetFloat(), cameraPosition[1].GetFloat(),
                       cameraPosition[2].GetFloat());
 
-        Camera.setCameraSpeed(object["cameraSpeed"].GetFloat());
+        cameraState.cameraSpeed = object["cameraSpeed"].GetFloat();
 
         ShapeData& shapeData = Registry.emplace<ShapeData>(e);
         shapeData.owner = e;

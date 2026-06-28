@@ -1,9 +1,8 @@
-#include "core/PrecompiledHeader.hpp"
 #include "Model.hpp"
 
-#include "collision/shapes/GeometricData.hpp"
+#include "components/collision/ShapeData.hpp"
 #include "core/Core.hpp"
-#include "environment/Triangle.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/TextureManager.hpp"

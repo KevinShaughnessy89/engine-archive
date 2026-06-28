@@ -140,23 +140,21 @@ bool Game::init() {
     Input.addKeyObserver(&CameraManager);
     Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
-    Input.addMouseObserver(&Camera);
+    Input.addMouseObserver(&CameraManager);
 
     // ASSET MANAGEMENT
 
-    Resource.createBatches();  // Should set these up so they initalize in the proper
-    Resource.buildObjects();   // sequence automatically
+    Resource.buildObjects();  // sequence automatically
     Resource.buildProjectiles();
     Resource.buildLightSources();
     Resource.setCameraValues();
-    Resource.buildEnemies();
 
     Modules.startInitialization();
 
     // Collision.initOctTree();
     //  m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     Light.initUBOs();
-    Camera.init();
+    CameraManager.init();
     Physics.init();
     // WINDOW AND CALLBACKS
     mainMenu.init(window);

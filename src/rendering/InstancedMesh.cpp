@@ -1,7 +1,7 @@
-#include "core/PrecompiledHeader.hpp"
 #include "InstancedMesh.hpp"
 
 #include "ShaderProgram.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/Texture.hpp"
 
 InstancedMesh::InstancedMesh(std::vector<MeshVertex>&& vertices) {
@@ -106,18 +106,18 @@ void InstancedMesh::setupMesh() {
     meshSetup = true;
 }
 
-void InstancedMesh::render(ShaderProgram* shader, int firstFreeTextureId,
-                           const std::vector<InstancedMeshVertex>& bufferData) {
+void InstancedMesh::render(ShaderProgram* shader, int firstFreeTextureId) {
     if (!meshSetup) {
         setupMesh();
     }
 
     glBindVertexArray(VAO);
     glBindBuffer(GL_ARRAY_BUFFER, instancedVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, bufferData.size() * sizeof(InstancedMeshVertex),
-                    bufferData.data());
+    glBufferSubData(GL_ARRAY_BUFFER, 0, instancedBufferData.size() * sizeof(InstancedMeshVertex),
+                    instancedBufferData.data());
 
-    glDrawElementsInstanced(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0, bufferData.size());
+    glDrawElementsInstanced(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0,
+                            instancedBufferData.size());
 
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);

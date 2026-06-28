@@ -1,4 +1,5 @@
 #pragma once
+#include "EnvironmentState.hpp"
 #include "TerrainConfig.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
@@ -16,8 +17,6 @@ class TerrainMeshGenerator {
     int triangleCount = TerrainConfig::triangleCount;
     bool useTriangleStrips = TerrainConfig::useTriangleStrips;
     uint32_t currentSeed = 0;
-    glm::vec2 worldMin = glm::vec2(0.0f, 0.0f);
-    glm::vec2 worldMax = glm::vec2(1.0f, 1.0f);
     float globalMinHeight = std::numeric_limits<float>::max();
     float globalMaxHeight = std::numeric_limits<float>::lowest();
 
@@ -27,15 +26,14 @@ class TerrainMeshGenerator {
 
     std::unique_ptr<Model> createModelFromMeshData(TerrainMeshData& meshData);
 
-    TerrainMeshData calculateMeshData(const std::vector<entt::entity>& terrainTriangles,
-                                      const std::vector<glm::vec3>& vertices, int minX, int minZ,
+    TerrainMeshData calculateMeshData(const std::vector<glm::vec3>& vertices, int minX, int minZ,
                                       int maxX, int maxZ);
 
     TerrainMeshData generateMeshData(int gridSize, int minX, int maxX, int minZ, int maxZ);
 
     void setWorldSize(const glm::vec2& min, const glm::vec2& max) {
-        worldMin = min;
-        worldMax = max;
+        EnvironmentState::worldMin = min;
+        EnvironmentState::worldMax = max;
     }
 
     void generateSeed();
@@ -68,7 +66,7 @@ class TerrainMeshGenerator {
                                                  float minHeight, float maxHeight, int minX,
                                                  int minZ, int maxX, int maxZ);
 
-    std::vector<entt::entity> generateTerrainTriangles(std::vector<glm::vec3>& vertices);
+    std::vector<entt::entity> generateTerrainTriangles(const std::vector<glm::vec3>& vertices);
 
     bool triangleContainsVertex(entt::entity searchTriangle, unsigned int index);
 };

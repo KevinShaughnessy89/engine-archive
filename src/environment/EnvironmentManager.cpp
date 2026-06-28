@@ -22,20 +22,27 @@ EnvironmentManager::~EnvironmentManager() {
 
 void EnvironmentManager::init() {
     particleSystem = new ParticleSystem();
+    auto particleEntity = Registry.create();
     auto skyboxEntity = Registry.create();
     auto sunEntity = Registry.create();
 
     this->skybox = std::make_unique<Skybox>();
     this->sunModel = std::make_unique<SunModel>();
+    std::unique_ptr<Model> particleModelPtr = particleSystem->createModel();
 
-    auto&& [sunRenderable, sunState] = Registry.emplace<Renderable, SunState>(
-        sunEntity, sunModel.get(), Display.getSunShader(), RenderLayer::Sun, true);
-    auto& [skyRenderable, skyState] = Registry.emplace<Renderable, SkyState>(
-        skyboxEntity, skybox.get(), Display.getSkyShader(), RenderLayer::Skybox, true);
+    auto& sunRenderable = Registry.emplace<Renderable>(
+        sunEntity, sunModel.get(), Display.getSunShaderID(), RenderLayer::Sun, true);
+    auto& sunState = Registry.emplace<SunState>(sunEntity);
+
+    auto& skyRenderable = Registry.emplace<Renderable>(
+        skyboxEntity, skybox.get(), Display.getSkyShaderID(), RenderLayer::Skybox, true);
+
+    auto& skyState = Registry.emplace<SkyState>(skyboxEntity);
 
     auto weatherEntity = Registry.create();
-    auto& weatherRenderable = Registry.emplace<Renderable>(
-        weatherEntity, particleSystem, Display.getParticleShader(), RenderLayer::Weather, true);
+    auto& weatherRenderable = Registry.emplace<InstancedRenderable>(
+        weatherEntity, particleModelPtr.get(), particleModelPtr->bufferData,
+        Display.getParticleShaderID(), RenderLayer::Weather, true);
 }
 
 void EnvironmentManager::update(double deltaTime) {

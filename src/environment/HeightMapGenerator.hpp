@@ -1,9 +1,8 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include "PerlinNoise.hpp"
-
+#include "core/PrecompiledHeader.hpp"
 #include "environment/BiomeMapGenerator.hpp"
+
 
 class HeightMapGenerator {
    public:
@@ -15,7 +14,6 @@ class HeightMapGenerator {
     int HEIGHTMAP_RESOLUTION = 1024;
     float scale;
     float minHeight, maxHeight;
-    glm::vec2 worldMin = glm::vec2(0.0f), worldMax = glm::vec2(0.0f);
     BiomeType getBiomeTypeAt(int worldX, int worldZ);
     float clampHeightChange(float noiseValue, float previousHeight, BiomeType biome,
                             const BiomeSettings& settings);

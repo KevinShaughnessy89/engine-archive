@@ -27,8 +27,6 @@ class ChunkManager {
     Chunk* getChunk(const glm::vec3& worldPosition);
     uint32_t hash(uint32_t x);
     std::vector<std::vector<float>> getHeightMap(glm::vec3 worldPosition);
-    float getGlobalMinHeight();
-    float getGlobalMaxHeight();
 
     float getLoadingProgress() {
         if (!genPipeline.isLoaded && !genPipeline.isLoading) return 0.f;
@@ -48,10 +46,6 @@ class ChunkManager {
             init();
         }
     }
-
-    glm::vec2 getWorldMin() { return genPipeline.worldMin; }
-
-    glm::vec2 getWorldMax() { return genPipeline.worldMax; }
 
     int getGridSize() { return gridSize; }
 

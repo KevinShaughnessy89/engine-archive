@@ -16,7 +16,7 @@ class ContactManifold;
 class Triangle {
    public:
     // Geometry setup
-    static void defineBoundingVolume(TriangleData& triangleData, const GeometricData& geoData);
+    static void defineBoundingVolume(TriangleData& triangleData);
     static void update(TriangleData& triangleData, const Model* model);
 
     // Collisions

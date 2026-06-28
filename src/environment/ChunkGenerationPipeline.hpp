@@ -1,18 +1,16 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include <deque>
 #include <future>
 
-#include "common/PairHash.hpp"
 #include "TerrainConfig.hpp"
-
+#include "common/PairHash.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/TerrainSerializer.hpp"
+
 
 struct Chunk;
 class TerrainMeshGenerator;
 struct TerrainMeshData;
-class TerrainGrid;
 
 struct ChunkTask {
     glm::ivec2 gridCoords = glm::ivec2(0);
@@ -61,10 +59,12 @@ class ChunkGenerationPipeline {
     bool isLoaded = false;
     int totalChunksLoaded;
     int totalChunksLoading;
-    float lookUpRadius = TerrainConfig::gridSize; // should be kept in sync with ChunkManager::lookUpRadius
+    float lookUpRadius =
+        TerrainConfig::gridSize;  // should be kept in sync with ChunkManager::lookUpRadius
 
-    int gridSize = TerrainConfig::gridSize; // should be kept in sync with Chunk::size
-    int triangleCount = TerrainConfig::triangleCount; // should be kept in sync with Chunk::triangleCount
+    int gridSize = TerrainConfig::gridSize;  // should be kept in sync with Chunk::size
+    int triangleCount =
+        TerrainConfig::triangleCount;  // should be kept in sync with Chunk::triangleCount
     bool useTriangleStrips = TerrainConfig::useTriangleStrips;
     int maxChunksPerIteration;
     int currentChunkIteration;

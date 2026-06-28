@@ -28,7 +28,6 @@ class Core {
     Core(Core&&) = delete;
     Core& operator=(Core&&) = delete;
 
-    // void init();
     static TextureManager& Textures();
     static AudioManager& Audio();
     static CollisionManager& Collision();
@@ -38,7 +37,7 @@ class Core {
     static ProjectileManager& Projectile();
     static LightManager& Light();
     static ResourceManager& Resource();
-    static Camera& Camera();
+    static Camera& CameraManager();
     static ContactResolver& Contact();
     static InputHandler& Input();
     static MouseHandling& Mouse();
@@ -48,10 +47,9 @@ class Core {
     static ModuleManager& Modules();
     static EnemyManager& Enemies();
     static entt::registry& Registry();
-
 };
 
-extern Camera& Camera;
+extern Camera& CameraManager;
 extern CollisionManager& Collision;
 extern EnvironmentManager& Environment;
 extern ChunkManager& Chunks;

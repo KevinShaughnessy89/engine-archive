@@ -28,10 +28,12 @@
 #include "Model.hpp"
 #include "RenderLayer.hpp"
 #include "UniformData.hpp"
-
+#include "UniformUpdater.hpp"
 class BatchRenderer {
    public:
     BatchRenderer() {}
+
+    UniformUpdater uniformUpdater;
 
     std::vector<RenderLayer> renderOrder = {RenderLayer::Skybox,  RenderLayer::Sun,
                                             RenderLayer::Terrain, RenderLayer::Objects,
@@ -78,6 +80,4 @@ class BatchRenderer {
 
     void setWindowHeight(int height) { this->windowHeight = height; };
     void setWindowWidth(int width) { this->windowWidth = width; };
-
-    int firstFreeTextureID = 0;
 };

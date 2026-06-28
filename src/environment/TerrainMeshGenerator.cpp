@@ -25,9 +25,8 @@ TerrainMeshGenerator::TerrainMeshGenerator(int triangleCount, bool useTriangleSt
     heightMapGenerator = new HeightMapGenerator(currentSeed);
 }
 
-TerrainMeshData TerrainMeshGenerator::calculateMeshData(
-    const std::vector<entt::entity>& terrainTriangles, const std::vector<glm::vec3>& vertices,
-    int minX, int minZ, int maxX, int maxZ) {
+TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::vec3>& vertices,
+                                                        int minX, int minZ, int maxX, int maxZ) {
     TerrainMeshData meshData;
 
     meshData.minX = minX;
@@ -58,7 +57,8 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(
 
     meshData.indices = useTriangleStrips ? stripIndices : quadIndices;
 
-    meshData.triangles = terrainTriangles;
+    meshData.triangles = generateTerrainTriangles(vertices);
+    ;
 
     return meshData;
 }
@@ -87,10 +87,7 @@ TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, i
                                                        int maxZ) {
     std::vector<glm::vec3> vertices = generateVertices(minX, maxX, minZ, maxZ);
 
-    std::vector<entt::entity> terrainTriangles = generateTerrainTriangles(vertices);
-
-    TerrainMeshData meshData =
-        calculateMeshData(terrainTriangles, vertices, minX, minZ, maxX, maxZ);
+    TerrainMeshData meshData = calculateMeshData(vertices, minX, minZ, maxX, maxZ);
 
     return meshData;
 }
@@ -229,7 +226,7 @@ std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTexture(
 }
 
 std::vector<entt::entity> TerrainMeshGenerator::generateTerrainTriangles(
-    std::vector<glm::vec3>& vertices) {
+    const std::vector<glm::vec3>& vertices) {
     // Grid of [2 * numRows][numCols] where each pair of rows corresponds to the two triangles per
     // quad row
     // Could be expensive to pre-allocate all these entt::null values, consider a flatenedt array

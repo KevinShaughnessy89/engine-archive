@@ -43,7 +43,7 @@ void PhysicsManager::applyForceOnObject(entt::entity e, const glm::vec3& force) 
 
 void PhysicsManager::runPhysics(float duration) {
     applyGravity(duration);
-    objectForceRegistry.updateForces(duration);
+    objectForceRegistry.updateForces(Registry, duration);
     integrateGlobal(duration);
 }
 

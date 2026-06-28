@@ -124,14 +124,14 @@ bool ContactResolver::isCornerInContact(const glm::vec3& corner, const ContactMa
 
 glm::vec3 ContactResolver::findNearestContactPoint(const glm::vec3& point,
                                                    const ContactManifold& manifold) {
-    glm::vec3 nearestPoint = manifold.contacts[0]->position;
+    glm::vec3 nearestPoint = manifold.contacts[0].position;
     float minDistance = glm::distance(point, nearestPoint);
 
     for (size_t i = 1; i < manifold.contacts.size(); ++i) {
-        float distance = glm::distance(point, manifold.contacts[i]->position);
+        float distance = glm::distance(point, manifold.contacts[i].position);
         if (distance < minDistance) {
             minDistance = distance;
-            nearestPoint = manifold.contacts[i]->position;
+            nearestPoint = manifold.contacts[i].position;
         }
     }
 
@@ -450,12 +450,12 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
             float maxPenetration = 0.0f;
 
             for (const auto& c : manifold.contacts) {
-                glm::vec3 r = c->position - pos.value;
+                glm::vec3 r = c.position - pos.value;
                 glm::vec3 velocityAtContact = vel.linear + glm::cross(vel.angular, r);
-                float normalVelocity = glm::dot(velocityAtContact, c->normal);
+                float normalVelocity = glm::dot(velocityAtContact, c.normal);
                 if (normalVelocity > 0.0f) movingAwayCount++;
-                if (c->penetrationDepth <= slop) shallowCount++;
-                maxPenetration = std::max(maxPenetration, c->penetrationDepth);
+                if (c.penetrationDepth <= slop) shallowCount++;
+                maxPenetration = std::max(maxPenetration, c.penetrationDepth);
             }
 
             std::cout << "Contacts moving away: " << movingAwayCount << "\n";

@@ -1,20 +1,12 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include <vector>
 
+#include "InstancedMeshVertex.hpp"
 #include "Mesh.hpp"
+#include "core/PrecompiledHeader.hpp"
 
 class Texture;
 class ShaderProgram;
-
-struct InstancedMeshVertex {
-    glm::vec3 position;
-    glm::vec3 size;
-    glm::vec3 color;
-    glm::vec2 skew;  // x/y skew factor
-    float rotation;  // rotation around camera forward
-};
 
 class InstancedMesh : public Mesh {
    public:

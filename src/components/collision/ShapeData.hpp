@@ -45,6 +45,8 @@ struct PlaneData {
     glm::vec3 normal;
     float offset;
     glm::vec3 pointOnPlane;
+    glm::vec3 min;
+    glm::vec3 max;
 };
 
 struct AABBData {
@@ -59,6 +61,8 @@ struct AABBData {
 struct RayData {
     glm::vec3 origin;
     glm::vec3 direction;
+    glm::vec3 min;
+    glm::vec3 max;
 };
 
 struct ConvexHullData {

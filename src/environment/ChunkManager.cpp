@@ -1,18 +1,11 @@
-#include "core/PrecompiledHeader.hpp"
-#define ENABLE_LOGGING
-
-#include <condition_variable>
-#include <ctime>
-#include <thread>
-
 #include "ChunkManager.hpp"
+
 #include "common/log.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/StaticGeometrySource.hpp"
 #include "environment/TerrainMeshGenerator.hpp"
-#include "environment/Triangle.hpp"
-#include "environment/TriangleGrid.hpp"
 #include "rendering/DisplayManager.hpp"
 
 std::vector<entt::entity> ChunkManager::getAdjacentGridTriangles(const glm::vec3 worldPosition) {
@@ -119,12 +112,4 @@ StaticGeometrySource* ChunkManager::getTerrainAt(const glm::vec3& position) {
 
 bool ChunkManager::chunkExistsDeployed(const glm::ivec2& gridCoords) const {
     return chunkGrid.find(gridCoords) != chunkGrid.end();
-}
-
-float ChunkManager::getGlobalMinHeight() {
-    return genPipeline.getGlobalMinHeight();
-}
-
-float ChunkManager::getGlobalMaxHeight() {
-    return genPipeline.getGlobalMaxHeight();
 }

@@ -1,4 +1,3 @@
-#include "core/PrecompiledHeader.hpp"
 #include "Core.hpp"
 
 #include "Config.hpp"
@@ -11,18 +10,18 @@
 #include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
 #include "core/MouseHandling.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
-#include "rendering/LightManager.hpp"`
+#include "rendering/LightManager.hpp"
 #include "rendering/ResourceManager.hpp"
 #include "rendering/TextureManager.hpp"
 
-
-Camera& Camera = Core::Camera();
+Camera& Camera = Core::CameraManager();
 CollisionManager& Collision = Core::Collision();
 EnvironmentManager& Environment = Core::Environment();
 ChunkManager& Chunks = Core::Chunk();
@@ -96,8 +95,8 @@ ResourceManager& Core::Resource() {
     return instance;
 }
 
-CameraManager& Core::Camera() {
-    static CameraManager instance;
+Camera& Core::CameraManager() {
+    static Camera instance;
     std::cout << "[Core] CameraManager constructed\n";
     return instance;
 }
@@ -132,12 +131,6 @@ DisplayManager& Core::Display() {
     return instance;
 }
 
-EventManager& Core::SystemEvent() {
-    static EventManager instance;
-    std::cout << "[Core] SystemEvent constructed\n";
-    return instance;
-}
-
 ModuleManager& Core::Modules() {
     static ModuleManager instance;
     std::cout << "[Core] ModuleManager constructed\n";
@@ -155,5 +148,3 @@ entt::registry& Core::Registry() {
     std::cout << "Created EnTT Registry" << std::endl;
     return instance;
 }
-
-

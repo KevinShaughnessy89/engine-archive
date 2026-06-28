@@ -1,9 +1,7 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include "Mesh.hpp"
 #include "Texture.hpp"
-
+#include "core/PrecompiledHeader.hpp"
 
 class TerrainTriangle;
 struct GeometricData;
@@ -41,6 +39,20 @@ class Model {
     void calculatRenderData();
     void loadModel();
     void generateFallbackModel();
+    std::vector<MeshVertex> getMeshVertices() {
+        std::vector<MeshVertex> results;
+        for (auto& mesh : meshes) {
+            results.insert(results.end(), mesh->vertices.begin(), mesh->vertices.end());
+        }
+        return results;
+    }
+    std::vector<unsigned int> getIndices() {
+        std::vector<unsigned int> results;
+        for (auto& mesh : meshes) {
+            results.insert(results.end(), mesh->indices.begin(), mesh->indices.end());
+        }
+        return results;
+    }
     glm::mat3 calculateInverseTranspose();
     GeometricData calculateGeometricData();
     glm::vec3 getMaxCoordinates();

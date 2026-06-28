@@ -12,7 +12,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/ShaderProgram.hpp"
 
-void Triangle::defineBoundingVolume(TriangleData& triangle, const GeometricData& geoData) {
+void Triangle::defineBoundingVolume(TriangleData& triangle) {
     TriangleGeometry::calculateTriangleMinMax(triangle);
 
     glm::vec3 edge1 = triangle.vertices[1] - triangle.vertices[0];

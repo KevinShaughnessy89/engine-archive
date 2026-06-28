@@ -1,27 +1,20 @@
+#pragma once
+
 #include "core/PrecompiledHeader.hpp"
-#ifndef _OBJECTFORCEREGISTRY
-#define _OBJECTFORCEREGISTRY
+#include "entt-main/src/entt/entity/fwd.hpp"
 
-
-
-class DynamicObject;
 class ObjectForceGenerator;
 
-class ObjectForceRegistry {
-
-    protected:
-
-        struct ObjectForceRegistration {
-            DynamicObject* obj;
-            ObjectForceGenerator* fg;
-        };
-
-    public:
-        std::vector<ObjectForceRegistration> ForceRegistrations;
-        void applyForceOnObject(DynamicObject* object, ObjectForceGenerator* fg);
-        void updateForces(float duration);
-        void remove(DynamicObject* object, ObjectForceGenerator* fg);
-        void clear();
+struct ObjectForceRegistration {
+    entt::entity entity;
+    ObjectForceGenerator* fg;
 };
 
-#endif
+class ObjectForceRegistry {
+   public:
+    std::vector<ObjectForceRegistration> ForceRegistrations;
+    void applyForceOnObject(entt::entity object, ObjectForceGenerator* fg);
+    void updateForces(entt::registry& reg, float duration);
+    void remove(entt::entity object, ObjectForceGenerator* fg);
+    void clear();
+};

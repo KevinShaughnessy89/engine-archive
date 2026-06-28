@@ -1,9 +1,7 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include "PerlinNoise.hpp"
 #include "core/Core.hpp"
-
+#include "core/PrecompiledHeader.hpp"
 
 enum class BiomeType : int {
     PLAINS_LOW = 0,
@@ -48,7 +46,7 @@ struct hash<BiomeType> {
 
 class BiomeMapGenerator {
    public:
-    BiomeMapGenerator(){};
+    BiomeMapGenerator() {};
     void generateBiomeMap();
     float generateBiomeNoise(int worldX, int worldZ);
     BiomeType getBiomeTypeAt(int worldX, int worldZ);
@@ -59,7 +57,6 @@ class BiomeMapGenerator {
     GLuint getBiomeTexture() const { return biomeTexture; }
     GLuint biomeTexture;
     int gridResolution = 64;
-    glm::vec2 worldMin = glm::vec2(0.0f), worldMax = glm::vec2(0.0f);
 
     PerlinNoise perlinNoise;
 

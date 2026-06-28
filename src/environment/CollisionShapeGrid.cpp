@@ -7,13 +7,13 @@
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entity/fwd.hpp"
 #include "entt-main/src/entt/entt.hpp"
-
+#include "environment/EnvironmentState.hpp"
 
 CollisionShapeGrid::CollisionShapeGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
                                        std::vector<entt::entity> objects)
     : gridSize(gridSize), worldMin(worldMin), worldMax(worldMax) {
-    width = worldMax.x - worldMin.x;
-    depth = worldMax.y - worldMin.y;
+    width = EnvironmentState::worldMax.x - EnvironmentState::worldMin.x;
+    depth = EnvironmentState::worldMax.y - EnvironmentState::worldMin.y;
     numCellsX = resolution;
     numCellsZ = resolution;
 
@@ -43,33 +43,43 @@ CollisionShapeGrid::CollisionShapeGrid(float gridSize, glm::vec2 worldMin, glm::
 void CollisionShapeGrid::insertObject(entt::entity object) {
     ShapeData& shapeData = Registry.get<ShapeData>(object);
 
-    float normalizedMinX = (shapeData.data.min.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedMinZ = (shapeData.data.min.z - worldMin.y) / (worldMax.y - worldMin.y);
-    float normalizedMaxX = (shapeData.data.max.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedMaxZ = (shapeData.data.max.z - worldMin.y) / (worldMax.y - worldMin.y);
+    std::visit(
+        [&](auto& data) {
+            float normalizedMinX = (data.min.x - EnvironmentState::worldMin.x) /
+                                   (EnvironmentState::worldMax.x - EnvironmentState::worldMin.x);
+            float normalizedMinZ = (data.min.z - EnvironmentState::worldMin.y) /
+                                   (EnvironmentState::worldMax.y - EnvironmentState::worldMin.y);
+            float normalizedMaxX = (data.max.x - EnvironmentState::worldMin.x) /
+                                   (EnvironmentState::worldMax.x - EnvironmentState::worldMin.x);
+            float normalizedMaxZ = (data.max.z - EnvironmentState::worldMin.y) /
+                                   (EnvironmentState::worldMax.y - EnvironmentState::worldMin.y);
 
-    int minGridX = std::min(static_cast<int>(normalizedMinX * numCellsX), numCellsX - 1);
-    int minGridZ = std::min(static_cast<int>(normalizedMinZ * numCellsZ), numCellsZ - 1);
-    int maxGridX = std::min(static_cast<int>(normalizedMaxX * numCellsX), numCellsX - 1);
-    int maxGridZ = std::min(static_cast<int>(normalizedMaxZ * numCellsZ), numCellsZ - 1);
+            int minGridX = std::min(static_cast<int>(normalizedMinX * numCellsX), numCellsX - 1);
+            int minGridZ = std::min(static_cast<int>(normalizedMinZ * numCellsZ), numCellsZ - 1);
+            int maxGridX = std::min(static_cast<int>(normalizedMaxX * numCellsX), numCellsX - 1);
+            int maxGridZ = std::min(static_cast<int>(normalizedMaxZ * numCellsZ), numCellsZ - 1);
 
-    minGridX = std::max(0, std::min(minGridX, (int)numCellsX - 1));
-    minGridZ = std::max(0, std::min(minGridZ, (int)numCellsZ - 1));
-    maxGridX = std::max(0, std::min(maxGridX, (int)numCellsX - 1));
-    maxGridZ = std::max(0, std::min(maxGridZ, (int)numCellsZ - 1));
+            minGridX = std::max(0, std::min(minGridX, (int)numCellsX - 1));
+            minGridZ = std::max(0, std::min(minGridZ, (int)numCellsZ - 1));
+            maxGridX = std::max(0, std::min(maxGridX, (int)numCellsX - 1));
+            maxGridZ = std::max(0, std::min(maxGridZ, (int)numCellsZ - 1));
 
-    for (int x = minGridX; x <= maxGridX; ++x) {
-        for (int z = minGridZ; z <= maxGridZ; ++z) {
-            grid[x][z].objects.push_back(object);
-        }
-    }
+            for (int x = minGridX; x <= maxGridX; ++x) {
+                for (int z = minGridZ; z <= maxGridZ; ++z) {
+                    grid[x][z].objects.push_back(object);
+                }
+            }
+        },
+        shapeData.data);
 }
 
 std::vector<entt::entity> CollisionShapeGrid::getAdjacentObjects(const glm::vec3& worldPos) {
     std::vector<entt::entity> result;
 
-    float normalizedX = (worldPos.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedZ = (worldPos.z - worldMin.y) / (worldMax.y - worldMin.y);
+    float normalizedX = (worldPos.x - EnvironmentState::worldMin.x) /
+                        (EnvironmentState::worldMax.x - EnvironmentState::worldMin.x);
+    float normalizedZ = (worldPos.z - EnvironmentState::worldMin.y) /
+                        (EnvironmentState::worldMax.y - EnvironmentState::worldMin.y);
 
     int centerGridX =
         std::min(static_cast<int>(normalizedX * numCellsX), static_cast<int>(numCellsX) - 1);
@@ -105,10 +115,14 @@ std::vector<entt::entity> CollisionShapeGrid::getObjectsInArea(const glm::vec2& 
     std::vector<entt::entity> result;
     std::unordered_set<entt::entity> uniqueObjects;
 
-    float normalizedMinX = (lookMin.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedMinZ = (lookMin.y - worldMin.y) / (worldMax.y - worldMin.y);
-    float normalizedMaxX = (lookMax.x - worldMin.x) / (worldMax.x - worldMin.x);
-    float normalizedMaxZ = (lookMax.y - worldMin.y) / (worldMax.y - worldMin.y);
+    float normalizedMinX = (lookMin.x - EnvironmentState::worldMin.x) /
+                           (EnvironmentState::worldMax.x - EnvironmentState::worldMin.x);
+    float normalizedMinZ = (lookMin.y - EnvironmentState::worldMin.y) /
+                           (EnvironmentState::worldMax.y - EnvironmentState::worldMin.y);
+    float normalizedMaxX = (lookMax.x - EnvironmentState::worldMin.x) /
+                           (EnvironmentState::worldMax.x - EnvironmentState::worldMin.x);
+    float normalizedMaxZ = (lookMax.y - EnvironmentState::worldMin.y) /
+                           (EnvironmentState::worldMax.y - EnvironmentState::worldMin.y);
 
     int minGridX = static_cast<int>(normalizedMinX * numCellsX);
     int minGridZ = static_cast<int>(normalizedMinZ * numCellsZ);

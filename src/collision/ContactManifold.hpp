@@ -1,13 +1,7 @@
 #pragma once
-#include "collision/CollisionAliases.hpp"
+#include "ContactPoint.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
-
-class StaticObject;
-class DynamicObject;
-struct CollisionResult;
-class ContactResolver;
-struct ContactPoint;
 
 class ContactManifold {
    public:

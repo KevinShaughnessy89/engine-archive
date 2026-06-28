@@ -2,14 +2,15 @@
 
 #include <glm/gtc/random.hpp>
 
+#include "components/rendering/CameraState.hpp"
+#include "components/rendering/InstancedRenderable.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "rendering/Camera.hpp"
+#include "entt-main/src/entt/entt.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/ShaderProgram.hpp"
-
 
 ParticleSystem::ParticleSystem() {
     maxParticles = 2000;
@@ -21,7 +22,6 @@ ParticleSystem::ParticleSystem() {
     endColor = glm::vec4(1.0f, 1.0f, 1.0f, 0.0f);
     gravity = glm::vec3(0.0f, Config::GRAVITY, 0.0f);
     terminalVelocity = -9.81f;
-    createModel();
 }
 
 void ParticleSystem::createModel() {
@@ -37,10 +37,29 @@ void ParticleSystem::createModel() {
         0, 2, 3,  // first triangle (top-left, bottom-left, bottom-right)
         0, 3, 1   // second triangle (top-left, bottom-right, top-right)
     };
+
+    auto modelPtr =
+        std::make_unique<InstancedModel>(std::move(quadVertices), std::move(quadIndices));
+
+    auto e = Registry.create();
+
+    auto& renderData = Registry.emplace<InstancedRenderable>(e);
+
+    renderData.model = modelPtr.get();
+    renderData.shaderID = Display.getParticleShaderID();
+    renderData.layer = RenderLayer::Weather;
+    renderData.shouldRender = true;
+
+    this->model = std::move(modelPtr);
 }
 
 Particle ParticleSystem::createParticle() {
     Particle p;
+
+    auto view = Registry.view<CameraState>();
+
+    entt::entity cameraEntity = *view.begin();
+    CameraState& cameraState = Registry.get<CameraState>(cameraEntity);
 
     // Generate a random position relative to the camera
     float radius = 25.0f;  // Adjust this value to change the spawn area size
@@ -54,11 +73,12 @@ Particle ParticleSystem::createParticle() {
     glm::vec3 offset(radius * sin(phi) * cos(theta), height, radius * sin(phi) * sin(theta));
 
     // Transform offset to world space
-    glm::vec3 right = glm::normalize(glm::cross(Camera.getCameraForward(), Camera.getCameraUp()));
-    glm::mat3 cameraSpace(right, Camera.getCameraUp(), -Camera.getCameraForward());
+    glm::vec3 right =
+        glm::normalize(glm::cross(cameraState.cameraForward, cameraState.cameraForward));
+    glm::mat3 cameraSpace(right, cameraState.cameraUp, -cameraState.cameraForward);
     offset = cameraSpace * offset;
     // Set particle position
-    p.position = Camera.getCameraPosition() + offset;
+    p.position = cameraState.cameraPosition + offset;
     // Set a very small downward velocity
     p.velocity = glm::vec3(glm::linearRand(0.5f, 1.0f), -0.01f, glm::linearRand(0.5f, 1.0f));
 
@@ -94,6 +114,7 @@ void ParticleSystem::update(double deltaTime) {
     }
 
     emit(1000);
+    updateBufferData();
 }
 
 InstancedMeshVertex ParticleSystem::particleToInstancedVertex(const Particle& p) {
@@ -113,19 +134,6 @@ void ParticleSystem::updateBufferData() {
     for (const auto& p : particles) {
         bufferData.push_back(particleToInstancedVertex(p));
     }
-}
-
-void ParticleSystem::render(ShaderProgram* shader, int firstFreeTextureID) {
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    updateBufferData();
-
-    model->render(shader, firstFreeTextureID, bufferData);
-
-    // Clean up
-    glDisable(GL_BLEND);
-    glDisable(GL_PROGRAM_POINT_SIZE);
 }
 
 void ParticleSystem::setParticleLifetime(float minLifetime, float maxLifetime) {

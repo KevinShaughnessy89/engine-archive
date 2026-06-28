@@ -1,5 +1,6 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
+#include "rendering/InstancedMeshVertex.hpp"
 
 class ShaderProgram;
 class InstancedModel;
@@ -16,22 +17,24 @@ struct Particle {
 
 class ParticleSystem {
    public:
+    std::unique_ptr<InstancedModel> model;
     ParticleSystem();
     ~ParticleSystem() = default;
     ParticleType currentType = ParticleType::RAIN;
     void update(double deltaTime);
-
+    void createModel();
     void emit(unsigned int count);
     void setParticleLifetime(float minLifetime, float maxLifetime);
     void setParticleSize(float minSize, float maxSize);
     void setParticleColor(const glm::vec4& startColor, const glm::vec4& endColor);
     void updateBufferData();
     InstancedMeshVertex particleToInstancedVertex(const Particle& p);
+    InstancedModel* getModel() { return model.get(); }
 
    private:
     std::vector<Particle> particles;
     unsigned int maxParticles;
-
+    std::vector<InstancedMeshVertex> bufferData;
     glm::vec3 gravity;
     float minLifetime, maxLifetime;
     float minSize, maxSize;

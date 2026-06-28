@@ -1,24 +1,18 @@
-#include "components/rendering/CameraState.hpp"
-#include "components/rendering/RenderableUniforms.hpp"
-#include "core/PrecompiledHeader.hpp"
-// #define ENABLE_LOGGING
 #include "BatchRenderer.hpp"
-#include "CameraConstants.hpp"
+
 #include "TextureManager.hpp"
-#include "common/log.hpp"
-#include "components/environment/BiomeState.hpp"
-#include "components/environment/WorldBounds.hpp"
-#include "components/physics/PhysicsComponents.hpp"
+#include "TextureState.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
-#include "components/rendering/SunState.hpp"
 #include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/InstancedModel.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
-#include "sky/SunHelper.hpp"
+
 
 void BatchRenderer::init() {
     initializeFramebuffer();
@@ -110,44 +104,6 @@ void printVariant(const std::string& name, const UniformValue& value) {
     std::cout << std::endl;
 }
 
-void BatchRenderer::updateGlobalUniforms() {
-    auto& cam = Registry.get<CameraState>(Registry.view<CameraState>().front());
-    auto& sun = Registry.get<SunState>(Registry.view<SunState>().front());
-    auto& world = Registry.get<WorldBounds>(Registry.view<WorldBounds>().front());
-    auto& biome = Registry.get<BiomeState>(Registry.view<BiomeState>().front());
-
-    for (auto& u : globalUniforms) {
-        if (u.name == "viewPos") {
-            u.value = cam.cameraPosition;
-        } else if (u.name == "view") {
-            u.value = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
-                                    CameraConstants::WORLD_UP_AXIS);
-        } else if (u.name == "projection") {
-            u.value = Display.getPerspectiveMatrix();
-        } else if (u.name == "sunPosition") {
-            u.value = sun.position;
-        } else if (u.name == "worldMin") {
-            u.value = world.worldMin;
-        } else if (u.name == "worldMax") {
-            u.value = world.worldMax;
-        } else if (u.name == "globalMinHeight") {
-            u.value = world.globalMinHeight;
-        } else if (u.name == "globalMaxHeight") {
-            u.value = world.globalMaxHeight;
-        } else if (u.name == "biomeType") {
-            u.value = biome.biomeType;
-        }
-    }
-}
-
-glm::mat4 calculateModelMatrix(entt::entity e) {
-    auto& position = Registry.get<Position>(e).value;
-    auto& orientation = Registry.get<Orientation>(e);
-    glm::mat4 T = glm::translate(glm::mat4(1.0f), position);
-    glm::mat4 R = glm::mat4(orientation.rotationMatrix);
-    return T * R;
-}
-
 void BatchRenderer::renderBatches(double currentTime) {
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
     glViewport(0, 0, windowWidth, windowHeight);
@@ -181,7 +137,7 @@ void BatchRenderer::renderBatches(double currentTime) {
         }
 
         // GLOBAL TEXTURES
-        firstFreeTextureID = 0;
+        TextureState::firstFreeTextureID = 0;
         for (const auto& texture : Textures.globalTextureUniforms) {
             updateTextureUniform(texture, shader);
         }
@@ -190,56 +146,12 @@ void BatchRenderer::renderBatches(double currentTime) {
         for (auto entity : renderableEntities) {
             auto renderableData = Registry.get<Renderable>(entity);
             if (!renderableData.shouldRender) continue;
-            switch (currentLayer) {
-                case RenderLayer::Sun: {
-                    SunState& sunState = Registry.get<SunState>(entity);
-                    if (sunState.position.y < -SunHelper::radius) continue;
-
-                    SunHelper::updateSunPosition(sunState.position, sunState.colour);
-                    glm::mat4 model = calculateModelMatrix(entity);
-
-                    // std::cout << "sunPosition: (" << sunPosition.x << ", " << sunPosition.y << ",
-                    // " << sunPosition.z << ")" << std::endl;
-                    updateUniform(UniformData("sunPosition", sunState.position), shader);
-                    updateUniform(UniformData("sunColour", sunState.colour), shader);
-                    updateUniform(UniformData("intensity", 1.0f), shader);
-
-                    float time = SunHelper::calculateTimeOfDay();
-                    updateUniform(UniformData("time", time), shader);
-
-                    break;
-                }
-                case RenderLayer::Terrain: {
-                    glm::mat4 modelMatrix = calculateModelMatrix(entity);
-                    updateUniform(UniformData("model", modelMatrix), shader);
-
-                    float maxHeight = Chunks.getGlobalMaxHeight();
-                    float minHeight = Chunks.getGlobalMinHeight();
-
-                    updateUniform(UniformData("globalMinHeight", modelMatrix), shader);
-                    updateUniform(UniformData("globalMaxHeight", modelMatrix), shader);
-
-                    glm::vec2 worldMin = Chunks.getWorldMin();
-                    glm::vec2 worldMax = Chunks.getWorldMax();
-
-                    updateUniform(UniformData("worldMin", worldMin), shader);
-                    updateUniform(UniformData("worldMax", worldMax), shader);
-
-                    break;
-                }
-                default: {
-                    case RenderLayer::Skybox: {
-                        glm::mat4 modelMatrix = calculateModelMatrix(entity);
-                        updateUniform(UniformData("model", modelMatrix), shader);
-                        break;
-                    }
-                }
-            }
+            uniformUpdater.updateUniforms(renderableData, entity);
 
             if (currentLayer == RenderLayer::Skybox) {
                 glDepthFunc(GL_LEQUAL);
                 glDisable(GL_CULL_FACE);
-                renderableData.model->render(shader, this->firstFreeTextureID);
+                renderableData.model->render(shader, TextureState::firstFreeTextureID);
                 glEnable(GL_CULL_FACE);
                 glDepthFunc(GL_LESS);
             }
@@ -247,80 +159,42 @@ void BatchRenderer::renderBatches(double currentTime) {
                 glDepthMask(GL_FALSE);
                 glEnable(GL_DEPTH_TEST);
                 glDisable(GL_CULL_FACE);
-                renderableData.model->render(shader, this->firstFreeTextureID);
+                renderableData.model->render(shader, TextureState::firstFreeTextureID);
                 glEnable(GL_CULL_FACE);  // Restore if you use it elsewhere
                 glDepthMask(GL_TRUE);
             } else
-                renderableData.model->render(shader, this->firstFreeTextureID);
+                renderableData.model->render(shader, TextureState::firstFreeTextureID);
         }
 
         // INSTANCED MODELS
 
         auto instancedModels = Registry.view<InstancedRenderable>();
 
-        for (auto renderable : instancedModels) {
-            auto& e = Registry.get<InstancedRenderable>(renderable);
-            auto renderableUniforms = Registry.try_get<RenderableUniforms>(renderable);
-
-            // update per-renderable uniforms (same as normal models)
-            if (renderableUniforms && !renderableUniforms->uniforms.empty()) {
-                for (auto& uniform : renderableUniforms->uniforms) {
-                    updateUniform(uniform, shader);
+        for (auto renderableEntity : instancedModels) {
+            auto& renderData = Registry.get<InstancedRenderable>(renderableEntity);
+            uniformUpdater.updateUniforms(renderData, renderableEntity);
+            if (renderData.shouldRender) {
+                switch (renderData.layer) {
+                    case RenderLayer::Weather: {
+                        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                        renderData.model->render(shader, TextureState::firstFreeTextureID,
+                                                 renderData.bufferData);
+                        glDisable(GL_BLEND);
+                        glDisable(GL_PROGRAM_POINT_SIZE);
+                    }
+                    default: {
+                        renderData.model->render(shader, TextureState::firstFreeTextureID,
+                                                 renderData.bufferData);
+                    }
                 }
             }
-
-            // render
-            if (e.shouldRender) {
-                e.model->render(shader, this->firstFreeTextureID);
-            }
         }
-    }
 
-    // glDisable(GL_BLEND);
-    renderWithBlur();
-    // glEnable(GL_BLEND);
-}
+        // render
 
-void BatchRenderer::updateUniform(const UniformData& uniform, ShaderProgram* shader) {
-    // printVariant(uniform.name, uniform.value);
-
-    if (std::holds_alternative<float>(uniform.value)) {
-        shader->setFloat(uniform.name, std::get<float>(uniform.value));
-    }
-    if (std::holds_alternative<int>(uniform.value)) {
-        shader->setInt(uniform.name, std::get<int>(uniform.value));
-    }
-    if (std::holds_alternative<glm::vec2>(uniform.value)) {
-        shader->setVec2(uniform.name, std::get<glm::vec2>(uniform.value));
-    }
-    if (std::holds_alternative<glm::vec3>(uniform.value)) {
-        shader->setVec3(uniform.name, std::get<glm::vec3>(uniform.value));
-    }
-    if (std::holds_alternative<glm::vec4>(uniform.value)) {
-        shader->setVec4(uniform.name, std::get<glm::vec4>(uniform.value));
-    }
-    if (std::holds_alternative<glm::mat3>(uniform.value)) {
-        shader->setMat3(uniform.name, std::get<glm::mat3>(uniform.value));
-    }
-    if (std::holds_alternative<glm::mat4>(uniform.value)) {
-        shader->setMat4(uniform.name, std::get<glm::mat4>(uniform.value));
-    }
-}
-
-void BatchRenderer::updateTextureUniform(const TextureUniformData uniform, ShaderProgram* shader) {
-    // std::cout << "Updating texture uniform: " << uniform.name << std::endl;
-    // std::cout << "Texture ID: " << this->textureId << std::endl;
-    // std::cout << "Texture value: " << uniform.value << std::endl;
-    // std::cout << "Shader ID: " << shader->ID << std::endl;
-
-    glActiveTexture(GL_TEXTURE0 + this->firstFreeTextureID);
-    glBindTexture(GL_TEXTURE_2D, uniform.value);
-    shader->setInt(uniform.name, this->firstFreeTextureID);
-    this->firstFreeTextureID++;
-
-    GLenum err = glGetError();
-    if (err != GL_NO_ERROR) {
-        std::cout << "OpenGL Error: " << err << std::endl;
+        // glDisable(GL_BLEND);
+        renderWithBlur();
+        // glEnable(GL_BLEND);
     }
 }
 

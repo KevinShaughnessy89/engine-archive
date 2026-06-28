@@ -1,17 +1,13 @@
 #include "ChunkGenerationPipeline.hpp"
 
 #include "Chunk.hpp"
-#include "CollisionShapeGrid.hpp"
 #include "StaticGeometrySource.hpp"
 #include "TerrainMeshGenerator.hpp"
-#include "Triangle.hpp"
-#include "TriangleGrid.hpp"
-#include "components/environment/StaticGeometry.hpp"
+#include "components/environment/BiomeState.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/Core.hpp"
-#include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
-
+#include "rendering/DisplayManager.hpp"
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid, int gridSize, int triangleCount,
@@ -74,8 +70,10 @@ void ChunkGenerationPipeline::runPostProcessing() {
 
 void createChunkEntity(Chunk* chunk) {
     entt::entity e = Registry.create();
-    Registry.emplace<Renderable>(e, chunk->getModel());
-    Registry.emplace<StaticGeometryTriangle>(e, chunk->getTerrain());
+    Registry.emplace<Renderable>(e, chunk->getModel(), Display.getTerrainShaderID(),
+                                 RenderLayer::Terrain, true);
+
+    Registry.emplace<BiomeState>(e);
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
@@ -135,21 +133,13 @@ Chunk* ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords
     int minZ = gridCoords.y * gridSize;
     int maxZ = minZ + gridSize;
 
-    std::vector<glm::vec3> meshVertices = terrainSerializer.deserializeMeshVertices(gridCoords);
-    std::vector<TriangleData&> terrainTriangles =
-        terrainSerializer.deserializeTerrainTriangles(gridCoords);
-
-    std::cout << "terrainTriangles.size()=" << terrainTriangles.size() << std::endl;
-    // assert (meshVertices.size() > 0 && terrainTriangles.size() > 0);
+    std::vector<glm::vec3> vertices = terrainSerializer.deserializeMeshVertices(gridCoords);
 
     // complete meshData
-    TerrainMeshData meshData = terrainMeshGenerator->calculateMeshData(
-        terrainTriangles, meshVertices, minX, minZ, maxX, maxZ);
+    TerrainMeshData meshData =
+        terrainMeshGenerator->calculateMeshData(vertices, minX, minZ, maxX, maxZ);
 
-    TriangleGrid* triangleGrid = new TriangleGrid(gridSize, glm::vec2(minX, minZ),
-                                                  glm::vec2(maxX, maxZ), meshData.triangles);
-
-    Chunk* newChunk = new Chunk(meshData, triangleGrid, gridCoords);
+    Chunk* newChunk = new Chunk(meshData, gridCoords);
 
     updateWorldBounds(minX, minZ, maxX, maxZ);
 
@@ -162,11 +152,11 @@ bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
 
 void ChunkGenerationPipeline::updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX,
                                                 float chunkMaxZ) {
-    if (chunkMinX < worldMin.x) worldMin.x = chunkMinX;
-    if (chunkMinZ < worldMin.y) worldMin.y = chunkMinZ;
+    if (chunkMinX < worldMin.x) EnvironmentState::worldMin.x = chunkMinX;
+    if (chunkMinZ < worldMin.y) EnvironmentState::worldMin.y = chunkMinZ;
 
-    if (chunkMaxX > worldMax.x) worldMax.x = chunkMaxX;
-    if (chunkMaxZ > worldMax.y) worldMax.y = chunkMaxZ;
+    if (chunkMaxX > worldMax.x) EnvironmentState::worldMax.x = chunkMaxX;
+    if (chunkMaxZ > worldMax.y) EnvironmentState::worldMax.y = chunkMaxZ;
 }
 
 float ChunkGenerationPipeline::getGlobalMinHeight() const {

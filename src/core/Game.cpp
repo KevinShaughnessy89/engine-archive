@@ -137,7 +137,7 @@ bool Game::init() {
     });
 
     // EVENT HANDLING
-    Input.addKeyObserver(&Camera);
+    Input.addKeyObserver(&CameraManager);
     Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
     Input.addMouseObserver(&Camera);

@@ -5,9 +5,6 @@
 #include "entt-main/src/entt/entity/fwd.hpp"
 #include "rendering/Model.hpp"
 
-class Triangle;
-class Model;
-
 class StaticGeometrySource {
    public:
     CollisionShapeGrid collisionGrid;

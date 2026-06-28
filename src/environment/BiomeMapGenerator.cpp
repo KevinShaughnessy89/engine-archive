@@ -1,12 +1,10 @@
 #include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGING
-
-#include "BiomeMapGenerator.hpp"
-
 #include <ctime>
 
+#include "BiomeMapGenerator.hpp"
 #include "common/log.hpp"
-#include "rendering/TextureManager.hpp"
+#include "environment/EnvironmentState.hpp"
 
 float bias(float noise, float b) {
     return pow(noise, log(b) / log(0.5f));
@@ -22,8 +20,8 @@ float BiomeMapGenerator::generateBiomeNoise(int worldX, int worldZ) {
 }
 
 void BiomeMapGenerator::updateWorldMinMax(glm::vec2 worldMin, glm::vec2 worldMax) {
-    this->worldMin = worldMin;
-    this->worldMax = worldMax;
+    EnvironmentState::worldMin = worldMin;
+    EnvironmentState::worldMax = worldMax;
 }
 
 BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
@@ -35,8 +33,8 @@ BiomeType BiomeMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
     float normalizedX = static_cast<float>((worldX - worldMinX) / (worldMaxX - worldMinX));
     float normalizedZ = static_cast<float>((worldZ - worldMinZ) / (worldMaxZ - worldMinZ));
 
-    // Be careful with floating point values very close to 1.0f â€” due to rounding, you might get an
-    // out-of-bounds index (size()), so clamp:
+    // Be careful with floating point values very close to 1.0f â€” due to rounding, you might get
+    // an out-of-bounds index (size()), so clamp:
 
     float clampedX = std::clamp(normalizedX, 0.0f, 0.9999f);
     float clampedZ = std::clamp(normalizedZ, 0.0f, 0.9999f);

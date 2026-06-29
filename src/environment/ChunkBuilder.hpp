@@ -12,6 +12,6 @@ static class ChunkBuilder {
    public:
     ChunkBuilder();
 
-    static std::unique_ptr<StaticGeometrySource> ChunkBuilder::generateTerrain(
+    static std::unique_ptr<StaticGeometrySource> generateTerrain(
         TerrainMeshGenerator* meshGenerator, TerrainMeshData meshData);
 };

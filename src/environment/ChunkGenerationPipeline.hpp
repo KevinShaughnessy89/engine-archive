@@ -25,9 +25,10 @@ class ChunkGenerationPipeline {
    public:
     ChunkGenerationPipeline(std::unordered_map<glm::ivec2, std::unique_ptr<StaticGeometrySource>,
                                                PairHash_1>& chunkGrid,
-                            int gridSize, int triangleCount, TerrainSerializer& terrainSerializer,
                             int maxChunksPerIteration = 10);
     ~ChunkGenerationPipeline();
+
+    TerrainSerializer terrainSerializer;
 
     void init();
     void addChunkCreationTask(const ChunkTask& task);
@@ -52,14 +53,12 @@ class ChunkGenerationPipeline {
     std::unordered_map<glm::ivec2, std::unique_ptr<StaticGeometrySource>, PairHash_1>& chunkGrid;
 
     TerrainMeshGenerator* terrainMeshGenerator;
-    TerrainSerializer& terrainSerializer;
 
     bool isLoading = false;
     bool isLoaded = false;
     int totalChunksLoaded;
     int totalChunksLoading;
-    float lookUpRadius =
-        TerrainConfig::gridSize;  // should be kept in sync with ChunkManager::lookUpRadius
+    float lookUpRadius = TerrainConfig::gridSize;
 
     int maxChunksPerIteration;
     int currentChunkIteration;

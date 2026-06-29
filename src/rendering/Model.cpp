@@ -72,7 +72,6 @@ Model::Model(Model& other) {
 
 // Destructor to clean up mesh pointers
 Model::~Model() {
-    std::cout << "~~~~~~ MODEL DESTRUCTOR CALLED ~~~~~~" << std::endl;
     for (Mesh* mesh : meshes) {
         delete mesh;
     }

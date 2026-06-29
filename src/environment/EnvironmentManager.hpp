@@ -21,8 +21,6 @@ class EnvironmentManager {
     ~EnvironmentManager();
     void init();
     void update(double deltaTime);
-    std::vector<entt::entity> getStaticGeometryAtPoint(const glm::vec3 point);
-    std::vector<entt::entity> staticGeometrySources;
 
    private:
     ParticleSystem* particleSystem;

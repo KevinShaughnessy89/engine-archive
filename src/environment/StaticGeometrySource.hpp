@@ -19,12 +19,4 @@ class StaticGeometrySource {
 
     int gridSize, minX, maxX, minZ, maxZ;
     uint32_t currentSeed;
-
-    std::vector<entt::entity> getAllObjects() { return collisionGrid.getGridObjects(); }
-
-    std::vector<entt::entity> getObjectsInArea(const glm::vec2& worldMin,
-                                               const glm::vec2& worldMax) {
-        return collisionGrid.getObjectsInArea(worldMin, worldMax);
-    }
-    std::vector<entt::entity> getAdjacentObjects(const glm::vec3& worldPos) {}
 };

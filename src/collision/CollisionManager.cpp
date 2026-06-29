@@ -11,7 +11,7 @@
 #include "core/Game.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "environment/EnvironmentManager.hpp"
+#include "environment/ChunkManager.hpp"
 
 void CollisionManager::init() {
     initDispatch();
@@ -25,7 +25,8 @@ std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
     std::cout << "[CollisionManager] checkIntersectionsAtPoint called at (" << position.x << ", "
               << position.y << ", " << position.z << ")" << std::endl;
 
-    std::vector<entt::entity> staticCandidates = Environment.getStaticGeometryAtPoint(position);
+    std::vector<entt::entity> staticCandidates =
+        Chunks.getTerrainAt(position)->collisionGrid.getAdjacentObjects(position);
     std::cout << "[CollisionManager] staticCandidates count: " << staticCandidates.size()
               << std::endl;
 
@@ -67,7 +68,8 @@ std::vector<ContactManifold> CollisionManager::checkStaticGeometryIntersections(
         ShapeData& dynamicShape = Registry.get<ShapeData>(dynamicEntity);
 
         std::vector<entt::entity> staticCandidates =
-            Environment.getStaticGeometryAtPoint(position.current);
+            Chunks.getTerrainAt(position.current)
+                ->collisionGrid.getAdjacentObjects(position.current);
 
         for (auto staticEntity : staticCandidates) {
             ShapeData& staticShape = Registry.get<ShapeData>(staticEntity);

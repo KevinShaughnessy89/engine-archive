@@ -32,9 +32,7 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::v
                                                         glm::ivec2 gridCoords) {
     TerrainMeshData meshData;
 
-    if (meshData.gridCoords ==
-        glm::ivec2(std::numeric_limits<int>::infinity(), std::numeric_limits<int>::infinity()))
-        meshData.gridCoords = gridCoords;
+    meshData.gridCoords = gridCoords;
 
     meshData.minX = minX;
     meshData.minZ = minZ;
@@ -94,9 +92,8 @@ std::unique_ptr<Model> TerrainMeshGenerator::createModelFromMeshData(TerrainMesh
 TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, int maxX, int minZ,
                                                        int maxZ, glm::ivec2 gridCoords) {
     std::vector<glm::vec3> vertices = generateVertices(minX, maxX, minZ, maxZ);
-    meshData.gridCoords = gridCoords;
 
-    TerrainMeshData meshData = calculateMeshData(vertices, minX, minZ, maxX, maxZ);
+    TerrainMeshData meshData = calculateMeshData(vertices, minX, minZ, maxX, maxZ, gridCoords);
 
     return meshData;
 }

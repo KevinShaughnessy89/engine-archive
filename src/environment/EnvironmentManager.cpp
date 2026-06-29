@@ -44,7 +44,3 @@ void EnvironmentManager::init() {
 void EnvironmentManager::update(double deltaTime) {
     particleSystem->update(deltaTime);
 }
-
-std::vector<entt::entity> EnvironmentManager::getStaticGeometryAtPoint(const glm::vec3 point) {
-    return Chunks.getAdjacentGridTriangles(point);
-}

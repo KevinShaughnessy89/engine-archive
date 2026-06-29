@@ -11,10 +11,8 @@
 #include "entt-main/src/entt/entt.hpp"
 #include "rendering/DisplayManager.hpp"
 
-
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, std::unique_ptr<StaticGeometrySource>, PairHash_1>& chunkGrid,
-    int gridSize, int triangleCount, TerrainSerializer& terrainSerializer,
     int maxChunksPerIteration)
     : chunkGrid(chunkGrid),
       terrainSerializer(terrainSerializer),
@@ -22,7 +20,6 @@ ChunkGenerationPipeline::ChunkGenerationPipeline(
       isLoading(false),
       totalChunksLoaded(0),
       totalChunksLoading(0),
-      lookUpRadius(0.0f),
       maxChunksPerIteration(maxChunksPerIteration),
       currentChunkIteration(0) {
     terrainMeshGenerator = new TerrainMeshGenerator();
@@ -52,29 +49,29 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-        if (isLoading && terrainSerializer.fileDataExists) {
-            attributeGenerationFutures.emplace_back(std::async(
-                std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
-        } else {
-            attributeGenerationFutures.emplace_back(std::async(
-                std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
-            //  }
+        // if (isLoading && terrainSerializer.fileDataExists) {
+        //     attributeGenerationFutures.emplace_back(std::async(
+        //         std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords);
+        //         }));
+        // } else {
+        attributeGenerationFutures.emplace_back(std::async(
+            std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
+        //  }
 
-            currentChunkIteration++;
-        }
+        currentChunkIteration++;
     }
 }
 
 void ChunkGenerationPipeline::runPostProcessing() {
     for (auto& chunk : chunkGrid) {
-        terrainMeshGenerator->calculateSmoothNormals(chunk.second->getAllObjects());
+        terrainMeshGenerator->calculateSmoothNormals(chunk.second->collisionGrid.getGridObjects());
     }
 }
 
 void createChunkEntity(StaticGeometrySource* chunk) {
     entt::entity e = Registry.create();
-    Registry.emplace<Renderable>(e, chunk, Display.getTerrainShaderID(), RenderLayer::Terrain,
-                                 true);
+    Registry.emplace<Renderable>(e, chunk->getModel(), Display.getTerrainShaderID(),
+                                 RenderLayer::Terrain, true);
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
@@ -87,8 +84,11 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
             meshData = it->get();
             std::unique_ptr<StaticGeometrySource> chunk =
                 ChunkBuilder::generateTerrain(terrainMeshGenerator, meshData);
-            chunkGrid[meshData.gridCoords] = std::move(chunk);
+            if (!chunk) {
+                std::cout << "not chunk" << std::endl;
+            }
             createChunkEntity(chunk.get());
+            chunkGrid[meshData.gridCoords] = std::move(chunk);
             if (!terrainSerializer.fileDataExists) {
                 terrainSerializer.serialize(chunk.get());
             }

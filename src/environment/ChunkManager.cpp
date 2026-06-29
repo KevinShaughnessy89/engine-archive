@@ -1,34 +1,9 @@
 #include "ChunkManager.hpp"
 
-#include "common/log.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "environment/StaticGeometrySource.hpp"
-#include "environment/TerrainMeshGenerator.hpp"
-#include "rendering/DisplayManager.hpp"
-
-std::vector<entt::entity> ChunkManager::getAdjacentGridTriangles(const glm::vec3 worldPosition) {
-    auto centerGrid = Chunk::worldToChunkIndex(worldPosition);
-
-    std::vector<entt::entity> result;
-
-    // Check 3x3 grid: center cell + 8 adjacent cells
-    for (int dx = -1; dx <= 1; ++dx) {
-        for (int dz = -1; dz <= 1; ++dz) {
-            glm::ivec2 grid = glm::ivec2(centerGrid.x + dx, centerGrid.y + dz);
-
-            if (!chunkExistsDeployed(grid)) {
-                continue;
-            }
-
-            auto triangles = chunkGrid[grid]->getTerrainTriangles();
-
-            result.insert(result.end(), triangles.begin(), triangles.end());
-        }
-    }
-    return result;
-}
 
 uint32_t ChunkManager::hash(uint32_t x) {
     x ^= x >> 16;
@@ -48,7 +23,7 @@ void ChunkManager::init() {
     lookAhead();
     std::cout << "Completed initial lookAhead" << std::endl;
 
-    lookUpRadius /= 2;
+    TerrainConfig::lookUpRadius /= 2;
 }
 
 void ChunkManager::update() {
@@ -62,10 +37,12 @@ void ChunkManager::lookAhead() {
     CameraState& cameraState = Registry.get<CameraState>(view.front());
 
     glm::vec3 cameraPosition = cameraState.cameraPosition;
-    glm::ivec2 initialGridCoords = Chunk::worldToChunkIndex(cameraPosition);
-    for (int x = initialGridCoords.x - lookUpRadius; x <= initialGridCoords.x + lookUpRadius; x++) {
-        for (int z = initialGridCoords.y - lookUpRadius; z <= initialGridCoords.y + lookUpRadius;
-             z++) {
+    glm::ivec2 initialGridCoords = worldToChunkIndex(cameraPosition);
+
+    for (int x = initialGridCoords.x - TerrainConfig::lookUpRadius;
+         x <= initialGridCoords.x + TerrainConfig::lookUpRadius; x++) {
+        for (int z = initialGridCoords.y - TerrainConfig::lookUpRadius;
+             z <= initialGridCoords.y + TerrainConfig::lookUpRadius; z++) {
             glm::ivec2 currentGrid = glm::ivec2(x, z);
 
             bool existingChunk = genPipeline.chunkExists(currentGrid);
@@ -74,17 +51,17 @@ void ChunkManager::lookAhead() {
                 continue;
             }
 
-            float chunkMinX = x * gridSize;
-            float chunkMinZ = z * gridSize;
-            float chunkMaxX = chunkMinX + gridSize;
-            float chunkMaxZ = chunkMinZ + gridSize;
+            float chunkMinX = x * TerrainConfig::gridSize;
+            float chunkMinZ = z * TerrainConfig::gridSize;
+            float chunkMaxX = chunkMinX + TerrainConfig::gridSize;
+            float chunkMaxZ = chunkMinZ + TerrainConfig::gridSize;
 
             float closestX = std::clamp(cameraPosition.x, chunkMinX, chunkMaxX);
             float closestZ = std::clamp(cameraPosition.z, chunkMinZ, chunkMaxZ);
             float distance = glm::distance(glm::vec2(cameraPosition.x, cameraPosition.z),
                                            glm::vec2(closestX, closestZ));
 
-            if (distance <= lookUpRadius * gridSize) {  //
+            if (distance <= TerrainConfig::lookUpRadius * TerrainConfig::gridSize) {  //
                 genPipeline.addChunkCreationTask(
                     ChunkTask(currentGrid, glm::vec2(closestX, closestZ)));
             }
@@ -93,23 +70,20 @@ void ChunkManager::lookAhead() {
 }
 
 // distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))
-Chunk* ChunkManager::getChunk(const glm::vec3& worldPosition) {
-    auto gridCoords = Chunk::worldToChunkIndex(worldPosition);
-    return chunkGrid[gridCoords];
-}
-
-std::vector<std::vector<float>> ChunkManager::getHeightMap(glm::vec3 worldPosition) {
-    glm::ivec2 gridCoords = Chunk::worldToChunkIndex(worldPosition);
-    auto heightMap = chunkGrid[gridCoords]->meshData.heightMap2D;
-    return heightMap;
-}
-
-StaticGeometrySource* ChunkManager::getTerrainAt(const glm::vec3& position) {
-    glm::ivec2 chunkIndices = Chunk::worldToChunkIndex(position);
-    auto it = chunkGrid.find(chunkIndices);
-    return (it != chunkGrid.end()) ? it->second->terrain : nullptr;
+StaticGeometrySource* ChunkManager::getTerrainAt(const glm::vec3& worldPosition) {
+    auto gridCoords = worldToChunkIndex(worldPosition);
+    return chunkGrid[gridCoords].get();
 }
 
 bool ChunkManager::chunkExistsDeployed(const glm::ivec2& gridCoords) const {
     return chunkGrid.find(gridCoords) != chunkGrid.end();
+}
+
+glm::ivec2 ChunkManager::worldToChunkIndex(glm::vec3 worldCoordinates) {
+    return {static_cast<int>(std::floor(worldCoordinates.x / TerrainConfig::gridSize)),
+            static_cast<int>(std::floor(worldCoordinates.z / TerrainConfig::gridSize))};
+}
+
+glm::vec2 ChunkManager::chunkIndexToWorldOrigin(int chunkX, int chunkZ) {
+    return {chunkX * TerrainConfig::gridSize, chunkZ * TerrainConfig::gridSize};
 }

@@ -8,7 +8,6 @@
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
-
 Mesh::~Mesh() {
     cleanUp();
 }
@@ -355,17 +354,14 @@ std::vector<glm::vec3> Mesh::getBitangents() {
 
 void Mesh::cleanUp() {
     if (VAO != 0) {
-        std::cout << "deleted VAO " << VAO << std::endl;
         glDeleteVertexArrays(1, &VAO);
         VAO = 0;
     }
     if (VBO != 0) {
-        std::cout << "deleted VBO " << VBO << std::endl;
         glDeleteBuffers(1, &VBO);
         VBO = 0;
     }
     if (EBO != 0) {
-        std::cout << "deleted EBO " << EBO << std::endl;
         glDeleteBuffers(1, &EBO);
         EBO = 0;
     }

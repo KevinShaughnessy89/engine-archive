@@ -10,8 +10,7 @@ class TerrainTriangle;
 
 struct TerrainMeshData {
     int minX, minZ, maxX, maxZ;
-    glm::ivec2 gridCoords =
-        glm::ivec2(std::numeric_limits<int>::infinity(), std::numeric_limits<int>::infinity());
+    glm::ivec2 gridCoords;
     uint32_t currentSeed;
     std::vector<MeshVertex> meshVertices;
     std::vector<unsigned int> indices;

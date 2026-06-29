@@ -1,5 +1,4 @@
 #pragma once
-#include "Chunk.hpp"
 #include "ChunkGenerationPipeline.hpp"
 #include "TerrainConfig.hpp"
 #include "TerrainSerializer.hpp"
@@ -22,11 +21,7 @@ class ChunkManager {
     void lookAhead();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
 
-    std::vector<entt::entity> getAdjacentGridTriangles(const glm::vec3 worldPosition);
-    StaticGeometrySource* getTerrainAt(const glm::vec3& position);
-    Chunk* getChunk(const glm::vec3& worldPosition);
     uint32_t hash(uint32_t x);
-    std::vector<std::vector<float>> getHeightMap(glm::vec3 worldPosition);
 
     float getLoadingProgress() {
         if (!genPipeline.isLoaded && !genPipeline.isLoading) return 0.f;
@@ -47,13 +42,6 @@ class ChunkManager {
         }
     }
 
-    int getGridSize() { return gridSize; }
-
-    int gridSize = TerrainConfig::gridSize;      // should be kept in sync with Chunk::size
-    int lookUpRadius = TerrainConfig::gridSize;  // should be kept in sync with Chunk::size
-    int triangleCount =
-        TerrainConfig::triangleCount;  // should be kept in sync with Chunk::triangleCount
-    bool useTriangleStrips = TerrainConfig::useTriangleStrips;
     bool isLoaded = false;
     bool isLoading = false;
     int totalChunksLoading = 0;
@@ -62,8 +50,11 @@ class ChunkManager {
     glm::vec2 currentGridMax;
     glm::vec2 currentGridMin;
 
-    std::unordered_map<glm::ivec2, Chunk*, PairHash_1> chunkGrid;
-    TerrainSerializer terrainSerializer;
-    ChunkGenerationPipeline genPipeline =
-        ChunkGenerationPipeline(chunkGrid, gridSize, triangleCount, terrainSerializer);
+    static glm::ivec2 worldToChunkIndex(glm::vec3 worldCoordinates);
+    static glm::vec2 chunkIndexToWorldOrigin(int chunkX, int chunkZ);
+
+    StaticGeometrySource* getTerrainAt(const glm::vec3& position);
+
+    std::unordered_map<glm::ivec2, std::unique_ptr<StaticGeometrySource>, PairHash_1> chunkGrid;
+    ChunkGenerationPipeline genPipeline = ChunkGenerationPipeline(chunkGrid);
 };

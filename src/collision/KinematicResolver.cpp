@@ -6,7 +6,6 @@
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 
-
 ResolvedConstraint KinematicResolver::resolveCollisionConstraint(
     glm::vec3 position, glm::vec3 velocity, const std::vector<ContactManifold>& manifolds) {
     bool isGrounded = true;

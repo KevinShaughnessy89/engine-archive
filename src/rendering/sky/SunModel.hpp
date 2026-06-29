@@ -56,9 +56,15 @@ class SunModel {
                 }
             }
         }
-
-        this->model = std::move(std::make_unique<Model>(std::move(vertices), std::move(indices)));
     }
 
-    Model* getModel() { return model.get(); }
+    Model* getModel() {
+        if (model)
+            return model.get();
+        else {
+            this->model =
+                std::move(std::make_unique<Model>(std::move(vertices), std::move(indices)));
+            return model.get();
+        }
+    }
 };

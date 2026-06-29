@@ -128,7 +128,6 @@ class ResourceManager {
     std::unordered_set<LightAsset> parseLightSourcesFromJSON(const rapidjson::Document& doc);
     std::unordered_set<EnvironmentAsset> parseEnvironmentFromJSON(const rapidjson::Document& doc);
     // std::unordered_set<EnemyAsset> parseEnemiesFromJSON(const rapidjson::Document& doc);
-    CollisionType getShapeTypeFromJSON(const rapidjson::Value& doc);
 
    private:
     rapidjson::Document object;

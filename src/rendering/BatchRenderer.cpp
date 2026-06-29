@@ -113,16 +113,25 @@ void BatchRenderer::renderBatches(double currentTime) {
     glDrawBuffers(2, attachments);  // Enable MRT for this draw call
 
     std::unordered_map<RenderLayer, std::vector<entt::entity>> batches;
+    std::unordered_map<RenderLayer, std::vector<entt::entity>> instancedBatches;
 
-    auto view = Registry.view<Renderable>();
+    auto view1 = Registry.view<Renderable>();
+    auto view2 = Registry.view<InstancedRenderable>();
 
-    for (auto entity : view) {
-        auto t = view.get<Renderable>(entity);
+    for (auto entity : view1) {
+        auto t = view1.get<Renderable>(entity);
         batches[t.layer].push_back(entity);
+    }
+
+    for (auto instancedEntity : view2) {
+        auto t = view2.get<InstancedRenderable>(instancedEntity);
+        instancedBatches[t.layer].push_back(instancedEntity);
     }
 
     for (const auto currentLayer : renderOrder) {
         auto& renderableEntities = batches[currentLayer];
+
+        if (renderableEntities.size() == 0) continue;
 
         ShaderProgram* shader = Display.getShaderProgramFromID(
             Registry.get<Renderable>(renderableEntities.front()).shaderID);
@@ -132,41 +141,43 @@ void BatchRenderer::renderBatches(double currentTime) {
         // GLOBAL UNIFORMS
         uniformUpdater.updateGlobalUniforms(shader);
 
-        // GLOBAL TEXTURES
-        TextureState::firstFreeTextureID = 0;
-        for (const auto& texture : Textures.globalTextureUniforms) {
-            uniformUpdater.updateTextureUniform(texture, shader);
-        }
-
         // MODELS
         for (auto entity : renderableEntities) {
             auto renderableData = Registry.get<Renderable>(entity);
             if (!renderableData.shouldRender) continue;
+            TextureState::firstFreeTextureID = 0;
+
             uniformUpdater.updateUniforms(renderableData, entity);
 
-            if (currentLayer == RenderLayer::Skybox) {
-                glDepthFunc(GL_LEQUAL);
-                glDisable(GL_CULL_FACE);
-                renderableData.model->render(shader, TextureState::firstFreeTextureID);
-                glEnable(GL_CULL_FACE);
-                glDepthFunc(GL_LESS);
+            switch (currentLayer) {
+                case RenderLayer::Skybox:
+                    glDepthFunc(GL_LEQUAL);
+                    glDisable(GL_CULL_FACE);
+                    renderableData.model->render(shader, TextureState::firstFreeTextureID);
+                    glEnable(GL_CULL_FACE);
+                    glDepthFunc(GL_LESS);
+                    break;
+
+                case RenderLayer::Sun:
+                    glDepthMask(GL_FALSE);
+                    glEnable(GL_DEPTH_TEST);
+                    glDisable(GL_CULL_FACE);
+                    renderableData.model->render(shader, TextureState::firstFreeTextureID);
+                    glEnable(GL_CULL_FACE);
+                    glDepthMask(GL_TRUE);
+                    break;
+
+                default:
+                    renderableData.model->render(shader, TextureState::firstFreeTextureID);
+                    break;
             }
-            if (currentLayer == RenderLayer::Sun) {
-                glDepthMask(GL_FALSE);
-                glEnable(GL_DEPTH_TEST);
-                glDisable(GL_CULL_FACE);
-                renderableData.model->render(shader, TextureState::firstFreeTextureID);
-                glEnable(GL_CULL_FACE);  // Restore if you use it elsewhere
-                glDepthMask(GL_TRUE);
-            } else
-                renderableData.model->render(shader, TextureState::firstFreeTextureID);
         }
 
         // INSTANCED MODELS
 
-        auto instancedModels = Registry.view<InstancedRenderable>();
+        auto& instancedRenderableEntitiees = instancedBatches[currentLayer];
 
-        for (auto renderableEntity : instancedModels) {
+        for (auto renderableEntity : instancedRenderableEntitiees) {
             auto& renderData = Registry.get<InstancedRenderable>(renderableEntity);
             uniformUpdater.updateUniforms(renderData, renderableEntity);
             if (renderData.shouldRender) {
@@ -176,6 +187,7 @@ void BatchRenderer::renderBatches(double currentTime) {
                         renderData.model->render(shader, TextureState::firstFreeTextureID);
                         glDisable(GL_BLEND);
                         glDisable(GL_PROGRAM_POINT_SIZE);
+                        break;
                     }
                     default: {
                         renderData.model->render(shader, TextureState::firstFreeTextureID);
@@ -183,13 +195,13 @@ void BatchRenderer::renderBatches(double currentTime) {
                 }
             }
         }
-
-        // render
-
-        // glDisable(GL_BLEND);
-        renderWithBlur();
-        // glEnable(GL_BLEND);
     }
+
+    // render
+
+    // glDisable(GL_BLEND);
+    renderWithBlur();
+    // glEnable(GL_BLEND);
 }
 
 void BatchRenderer::initializeQuad() {

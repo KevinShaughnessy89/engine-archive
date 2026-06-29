@@ -1,12 +1,15 @@
 #pragma once
 
-#include "CameraManagerStructs.hpp"
+#include "CameraMode.hpp"
 #include "collision/KinematicResolver.hpp"
+#include "components/rendering/CameraState.hpp"
+#include "entt-main/src/entt/entt.hpp"
 
 class CameraController {
    public:
-    CameraMode cameraMode;
-    KinematicResolver resolver;
+    static entt::entity activeCamera;
 
-    void Update(double deltaTime);
+    static void Update(double deltaTime);
+    static CameraState& getCameraState(entt::entity cameraEntity);
+    static void init();
 };

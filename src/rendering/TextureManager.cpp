@@ -1,16 +1,15 @@
 #include "core/PrecompiledHeader.hpp"
 #define ENABLE_LOGGING
 
-#include "TextureManager.hpp"
-
 #include <cassert>
 
 #include "Texture.hpp"
+#include "TextureManager.hpp"
 #include "common/log.hpp"
 #include "rendering/AssetFilePath.hpp"
 #include "rendering/ResourceManager.hpp"
-void TextureManager::doInitialization() {
 
+void TextureManager::doInitialization() {
     addDirectory(Config::ProjectRootDir + "/" + AssetFilePath::terrainTextures);
     addDirectory(Config::ProjectRootDir + "/" + AssetFilePath::skyboxTextures);
     addDirectory(Config::ProjectRootDir + "/" + AssetFilePath::objectTextures);

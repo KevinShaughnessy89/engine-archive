@@ -1,9 +1,8 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include <iomanip>
 #include <iostream>
 
+#include "core/PrecompiledHeader.hpp"
 
 
 class ShaderProgram;

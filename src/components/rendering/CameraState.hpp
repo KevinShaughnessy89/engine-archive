@@ -1,6 +1,10 @@
 #pragma once
 
+#include "rendering/CameraMode.hpp"
+
 struct CameraState {
+    CameraMode cameraMode;
+
     // Position and movement
     glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, 0.0f);
     glm::vec3 cameraVelocity = glm::vec3(0.0f);
@@ -34,7 +38,7 @@ struct CameraState {
     // Existing members
     double deltaTime = 0.0f;
     bool isValid = false;
-    float cameraSpeed;
+    float cameraSpeed = 1.f;
 
     CameraState() = default;
 

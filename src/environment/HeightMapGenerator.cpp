@@ -2,8 +2,8 @@
 #define ENABLE_LOGGING
 
 #include "HeightMapGenerator.hpp"
-
 #include "common/log.hpp"
+
 
 HeightMapGenerator::HeightMapGenerator(uint32_t seed) {
     float maxHeight = -std::numeric_limits<float>::max();

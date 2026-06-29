@@ -8,7 +8,7 @@
 class ColliderFactory {
    public:
     static OBBData& addOBB(entt::registry& reg, entt::entity& e) {
-        ShapeData& shapeData = reg.emplace<ShapeData>(e);
+        ShapeData& shapeData = reg.get<ShapeData>(e);
         shapeData.type = CollisionType::OBB;
         shapeData.owner = e;
         shapeData.data = OBBData{};
@@ -16,7 +16,7 @@ class ColliderFactory {
     }
 
     static SphereData& addSphere(entt::registry& reg, entt::entity& e) {
-        ShapeData& shapeData = reg.emplace<ShapeData>(e);
+        ShapeData& shapeData = reg.get<ShapeData>(e);
         shapeData.type = CollisionType::Sphere;
         shapeData.owner = e;
         shapeData.data = SphereData{};
@@ -24,7 +24,7 @@ class ColliderFactory {
     }
 
     static TriangleData& addTriangle(entt::registry& reg, entt::entity& e) {
-        ShapeData& shapeData = reg.emplace<ShapeData>(e);
+        ShapeData& shapeData = reg.get<ShapeData>(e);
         shapeData.type = CollisionType::Triangle;
         shapeData.owner = e;
         shapeData.data = TriangleData{};

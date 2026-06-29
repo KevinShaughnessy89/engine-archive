@@ -21,10 +21,17 @@ std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
     const glm::vec3& position, const ShapeData& incidentVolume) {
     std::vector<ContactManifold> results;
     std::vector<entt::entity> aggregateCandidates;
-    std::vector<entt::entity> staticCandidates = Environment.getStaticGeometryAtPoint(position);
 
-    // need an acceleration structure for dynamic objects
+    std::cout << "[CollisionManager] checkIntersectionsAtPoint called at (" << position.x << ", "
+              << position.y << ", " << position.z << ")" << std::endl;
+
+    std::vector<entt::entity> staticCandidates = Environment.getStaticGeometryAtPoint(position);
+    std::cout << "[CollisionManager] staticCandidates count: " << staticCandidates.size()
+              << std::endl;
+
     auto view = Registry.view<Velocity, ShapeData>();
+    std::cout << "[CollisionManager] dynamic candidates count: "
+              << std::distance(view.begin(), view.end()) << std::endl;
 
     aggregateCandidates.insert(aggregateCandidates.end(), staticCandidates.begin(),
                                staticCandidates.end());
@@ -33,13 +40,20 @@ std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
         aggregateCandidates.push_back(candidate);
     }
 
+    std::cout << "[CollisionManager] total aggregateCandidates: " << aggregateCandidates.size()
+              << std::endl;
+
     for (auto candidate : aggregateCandidates) {
         ShapeData& shapeData = Registry.get<ShapeData>(candidate);
         CollisionResult result = checkIntersection(shapeData, incidentVolume);
+        std::cout << "[CollisionManager] candidate " << (uint32_t)candidate
+                  << " collided: " << result.collided << std::endl;
         if (result.collided) {
             results.push_back(populateManifold(incidentVolume, shapeData, result));
         }
     }
+
+    std::cout << "[CollisionManager] returning " << results.size() << " manifolds" << std::endl;
 
     return results;
 }

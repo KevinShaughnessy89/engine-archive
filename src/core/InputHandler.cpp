@@ -1,9 +1,10 @@
-#include "core/PrecompiledHeader.hpp"
 #include "core/InputHandler.hpp"
 
 #include "core/KeyHandling.hpp"
 #include "core/MouseHandling.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "gui/ImGuiFrameScope.hpp"
+
 
 InputHandler::InputHandler() {
     m_KeyHandler = new KeyHandling();

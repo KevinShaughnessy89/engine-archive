@@ -8,6 +8,7 @@
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/ShaderProgram.hpp"
@@ -24,43 +25,34 @@ ParticleSystem::ParticleSystem() {
     terminalVelocity = -9.81f;
 }
 
-void ParticleSystem::createModel() {
-    // Quad vertices
-    std::vector<MeshVertex> quadVertices = {
-        {{-0.5f, 0.5f, 0.0f, 1.0f}, {0, 0, 0}, {0, 1}, {0, 0, 0}, {0, 0, 0}},   // top-left
-        {{0.5f, 0.5f, 0.0f, 1.0f}, {0, 0, 0}, {1, 1}, {0, 0, 0}, {0, 0, 0}},    // top-right
-        {{-0.5f, -0.5f, 0.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},  // bottom-left
-        {{0.5f, -0.5f, 0.0f, 1.0f}, {0, 0, 0}, {1, 0}, {0, 0, 0}, {0, 0, 0}},   // bottom-right
-    };
+InstancedModel* ParticleSystem::getModel() {
+    if (model)
+        return model.get();
+    else {
+        std::vector<MeshVertex> quadVertices = {
+            {{-0.5f, 0.5f, 0.0f, 1.0f}, {0, 0, 0}, {0, 1}, {0, 0, 0}, {0, 0, 0}},   // top-left
+            {{0.5f, 0.5f, 0.0f, 1.0f}, {0, 0, 0}, {1, 1}, {0, 0, 0}, {0, 0, 0}},    // top-right
+            {{-0.5f, -0.5f, 0.0f, 1.0f}, {0, 0, 0}, {0, 0}, {0, 0, 0}, {0, 0, 0}},  // bottom-left
+            {{0.5f, -0.5f, 0.0f, 1.0f}, {0, 0, 0}, {1, 0}, {0, 0, 0}, {0, 0, 0}},   // bottom-right
+        };
 
-    std::vector<unsigned int> quadIndices = {
-        0, 2, 3,  // first triangle (top-left, bottom-left, bottom-right)
-        0, 3, 1   // second triangle (top-left, bottom-right, top-right)
-    };
+        std::vector<unsigned int> quadIndices = {
+            0, 2, 3,  // first triangle (top-left, bottom-left, bottom-right)
+            0, 3, 1   // second triangle (top-left, bottom-right, top-right)
+        };
 
-    auto modelPtr =
-        std::make_unique<InstancedModel>(std::move(quadVertices), std::move(quadIndices));
+        auto modelPtr =
+            std::make_unique<InstancedModel>(std::move(quadVertices), std::move(quadIndices));
 
-    auto e = Registry.create();
-
-    auto& renderData = Registry.emplace<InstancedRenderable>(e);
-
-    renderData.model = modelPtr.get();
-    renderData.shaderID = Display.getParticleShaderID();
-    renderData.layer = RenderLayer::Weather;
-    renderData.shouldRender = true;
-
-    this->model = std::move(modelPtr);
+        this->model = std::move(modelPtr);
+        return model.get();
+    }
 }
 
 Particle ParticleSystem::createParticle() {
     Particle p;
 
-    auto view = Registry.view<CameraState>();
-
-    entt::entity cameraEntity = *view.begin();
-    CameraState& cameraState = Registry.get<CameraState>(cameraEntity);
-
+    auto& cameraState = CameraController::getCameraState(CameraController::activeCamera);
     // Generate a random position relative to the camera
     float radius = 25.0f;  // Adjust this value to change the spawn area size
     float height = 10.0f;  // Height above the camera

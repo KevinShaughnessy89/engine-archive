@@ -9,7 +9,6 @@
 #include "components/rendering/Renderable.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "rendering/CameraManagerStructs.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/RenderLayer.hpp"

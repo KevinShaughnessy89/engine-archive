@@ -14,7 +14,6 @@ class Game : public KeyObserver {
    private:
     GLFWwindow* window;
     Core* systemCore;
-    CameraController cameraController;
 
    public:
     Game();

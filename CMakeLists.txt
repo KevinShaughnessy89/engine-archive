@@ -134,3 +134,11 @@ target_compile_options(engine PRIVATE
 target_link_options(engine PRIVATE
     /DEBUG
 )
+
+set(FMOD_DLL_PATH "C:/dev/Projects/engine/external/fmod/api/core/lib/x64/fmod.dll")  # adjust path
+
+add_custom_command(TARGET engine POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        ${FMOD_DLL_PATH}
+        $<TARGET_FILE_DIR:engine>
+)

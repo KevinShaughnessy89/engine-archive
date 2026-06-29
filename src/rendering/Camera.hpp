@@ -1,26 +1,21 @@
 #pragma once
 
-#include "CameraManagerStructs.hpp"
-#include "collision/KinematicResolver.hpp"
+#include "CameraConstants.hpp"
+#include "CameraMode.hpp"
 #include "core/KeyObserver.hpp"
 #include "core/MouseObserver.hpp"
 #include "core/PrecompiledHeader.hpp"
 
 class KeyHandling;
 
-class Camera : public KeyObserver, public MouseObserver {
+class CameraKeyBinder : public KeyObserver, public MouseObserver {
     std::unordered_map<int, std::function<void(double)>> cameraKeyBindings;
 
    public:
-    Camera();
-    ~Camera();
+    CameraKeyBinder();
+    ~CameraKeyBinder();
 
-    KinematicResolver kinematicResolver;
-    float maxYawRate;
-    float maxPitchRate;
-    CameraMode cameraMode;
-
-    void insertCallbackFunction(int key, void (Camera::*function)(double));
+    void insertCallbackFunction(int key, void (CameraKeyBinder::*function)(double));
     void setcameraKeyBindings();
     void onKeyEvent(int key, int scancode, int action, int mods) override;
     void onContinuousInput(double deltaTime, const KeyHandling& keyHandler) override;
@@ -33,14 +28,11 @@ class Camera : public KeyObserver, public MouseObserver {
     void setPitch(float radians);
     glm::vec3 getMovementVector(const glm::vec3& freeVector, const glm::vec3& fixedVector);
     void toggleFreelook(double deltaTime);
-    void smoothYTransition(float& input);
     glm::vec3 lastValidMovementDirection;
     bool firstMouse;
-    void setMaxYawRate(float value) { this->maxYawRate = glm::radians(value); }
-    void setMaxPitchRate(float value) { this->maxPitchRate = glm::radians(value); }
+    void setMaxYawRate(float value) { CameraConstants::maxYawRate = glm::radians(value); }
+    void setMaxPitchRate(float value) { CameraConstants::maxPitchRate = glm::radians(value); }
     void setCameraKeyBindings();
-    void init();
-    void Update(double currentTime);
 
     void DEBUGVARIABLES_CAMERA();
 

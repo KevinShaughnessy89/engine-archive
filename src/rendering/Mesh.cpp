@@ -1,12 +1,13 @@
-#include "core/PrecompiledHeader.hpp"
 #include "Mesh.hpp"
 
 #include <thread>
 
 #include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
+
 
 Mesh::~Mesh() {
     cleanUp();
@@ -73,13 +74,6 @@ void Mesh::addVertexAttribute(GLuint index, GLint size, GLenum type, GLboolean n
                               GLsizei stride, const void* pointer) {
     VertexAttribute attribute = {index, size, type, normalized, stride, pointer};
     attributes.push_back(attribute);
-    meshSetup = false;
-}
-
-void Mesh::setTexture(std::string textureName, std::string uniform) {
-    Texture* texture = Textures.getTexture(textureName);
-    texture->setUniform(uniform);
-    textures.push_back(texture);
     meshSetup = false;
 }
 

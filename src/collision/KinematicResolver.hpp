@@ -10,7 +10,7 @@ struct KinematicResolverConfig {
 
 class KinematicResolver {
    public:
-    ResolvedConstraint resolveCollisionConstraint(glm::vec3 position, glm::vec3 velocity,
-                                                  const std::vector<ContactManifold>& manifold);
-    bool checkIsGrounded(const glm::vec3& normal);
+    static ResolvedConstraint resolveCollisionConstraint(
+        glm::vec3 position, glm::vec3 velocity, const std::vector<ContactManifold>& manifold);
+    static bool checkIsGrounded(const glm::vec3& normal);
 };

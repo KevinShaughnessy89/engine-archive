@@ -22,14 +22,13 @@ class ParticleSystem {
     ~ParticleSystem() = default;
     ParticleType currentType = ParticleType::RAIN;
     void update(double deltaTime);
-    void createModel();
     void emit(unsigned int count);
     void setParticleLifetime(float minLifetime, float maxLifetime);
     void setParticleSize(float minSize, float maxSize);
     void setParticleColor(const glm::vec4& startColor, const glm::vec4& endColor);
     void updateBufferData();
     InstancedMeshVertex particleToInstancedVertex(const Particle& p);
-    InstancedModel* getModel() { return model.get(); }
+    InstancedModel* getModel();
 
    private:
     std::vector<Particle> particles;

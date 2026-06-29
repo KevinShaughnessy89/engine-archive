@@ -1,4 +1,7 @@
+#include "TriangleEntityBuilder.hpp"
 #include "core/PrecompiledHeader.hpp"
+#include "environment/EnvironmentState.hpp"
+#include "environment/TerrainConfig.hpp"
 #define ENABLE_LOGGING
 
 #include "TerrainMeshGenerator.hpp"
@@ -19,15 +22,19 @@ void TerrainMeshGenerator::generateSeed() {
     this->currentSeed = static_cast<uint32_t>(std::time(nullptr));
 }
 
-TerrainMeshGenerator::TerrainMeshGenerator(int triangleCount, bool useTriangleStrips)
-    : triangleCount(triangleCount), useTriangleStrips(useTriangleStrips) {
+TerrainMeshGenerator::TerrainMeshGenerator() {
     generateSeed();
     heightMapGenerator = new HeightMapGenerator(currentSeed);
 }
 
 TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::vec3>& vertices,
-                                                        int minX, int minZ, int maxX, int maxZ) {
+                                                        int minX, int minZ, int maxX, int maxZ,
+                                                        glm::ivec2 gridCoords) {
     TerrainMeshData meshData;
+
+    if (meshData.gridCoords ==
+        glm::ivec2(std::numeric_limits<int>::infinity(), std::numeric_limits<int>::infinity()))
+        meshData.gridCoords = gridCoords;
 
     meshData.minX = minX;
     meshData.minZ = minZ;
@@ -39,14 +46,12 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::v
 
     generateHeightMap(meshData, minX, minZ, maxX, maxZ);
 
-    GLuint biomeMapTexture = this->heightMapGenerator->biomeMapGenerator.getBiomeTexture();
-    Texture* biomeTexture = new Texture2D(biomeMapTexture, "biomeTexture", "2D", "");
-    Textures.addTexture("biomeMapTexture", biomeTexture);
-
     Texture* detailNormalDirt = Textures.getTextureAs("normal_dirt", "detailNormalDirt");
+    detailNormalDirt->setUniform("detailNormalDirt");
     Texture* detailNormalGrass = Textures.getTextureAs("normal_grass", "detailNormalGrass");
+    detailNormalGrass->setUniform("detailNormalGrass");
 
-    meshData.textures = {biomeTexture, detailNormalDirt, detailNormalGrass};
+    meshData.textures = {detailNormalDirt, detailNormalGrass};
 
     meshData.meshVertices.reserve(vertices.size());
 
@@ -55,7 +60,7 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::v
                                            glm::vec3(0.f), glm::vec3(0.f), glm::vec3(0.f));
     }
 
-    meshData.indices = useTriangleStrips ? stripIndices : quadIndices;
+    meshData.indices = TerrainConfig::useTriangleStrips ? stripIndices : quadIndices;
 
     meshData.triangles = generateTerrainTriangles(vertices);
     ;
@@ -68,9 +73,12 @@ std::unique_ptr<Model> TerrainMeshGenerator::createModelFromMeshData(TerrainMesh
         generateHeightMapTexture(meshData.normalHeightMap, meshData.minHeight, meshData.maxHeight,
                                  meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
 
-    Texture* normalMap = new Texture2D(textures[0], "generatedNormalMap", "2D", "");
-    Texture* tangentMap = new Texture2D(textures[1], "generatedTangentMap", "2D", "");
-    Texture* bitangentMap = new Texture2D(textures[2], "generatedBitangentMap", "2D", "");
+    Texture* normalMap =
+        new Texture2D(textures[0], "generatedNormalMap", "2D", "generatedNormalMap");
+    Texture* tangentMap =
+        new Texture2D(textures[1], "generatedTangentMap", "2D", "generatedTangentMap");
+    Texture* bitangentMap =
+        new Texture2D(textures[2], "generatedBitangentMap", "2D", "generatedBitangentMap");
 
     meshData.textures.push_back(normalMap);
     meshData.textures.push_back(tangentMap);
@@ -78,14 +86,15 @@ std::unique_ptr<Model> TerrainMeshGenerator::createModelFromMeshData(TerrainMesh
 
     std::unique_ptr<Model> terrainModel =
         std::make_unique<Model>(meshData.meshVertices, meshData.indices, meshData.textures);
-    terrainModel->useTriangleStrips(useTriangleStrips);
+    terrainModel->useTriangleStrips(TerrainConfig::useTriangleStrips);
 
     return std::move(terrainModel);
 }
 
 TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, int maxX, int minZ,
-                                                       int maxZ) {
+                                                       int maxZ, glm::ivec2 gridCoords) {
     std::vector<glm::vec3> vertices = generateVertices(minX, maxX, minZ, maxZ);
+    meshData.gridCoords = gridCoords;
 
     TerrainMeshData meshData = calculateMeshData(vertices, minX, minZ, maxX, maxZ);
 
@@ -97,30 +106,33 @@ void TerrainMeshGenerator::generateHeightMap(TerrainMeshData& data, int minX, in
     int chunkWidth = maxX - minX;
     int chunkHeight = maxZ - minZ;
 
-    data.normalHeightMap.resize((triangleCount + 3) * (triangleCount + 3));
+    data.normalHeightMap.resize((TerrainConfig::triangleCount + 3) *
+                                (TerrainConfig::triangleCount + 3));
 
-    data.heightMap2D.resize(triangleCount + 3);
+    data.heightMap2D.resize(TerrainConfig::triangleCount + 3);
     for (auto& row : data.heightMap2D) {
-        row.resize(triangleCount + 3);
+        row.resize(TerrainConfig::triangleCount + 3);
     }
 
     if (heightMapGenerator->perlinNoise.seed != data.currentSeed) {
         heightMapGenerator->perlinNoise.setSeed(data.currentSeed);
     }
 
-    for (int z = -1; z <= triangleCount + 1; z++) {
-        for (int x = -1; x <= triangleCount + 1; x++) {
-            float t_x = static_cast<float>(x) / triangleCount;
-            float t_z = static_cast<float>(z) / triangleCount;
+    for (int z = -1; z <= TerrainConfig::triangleCount + 1; z++) {
+        for (int x = -1; x <= TerrainConfig::triangleCount + 1; x++) {
+            float t_x = static_cast<float>(x) / TerrainConfig::triangleCount;
+            float t_z = static_cast<float>(z) / TerrainConfig::triangleCount;
             float posX = minX + t_x * (maxX - minX);
             float posZ = minZ + t_z * (maxZ - minZ);
             float height = heightMapGenerator->getHeightAt(posX, posZ);
-            data.normalHeightMap[(x + 1) + (z + 1) * (triangleCount + 3)] = height;
+            data.normalHeightMap[(x + 1) + (z + 1) * (TerrainConfig::triangleCount + 3)] = height;
             data.heightMap2D[x + 1][z + 1] = height;
             if (height < data.minHeight) data.minHeight = height;
             if (height > data.maxHeight) data.maxHeight = height;
-            if (height < globalMinHeight) globalMinHeight = height;
-            if (height > globalMaxHeight) globalMaxHeight = height;
+            if (height < EnvironmentState::globalMinHeight)
+                EnvironmentState::globalMinHeight = height;
+            if (height > EnvironmentState::globalMaxHeight)
+                EnvironmentState::globalMaxHeight = height;
         }
     }
 }
@@ -132,8 +144,8 @@ std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTexture(
     int chunkWidth = maxX - minX;
     int chunkHeight = maxZ - minZ;
 
-    int heightMapSize = triangleCount + 3;
-    int normalMapSize = triangleCount;
+    int heightMapSize = TerrainConfig::triangleCount + 3;
+    int normalMapSize = TerrainConfig::triangleCount;
 
     glGenTextures(1, &heightMapTexture);
 
@@ -225,25 +237,23 @@ std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTexture(
     return std::vector<GLuint>{normalMapTexture, tangentMapTexture, bitangentMapTexture};
 }
 
-std::vector<entt::entity> TerrainMeshGenerator::generateTerrainTriangles(
+std::vector<TriangleEntityBuilder> TerrainMeshGenerator::generateTerrainTriangles(
     const std::vector<glm::vec3>& vertices) {
     // Grid of [2 * numRows][numCols] where each pair of rows corresponds to the two triangles per
     // quad row
     // Could be expensive to pre-allocate all these entt::null values, consider a flatenedt array
-    std::vector<std::vector<entt::entity>> triangleGrid((triangleCount) * 2,
-                                                        std::vector<entt::entity>(triangleCount));
 
-    std::vector<entt::entity> triangles;
+    std::vector<TriangleEntityBuilder> triangles;
 
     // triangleGrid contains 2 rows per single row of triangles. Each pair represents a single quad
     // from triangles.
 
     const float DEGENERATE_AREA_EPS = 0.00005f;  // tune based on your terrain scale
 
-    int rowWidth = triangleCount + 1;
+    int rowWidth = TerrainConfig::triangleCount + 1;
 
-    for (int z = 0; z < triangleCount - 1; z++) {
-        for (int x = 0; x < triangleCount - 1; x++) {
+    for (int z = 0; z < TerrainConfig::triangleCount - 1; z++) {
+        for (int x = 0; x < TerrainConfig::triangleCount - 1; x++) {
             // First triangle of the quad
 
             int topLeft = z * rowWidth + x;
@@ -259,18 +269,10 @@ std::vector<entt::entity> TerrainMeshGenerator::generateTerrainTriangles(
             glm::vec3 edge2 = v3 - v1;
             float area = 0.5f * glm::length(glm::cross(edge1, edge2));
             if (area < DEGENERATE_AREA_EPS) {
-                Registry.destroy(triangleGrid[z * 2][x]);
+                continue;
             } else {
-                entt::entity e = Registry.create();
-                ShapeData& shapeData = Registry.emplace<ShapeData>(e);
-                TriangleData triangleData = ColliderFactory::addTriangle(Registry, e);
-                triangleData.vertices[0] = vertices[topLeft];
-                triangleData.vertices[1] = vertices[topRight];
-                triangleData.vertices[2] = vertices[bottomLeft];
-                triangleData.indices[0] = topLeft;
-                triangleData.indices[1] = topRight;
-                triangleData.indices[2] = bottomLeft;
-                triangleGrid[z * 2][x] = e;
+                TriangleEntityBuilder entity;
+                entity.addData(v1, v2, v3, topLeft, topRight, bottomLeft);
             }
 
             // Second triangle of the quad
@@ -282,24 +284,15 @@ std::vector<entt::entity> TerrainMeshGenerator::generateTerrainTriangles(
             edge2 = v3 - v1;
             area = 0.5f * glm::length(glm::cross(edge1, edge2));
             if (area < DEGENERATE_AREA_EPS) {
-                Registry.destroy(triangleGrid[z * 2 + 1][x]);
+                continue;
             } else {
-                entt::entity e = Registry.create();
-                ShapeData& shapeData = Registry.emplace<ShapeData>(e);
-                TriangleData triangleData = ColliderFactory::addTriangle(Registry, e);
-                triangleData.vertices[0] = vertices[bottomLeft];
-                triangleData.vertices[1] = vertices[topRight];
-                triangleData.vertices[2] = vertices[bottomRight];
-                triangleData.indices[0] = topLeft;
-                triangleData.indices[1] = topRight;
-                triangleData.indices[2] = bottomLeft;
-                triangleGrid[z * 2][x] = e;
+                TriangleEntityBuilder entity;
+                entity.addData(v1, v2, v3, bottomLeft, topRight, bottomRight);
             }
         }
     }
 
     // Clean up the temporary grid
-    triangleGrid.clear();
     return triangles;
 }
 
@@ -311,10 +304,10 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(int minX, int maxX
         return amplitude * sinf(x * frequency) * cosf(z * frequency);
     };
 
-    for (int z = 0; z <= triangleCount; z++) {
-        for (int x = 0; x <= triangleCount; x++) {
-            float t_x = static_cast<float>(x) / triangleCount;
-            float t_z = static_cast<float>(z) / triangleCount;
+    for (int z = 0; z <= TerrainConfig::triangleCount; z++) {
+        for (int x = 0; x <= TerrainConfig::triangleCount; x++) {
+            float t_x = static_cast<float>(x) / TerrainConfig::triangleCount;
+            float t_z = static_cast<float>(z) / TerrainConfig::triangleCount;
             float posX = minX + t_x * (maxX - minX);
             float posZ = minZ + t_z * (maxZ - minZ);
             float height =
@@ -331,19 +324,20 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(int minX, int maxX
 std::vector<unsigned int> TerrainMeshGenerator::generateStripIndices() {
     std::vector<unsigned int> stripIndices;
 
-    int rowVertices = triangleCount + 1;
+    int rowVertices = TerrainConfig::triangleCount + 1;
 
-    for (int z = 0; z < triangleCount; ++z) {
+    for (int z = 0; z < TerrainConfig::triangleCount; ++z) {
         // Add the row strip
-        for (int x = 0; x <= triangleCount; ++x) {
+        for (int x = 0; x <= TerrainConfig::triangleCount; ++x) {
             stripIndices.push_back((z + 0) * rowVertices + x);  // top row
             stripIndices.push_back((z + 1) * rowVertices + x);  // bottom row
         }
 
         // Add two degenerate triangles (if not the last row)
-        if (z < triangleCount - 1) {
-            stripIndices.push_back((z + 1) * rowVertices +
-                                   triangleCount);  // repeat last vertex of current strip
+        if (z < TerrainConfig::triangleCount - 1) {
+            stripIndices.push_back(
+                (z + 1) * rowVertices +
+                TerrainConfig::triangleCount);  // repeat last vertex of current strip
             stripIndices.push_back((z + 1) * rowVertices + 0);  // first vertex of next strip
         }
     }
@@ -354,11 +348,11 @@ std::vector<unsigned int> TerrainMeshGenerator::generateStripIndices() {
 std::vector<unsigned int> TerrainMeshGenerator::generateQuadIndices() {
     std::vector<unsigned int> quadIndices;
 
-    for (int z = 0; z < triangleCount; z++) {
-        for (int x = 0; x < triangleCount; x++) {
-            unsigned int topLeft = z * (triangleCount + 1) + x;
+    for (int z = 0; z < TerrainConfig::triangleCount; z++) {
+        for (int x = 0; x < TerrainConfig::triangleCount; x++) {
+            unsigned int topLeft = z * (TerrainConfig::triangleCount + 1) + x;
             unsigned int topRight = topLeft + 1;
-            unsigned int bottomLeft = (z + 1) * (triangleCount + 1) + x;
+            unsigned int bottomLeft = (z + 1) * (TerrainConfig::triangleCount + 1) + x;
             unsigned int bottomRight = bottomLeft + 1;
 
             // First triangle
@@ -381,10 +375,10 @@ std::vector<glm::vec2> TerrainMeshGenerator::generateNormalizedUVs(
     std::vector<glm::vec2> uvCoordinates;
     uvCoordinates.reserve(vertices.size());
 
-    for (int z = 0; z <= triangleCount; z++) {
-        for (int x = 0; x <= triangleCount; x++) {
-            float u = (float)x / (float)triangleCount;  // 0.0 to 1.0
-            float v = (float)z / (float)triangleCount;  // 0.0 to 1.0
+    for (int z = 0; z <= TerrainConfig::triangleCount; z++) {
+        for (int x = 0; x <= TerrainConfig::triangleCount; x++) {
+            float u = (float)x / (float)TerrainConfig::triangleCount;  // 0.0 to 1.0
+            float v = (float)z / (float)TerrainConfig::triangleCount;  // 0.0 to 1.0
             uvCoordinates.push_back(glm::vec2(u, v));
         }
     }
@@ -508,7 +502,7 @@ std::vector<glm::vec3> TerrainMeshGenerator::calculateBitangents(
 
 std::vector<glm::vec3> TerrainMeshGenerator::calculateSmoothNormals(
     const std::vector<entt::entity>& triangles) {
-    int dimensions = (triangleCount + 1) * (triangleCount + 1);
+    int dimensions = (TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1);
     std::vector<int> contributionCount(dimensions);
     std::vector<glm::vec3> smoothNormals(dimensions, glm::vec3(0.0f));
 

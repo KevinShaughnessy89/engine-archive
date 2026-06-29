@@ -1,17 +1,12 @@
 #include "ResourceManager.hpp"
 
-#include <chrono>
-
-// #include "ai/Enemy.hpp"
-// #include "ai/EnemyManager.hpp"
-#include "Camera.hpp"
 #include "collision/shapes/ColliderFactory.hpp"
-#include "components/rendering/CameraState.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "physics/ProjectileManager.hpp"
+#include "rendering/CameraConstants.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/LightSource.hpp"
@@ -102,7 +97,8 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(
         gameAsset.position.x = position[0].GetFloat();
         gameAsset.position.y = position[1].GetFloat();
         gameAsset.position.z = position[2].GetFloat();
-        gameAsset.boundingVolume = getShapeTypeFromJSON(object);
+        gameAsset.boundingVolume =
+            ColliderFactory::fromString(object["boundingVolume"].GetString());
         objects.insert(gameAsset);
     }
     return objects;
@@ -133,7 +129,8 @@ std::unordered_set<ProjectileAsset> ResourceManager::parseProjectilesFromJSON(
         gameAsset.position.x = position[0].GetFloat();
         gameAsset.position.y = position[1].GetFloat();
         gameAsset.position.z = position[2].GetFloat();
-        gameAsset.boundingVolume = getShapeTypeFromJSON(object);
+        gameAsset.boundingVolume =
+            ColliderFactory::fromString(object["boundingVolume"].GetString());
         projectiles.insert(gameAsset);
     }
     return projectiles;
@@ -260,27 +257,6 @@ void ResourceManager::buildProjectiles() {
     }
 }
 
-// void ResourceManager::buildEnemies() {
-//     Display.getBatchRenderer().addGlobalUniforms(
-//         "enemyObjects", std::make_pair(std::string("view"), glm::mat4(1.0f)),
-//         std::make_pair(std::string("projection"), glm::mat4(1.0f)));
-
-//     for (const auto& enemyAsset : EnemyRegistry) {
-//         Model* newModel = new Model(enemyAsset.filepath);
-
-//         std::unique_ptr<Enemy> newEnemy = nullptr;
-
-//         newEnemy = std::make_unique<Enemy>(enemyAsset.UID, enemyAsset.position, newModel,
-//                                            enemyAsset.boundingVolume, enemyAsset.health,
-//                                            enemyAsset.inverseMass);
-
-//         Enemies.addEnemy(newEnemy);
-
-//         Display.getBatchRenderer().addModelToBatch("enemyObjects",
-//                                                    static_cast<PhysicsObject*>(newEnemy.get()));
-//     }
-// }
-
 void ResourceManager::buildLightSources() {
     //   Display.getBatchRenderer().addGlobalUniforms(
     //     "lights",
@@ -298,15 +274,6 @@ void ResourceManager::buildLightSources() {
     // }
 }
 
-// void ResourceManager::buildEnvironmentRegistry(EnvironmentManager& m_EnvironmentManager) {
-//   for (auto i = EnvironmentRegistry.begin(); i != EnvironmentRegistry.end(); i++) {
-//       if (i->type.compare("Terrain") == 0) {
-//         Terrain groundPlane(i->texturePath.c_str(), i->size, i->xOffset, i->yOffset,
-//         i->zOffset); m_EnvironmentManager.addObject(groundPlane);
-//     }
-//   }
-// }
-
 void ResourceManager::setCameraValues() {
     const rapidjson::Value& valueArray = this->camera;
 
@@ -316,28 +283,8 @@ void ResourceManager::setCameraValues() {
             std::cerr << "Error: Expected object in JSON array!" << std::endl;
             continue;
         }
-
-        entt::entity e = Registry.create();
-        CameraState& cameraState = Registry.emplace<CameraState>(e);
-
-        CameraManager.setMaxYawRate(object["maxYaw"].GetFloat());
-        CameraManager.setMaxPitchRate(object["maxPitch"].GetFloat());
-        const rapidjson::Value& cameraPosition = object["cameraPosition"];
-        cameraState.cameraPosition =
-            glm::vec3(cameraPosition[0].GetFloat(), cameraPosition[1].GetFloat(),
-                      cameraPosition[2].GetFloat());
-
-        cameraState.cameraSpeed = object["cameraSpeed"].GetFloat();
-
-        ShapeData& shapeData = Registry.emplace<ShapeData>(e);
-        shapeData.owner = e;
-        shapeData.type = CollisionType::Sphere;
-        SphereData sphereData = ColliderFactory::addSphere(Registry, e);
-        sphereData.currentCenter = glm::vec3(cameraState.cameraPosition.x,
-                                             cameraState.cameraPosition.y + sphereData.radius / 2.f,
-                                             cameraState.cameraPosition.z);
-        sphereData.radius =
-            1.5f / 2;  // probably better to write this camera creation logic somewhere else
+        CameraConstants::maxYawRate = object["maxYaw"].GetFloat();
+        CameraConstants::maxPitchRate = object["maxPitch"].GetFloat();
     }
 }
 
@@ -352,20 +299,6 @@ void ResourceManager::getAssetRegistryInfo() {
     for (auto i = LightSourceRegistry.begin(); i != LightSourceRegistry.end(); i++) {
         std::cout << i->UID << " " << i->filepath << std::endl;
     }
-}
-
-CollisionType ResourceManager::getShapeTypeFromJSON(const rapidjson::Value& doc) {
-    if (doc.HasMember("boundingVolume") && doc["boundingVolume"].IsString()) {
-        std::string typeStr = doc["boundingVolume"].GetString();
-
-        if (typeStr == "ConvexHull") return ColliderFactory::fromString("ConvexHull");
-        if (typeStr == "Plane") return ColliderFactory::fromString("Plane");
-        if (typeStr == "OBB") return ColliderFactory::fromString("OBB");
-        if (typeStr == "Sphere") return ColliderFactory::fromString("Sphere");
-
-        throw std::runtime_error("Invalid shape type: " + typeStr);
-    }
-    throw std::runtime_error("Missing or invalid 'type' field in JSON");
 }
 
 void ResourceManager::addModel(GLuint shaderKey, std::unique_ptr<Model> model) {

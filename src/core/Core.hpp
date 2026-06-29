@@ -1,6 +1,7 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "rendering/Camera.hpp"
 
 class AudioManager;
 class CollisionManager;
@@ -15,7 +16,6 @@ class InputHandler;
 class MouseHandling;
 class KeyHandling;
 class DisplayManager;
-class Camera;
 class TextureManager;
 class ModuleManager;
 class EnemyManager;
@@ -28,6 +28,8 @@ class Core {
     Core(Core&&) = delete;
     Core& operator=(Core&&) = delete;
 
+    CameraKeyBinder cameraKeyBinder;
+
     static TextureManager& Textures();
     static AudioManager& Audio();
     static CollisionManager& Collision();
@@ -37,7 +39,6 @@ class Core {
     static ProjectileManager& Projectile();
     static LightManager& Light();
     static ResourceManager& Resource();
-    static Camera& CameraManager();
     static ContactResolver& Contact();
     static InputHandler& Input();
     static MouseHandling& Mouse();
@@ -48,7 +49,6 @@ class Core {
     static entt::registry& Registry();
 };
 
-extern Camera& CameraManager;
 extern CollisionManager& Collision;
 extern EnvironmentManager& Environment;
 extern ChunkManager& Chunks;

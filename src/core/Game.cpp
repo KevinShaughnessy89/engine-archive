@@ -5,6 +5,14 @@
 #include "FrameCounter.hpp"
 #include "audio/AudioManager.hpp"
 #include "collision/CollisionManager.hpp"
+#include "components/collision/ShapeData.hpp"
+#include "components/environment/BiomeState.hpp"
+#include "components/environment/SkyState.hpp"
+#include "components/physics/PhysicsComponents.hpp"
+#include "components/rendering/CameraState.hpp"
+#include "components/rendering/InstancedRenderable.hpp"
+#include "components/rendering/Renderable.hpp"
+#include "components/rendering/SunState.hpp"
 #include "core/InputHandler.hpp"
 #include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
@@ -19,6 +27,7 @@
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "rendering/Camera.hpp"
+#include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/ResourceManager.hpp"
@@ -37,6 +46,86 @@ void Game::onKeyEvent(int key, int scancode, int action, int mods) {
 }
 
 void Game::onContinuousInput(double deltaTime, const KeyHandling& keyHandler) {
+}
+
+void GLAPIENTRY DebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity,
+                              GLsizei length, const GLchar* message, const void* userParam) {
+    std::cerr << "-----------------------------\n";
+
+    std::cerr << "GL DEBUG MESSAGE\n";
+    std::cerr << "ID: " << id << "\n";
+    std::cerr << "Message: " << message << "\n";
+
+    std::cerr << "Source: ";
+    switch (source) {
+        case GL_DEBUG_SOURCE_API:
+            std::cerr << "API";
+            break;
+        case GL_DEBUG_SOURCE_WINDOW_SYSTEM:
+            std::cerr << "Window System";
+            break;
+        case GL_DEBUG_SOURCE_SHADER_COMPILER:
+            std::cerr << "Shader Compiler";
+            break;
+        case GL_DEBUG_SOURCE_THIRD_PARTY:
+            std::cerr << "Third Party";
+            break;
+        case GL_DEBUG_SOURCE_APPLICATION:
+            std::cerr << "Application";
+            break;
+        default:
+            std::cerr << "Other";
+            break;
+    }
+    std::cerr << "\n";
+
+    std::cerr << "Type: ";
+    switch (type) {
+        case GL_DEBUG_TYPE_ERROR:
+            std::cerr << "Error";
+            break;
+        case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR:
+            std::cerr << "Deprecated";
+            break;
+        case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:
+            std::cerr << "Undefined Behavior";
+            break;
+        case GL_DEBUG_TYPE_PORTABILITY:
+            std::cerr << "Portability";
+            break;
+        case GL_DEBUG_TYPE_PERFORMANCE:
+            std::cerr << "Performance";
+            break;
+        case GL_DEBUG_TYPE_MARKER:
+            std::cerr << "Marker";
+            break;
+        default:
+            std::cerr << "Other";
+            break;
+    }
+    std::cerr << "\n";
+
+    std::cerr << "Severity: ";
+    switch (severity) {
+        case GL_DEBUG_SEVERITY_HIGH:
+            std::cerr << "HIGH";
+            break;
+        case GL_DEBUG_SEVERITY_MEDIUM:
+            std::cerr << "MEDIUM";
+            break;
+        case GL_DEBUG_SEVERITY_LOW:
+            std::cerr << "LOW";
+            break;
+        case GL_DEBUG_SEVERITY_NOTIFICATION:
+            std::cerr << "NOTIFICATION";
+            break;
+        default:
+            std::cerr << "UNKNOWN";
+            break;
+    }
+    std::cerr << "\n";
+
+    std::cerr << "-----------------------------\n";
 }
 
 void Game::focus_callback(GLFWwindow* window, int focused) {
@@ -63,6 +152,7 @@ bool Game::init() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_DEPTH_BITS, 24);  // request a 24-bit depth buffer
+    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
 
     std::cout << "Creating GLFW window...\n";
     this->window =
@@ -85,6 +175,10 @@ bool Game::init() {
         printf("Error initializing GLEW! %s\n", glewGetErrorString(glewError));
         return false;
     }
+
+    glEnable(GL_DEBUG_OUTPUT);
+    glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+    glDebugMessageCallback(DebugCallback, nullptr);
 
     /* if (glfwRawMouseMotionSupported()) {
         glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
@@ -125,7 +219,6 @@ bool Game::init() {
     // DISPLAY
     Display.loadShaders();
     Display.setAspectValues(framebufferWidth, framebufferHeight);
-
     // Register clock callbacks
     clock120 = new FixedRateClock(120);
     clock240 = new FixedRateClock(240);
@@ -137,10 +230,10 @@ bool Game::init() {
     });
 
     // EVENT HANDLING
-    Input.addKeyObserver(&CameraManager);
+    Input.addKeyObserver(&systemCore->cameraKeyBinder);
     Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
-    Input.addMouseObserver(&CameraManager);
+    Input.addMouseObserver(&systemCore->cameraKeyBinder);
 
     // ASSET MANAGEMENT
 
@@ -154,7 +247,7 @@ bool Game::init() {
     // Collision.initOctTree();
     //  m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     Light.initUBOs();
-    CameraManager.init();
+    CameraController::init();
     Physics.init();
     // WINDOW AND CALLBACKS
     mainMenu.init(window);
@@ -178,6 +271,29 @@ bool Game::init() {
     Display.setRendererWindowHeight(framebufferHeight);
     Display.setRendererWindowWidth(framebufferWidth);
     Display.init();
+
+    // Pre-warm all component pools that are accessed by worker threads.
+    // EnTT's assure() writes to an internal dense_map on first access of any
+    // component type, even for get() calls. All pools must be initialized on
+    // the main thread before any worker threads start accessing the registry.
+    Registry.storage<CameraState>();
+    Registry.storage<ShapeData>();
+    Registry.storage<Renderable>();
+    Registry.storage<Position>();
+    Registry.storage<Velocity>();
+    Registry.storage<Acceleration>();
+    Registry.storage<Damping>();
+    Registry.storage<Force>();
+    Registry.storage<InverseMass>();
+    Registry.storage<Inertia>();
+    Registry.storage<Orientation>();
+    Registry.storage<Sleep>();
+    Registry.storage<Torque>();
+    Registry.storage<CameraState>();
+    Registry.storage<SunState>();
+    Registry.storage<SkyState>();
+    Registry.storage<InstancedRenderable>();
+
     return true;
 }
 
@@ -209,7 +325,7 @@ GameState Game::updateMenu() {
 
 void Game::updateWorld(double deltaTime, double currentTime) {
     Input.processContinuousKeyboardInput(deltaTime);
-    cameraController.Update(deltaTime);
+    CameraController::Update(deltaTime);
     Chunks.update();
     Environment.update(deltaTime);
     Global::frameCounter++;

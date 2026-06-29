@@ -1,13 +1,11 @@
-#include "core/PrecompiledHeader.hpp"
-#define ENABLE_LOGGING
+#include "EnvironmentManager.hpp"
 
 #include "ChunkManager.hpp"
-#include "EnvironmentManager.hpp"
-#include "common/log.hpp"
 #include "components/environment/SkyState.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "components/rendering/SunState.hpp"
 #include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ParticleSystem.hpp"
 #include "rendering/DisplayManager.hpp"
@@ -22,7 +20,7 @@ EnvironmentManager::~EnvironmentManager() {
 
 void EnvironmentManager::init() {
     particleSystem = new ParticleSystem();
-    auto particleEntity = Registry.create();
+
     auto skyboxEntity = Registry.create();
     auto sunEntity = Registry.create();
 
@@ -35,7 +33,6 @@ void EnvironmentManager::init() {
 
     auto& skyRenderable = Registry.emplace<Renderable>(
         skyboxEntity, skybox->getModel(), Display.getSkyShaderID(), RenderLayer::Skybox, true);
-
     auto& skyState = Registry.emplace<SkyState>(skyboxEntity);
 
     auto weatherEntity = Registry.create();

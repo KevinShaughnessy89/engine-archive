@@ -1,8 +1,6 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include "MeshStructs.hpp"
-
+#include "core/PrecompiledHeader.hpp"
 
 class Texture;
 class ShaderProgram;
@@ -66,7 +64,6 @@ class Mesh {
     void addIndices(const std::vector<unsigned int>& indices);
     void addVertexAttribute(GLuint index, GLint size, GLenum type, GLboolean normalized,
                             GLsizei stride, const void* pointer);
-    void setTexture(std::string name, std::string uniform = "");
     void setupMesh();
     void setQuad();
     void setCube();

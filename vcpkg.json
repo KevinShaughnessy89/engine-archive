@@ -9,6 +9,7 @@
         "glm",
         "eigen3",
         "mimalloc",
-        "flatbuffers"
+        "flatbuffers",
+        "entt"
     ]
 }

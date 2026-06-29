@@ -20,7 +20,6 @@
 #include "rendering/ResourceManager.hpp"
 #include "rendering/TextureManager.hpp"
 
-Camera& CameraManager = Core::CameraManager();
 CollisionManager& Collision = Core::Collision();
 EnvironmentManager& Environment = Core::Environment();
 ChunkManager& Chunks = Core::Chunk();
@@ -93,12 +92,6 @@ ResourceManager& Core::Resource() {
     return instance;
 }
 
-Camera& Core::CameraManager() {
-    static Camera instance;
-    std::cout << "[Core] CameraManager constructed\n";
-    return instance;
-}
-
 ContactResolver& Core::Contact() {
     static ContactResolver instance;
     std::cout << "[Core] ContactResolver constructed\n";
@@ -143,6 +136,5 @@ EnemyManager& Core::Enemies() {
 
 entt::registry& Core::Registry() {
     static entt::registry instance;
-    std::cout << "Created EnTT Registry" << std::endl;
     return instance;
 }

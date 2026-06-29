@@ -1,17 +1,21 @@
 #include "ChunkGenerationPipeline.hpp"
 
-#include "Chunk.hpp"
+#include <memory>
+
+#include "ChunkBuilder.hpp"
 #include "StaticGeometrySource.hpp"
 #include "TerrainMeshGenerator.hpp"
-#include "components/environment/BiomeState.hpp"
+#include "TerrainMeshGeneratorStructs.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "rendering/DisplayManager.hpp"
 
+
 ChunkGenerationPipeline::ChunkGenerationPipeline(
-    std::unordered_map<glm::ivec2, Chunk*, PairHash_1>& chunkGrid, int gridSize, int triangleCount,
-    TerrainSerializer& terrainSerializer, int maxChunksPerIteration)
+    std::unordered_map<glm::ivec2, std::unique_ptr<StaticGeometrySource>, PairHash_1>& chunkGrid,
+    int gridSize, int triangleCount, TerrainSerializer& terrainSerializer,
+    int maxChunksPerIteration)
     : chunkGrid(chunkGrid),
       terrainSerializer(terrainSerializer),
       terrainMeshGenerator(terrainMeshGenerator),
@@ -19,11 +23,9 @@ ChunkGenerationPipeline::ChunkGenerationPipeline(
       totalChunksLoaded(0),
       totalChunksLoading(0),
       lookUpRadius(0.0f),
-      gridSize(gridSize),
-      triangleCount(triangleCount),
       maxChunksPerIteration(maxChunksPerIteration),
       currentChunkIteration(0) {
-    terrainMeshGenerator = new TerrainMeshGenerator(triangleCount, useTriangleStrips);
+    terrainMeshGenerator = new TerrainMeshGenerator();
 }
 
 ChunkGenerationPipeline::~ChunkGenerationPipeline() = default;
@@ -50,30 +52,29 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-        /* if (isLoading && terrainSerializer.fileDataExists) {
-             attributeGenerationFutures.emplace_back(std::async(
-                 std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords);
-         })); } else { */
-        attributeGenerationFutures.emplace_back(std::async(
-            std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
-        //  }
+        if (isLoading && terrainSerializer.fileDataExists) {
+            attributeGenerationFutures.emplace_back(std::async(
+                std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
+        } else {
+            attributeGenerationFutures.emplace_back(std::async(
+                std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
+            //  }
 
-        currentChunkIteration++;
+            currentChunkIteration++;
+        }
     }
 }
 
 void ChunkGenerationPipeline::runPostProcessing() {
     for (auto& chunk : chunkGrid) {
-        terrainMeshGenerator->calculateSmoothNormals(chunk.second->getTerrainTriangles());
+        terrainMeshGenerator->calculateSmoothNormals(chunk.second->getAllObjects());
     }
 }
 
-void createChunkEntity(Chunk* chunk) {
+void createChunkEntity(StaticGeometrySource* chunk) {
     entt::entity e = Registry.create();
-    Registry.emplace<Renderable>(e, chunk->getModel(), Display.getTerrainShaderID(),
-                                 RenderLayer::Terrain, true);
-
-    Registry.emplace<BiomeState>(e);
+    Registry.emplace<Renderable>(e, chunk, Display.getTerrainShaderID(), RenderLayer::Terrain,
+                                 true);
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
@@ -81,20 +82,18 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
 
     for (auto it = attributeGenerationFutures.begin(); it != attributeGenerationFutures.end();) {
         if (currentChunkIteration == maxChunksPerIteration) return;
-
+        TerrainMeshData meshData;
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            Chunk* chunk = it->get();
-            if (chunk->attributeGenerationCompleted) {
-                if (!chunk->terrainGenerated) chunk->generateTerrain(terrainMeshGenerator);
-                chunkGrid[chunk->gridCoords] = chunk;
-                chunk->addedToRenderer = true;
-                createChunkEntity(chunk);
-                if (!terrainSerializer.fileDataExists) {
-                    terrainSerializer.serialize(chunk->getTerrain());
-                }
+            meshData = it->get();
+            std::unique_ptr<StaticGeometrySource> chunk =
+                ChunkBuilder::generateTerrain(terrainMeshGenerator, meshData);
+            chunkGrid[meshData.gridCoords] = std::move(chunk);
+            createChunkEntity(chunk.get());
+            if (!terrainSerializer.fileDataExists) {
+                terrainSerializer.serialize(chunk.get());
             }
             it = attributeGenerationFutures.erase(it);
-            processingChunks.erase(chunk->gridCoords);
+            processingChunks.erase(meshData.gridCoords);
 
             if (isLoading) {
                 totalChunksLoaded++;
@@ -112,38 +111,29 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
     }
 }
 
-Chunk* ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords) {
-    int minX = gridCoords.x * gridSize;
-    int maxX = minX + gridSize;
-    int minZ = gridCoords.y * gridSize;
-    int maxZ = minZ + gridSize;
+TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords) {
+    int minX = gridCoords.x * TerrainConfig::gridSize;
+    int maxX = minX + TerrainConfig::gridSize;
+    int minZ = gridCoords.y * TerrainConfig::gridSize;
+    int maxZ = minZ + TerrainConfig::gridSize;
 
     updateWorldBounds(minX, minZ, maxX, maxZ);
 
-    TerrainMeshData meshData =
-        terrainMeshGenerator->generateMeshData(gridSize, minX, maxX, minZ, maxZ);
-    Chunk* newChunk = new Chunk(meshData, gridCoords);
-
-    return newChunk;
+    return terrainMeshGenerator->generateMeshData(TerrainConfig::gridSize, minX, maxX, minZ, maxZ,
+                                                  gridCoords);
 }
 
-Chunk* ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords) {
-    int minX = gridCoords.x * gridSize;
-    int maxX = minX + gridSize;
-    int minZ = gridCoords.y * gridSize;
-    int maxZ = minZ + gridSize;
+TerrainMeshData ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords) {
+    int minX = gridCoords.x * TerrainConfig::gridSize;
+    int maxX = minX + TerrainConfig::gridSize;
+    int minZ = gridCoords.y * TerrainConfig::gridSize;
+    int maxZ = minZ + TerrainConfig::gridSize;
 
     std::vector<glm::vec3> vertices = terrainSerializer.deserializeMeshVertices(gridCoords);
 
-    // complete meshData
-    TerrainMeshData meshData =
-        terrainMeshGenerator->calculateMeshData(vertices, minX, minZ, maxX, maxZ);
-
-    Chunk* newChunk = new Chunk(meshData, gridCoords);
-
     updateWorldBounds(minX, minZ, maxX, maxZ);
 
-    return newChunk;
+    return terrainMeshGenerator->calculateMeshData(vertices, minX, minZ, maxX, maxZ, gridCoords);
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
@@ -152,17 +142,9 @@ bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
 
 void ChunkGenerationPipeline::updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX,
                                                 float chunkMaxZ) {
-    if (chunkMinX < worldMin.x) EnvironmentState::worldMin.x = chunkMinX;
-    if (chunkMinZ < worldMin.y) EnvironmentState::worldMin.y = chunkMinZ;
+    if (chunkMinX < EnvironmentState::worldMin.x) EnvironmentState::worldMin.x = chunkMinX;
+    if (chunkMinZ < EnvironmentState::worldMin.y) EnvironmentState::worldMin.y = chunkMinZ;
 
-    if (chunkMaxX > worldMax.x) EnvironmentState::worldMax.x = chunkMaxX;
-    if (chunkMaxZ > worldMax.y) EnvironmentState::worldMax.y = chunkMaxZ;
-}
-
-float ChunkGenerationPipeline::getGlobalMinHeight() const {
-    return terrainMeshGenerator->globalMinHeight;
-}
-
-float ChunkGenerationPipeline::getGlobalMaxHeight() const {
-    return terrainMeshGenerator->globalMaxHeight;
+    if (chunkMaxX > EnvironmentState::worldMax.x) EnvironmentState::worldMax.x = chunkMaxX;
+    if (chunkMaxZ > EnvironmentState::worldMax.y) EnvironmentState::worldMax.y = chunkMaxZ;
 }

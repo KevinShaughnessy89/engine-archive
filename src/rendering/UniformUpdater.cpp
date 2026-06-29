@@ -3,21 +3,32 @@
 #include "CameraConstants.hpp"
 #include "ShaderProgram.hpp"
 #include "TextureState.hpp"
+#include "components/environment/SkyState.hpp"
 #include "components/physics/PhysicsComponents.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/SunState.hpp"
 #include "core/Core.hpp"
 #include "environment/EnvironmentState.hpp"
+#include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/sky/SunHelper.hpp"
 
 glm::mat4 UniformUpdater::calculateModelMatrix(entt::entity entity) {
-    auto& position = Registry.get<Position>(entity).current;
-    auto& orientation = Registry.get<Orientation>(entity);
-    glm::mat4 T = glm::translate(glm::mat4(1.0f), position);
-    glm::mat4 R = glm::mat4(orientation.rotationMatrix);
-    return T * R;
+    if (Registry.all_of<SunState>(entity)) {
+        auto& sunState = Registry.get<SunState>(entity);
+        glm::mat4 T = glm::translate(glm::mat4(1.f), sunState.position);
+        return T;
+    }
+    if (Registry.all_of<Position, Orientation>(entity)) {
+        auto& position = Registry.get<Position>(entity).current;
+        auto& orientation = Registry.get<Orientation>(entity);
+        glm::mat4 T = glm::translate(glm::mat4(1.0f), position);
+        glm::mat4 R = glm::mat4(orientation.rotationMatrix);
+        return T * R;
+    } else {
+        return glm::mat4(1.f);
+    }
 }
 
 void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity entity) {
@@ -26,20 +37,21 @@ void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity e
 
     switch (currentLayer) {
         case RenderLayer::Sun: {
+            CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+            updateUniform(UniformData("viewPos", cameraState.cameraPosition), shader);
+
             SunState& sunState = Registry.get<SunState>(entity);
             if (sunState.position.y < -SunHelper::radius) return;
 
             SunHelper::updateSunPosition(sunState.position, sunState.colour);
+
             glm::mat4 model = calculateModelMatrix(entity);
+            updateUniform(UniformData("model", model), shader);
 
             // std::cout << "sunPosition: (" << sunPosition.x << ", " << sunPosition.y << ",
             // " << sunPosition.z << ")" << std::endl;
-            updateUniform(UniformData("sunPosition", sunState.position), shader);
             updateUniform(UniformData("sunColour", sunState.colour), shader);
             updateUniform(UniformData("intensity", 1.0f), shader);
-
-            float time = SunHelper::calculateTimeOfDay();
-            updateUniform(UniformData("time", time), shader);
 
             break;
         }
@@ -54,12 +66,33 @@ void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity e
             updateUniform(UniformData("worldMin", EnvironmentState::worldMin), shader);
             updateUniform(UniformData("worldMax", EnvironmentState::worldMax), shader);
 
+            CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+            updateUniform(UniformData("viewPos", cameraState.cameraPosition), shader);
+
+            glm::vec3 sunPosition;
+            glm::vec3 sunColour;
+            SunHelper::updateSunPosition(sunPosition, sunColour);
+
+            updateUniform(UniformData("sunPosition", sunPosition), shader);
+
+            break;
+        }
+        case RenderLayer::Skybox: {
+            glm::mat4 modelMatrix = calculateModelMatrix(entity);
+            updateUniform(UniformData("model", modelMatrix), shader);
+
             break;
         }
         default: {
             glm::mat4 modelMatrix = calculateModelMatrix(entity);
             updateUniform(UniformData("model", modelMatrix), shader);
             break;
+        }
+    }
+
+    for (const auto& mesh : renderable.model->meshes) {
+        for (const auto& texture : mesh->textures) {
+            updateTextureUniform(TextureUniformData(texture->uniform, texture->textureID), shader);
         }
     }
 }

@@ -5,73 +5,75 @@
 
 #include "CameraConstants.hpp"
 #include "collision/CollisionManager.hpp"
+#include "collision/shapes/ColliderFactory.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 
+entt::entity CameraController::activeCamera = entt::null;
 
 void CameraController::Update(double deltaTime) {
     float stopThreshold = 0.01f;
     float lerpFactor = 0.1f;
 
     auto view = Registry.view<CameraState>();
-    auto entity = *view.begin();  // first entity in view
 
-    auto& state = Registry.get<CameraState>(entity);
-    auto& shapeData = Registry.get<ShapeData>(entity);
+    for (auto& cameraEntity : view) {
+        auto& state = Registry.get<CameraState>(cameraEntity);
+        auto& shapeData = Registry.get<ShapeData>(cameraEntity);
 
-    glm::quat yawQuat = glm::angleAxis(state.yaw, CameraConstants::WORLD_UP_AXIS);
+        glm::vec3 desiredCameraVelocity = state.cameraVelocity;
 
-    glm::vec3 localRight = glm::rotate(yawQuat, CameraConstants::WORLD_RIGHT_AXIS);
+        glm::quat yawQuat = glm::angleAxis(state.yaw, CameraConstants::WORLD_UP_AXIS);
 
-    glm::quat pitchQuat = glm::angleAxis(state.pitch, localRight);
+        glm::vec3 localRight = glm::rotate(yawQuat, CameraConstants::WORLD_RIGHT_AXIS);
 
-    state.orientation = glm::normalize(pitchQuat * yawQuat);
+        glm::quat pitchQuat = glm::angleAxis(state.pitch, localRight);
 
-    state.cameraForward =
-        glm::normalize(glm::rotate(state.orientation, CameraConstants::WORLD_FORWARD_AXIS));
+        state.orientation = glm::normalize(pitchQuat * yawQuat);
 
-    state.cameraRight =
-        glm::normalize(glm::rotate(state.orientation, CameraConstants::WORLD_RIGHT_AXIS));
+        state.cameraForward =
+            glm::normalize(glm::rotate(state.orientation, CameraConstants::WORLD_FORWARD_AXIS));
 
-    state.cameraUp = glm::normalize(glm::cross(state.cameraRight, state.cameraForward));
+        state.cameraRight =
+            glm::normalize(glm::rotate(state.orientation, CameraConstants::WORLD_RIGHT_AXIS));
 
-    if (cameraMode == CameraMode::FIXED) {
-        if (!state.isGrounded) {
-            state.wasGrounded = false;
-            state.verticalVelocity += CameraConstants::gravity * (deltaTime / 10);
-            state.verticalVelocity =
-                std::clamp(state.verticalVelocity, CameraConstants::terminalVelocity, 0.0f);
+        state.cameraUp = glm::normalize(glm::cross(state.cameraRight, state.cameraForward));
 
-            state.cameraPosition.y += state.verticalVelocity * (deltaTime / 10);
-            state.cameraTarget.y += state.verticalVelocity * (deltaTime / 10);
-        }
+        if (state.cameraMode == CameraMode::FIXED) {
+            if (!state.isGrounded) {
+                state.wasGrounded = false;
+                state.verticalVelocity += CameraConstants::gravity * (deltaTime / 10);
+                state.verticalVelocity =
+                    std::clamp(state.verticalVelocity, CameraConstants::terminalVelocity, 0.0f);
 
-        if (state.isGrounded && !state.wasGrounded) {
-            state.verticalVelocity = 0.0f;
-            state.cameraPosition.y += CameraConstants::headHeight;
-            state.cameraTarget = state.cameraPosition;
-            state.wasGrounded = true;
-        }
+                state.cameraTarget.y =
+                    state.cameraPosition.y + state.verticalVelocity * (deltaTime / 10);
+            }
 
-        if (state.isGrounded && state.wasGrounded) {
-            state.cameraTarget = state.cameraPosition + state.deltaCameraPOS;
-            state.cameraTarget.y = state.cameraPosition.y;
+            if (state.isGrounded && !state.wasGrounded) {
+                state.verticalVelocity = 0.0f;
+                state.cameraPosition.y += CameraConstants::headHeight;
+                state.cameraTarget = state.cameraPosition;
+                state.wasGrounded = true;
+            }
 
-            glm::vec3 desiredCameraVelocity =
-                (state.cameraTarget - state.previousPosition) / static_cast<float>(deltaTime);
+            if (state.isGrounded && state.wasGrounded) {
+                state.cameraTarget = state.cameraPosition + state.deltaCameraPOS;
+                state.cameraTarget.y = state.cameraPosition.y;
+
+                desiredCameraVelocity =
+                    (state.cameraTarget - state.previousPosition) / static_cast<float>(deltaTime);
+            }
 
             std::vector<ContactManifold> manifolds =
                 Collision.checkIntersectionsAtPoint(state.cameraTarget, shapeData);
 
-            ResolvedConstraint resolvedConstraint = resolver.resolveCollisionConstraint(
+            ResolvedConstraint resolvedConstraint = KinematicResolver::resolveCollisionConstraint(
                 state.cameraTarget, desiredCameraVelocity, manifolds);
 
             if (resolvedConstraint.isGrounded == false) {
-                state.isGrounded = false;
-
-            } else if (resolvedConstraint.isGrounded == false) {
                 state.isGrounded = false;
                 state.cameraVelocity = resolvedConstraint.velocity;
                 state.cameraPosition = resolvedConstraint.position;
@@ -89,12 +91,30 @@ void CameraController::Update(double deltaTime) {
                 state.cameraVelocity = resolvedConstraint.velocity;
                 state.isGrounded = resolvedConstraint.isGrounded;
             }
-        }
-    } else if (cameraMode == CameraMode::FREE) {
-        state.cameraPosition += state.deltaCameraPOS;
-    }
 
-    state.cameraLookAt = state.cameraPosition + state.cameraForward;
-    state.previousPosition = state.cameraPosition;
-    state.deltaCameraPOS = glm::vec3(0.0f);
+        } else if (state.cameraMode == CameraMode::FREE) {
+            state.cameraPosition += state.deltaCameraPOS;
+            state.cameraTarget = state.cameraPosition;
+        }
+
+        state.cameraLookAt = state.cameraPosition + state.cameraForward;
+        state.previousPosition = state.cameraPosition;
+        state.deltaCameraPOS = glm::vec3(0.0f);
+    }
+}
+
+void CameraController::init() {
+    auto cameraEntity = Registry.create();
+    Registry.emplace<CameraState>(cameraEntity);
+    auto& shapeData = Registry.emplace<ShapeData>(cameraEntity);
+    shapeData.data = ColliderFactory::addSphere(Registry, cameraEntity);
+    auto& sphereData = std::get<SphereData>(shapeData.data);
+    sphereData.radius = 1.5f;
+    sphereData.currentCenter = glm::vec3(0, 15, 0);
+
+    activeCamera = cameraEntity;
+}
+
+CameraState& CameraController::getCameraState(entt::entity cameraEntity) {
+    return Registry.get<CameraState>(cameraEntity);
 }

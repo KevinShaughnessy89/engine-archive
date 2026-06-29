@@ -143,7 +143,7 @@ void BiomeMapGenerator::createBiomeTexture() {
 
     GLenum err = glGetError();
     if (err != GL_NO_ERROR) {
-        std::cout << "OpenGL Error: " << err << std::endl;
+        std::cout << "OpenGL Error creating BiomeTexture: " << err << std::endl;
     }
 }
 

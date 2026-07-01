@@ -4,6 +4,7 @@
 
 struct CameraState {
     CameraMode cameraMode;
+    bool modeChangedFlag = false;
 
     // Position and movement
     glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, 0.0f);

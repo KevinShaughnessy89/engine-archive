@@ -49,14 +49,13 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-        // if (isLoading && terrainSerializer.fileDataExists) {
-        //     attributeGenerationFutures.emplace_back(std::async(
-        //         std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords);
-        //         }));
-        // } else {
-        attributeGenerationFutures.emplace_back(std::async(
-            std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
-        //  }
+        if (isLoading && terrainSerializer.fileExists(task.gridCoords)) {
+            attributeGenerationFutures.emplace_back(std::async(
+                std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
+        } else {
+            attributeGenerationFutures.emplace_back(std::async(
+                std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
+        }
 
         currentChunkIteration++;
     }
@@ -84,14 +83,12 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
             meshData = it->get();
             std::unique_ptr<StaticGeometrySource> chunk =
                 ChunkBuilder::generateTerrain(terrainMeshGenerator, meshData);
-            if (!chunk) {
-                std::cout << "not chunk" << std::endl;
-            }
             createChunkEntity(chunk.get());
-            chunkGrid[meshData.gridCoords] = std::move(chunk);
-            if (!terrainSerializer.fileDataExists) {
-                terrainSerializer.serialize(chunk.get());
+            if (!terrainSerializer.fileExists(meshData.gridCoords)) {
+                terrainSerializer.serialize(chunk.get(), meshData.gridCoords);
             }
+            chunkGrid[meshData.gridCoords] = std::move(chunk);
+
             it = attributeGenerationFutures.erase(it);
             processingChunks.erase(meshData.gridCoords);
 

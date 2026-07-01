@@ -61,7 +61,6 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::v
     meshData.indices = TerrainConfig::useTriangleStrips ? stripIndices : quadIndices;
 
     meshData.triangles = generateTerrainTriangles(vertices);
-    ;
 
     return meshData;
 }
@@ -270,6 +269,7 @@ std::vector<TriangleEntityBuilder> TerrainMeshGenerator::generateTerrainTriangle
             } else {
                 TriangleEntityBuilder entity;
                 entity.addData(v1, v2, v3, topLeft, topRight, bottomLeft);
+                triangles.push_back(entity);
             }
 
             // Second triangle of the quad
@@ -285,6 +285,7 @@ std::vector<TriangleEntityBuilder> TerrainMeshGenerator::generateTerrainTriangle
             } else {
                 TriangleEntityBuilder entity;
                 entity.addData(v1, v2, v3, bottomLeft, topRight, bottomRight);
+                triangles.push_back(entity);
             }
         }
     }

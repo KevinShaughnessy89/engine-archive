@@ -46,14 +46,13 @@ class CollisionManager {
         manifoldDispatch;
 
     template <typename A, typename B>
-    void registerDetectionFn(
-        std::function<CollisionResult(const ShapeData&, const ShapeData&)> fn) {
+    void registerDetectionFn(DetectionCallback fn) {
         auto key = std::make_pair(std::type_index(typeid(A)), std::type_index(typeid(B)));
         detectionDispatch[key] = fn;
 
         if constexpr (!std::is_same_v<A, B>) {
             auto reverseKey =
-                std::make_pair(std::type_index(typeid(A)), std::type_index(typeid(B)));
+                std::make_pair(std::type_index(typeid(B)), std::type_index(typeid(A)));
 
             detectionDispatch[reverseKey] = [fn](const ShapeData& a,
                                                  const ShapeData& b) -> CollisionResult {

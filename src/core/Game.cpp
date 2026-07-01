@@ -267,6 +267,7 @@ bool Game::init() {
     Textures.loadTextures();  // Environment.init() depends on textures being done
     Environment.init();
     Projectiles.init();
+    Collision.init();
 
     Display.setRendererWindowHeight(framebufferHeight);
     Display.setRendererWindowWidth(framebufferWidth);

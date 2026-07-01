@@ -8,17 +8,21 @@
 #include "rendering/MeshStructs.hpp"
 
 TerrainSerializer::TerrainSerializer() {
-    if (fileExists()) {
-        fileDataExists = true;
+}
+
+bool TerrainSerializer::fileExists(const glm::ivec2& gridCoords) {
+    std::string chunkPath = getChunkFilepath(gridCoords);
+
+    return std::filesystem::exists(chunkPath) && std::filesystem::file_size(chunkPath) > 0;
+}
+
+void TerrainSerializer::serialize(StaticGeometrySource* terrain, glm::ivec2 gridCoords) {
+    if (fileExists(gridCoords)) {
+        std::cout << "Terrain serialization data already exists" << std::endl;
+        return;
     }
-}
-
-bool TerrainSerializer::fileExists() {
-    return std::filesystem::exists(dataFilepath) && std::filesystem::file_size(dataFilepath) > 0;
-}
-
-void TerrainSerializer::serialize(StaticGeometrySource* terrain) {
-    if (!fileDataExists) return;
+    std::string dataFilepath = Config::ProjectRootDir + "/assets/terrain_data.bin";
+    auto chunkPath = getChunkFilepath(gridCoords);
 
     flatbuffers::FlatBufferBuilder builder;
 
@@ -40,12 +44,23 @@ void TerrainSerializer::serialize(StaticGeometrySource* terrain) {
 
     builder.Finish(mesh);
 
-    std::ofstream file(dataFilepath, std::ios::binary);
+    std::ofstream file(chunkPath, std::ios::binary);
+    if (!file.is_open()) {
+        std::cerr << "Failed opening file at " << dataFilepath << std::endl;
+        return;
+    }
     file.write(reinterpret_cast<char*>(builder.GetBufferPointer()), builder.GetSize());
 }
 
 std::vector<glm::vec3> TerrainSerializer::deserializeMeshVertices(const glm::ivec2& gridCoords) {
-    std::ifstream in("mesh.bin", std::ios::binary | std::ios::ate);
+    auto chunkPath = getChunkFilepath(gridCoords);
+
+    std::ifstream in(chunkPath, std::ios::binary | std::ios::ate);
+    if (!in.is_open()) {
+        std::cerr << "Error opening terrain serialization data file for deserialization."
+                  << std::endl;
+        return {};
+    }
     size_t size = in.tellg();
     in.seekg(0);
 
@@ -63,4 +78,9 @@ std::vector<glm::vec3> TerrainSerializer::deserializeMeshVertices(const glm::ive
     }
 
     return glmVertices;
+}
+
+std::string TerrainSerializer::getChunkFilepath(const glm::ivec2& gridCoords) {
+    return Config::ProjectRootDir + "/assets/terrain_mesh/terrain_data_" +
+           std::to_string(gridCoords.x) + "_" + std::to_string(gridCoords.y) + ".bin";
 }

@@ -16,20 +16,15 @@ struct GridCell {
 class CollisionShapeGrid {
    public:
     std::vector<std::vector<GridCell>> grid;
-    int gridSize;
-    glm::vec2 worldMin, worldMax;
+    glm::vec2 gridMin, gridMax;
     int numCellsX, numCellsZ;
-    glm::vec2 globalMax, globalMin;
-    int width, depth;
     int resolution = TerrainConfig::gridResolution;
 
     CollisionShapeGrid() = default;
 
-    CollisionShapeGrid(float gridSize, glm::vec2 worldMin, glm::vec2 worldMax,
-                       std::vector<entt::entity> objects);
+    CollisionShapeGrid(glm::vec2 gridMin, glm::vec2 gridMax, std::vector<entt::entity> objects);
     void insertObject(entt::entity object);
-    std::vector<entt::entity> getObjectsInArea(const glm::vec2& worldMin,
-                                               const glm::vec2& worldMax);
+    std::vector<entt::entity> getObjectsInArea(const glm::vec2& gridMin, const glm::vec2& gridMax);
     std::vector<entt::entity> getGridObjects();
     std::vector<entt::entity> getAdjacentObjects(const glm::vec3& worldPos);
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "collision/shapes/ColliderFactory.hpp"
+#include "collision/shapes/Triangle.hpp"
 #include "entt-main/src/entt/entity/fwd.hpp"
 
 class TriangleEntityBuilder {
@@ -30,6 +31,8 @@ class TriangleEntityBuilder {
         triangleData.indices[0] = indices[0];
         triangleData.indices[1] = indices[1];
         triangleData.indices[2] = indices[2];
+        Triangle::defineBoundingVolume(triangleData);
+        shapeData.data = triangleData;
         return e;
     }
 };

@@ -24,7 +24,6 @@ std::unique_ptr<StaticGeometrySource> ChunkBuilder::generateTerrain(
         entities.push_back(triangle.buildEntity(Registry));
     }
 
-    return std::make_unique<StaticGeometrySource>(
-        std::move(terrainModel), entities, TerrainConfig::gridSize, meshData.minX, meshData.maxX,
-        meshData.minZ, meshData.maxZ, TerrainConfig::triangleCount);
+    return std::make_unique<StaticGeometrySource>(std::move(terrainModel), entities, meshData.minX,
+                                                  meshData.maxX, meshData.minZ, meshData.maxZ);
 }

@@ -12,6 +12,7 @@
 
 void CameraKeyBinder::toggleFreelook(double deltaTime) {
     auto& state = CameraController::getCameraState(CameraController::activeCamera);
+    state.modeChangedFlag = true;
 
     if (state.cameraMode == CameraMode::FIXED) {
         state.cameraMode = CameraMode::FREE;

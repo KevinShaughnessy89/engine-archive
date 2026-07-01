@@ -17,7 +17,7 @@ void Triangle::defineBoundingVolume(TriangleData& triangle) {
 
     glm::vec3 edge1 = triangle.vertices[1] - triangle.vertices[0];
     glm::vec3 edge2 = triangle.vertices[2] - triangle.vertices[0];
-    glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
+    triangle.normal = glm::normalize(glm::cross(edge1, edge2));
 }
 
 void Triangle::update(TriangleData& triangleData, const Model* model) {
@@ -158,7 +158,6 @@ CollisionResult Triangle::collideWithSphere(const ShapeData& triangle, const Sha
 
         result.t = distance;
     }
-
     return result;
 }
 

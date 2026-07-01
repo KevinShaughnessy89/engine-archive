@@ -8,11 +8,9 @@ class Model;
 
 class TerrainSerializer {
    public:
-    std::string dataFilepath = Config::ProjectRootDir + "/assets/terrain_data.bin";
-    bool fileDataExists = false;
-
     TerrainSerializer();
-    bool fileExists();
-    void serialize(StaticGeometrySource* terrain);
+    bool fileExists(const glm::ivec2& gridCoords);
+    void serialize(StaticGeometrySource* terrain, glm::ivec2 gridCoords);
     std::vector<glm::vec3> deserializeMeshVertices(const glm::ivec2& gridCoords);
+    std::string getChunkFilepath(const glm::ivec2& gridCoords);
 };

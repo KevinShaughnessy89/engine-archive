@@ -1,17 +1,11 @@
-#include "TriangleEntityBuilder.hpp"
-#include "core/PrecompiledHeader.hpp"
-#include "environment/EnvironmentState.hpp"
-#include "environment/TerrainConfig.hpp"
-#define ENABLE_LOGGING
-
 #include "TerrainMeshGenerator.hpp"
-#include "collision/shapes/ColliderFactory.hpp"
+
+#include "TriangleEntityBuilder.hpp"
 #include "collision/shapes/Triangle.hpp"
-#include "common/log.hpp"
 #include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/HeightMapGenerator.hpp"
-#include "environment/StaticGeometrySource.hpp"
-#include "rendering/AssetFilePath.hpp"
+#include "environment/TerrainConfig.hpp"
 #include "rendering/ComputeShader.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
@@ -125,10 +119,6 @@ void TerrainMeshGenerator::generateHeightMap(TerrainMeshData& data, int minX, in
             data.heightMap2D[x + 1][z + 1] = height;
             if (height < data.minHeight) data.minHeight = height;
             if (height > data.maxHeight) data.maxHeight = height;
-            if (height < EnvironmentState::globalMinHeight)
-                EnvironmentState::globalMinHeight = height;
-            if (height > EnvironmentState::globalMaxHeight)
-                EnvironmentState::globalMaxHeight = height;
         }
     }
 }

@@ -17,45 +17,33 @@ class Sphere {
     static void update(SphereData& sphereData, const Model* model);
 
     // Collisions
-    static CollisionResult collideWithPlane(const ShapeData& sphere, const ShapeData& plane);
-    static CollisionResult collideWithAABB(const ShapeData& sphere, const ShapeData& aabb);
-    static CollisionResult collideWithTriangle(const ShapeData& sphere, const ShapeData& triangle);
-    static CollisionResult intersectRay(const ShapeData& sphere, const ShapeData& ray);
-    static CollisionResult collideWithOBB(const ShapeData& sphere, const ShapeData& obb);
-    static CollisionResult collideWithSphere(const ShapeData& sphere, const ShapeData& other);
+    static CollisionResult collideWithAABB(const SphereData& sphere, const AABBData& aabb);
+    static CollisionResult collideWithTriangle(const SphereData& sphere,
+                                               const TriangleData& triangle);
+    static CollisionResult collideWithOBB(const SphereData& sphere, const OBBData& obb);
+    static CollisionResult collideWithSphere(const SphereData& sphere, const SphereData& other);
     static CollisionResult collideWithConvexHull(const ShapeData& sphere, const ShapeData& hull);
 
-    static CollisionResult sphereSweepAgainstTriangle(const ShapeData& sphere,
-                                                      const ShapeData& triangle);
+    static CollisionResult sphereSweepAgainstTriangle(const SphereData& sphere,
+                                                      const TriangleData& triangle);
 
-    static void populateContactManifoldWithOBB(const ShapeData& sphere, const ShapeData& obb,
+    static void populateContactManifoldWithOBB(const SphereData& sphere, const OBBData& obb,
                                                ContactManifold& manifold,
                                                const CollisionResult& result,
                                                ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithAABB(const ShapeData& sphere, const ShapeData& aabb,
-                                                ContactManifold& manifold,
-                                                const CollisionResult& result,
-                                                ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithPlane(const ShapeData& sphere, const ShapeData& plane,
+    static void populateContactManifoldWithPlane(const SphereData& sphere, const PlaneData& plane,
                                                  ContactManifold& manifold,
                                                  const CollisionResult& result,
                                                  ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithConvexHull(const ShapeData& sphere,
-                                                      const ShapeData& convexHull,
-                                                      ContactManifold& manifold,
-                                                      const CollisionResult& result,
-                                                      ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithTriangle(const ShapeData& sphere,
-                                                    const ShapeData& triangle,
+    static void populateContactManifoldWithTriangle(const SphereData& sphere,
+                                                    const TriangleData& triangle,
                                                     ContactManifold& manifold,
                                                     const CollisionResult& result,
                                                     ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithSphere(const ShapeData& sphere, const ShapeData& other,
+    static void populateContactManifoldWithSphere(const SphereData& sphere, const SphereData& other,
                                                   ContactManifold& manifold,
                                                   const CollisionResult& result,
                                                   ContactResolver& contactResolver);

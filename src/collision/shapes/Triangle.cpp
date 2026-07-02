@@ -23,31 +23,7 @@ void Triangle::defineBoundingVolume(TriangleData& triangle) {
 void Triangle::update(TriangleData& triangleData, const Model* model) {
 }
 
-CollisionResult Triangle::collideWithPlane(const ShapeData& triangle, const ShapeData& plane) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& p = std::get<PlaneData>(plane.data);
-    // Implementation
-    return CollisionResult();
-}
-
-CollisionResult Triangle::collideWithAABB(const ShapeData& triangle, const ShapeData& aabb) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& a = std::get<AABBData>(aabb.data);
-    // Implementation
-    return CollisionResult();
-}
-
-CollisionResult Triangle::collideWithTriangle(const ShapeData& triangle, const ShapeData& other) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& o = std::get<TriangleData>(other.data);
-    // Implementation
-    return CollisionResult();
-}
-
-CollisionResult Triangle::intersectRay(const ShapeData& triangle, const ShapeData& ray) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& r = std::get<RayData>(ray.data);
-
+CollisionResult Triangle::intersectRay(const TriangleData& tri, const RayData& r) {
     const float EPSILON = 1e-6f;
     const float BARY_EPS = 1e-4f;
 
@@ -94,11 +70,7 @@ CollisionResult Triangle::intersectRay(const ShapeData& triangle, const ShapeDat
     return result;
 }
 
-CollisionResult Triangle::intersectRayStraightDown(const ShapeData& triangle,
-                                                   const ShapeData& ray) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& r = std::get<RayData>(ray.data);
-
+CollisionResult Triangle::intersectRayStraightDown(const TriangleData& tri, const RayData& r) {
     const float EPSILON = 0.0000001f;
 
     CollisionResult result;
@@ -112,20 +84,10 @@ CollisionResult Triangle::intersectRayStraightDown(const ShapeData& triangle,
         }
     }
 
-    return intersectRay(triangle, ray);
+    return intersectRay(tri, r);
 }
 
-CollisionResult Triangle::collideWithOBB(const ShapeData& triangle, const ShapeData& obb) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& o = std::get<OBBData>(obb.data);
-    // Implementation
-    return CollisionResult();
-}
-
-CollisionResult Triangle::collideWithSphere(const ShapeData& triangle, const ShapeData& sphere) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& s = std::get<SphereData>(sphere.data);
-
+CollisionResult Triangle::collideWithSphere(const TriangleData& tri, const SphereData& s) {
     CollisionResult result;
 
     // Compute the closest point on the triangle to the sphere center
@@ -143,6 +105,9 @@ CollisionResult Triangle::collideWithSphere(const ShapeData& triangle, const Sha
         float distance = std::sqrt(distanceSquared);
         result.contactPoint.penetrationDepth = s.radius - distance;
 
+        // Radial normal (closest point -> sphere center) is correct by construction and
+        // doesn't depend on mesh winding; only fall back to the triangle's face normal in
+        // the degenerate case where the sphere center sits exactly on the surface.
         if (distance > 1e-6f) {
             result.contactPoint.normal = diff / distance;
         } else {
@@ -161,75 +126,10 @@ CollisionResult Triangle::collideWithSphere(const ShapeData& triangle, const Sha
     return result;
 }
 
-CollisionResult Triangle::collideWithConvexHull(const ShapeData& triangle, const ShapeData& hull) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& h = std::get<ConvexHullData>(hull.data);
-    // Implementation
-    return CollisionResult();
-}
-
-void Triangle::populateContactManifold(const ShapeData& triangle, const ShapeData& plane,
-                                       ContactManifold& manifold, const CollisionResult& result,
-                                       ContactResolver& contactResolver) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& p = std::get<PlaneData>(plane.data);
-    // Implementation
-}
-
-void Triangle::populateContactManifoldWithOBB(const ShapeData& triangle, const ShapeData& obb,
-                                              ContactManifold& manifold,
-                                              const CollisionResult& result,
-                                              ContactResolver& contactResolver) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& o = std::get<OBBData>(obb.data);
-    // Implementation
-}
-
-void Triangle::populateContactManifoldWithAABB(const ShapeData& triangle, const ShapeData& aabb,
-                                               ContactManifold& manifold,
-                                               const CollisionResult& result,
-                                               ContactResolver& contactResolver) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& a = std::get<AABBData>(aabb.data);
-    // Implementation
-}
-
-void Triangle::populateContactManifoldWithPlane(const ShapeData& triangle, const ShapeData& plane,
-                                                ContactManifold& manifold,
-                                                const CollisionResult& result,
-                                                ContactResolver& contactResolver) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& p = std::get<PlaneData>(plane.data);
-    // Implementation
-}
-
-void Triangle::populateContactManifoldWithConvexHull(const ShapeData& triangle,
-                                                     const ShapeData& convexHull,
-                                                     ContactManifold& manifold,
-                                                     const CollisionResult& result,
-                                                     ContactResolver& contactResolver) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& h = std::get<ConvexHullData>(convexHull.data);
-    // Implementation
-}
-
-void Triangle::populateContactManifoldWithTriangle(const ShapeData& triangle,
-                                                   const ShapeData& other,
-                                                   ContactManifold& manifold,
-                                                   const CollisionResult& result,
-                                                   ContactResolver& contactResolver) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& o = std::get<TriangleData>(other.data);
-    // Implementation
-}
-
-void Triangle::populateContactManifoldWithSphere(const ShapeData& triangle, const ShapeData& sphere,
+void Triangle::populateContactManifoldWithSphere(const TriangleData& tri, const SphereData& s,
                                                  ContactManifold& manifold,
                                                  const CollisionResult& result,
                                                  ContactResolver& contactResolver) {
-    const auto& tri = std::get<TriangleData>(triangle.data);
-    const auto& s = std::get<SphereData>(sphere.data);
-
     // 1. Closest point on triangle to sphere center
     glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(tri, s.currentCenter);
 
@@ -255,12 +155,4 @@ void Triangle::populateContactManifoldWithSphere(const ShapeData& triangle, cons
 
         contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration);
     }
-}
-
-// ---- Unchanged ----
-
-std::ostream& operator<<(std::ostream& os, const TriangleData& triangle) {
-    return os << "Triangle Vertices: " << glm::to_string(triangle.vertices[0]) << ", "
-              << glm::to_string(triangle.vertices[1]) << ", "
-              << glm::to_string(triangle.vertices[2]);
 }

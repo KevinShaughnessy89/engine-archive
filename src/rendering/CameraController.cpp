@@ -69,11 +69,10 @@ void CameraController::Update(double deltaTime) {
                 state.wasGrounded = true;
             }
 
-            std::vector<ContactManifold> manifolds =
-                Collision.checkIntersectionsAtPoint(state.cameraTarget, shapeData);
+            std::vector<entt::entity> candidates = Collision.getCandidates(state.cameraTarget);
 
-            ResolvedConstraint resolvedConstraint =
-                KinematicResolver::resolveCollisionConstraint(state.cameraTarget, manifolds);
+            ResolvedConstraint resolvedConstraint = KinematicResolver::resolveCollisionConstraint(
+                state.cameraTarget, candidates, state);
 
             if (resolvedConstraint.isGrounded) {
                 state.isGrounded = true;
@@ -81,24 +80,18 @@ void CameraController::Update(double deltaTime) {
             }
 
             if (!resolvedConstraint.isGrounded) {
-                framesSinceGrounded++;
-                if (framesSinceGrounded > 2) {
-                    std::cout << "not grounded threshold hit" << std::endl;
-                    state.isGrounded = false;
-                    state.cameraPosition = resolvedConstraint.position;
-                }
+                state.isGrounded = false;
+                state.cameraPosition = resolvedConstraint.position;
             }
 
             glm::vec3 diff = resolvedConstraint.position - state.cameraPosition;
 
             if (glm::dot(diff, diff) > stopThreshold * stopThreshold) {
                 float alpha = 1.0f - std::exp(-lerpFactor * deltaTime);
-                // std::cout << "lerping with alpha " << alpha << std::endl;
                 state.cameraPosition += diff * alpha;
             } else {
                 state.cameraPosition = resolvedConstraint.position;
             }
-
         } else if (state.cameraMode == CameraMode::FREE) {
             state.cameraPosition += state.deltaCameraPOS;
             state.cameraTarget = state.cameraPosition;
@@ -113,9 +106,6 @@ void CameraController::Update(double deltaTime) {
         state.deltaCameraPOS = glm::vec3(0.0f);
 
         sphereData.currentCenter = state.cameraPosition;
-
-        // std::cout << "Camera Position: " << glm::to_string(state.cameraPosition) <<
-        // std::endl;
     }
 }
 
@@ -125,8 +115,7 @@ void CameraController::init() {
     auto& shapeData = Registry.emplace<ShapeData>(cameraEntity);
     shapeData.data = ColliderFactory::addSphere(Registry, cameraEntity);
     auto& sphereData = std::get<SphereData>(shapeData.data);
-    sphereData.radius = 1.5f;
-    sphereData.currentCenter = glm::vec3(0, 15, 0);
+    sphereData.radius = 1.f;
 
     activeCamera = cameraEntity;
 }

@@ -13,7 +13,8 @@ class Ray {
    public:
     Ray() = default;
     CollisionResult intersectAABB(const glm::vec3& min, const glm::vec3& max) const;
-    CollisionResult intersectRay(const ShapeData& other) const;
 
-    static CollisionResult sweepPath(const ShapeData& target, const ShapeData& other);
+    static CollisionResult intersectTriangle(const RayData& ray, const TriangleData& triangle);
+    static CollisionResult intersectTriangleStraightDown(const RayData& ray,
+                                                         const TriangleData& tri);
 };

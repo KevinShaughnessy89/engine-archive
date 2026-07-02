@@ -74,8 +74,7 @@ struct ConvexHullData {
 };
 
 struct ShapeData {
-    std::variant<TriangleData, SphereData, OBBData, PlaneData, AABBData, RayData, ConvexHullData>
-        data;
+    std::variant<TriangleData, SphereData, OBBData> data;
     CollisionType type;
     entt::entity owner;
 };

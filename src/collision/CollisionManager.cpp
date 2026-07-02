@@ -13,13 +13,7 @@
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
 
-void CollisionManager::init() {
-    initDispatch();
-}
-
-std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
-    const glm::vec3& position, const ShapeData& incidentVolume) {
-    std::vector<ContactManifold> results;
+std::vector<entt::entity> CollisionManager::getCandidates(const glm::vec3& position) {
     std::vector<entt::entity> aggregateCandidates;
 
     std::vector<entt::entity> staticCandidates =
@@ -34,7 +28,19 @@ std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
         aggregateCandidates.push_back(candidate);
     }
 
-    for (auto candidate : aggregateCandidates) {
+    return aggregateCandidates;
+}
+
+std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
+    const glm::vec3& position, const ShapeData& incidentVolume) {
+    return checkIntersectionsAtPoint(getCandidates(position), incidentVolume);
+}
+
+std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
+    const std::vector<entt::entity>& candidates, const ShapeData& incidentVolume) {
+    std::vector<ContactManifold> results;
+
+    for (auto candidate : candidates) {
         ShapeData& shapeData = Registry.get<ShapeData>(candidate);
         CollisionResult result = checkIntersection(shapeData, incidentVolume);
         if (result.collided) {
@@ -106,53 +112,9 @@ void CollisionManager::processCollisions(float duration) {
     }
 }
 
-void CollisionManager::initDispatch() {
-    // As long as first template type matches the static functions class these will be in order
-    registerDetectionFn<SphereData, SphereData>(Sphere::collideWithSphere);
-    registerDetectionFn<SphereData, OBBData>(Sphere::collideWithOBB);
-    registerDetectionFn<SphereData, TriangleData>(Sphere::collideWithTriangle);
-
-    registerDetectionFn<OBBData, SphereData>(OBB::collideWithSphere);
-    registerDetectionFn<OBBData, OBBData>(OBB::collideWithOBB);
-    registerDetectionFn<OBBData, TriangleData>(OBB::collideWithTriangle);
-
-    registerDetectionFn<TriangleData, SphereData>(Triangle::collideWithSphere);
-    registerDetectionFn<TriangleData, OBBData>(Triangle::collideWithOBB);
-    registerDetectionFn<TriangleData, TriangleData>(Triangle::collideWithTriangle);
-
-    registerManifoldFn<SphereData, SphereData>(Sphere::populateContactManifoldWithSphere);
-    registerManifoldFn<SphereData, OBBData>(Sphere::populateContactManifoldWithOBB);
-    registerManifoldFn<SphereData, TriangleData>(Sphere::populateContactManifoldWithTriangle);
-
-    registerManifoldFn<OBBData, SphereData>(OBB::populateContactManifoldWithSphere);
-    registerManifoldFn<OBBData, OBBData>(OBB::populateContactManifoldWithOBB);
-    registerManifoldFn<OBBData, TriangleData>(OBB::populateContactManifoldWithTriangle);
-
-    registerManifoldFn<TriangleData, SphereData>(Triangle::populateContactManifoldWithSphere);
-    registerManifoldFn<TriangleData, OBBData>(Triangle::populateContactManifoldWithOBB);
-    registerManifoldFn<TriangleData, TriangleData>(Triangle::populateContactManifoldWithTriangle);
-}
-
 CollisionResult CollisionManager::checkIntersection(const ShapeData& objectA,
                                                     const ShapeData& objectB) {
-    return std::visit(
-        [&](const auto& a, const auto& b) -> CollisionResult {
-            auto key = std::make_pair(std::type_index(typeid(a)), std::type_index(typeid(b)));
-            auto it = detectionDispatch.find(key);
-            if (it == detectionDispatch.end())
-                throw std::runtime_error("No collision handler registered for these types");
-            return it->second(objectA, objectB);
-        },
-        objectA.data, objectB.data);
-
-    // if (result->collided) {
-    //     return result;
-    //     ContactManifold newManifold = std::make_unique<ContactManifold>(objectA, objectB);
-    //     newManifold->update(result, contactResolver);
-    //     return newManifold;
-    // } else {
-    //     return nullptr;
-    // }
+    return std::visit(CollisionVisitor{}, objectA.data, objectB.data);
 }
 
 ContactManifold CollisionManager::populateManifold(const ShapeData& objectA,
@@ -160,15 +122,8 @@ ContactManifold CollisionManager::populateManifold(const ShapeData& objectA,
                                                    CollisionResult result) {
     ContactManifold manifold(objectA.owner, objectB.owner);
 
-    std::visit(
-        [&](const auto& a, const auto& b) -> void {
-            auto key = std::make_pair(std::type_index(typeid(a)), std::type_index(typeid(b)));
-            auto it = manifoldDispatch.find(key);
-            if (it == manifoldDispatch.end())
-                throw std::runtime_error("No collision handler registered for these types");
-            return it->second(objectA, objectB, manifold, result, contactResolver);
-        },
-        objectA.data, objectB.data);
+    std::visit(ManifoldVisitor{manifold, result, this->contactResolver}, objectA.data,
+               objectB.data);
 
     return manifold;
 }

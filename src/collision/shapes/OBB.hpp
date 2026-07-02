@@ -3,7 +3,6 @@
 #include "components/collision/ShapeData.hpp"
 #include "core/PrecompiledHeader.hpp"
 
-
 class ContactManifold;
 class ContactResolver;
 class Model;
@@ -17,30 +16,19 @@ class OBB {
     static void update(OBBData& obbData, Model* model);
 
     // Collisions
-    static CollisionResult collideWithPlane(const ShapeData& obb, const ShapeData& plane);
-    static CollisionResult collideWithAABB(const ShapeData& obb, const ShapeData& aabb);
-    static CollisionResult collideWithTriangle(const ShapeData& obb, const ShapeData& triangle);
-    static CollisionResult intersectRay(const ShapeData& obb, const ShapeData& ray);
-    static CollisionResult collideWithOBB(const ShapeData& obb, const ShapeData& other);
-    static CollisionResult collideWithSphere(const ShapeData& obb, const ShapeData& sphere);
-    static CollisionResult collideWithConvexHull(const ShapeData& obb, const ShapeData& hull);
+    static CollisionResult collideWithPlane(const OBBData& obb, const PlaneData& plane);
+    static CollisionResult collideWithAABB(const OBBData& obb, const AABBData& aabb);
+    static CollisionResult collideWithTriangle(const OBBData& obb, const TriangleData& triangle);
+    static CollisionResult intersectRay(const OBBData& obb, const RayData& ray);
+    static CollisionResult collideWithOBB(const OBBData& obb, const OBBData& other);
 
     // Contact manifolds
-    static void populateContactManifold(const ShapeData& obb, const ShapeData& plane,
-                                        ContactManifold& manifold, const CollisionResult& result,
-                                        ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithOBB(const ShapeData& obb, const ShapeData& other,
+    static void populateContactManifoldWithOBB(const OBBData& obb, const OBBData& other,
                                                ContactManifold& manifold,
                                                const CollisionResult& result,
-                                               ContactResolver& contactResolver);
+                                               ContactResolver& contactResolver) {}
 
-    static void populateContactManifoldWithAABB(const ShapeData& obb, const ShapeData& aabb,
-                                                ContactManifold& manifold,
-                                                const CollisionResult& result,
-                                                ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithPlane(const ShapeData& obb, const ShapeData& plane,
+    static void populateContactManifoldWithPlane(const OBBData& obb, const PlaneData& plane,
                                                  ContactManifold& manifold,
                                                  const CollisionResult& result,
                                                  ContactResolver& contactResolver);
@@ -51,12 +39,13 @@ class OBB {
                                                       const CollisionResult& result,
                                                       ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithTriangle(const ShapeData& obb, const ShapeData& triangle,
+    static void populateContactManifoldWithTriangle(const OBBData& obb,
+                                                    const TriangleData& triangle,
                                                     ContactManifold& manifold,
                                                     const CollisionResult& result,
                                                     ContactResolver& contactResolver);
 
-    static void populateContactManifoldWithSphere(const ShapeData& obb, const ShapeData& sphere,
+    static void populateContactManifoldWithSphere(const OBBData& obb, const SphereData& sphere,
                                                   ContactManifold& manifold,
                                                   const CollisionResult& result,
                                                   ContactResolver& contactResolver);

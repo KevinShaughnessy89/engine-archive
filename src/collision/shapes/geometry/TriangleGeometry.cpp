@@ -19,12 +19,6 @@ void TriangleGeometry::calculateNormal(TriangleData& triangle) {
 
     // Use consistent winding order - this assumes counter-clockwise from outside
     triangle.normal = glm::normalize(glm::cross(edge1, edge2));
-
-    // For terrain, ensure normals generally point upward (positive Y)
-    // This is a safety check for terrain triangles
-    if (triangle.normal.y < 0.0f) {
-        triangle.normal = -triangle.normal;
-    }
 }
 
 void TriangleGeometry::calculateTriangleMinMax(TriangleData& triangle) {

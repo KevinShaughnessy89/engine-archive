@@ -34,17 +34,7 @@ void Sphere::update(SphereData& sphereData, const Model* model) {
         glm::vec3(model->modelMatrix * glm::vec4(sphereData.initialCenter, 1.0f));
 }
 
-CollisionResult Sphere::collideWithPlane(const ShapeData& sphere, const ShapeData& plane) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& p = std::get<PlaneData>(plane.data);
-    // Implementation
-    return CollisionResult();
-}
-
-CollisionResult Sphere::collideWithAABB(const ShapeData& sphere, const ShapeData& aabb) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& a = std::get<AABBData>(aabb.data);
-
+CollisionResult Sphere::collideWithAABB(const SphereData& s, const AABBData& a) {
     CollisionResult result;
 
     // find closest point on aabb to sphere
@@ -62,10 +52,7 @@ CollisionResult Sphere::collideWithAABB(const ShapeData& sphere, const ShapeData
     return result;
 }
 
-CollisionResult Sphere::collideWithTriangle(const ShapeData& sphere, const ShapeData& triangle) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& t = std::get<TriangleData>(triangle.data);
-
+CollisionResult Sphere::collideWithTriangle(const SphereData& s, const TriangleData& t) {
     CollisionResult result;
 
     glm::vec3 closestPoint = TriangleGeometry::closestPointOnTriangle(t, s.currentCenter);
@@ -78,17 +65,7 @@ CollisionResult Sphere::collideWithTriangle(const ShapeData& sphere, const Shape
     return result;
 }
 
-CollisionResult Sphere::intersectRay(const ShapeData& sphere, const ShapeData& ray) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& r = std::get<RayData>(ray.data);
-    // Implementation
-    return CollisionResult();
-}
-
-CollisionResult Sphere::collideWithOBB(const ShapeData& sphere, const ShapeData& obb) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& o = std::get<OBBData>(obb.data);
-
+CollisionResult Sphere::collideWithOBB(const SphereData& s, const OBBData& o) {
     CollisionResult result;
 
     glm::vec3 closestPoint = o.currentCorners[0];
@@ -137,10 +114,7 @@ CollisionResult Sphere::collideWithOBB(const ShapeData& sphere, const ShapeData&
     return result;
 }
 
-CollisionResult Sphere::collideWithSphere(const ShapeData& sphere, const ShapeData& other) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& o = std::get<SphereData>(other.data);
-
+CollisionResult Sphere::collideWithSphere(const SphereData& s, const SphereData& o) {
     CollisionResult result;
 
     // Calculate the square of the distance between the centers
@@ -204,58 +178,28 @@ CollisionResult Sphere::collideWithConvexHull(const ShapeData& sphere, const Sha
     return result;
 }
 
-void Sphere::populateContactManifoldWithOBB(const ShapeData& sphere, const ShapeData& obb,
+void Sphere::populateContactManifoldWithOBB(const SphereData& s, const OBBData& o,
                                             ContactManifold& manifold,
                                             const CollisionResult& result,
                                             ContactResolver& contactResolver) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& o = std::get<OBBData>(obb.data);
     // Implementation
 }
 
-void Sphere::populateContactManifoldWithAABB(const ShapeData& sphere, const ShapeData& aabb,
-                                             ContactManifold& manifold,
-                                             const CollisionResult& result,
-                                             ContactResolver& contactResolver) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& a = std::get<AABBData>(aabb.data);
-    // Implementation
-}
-
-void Sphere::populateContactManifoldWithPlane(const ShapeData& sphere, const ShapeData& plane,
-                                              ContactManifold& manifold,
-                                              const CollisionResult& result,
-                                              ContactResolver& contactResolver) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& p = std::get<PlaneData>(plane.data);
-    // Implementation
-}
-
-void Sphere::populateContactManifoldWithConvexHull(const ShapeData& sphere,
-                                                   const ShapeData& convexHull,
-                                                   ContactManifold& manifold,
-                                                   const CollisionResult& result,
-                                                   ContactResolver& contactResolver) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& h = std::get<ConvexHullData>(convexHull.data);
-    // Implementation
-}
-
-void Sphere::populateContactManifoldWithTriangle(const ShapeData& sphere, const ShapeData& triangle,
+void Sphere::populateContactManifoldWithTriangle(const SphereData& s, const TriangleData& t,
                                                  ContactManifold& manifold,
                                                  const CollisionResult& result,
                                                  ContactResolver& contactResolver) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& t = std::get<TriangleData>(triangle.data);
-
     // Closest point on triangle to sphere center
     glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(t, s.currentCenter);
+    glm::vec3 toSphere = s.currentCenter - closest;
+    float distance = glm::length(toSphere);
 
-    // Use the triangle normal for physics response
-    glm::vec3 normal = t.normal;
+    // Radial normal (closest point -> sphere center) is correct by construction and
+    // doesn't depend on mesh winding; only fall back to the triangle's face normal in
+    // the degenerate case where the sphere center sits exactly on the surface.
+    glm::vec3 normal = distance > 1e-6f ? toSphere / distance : t.normal;
 
-    // Compute penetration along the triangle normal
-    float penetration = s.radius - glm::dot(s.currentCenter - closest, normal);
+    float penetration = s.radius - distance;
     if (penetration <= 0.0f) return;  // no contact
 
     // Contact point on the sphere
@@ -265,13 +209,10 @@ void Sphere::populateContactManifoldWithTriangle(const ShapeData& sphere, const 
     contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration);
 }
 
-void Sphere::populateContactManifoldWithSphere(const ShapeData& sphere, const ShapeData& other,
+void Sphere::populateContactManifoldWithSphere(const SphereData& s, const SphereData& o,
                                                ContactManifold& manifold,
                                                const CollisionResult& result,
                                                ContactResolver& contactResolver) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& o = std::get<SphereData>(other.data);
-
     glm::vec3 delta = o.currentCenter - s.currentCenter;
     float distance = glm::length(delta);
     if (distance == 0.0f) return;  // Prevent division by zero
@@ -315,11 +256,7 @@ float sweepSphereEdge(const glm::vec3& start, const glm::vec3& dir, const glm::v
     return glm::clamp(t, 0.0f, 1.0f);
 }
 
-CollisionResult Sphere::sphereSweepAgainstTriangle(const ShapeData& sphere,
-                                                   const ShapeData& triangle) {
-    const auto& s = std::get<SphereData>(sphere.data);
-    const auto& tri = std::get<TriangleData>(triangle.data);
-
+CollisionResult Sphere::sphereSweepAgainstTriangle(const SphereData& s, const TriangleData& tri) {
     glm::vec3 dir = s.currentCenter - s.previousCenter;  // movement vector
     float radius = s.radius;
 

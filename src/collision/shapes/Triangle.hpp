@@ -20,53 +20,28 @@ class Triangle {
     static void update(TriangleData& triangleData, const Model* model);
 
     // Collisions
-    static CollisionResult collideWithPlane(const ShapeData& triangle, const ShapeData& plane);
-    static CollisionResult collideWithAABB(const ShapeData& triangle, const ShapeData& aabb);
-    static CollisionResult collideWithTriangle(const ShapeData& triangle, const ShapeData& other);
-    static CollisionResult intersectRay(const ShapeData& triangle, const ShapeData& ray);
-    static CollisionResult intersectRayStraightDown(const ShapeData& triangle,
-                                                    const ShapeData& ray);
-    static CollisionResult collideWithOBB(const ShapeData& triangle, const ShapeData& obb);
-    static CollisionResult collideWithSphere(const ShapeData& triangle, const ShapeData& sphere);
-    static CollisionResult collideWithConvexHull(const ShapeData& triangle, const ShapeData& hull);
+    static CollisionResult intersectRay(const TriangleData& triangle, const RayData& ray);
+    static CollisionResult intersectRayStraightDown(const TriangleData& triangle,
+                                                    const RayData& ray);
+    static CollisionResult collideWithSphere(const TriangleData& triangle,
+                                             const SphereData& sphere);
+    static CollisionResult collideWithTriangle(const TriangleData& triangle,
+                                               const TriangleData& other) {
+        return CollisionResult{};
+    }
 
     // Contact manifolds
-    static void populateContactManifold(const ShapeData& triangle, const ShapeData& plane,
-                                        ContactManifold& manifold, const CollisionResult& result,
-                                        ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithOBB(const ShapeData& triangle, const ShapeData& obb,
-                                               ContactManifold& manifold,
-                                               const CollisionResult& result,
-                                               ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithAABB(const ShapeData& triangle, const ShapeData& aabb,
-                                                ContactManifold& manifold,
-                                                const CollisionResult& result,
-                                                ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithPlane(const ShapeData& triangle, const ShapeData& plane,
-                                                 ContactManifold& manifold,
-                                                 const CollisionResult& result,
-                                                 ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithConvexHull(const ShapeData& triangle,
-                                                      const ShapeData& convexHull,
-                                                      ContactManifold& manifold,
-                                                      const CollisionResult& result,
-                                                      ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithTriangle(const ShapeData& triangle,
-                                                    const ShapeData& other,
-                                                    ContactManifold& manifold,
-                                                    const CollisionResult& result,
-                                                    ContactResolver& contactResolver);
-
-    static void populateContactManifoldWithSphere(const ShapeData& triangle,
-                                                  const ShapeData& sphere,
+    static void populateContactManifoldWithSphere(const TriangleData& triangle,
+                                                  const SphereData& sphere,
                                                   ContactManifold& manifold,
                                                   const CollisionResult& result,
                                                   ContactResolver& contactResolver);
+
+    static void populateContactManifoldWithTriangle(const TriangleData& triangle,
+                                                    const TriangleData& other,
+                                                    ContactManifold& manifold,
+                                                    const CollisionResult& result,
+                                                    ContactResolver& contactResolver) {}
 
     // Helpers operating on data
     static glm::vec3 calculateContactNormal(const TriangleData& triangle,

@@ -35,90 +35,17 @@ void AABB::update(AABBData& aabb, Model* model) {
     aabb.max = aabb.currentCenter + aabb.halfExtents;
 }
 
-CollisionResult AABB::collideWithPlane(ShapeData& aabb, const PlaneData& plane) {
-    return CollisionResult();
-}
-
-CollisionResult AABB::collideWithAABB(const ShapeData& aabb, const ShapeData& other) {
-    const AABBData& aabbData = std::get<AABBData>(aabb.data);
-    const AABBData& otherData = std::get<AABBData>(other.data);
-
+CollisionResult AABB::collideWithAABB(const AABBData& aabb, const AABBData& other) {
     CollisionResult result;
 
-    glm::vec3 distance = glm::abs(aabbData.currentCenter - otherData.currentCenter);
-    glm::vec3 sumHalfExtents = aabbData.halfExtents + otherData.halfExtents;
+    glm::vec3 distance = glm::abs(aabb.currentCenter - other.currentCenter);
+    glm::vec3 sumHalfExtents = aabb.halfExtents + other.halfExtents;
 
     if (glm::all(glm::lessThanEqual(distance, sumHalfExtents))) {
         result.collided = true;
     }
 
     return result;
-}
-
-CollisionResult AABB::collideWithTriangle(ShapeData& aabb, const TriangleData& triangle) {
-    return CollisionResult();
-}
-
-CollisionResult AABB::intersectRay(ShapeData& aabb, const RayData& ray) {
-    return CollisionResult();
-}
-
-CollisionResult AABB::collideWithOBB(ShapeData& aabb, const OBBData& obb) {
-    return CollisionResult();
-}
-
-CollisionResult AABB::collideWithSphere(ShapeData& aabb, const SphereData& sphere) {
-    return CollisionResult();
-}
-
-CollisionResult AABB::collideWithConvexHull(ShapeData& aabb, const ConvexHullData& hull) {
-    return CollisionResult();
-}
-
-void AABB::populateContactManifold(ShapeData& aabb, const PlaneData& plane,
-                                   ContactManifold& manifold, const CollisionResult& result,
-                                   ContactResolver& contactResolver) {
-    // Implementation
-}
-
-void AABB::populateContactManifoldWithOBB(ShapeData& aabb, const OBBData& obb,
-                                          ContactManifold& manifold, const CollisionResult& result,
-                                          ContactResolver& contactResolver) {
-    // Implementation
-}
-
-void AABB::populateContactManifoldWithAABB(ShapeData& aabb, const ShapeData& other,
-                                           ContactManifold& manifold, const CollisionResult& result,
-                                           ContactResolver& contactResolver) {
-    // Implementation
-}
-
-void AABB::populateContactManifoldWithPlane(ShapeData& aabb, const PlaneData& plane,
-                                            ContactManifold& manifold,
-                                            const CollisionResult& result,
-                                            ContactResolver& contactResolver) {
-    // Implementation
-}
-
-void AABB::populateContactManifoldWithConvexHull(ShapeData& aabb, const ConvexHullData& convexHull,
-                                                 ContactManifold& manifold,
-                                                 const CollisionResult& result,
-                                                 ContactResolver& contactResolver) {
-    // Implementation
-}
-
-void AABB::populateContactManifoldWithTriangle(ShapeData& aabb, const TriangleData& triangle,
-                                               ContactManifold& manifold,
-                                               const CollisionResult& result,
-                                               ContactResolver& contactResolver) {
-    // Implementation
-}
-
-void AABB::populateContactManifoldWithSphere(ShapeData& aabb, const SphereData& sphere,
-                                             ContactManifold& manifold,
-                                             const CollisionResult& result,
-                                             ContactResolver& contactResolver) {
-    // Implementation
 }
 
 glm::vec3 AABB::calculateContactNormal(const AABBData& aabb, const glm::vec3& intersectionPoint) {

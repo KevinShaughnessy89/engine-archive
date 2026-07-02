@@ -1,9 +1,7 @@
-#include "core/PrecompiledHeader.hpp"
-#define ENABLE_LOGGING
-
 #include "HeightMapGenerator.hpp"
-#include "common/log.hpp"
 
+#include "BiomeMapGenerator.hpp"
+#include "EnvironmentState.hpp"
 
 HeightMapGenerator::HeightMapGenerator(uint32_t seed) {
     float maxHeight = -std::numeric_limits<float>::max();
@@ -115,11 +113,11 @@ std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSi
             // Log the generated height for this position
             // LOG("Height at (" << localX << "," << localZ << ") = " << noiseValue << std::endl);
 
-            if (heightMap[localX][localZ] > maxHeight) {
-                maxHeight = heightMap[localX][localZ];
+            if (heightMap[localX][localZ] > EnvironmentState::globalMaxHeight) {
+                EnvironmentState::globalMaxHeight = heightMap[localX][localZ];
             }
-            if (heightMap[localX][localZ] < minHeight) {
-                minHeight = heightMap[localX][localZ];
+            if (heightMap[localX][localZ] < EnvironmentState::globalMinHeight) {
+                EnvironmentState::globalMinHeight = heightMap[localX][localZ];
             }
         }
     }
@@ -139,7 +137,7 @@ std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSi
 
 float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
     BiomeType biome = biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
-    BiomeSettings settings = biomeMapGenerator.biomeSettings[biome];
+    BiomeSettings settings = biomeMapGenerator.biomeSettings[BiomeType::PLAINS_LOW];
 
     return generateOctaveNoise(worldX, worldZ, settings.octaves, settings.baseFrequency,
                                settings.persistence, settings.lacunarity) *

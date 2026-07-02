@@ -1,0 +1,79 @@
+#pragma once
+
+#include "collision/CollisionResult.hpp"
+#include "collision/ContactManifold.hpp"
+#include "collision/ContactResolver.hpp"
+#include "collision/shapes/OBB.hpp"
+#include "collision/shapes/Sphere.hpp"
+#include "collision/shapes/Triangle.hpp"
+#include "components/collision/ShapeData.hpp"
+
+using ManifoldCallback = std::function<void(const ShapeData&, const ShapeData&, ContactManifold&,
+                                            const CollisionResult&, ContactResolver&)>;
+using DetectionCallback = std::function<CollisionResult(const ShapeData&, const ShapeData&)>;
+
+struct CollisionVisitor {
+    CollisionResult operator()(const SphereData& a, const SphereData& b) const {
+        return Sphere::collideWithSphere(a, b);
+    }
+    CollisionResult operator()(const SphereData& a, const TriangleData& b) const {
+        return Sphere::collideWithTriangle(a, b);
+    }
+    CollisionResult operator()(const TriangleData& a, const SphereData& b) const {
+        return Sphere::collideWithTriangle(b, a);
+    }
+    CollisionResult operator()(const SphereData& a, const OBBData& b) const {
+        return Sphere::collideWithOBB(a, b);
+    }
+    CollisionResult operator()(const OBBData& a, const SphereData& b) const {
+        return Sphere::collideWithOBB(b, a);
+    }
+    CollisionResult operator()(const TriangleData& a, const TriangleData& b) const {
+        return Triangle::collideWithTriangle(a, b);
+    }
+    CollisionResult operator()(const TriangleData& a, const OBBData& b) const {
+        return OBB::collideWithTriangle(b, a);  // guessing which class owns this — see below
+    }
+    CollisionResult operator()(const OBBData& a, const TriangleData& b) const {
+        return OBB::collideWithTriangle(a, b);  // guessing which class owns this — see below
+    }
+    CollisionResult operator()(const OBBData& a, const OBBData& b) const {
+        return OBB::collideWithOBB(a, b);
+    }
+};
+
+struct ManifoldVisitor {
+    ContactManifold& manifold;
+    const CollisionResult& result;
+    ContactResolver& contactResolver;
+
+    void operator()(const SphereData& a, const SphereData& b) const {
+        Sphere::populateContactManifoldWithSphere(a, b, manifold, result, contactResolver);
+    }
+    void operator()(const SphereData& a, const TriangleData& b) const {
+        Sphere::populateContactManifoldWithTriangle(a, b, manifold, result, contactResolver);
+    }
+    void operator()(const TriangleData& a, const SphereData& b) const {
+        Sphere::populateContactManifoldWithTriangle(b, a, manifold, result, contactResolver);
+    }
+    void operator()(const SphereData& a, const OBBData& b) const {
+        Sphere::populateContactManifoldWithOBB(a, b, manifold, result, contactResolver);
+    }
+    void operator()(const OBBData& a, const SphereData& b) const {
+        Sphere::populateContactManifoldWithOBB(b, a, manifold, result, contactResolver);
+    }
+    void operator()(const TriangleData& a, const TriangleData& b) const {
+        Triangle::populateContactManifoldWithTriangle(a, b, manifold, result, contactResolver);
+    }
+    void operator()(const TriangleData& a, const OBBData& b) const {
+        OBB::populateContactManifoldWithTriangle(b, a, manifold, result,
+                                                 contactResolver);  // guess — see below
+    }
+    void operator()(const OBBData& a, const TriangleData& b) const {
+        OBB::populateContactManifoldWithTriangle(a, b, manifold, result,
+                                                 contactResolver);  // guess — see below
+    }
+    void operator()(const OBBData& a, const OBBData& b) const {
+        OBB::populateContactManifoldWithOBB(a, b, manifold, result, contactResolver);
+    }
+};

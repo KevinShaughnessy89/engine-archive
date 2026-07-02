@@ -34,7 +34,7 @@ struct CameraState {
 
     // Special positions
     glm::vec3 cameraBarycentricPosition = glm::vec3(0.0f);
-    float sphereRadius = .5f;
+    float sphereRadius = 1.5f;
 
     // Existing members
     double deltaTime = 0.0f;

@@ -38,12 +38,12 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::v
 
     generateHeightMap(meshData, minX, minZ, maxX, maxZ);
 
-    Texture* detailNormalDirt = Textures.getTextureAs("normal_dirt", "detailNormalDirt");
-    detailNormalDirt->setUniform("detailNormalDirt");
-    Texture* detailNormalGrass = Textures.getTextureAs("normal_grass", "detailNormalGrass");
-    detailNormalGrass->setUniform("detailNormalGrass");
+    Texture* detailNormal = Textures.getTextureAs("normalDetail", "normalDetail");
+    detailNormal->setUniform("normalDetail");
+    Texture* terrainAlbedo = Textures.getTextureAs("terrain_albedo", "terrain_albedo");
+    terrainAlbedo->setUniform("terrain_albedo");
 
-    meshData.textures = {detailNormalDirt, detailNormalGrass};
+    meshData.textures = {detailNormal, terrainAlbedo};
 
     meshData.meshVertices.reserve(vertices.size());
 
@@ -238,8 +238,8 @@ std::vector<TriangleEntityBuilder> TerrainMeshGenerator::generateTerrainTriangle
 
     int rowWidth = TerrainConfig::triangleCount + 1;
 
-    for (int z = 0; z < TerrainConfig::triangleCount - 1; z++) {
-        for (int x = 0; x < TerrainConfig::triangleCount - 1; x++) {
+    for (int z = 0; z < TerrainConfig::triangleCount; z++) {
+        for (int x = 0; x < TerrainConfig::triangleCount; x++) {
             // First triangle of the quad
 
             int topLeft = z * rowWidth + x;
@@ -258,7 +258,11 @@ std::vector<TriangleEntityBuilder> TerrainMeshGenerator::generateTerrainTriangle
                 continue;
             } else {
                 TriangleEntityBuilder entity;
-                entity.addData(v1, v2, v3, topLeft, topRight, bottomLeft);
+                // Vertex order swapped (v3, v2 instead of v2, v3) so cross(edge1, edge2) in
+                // Triangle::defineBoundingVolume yields an upward-facing normal for this
+                // grid winding — topLeft->topRight->bottomLeft is CW from above and produces
+                // -Y otherwise.
+                entity.addData(v1, v3, v2, topLeft, bottomLeft, topRight);
                 triangles.push_back(entity);
             }
 
@@ -274,7 +278,8 @@ std::vector<TriangleEntityBuilder> TerrainMeshGenerator::generateTerrainTriangle
                 continue;
             } else {
                 TriangleEntityBuilder entity;
-                entity.addData(v1, v2, v3, bottomLeft, topRight, bottomRight);
+                // Same winding fix as the first triangle above.
+                entity.addData(v1, v3, v2, bottomLeft, bottomRight, topRight);
                 triangles.push_back(entity);
             }
         }

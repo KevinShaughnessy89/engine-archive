@@ -147,6 +147,13 @@ void Texture2D::loadTexture(const std::vector<TextureData*>& textureData) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -2.0f);
+
+    // Without this, ground/wall textures viewed at a shallow angle get forced to a much blurrier
+    // mip level than needed, since the GPU otherwise picks mips off the worst-case screen-space
+    // derivative across the surface.
+    GLfloat aniso = 0.0f;
+    glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &aniso);
+    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso);
 }
 
 void Texture2D::generateFallbackTexture() {

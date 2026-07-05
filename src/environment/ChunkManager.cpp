@@ -72,7 +72,8 @@ void ChunkManager::lookAhead() {
 // distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))
 StaticGeometrySource* ChunkManager::getTerrainAt(const glm::vec3& worldPosition) {
     auto gridCoords = worldToChunkIndex(worldPosition);
-    return chunkGrid[gridCoords].get();
+    auto it = chunkGrid.find(gridCoords);
+    return it != chunkGrid.end() ? it->second.get() : nullptr;
 }
 
 bool ChunkManager::chunkExistsDeployed(const glm::ivec2& gridCoords) const {

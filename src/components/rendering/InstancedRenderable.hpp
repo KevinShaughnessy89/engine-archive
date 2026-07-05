@@ -6,9 +6,9 @@
 class InstancedModel;
 
 struct InstancedRenderable {
-    InstancedModel* model;
-    GLuint shaderID;
-    RenderLayer layer;
+    InstancedModel* model = nullptr;
+    GLuint shaderID = 0;
+    RenderLayer layer = RenderLayer::Objects;
     bool shouldRender = false;
 
     InstancedRenderable() = default;

@@ -27,6 +27,7 @@
 
 #include "Model.hpp"
 #include "RenderLayer.hpp"
+#include "ShapeUpdater.hpp"
 #include "UniformData.hpp"
 #include "UniformUpdater.hpp"
 class BatchRenderer {
@@ -34,6 +35,7 @@ class BatchRenderer {
     BatchRenderer() {}
 
     UniformUpdater uniformUpdater;
+    ShapeUpdater shapeUpdater;
 
     std::vector<RenderLayer> renderOrder = {RenderLayer::Skybox,  RenderLayer::Sun,
                                             RenderLayer::Terrain, RenderLayer::Objects,

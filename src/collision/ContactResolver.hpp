@@ -18,8 +18,6 @@ class ContactResolver {
     std::vector<float> populateGompertzLookUp();
     void updateAverageTime(float duration);
     float calculateContactWeight(ContactPoint contact, float duration);
-    void addContactPoint(ContactManifold& manifold, const glm::vec3& position,
-                         const glm::vec3& normal, float penetrationDepth);
     static void resolveCollisionImpulse(const ContactManifold& manifold, const float duration,
                                         entt::entity object1, entt::entity object2);
     static void resolveCollisionImpulse(const ContactManifold& manifold, const float duration,

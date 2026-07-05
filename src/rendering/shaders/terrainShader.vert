@@ -9,9 +9,7 @@ layout(location = 4) in vec3 bitangent;
 out vec3 FragPos;
 out vec2 TexCoords;
 out vec3 ViewPos;
-out vec3 T;
-out vec3 B;
-out vec3 N;
+
 
 uniform mat4 model;
 uniform mat4 view;
@@ -26,8 +24,4 @@ void main() {
     TexCoords = texCoords;
 
     ViewPos = viewPos;
-
-    T = tangent;
-    B = bitangent;
-    N = normal;
 }

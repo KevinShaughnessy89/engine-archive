@@ -3,8 +3,6 @@
 #include "collision/shapes/Ray.hpp"
 #include "collision/shapes/Triangle.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "physics/PhysicsObject.hpp"
-#include "rendering/Model.hpp"
 
 void TriangleGeometry::calculateNormal(TriangleData& triangle) {
     glm::vec3 edge1 = triangle.vertices[1] - triangle.vertices[0];

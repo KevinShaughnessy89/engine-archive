@@ -62,9 +62,7 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
 }
 
 void ChunkGenerationPipeline::runPostProcessing() {
-    for (auto& chunk : chunkGrid) {
-        terrainMeshGenerator->calculateSmoothNormals(chunk.second->collisionGrid.getGridObjects());
-    }
+    // nothing to do for now
 }
 
 void createChunkEntity(StaticGeometrySource* chunk) {

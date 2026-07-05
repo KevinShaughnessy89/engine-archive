@@ -61,8 +61,8 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::v
 
 std::unique_ptr<Model> TerrainMeshGenerator::createModelFromMeshData(TerrainMeshData& meshData) {
     std::vector<GLuint> textures =
-        generateHeightMapTexture(meshData.normalHeightMap, meshData.minHeight, meshData.maxHeight,
-                                 meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
+        generateHeightMapTextures(meshData.normalHeightMap, meshData.minHeight, meshData.maxHeight,
+                                  meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
 
     Texture* normalMap =
         new Texture2D(textures[0], "generatedNormalMap", "2D", "generatedNormalMap");
@@ -123,7 +123,7 @@ void TerrainMeshGenerator::generateHeightMap(TerrainMeshData& data, int minX, in
     }
 }
 
-std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTexture(
+std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTextures(
     const std::vector<float>& heightMap, float minHeight, float maxHeight, int minX, int minZ,
     int maxX, int maxZ) {
     GLuint heightMapTexture;
@@ -377,182 +377,4 @@ std::vector<glm::vec2> TerrainMeshGenerator::generateNormalizedUVs(
     }
 
     return uvCoordinates;
-}
-
-std::vector<glm::vec3> TerrainMeshGenerator::calculateTangents(
-    const std::vector<unsigned int>& quadIndices, const std::vector<glm::vec3>& vertices,
-    const std::vector<glm::vec2>& uvCoordinates) {
-    std::vector<glm::vec3> tangents(vertices.size(), glm::vec3(0.0f));
-    std::vector<int> vertexContributions(vertices.size(), 0);
-
-    for (size_t i = 0; i < quadIndices.size(); i += 3) {
-        unsigned int i0 = quadIndices[i];
-        unsigned int i1 = quadIndices[i + 1];
-        unsigned int i2 = quadIndices[i + 2];
-
-        if (i0 >= vertices.size() || i1 >= vertices.size() || i2 >= vertices.size()) {
-            std::cerr << "Index out of bounds for vertices: " << i0 << ", " << i1 << ", " << i2
-                      << std::endl;
-            continue;
-        }
-
-        if (i0 >= uvCoordinates.size() || i1 >= uvCoordinates.size() ||
-            i2 >= uvCoordinates.size()) {
-            std::cerr << "Index out of bounds for uvCoordinates: " << i0 << ", " << i1 << ", " << i2
-                      << std::endl;
-            continue;
-        }
-
-        glm::vec3 p0 = vertices[i0], p1 = vertices[i1], p2 = vertices[i2];
-        glm::vec2 uv0 = uvCoordinates[i0], uv1 = uvCoordinates[i1], uv2 = uvCoordinates[i2];
-
-        glm::vec3 edge1 = p1 - p0, edge2 = p2 - p0;
-        glm::vec2 deltaUV1 = uv1 - uv0, deltaUV2 = uv2 - uv0;
-
-        float det = deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y;
-        float epsilon = 1e-6f;
-        float f = (det < 0.0f ? -1.0f : 1.0f) / fmaxf(fabsf(det), epsilon);
-
-        glm::vec3 tangent(f * (deltaUV2.y * edge1.x - deltaUV1.y * edge2.x),
-                          f * (deltaUV2.y * edge1.y - deltaUV1.y * edge2.y),
-                          f * (deltaUV2.y * edge1.z - deltaUV1.y * edge2.z));
-
-        for (int j = 0; j < 3; ++j) {
-            unsigned int idx = quadIndices[i + j];
-            tangents[idx] += tangent;
-            vertexContributions[idx]++;
-        }
-    }
-
-    for (size_t i = 0; i < vertices.size(); ++i) {
-        if (vertexContributions[i] > 0) {
-            tangents[i] /= static_cast<float>(vertexContributions[i]);
-            tangents[i] = glm::normalize(tangents[i]);
-        }
-    }
-
-    return tangents;
-}
-
-std::vector<glm::vec3> TerrainMeshGenerator::calculateBitangents(
-    std::vector<glm::vec3>& tangents, const std::vector<glm::vec3>& vertices,
-    const std::vector<unsigned int>& quadIndices, const std::vector<glm::vec2>& uvCoordinates,
-    std::vector<glm::vec3> normals) {
-    std::vector<glm::vec3> bitangents(vertices.size(), glm::vec3(0.0f));
-    std::vector<int> vertexContributions(vertices.size(), 0);
-
-    for (size_t i = 0; i < quadIndices.size(); i += 3) {
-        unsigned int i0 = quadIndices[i];
-        unsigned int i1 = quadIndices[i + 1];
-        unsigned int i2 = quadIndices[i + 2];
-
-        glm::vec3 p0 = vertices[i0], p1 = vertices[i1], p2 = vertices[i2];
-        glm::vec2 uv0 = uvCoordinates[i0], uv1 = uvCoordinates[i1], uv2 = uvCoordinates[i2];
-
-        glm::vec3 edge1 = p1 - p0, edge2 = p2 - p0;
-        glm::vec2 deltaUV1 = uv1 - uv0, deltaUV2 = uv2 - uv0;
-
-        // Prevent fucky UVs (like in corners with tiny deltas) from blowing up the TBN
-        float det = deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y;
-        float epsilon = 1e-6f;
-        float f = (det < 0.0f ? -1.0f : 1.0f) / fmaxf(fabsf(det), epsilon);
-        glm::vec3 bitangent(f * (-deltaUV2.x * edge1.x + deltaUV1.x * edge2.x),
-                            f * (-deltaUV2.x * edge1.y + deltaUV1.x * edge2.y),
-                            f * (-deltaUV2.x * edge1.z + deltaUV1.x * edge2.z));
-
-        for (int j = 0; j < 3; ++j) {
-            unsigned int idx = quadIndices[i + j];
-            bitangents[idx] += bitangent;
-            vertexContributions[idx]++;
-        }
-    }
-
-    for (size_t i = 0; i < vertices.size(); ++i) {
-        if (vertexContributions[i] > 0) {
-            bitangents[i] /= static_cast<float>(vertexContributions[i]);
-            bitangents[i] = glm::normalize(bitangents[i]);
-        }
-
-        // Assume you have the original vertex normal
-        glm::vec3 vertexNormal = normals[i];
-
-        // Orthogonalize tangent against normal (Gram-Schmidt)
-        tangents[i] =
-            glm::normalize(tangents[i] - glm::dot(tangents[i], vertexNormal) * vertexNormal);
-
-        // Calculate bitangent from normal and tangent
-        glm::vec3 calculatedBitangent = glm::cross(vertexNormal, tangents[i]);
-
-        // Check handedness - compare calculated bitangent with your computed one
-        float handedness = (glm::dot(calculatedBitangent, bitangents[i]) < 0.0f) ? -1.0f : 1.0f;
-
-        // Store handedness for shader use, or apply it directly
-        bitangents[i] = calculatedBitangent * handedness;
-    }
-
-    return bitangents;
-}
-
-std::vector<glm::vec3> TerrainMeshGenerator::calculateSmoothNormals(
-    const std::vector<entt::entity>& triangles) {
-    int dimensions = (TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1);
-    std::vector<int> contributionCount(dimensions);
-    std::vector<glm::vec3> smoothNormals(dimensions, glm::vec3(0.0f));
-
-    for (const auto& entity : triangles) {
-        TriangleData& triangleData = std::get<TriangleData>(Registry.get<ShapeData>(entity).data);
-        for (int i = 0; i < 3; i++) {
-            unsigned int index = triangleData.indices[i];
-            glm::vec3 normal = triangleData.normal;
-            smoothNormals[index] += normal;
-            contributionCount[index]++;
-        }
-    }
-
-    for (int i = 0; i < smoothNormals.size(); i++) {
-        if (contributionCount[i] > 0) {
-            smoothNormals[i] = glm::normalize(smoothNormals[i]);
-        }
-    }
-    return smoothNormals;
-}
-
-bool TerrainMeshGenerator::triangleContainsVertex(entt::entity searchTriangle, unsigned int index) {
-    TriangleData& triangleData =
-        std::get<TriangleData>(Registry.get<ShapeData>(searchTriangle).data);
-
-    for (const auto searchVertex : triangleData.indices) {
-        if (searchVertex == index) {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Assumes normals, tangents, and bitangents are all the same size and valid
-// tangents and bitangents are computed raw (possibly averaged) before calling this
-void TerrainMeshGenerator::OrthogonalizeAndNormalizeTBN(const std::vector<glm::vec3>& normals,
-                                                        std::vector<glm::vec3>& tangents,
-                                                        std::vector<glm::vec3>& bitangents) {
-    size_t count = normals.size();
-
-    for (size_t i = 0; i < count; ++i) {
-        const glm::vec3& N = normals[i];
-        glm::vec3& T = tangents[i];
-        glm::vec3& B = bitangents[i];
-
-        // 1. Orthogonalize tangent against normal
-        T = glm::normalize(T - N * glm::dot(N, T));
-
-        // 2. Calculate bitangent from normal and tangent
-        glm::vec3 calculatedBitangent = glm::cross(N, T);
-
-        // 3. Determine handedness
-        float handedness = (glm::dot(calculatedBitangent, B) < 0.0f) ? -1.0f : 1.0f;
-
-        // 4. Apply handedness to bitangent
-        B = calculatedBitangent * handedness;
-
-        // Store handedness if you want to pack it (e.g., in tangent.w)
-    }
 }

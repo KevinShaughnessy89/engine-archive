@@ -24,8 +24,6 @@ void CameraController::Update(double deltaTime) {
 
     for (auto& cameraEntity : view) {
         auto& state = Registry.get<CameraState>(cameraEntity);
-        auto& shapeData = Registry.get<ShapeData>(cameraEntity);
-        auto& sphereData = std::get<SphereData>(shapeData.data);
 
         glm::quat yawQuat = glm::angleAxis(state.yaw, CameraConstants::WORLD_UP_AXIS);
 
@@ -89,26 +87,22 @@ void CameraController::Update(double deltaTime) {
             if (state.modeChangedFlag) state.modeChangedFlag = false;
         }
 
+        // if (state.cameraPosition == state.previousPosition) {
+        //     std::cout << "Camera Position: " << glm::to_string(state.cameraPosition) <<
+        //     std::endl;
+        // }
+
         state.cameraLookAt = state.cameraPosition + state.cameraForward;
         state.cameraVelocity = (state.cameraPosition - state.previousPosition) / float(deltaTime);
         if (state.previousPosition != state.cameraPosition)
             state.previousPosition = state.cameraPosition;
         state.deltaCameraPOS = glm::vec3(0.0f);
-
-        sphereData.currentCenter = state.cameraPosition;
     }
 }
 
 void CameraController::init() {
     auto cameraEntity = Registry.create();
     Registry.emplace<CameraState>(cameraEntity);
-    auto& shapeData = Registry.emplace<ShapeData>(cameraEntity);
-    shapeData.data = ColliderFactory::addSphere(Registry, cameraEntity);
-    auto& sphereData = std::get<SphereData>(shapeData.data);
-
-    CameraState& state = Registry.get<CameraState>(cameraEntity);
-    sphereData.radius = state.sphereRadius;
-
     activeCamera = cameraEntity;
 }
 

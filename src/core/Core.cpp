@@ -5,6 +5,7 @@
 #include "audio/AudioManager.hpp"
 #include "collision/CollisionManager.hpp"
 #include "collision/ContactResolver.hpp"
+#include "core/CommandBuffer.hpp"
 #include "core/InputHandler.hpp"
 #include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
@@ -36,6 +37,7 @@ AudioManager& Audio = Core::Audio();
 TextureManager& Textures = Core::Textures();
 ModuleManager& Modules = Core::Modules();
 EnemyManager& Enemies = Core::Enemies();
+CommandBuffer& Commands = Core::Commands();
 entt::registry& Registry = Core::Registry();
 
 TextureManager& Core::Textures() {
@@ -131,6 +133,12 @@ ModuleManager& Core::Modules() {
 EnemyManager& Core::Enemies() {
     static EnemyManager instance;
     std::cout << "[Core] EnemyManager constructed\n";
+    return instance;
+}
+
+CommandBuffer& Core::Commands() {
+    static CommandBuffer instance;
+    std::cout << "[Core] CommandBuffer constructed\n";
     return instance;
 }
 

@@ -20,6 +20,7 @@ class TextureManager;
 class ModuleManager;
 class EnemyManager;
 class WorldObjects;
+class CommandBuffer;
 
 class Core {
    public:
@@ -46,6 +47,7 @@ class Core {
     static DisplayManager& Display();
     static ModuleManager& Modules();
     static EnemyManager& Enemies();
+    static CommandBuffer& Commands();
     static entt::registry& Registry();
 };
 
@@ -65,4 +67,5 @@ extern AudioManager& Audio;
 extern TextureManager& Textures;
 extern ModuleManager& Modules;
 extern EnemyManager& Enemies;
+extern CommandBuffer& Commands;
 extern entt::registry& Registry;

@@ -27,42 +27,33 @@ class Plane {
 
     // Contact manifolds
     static void populateContactManifold(PlaneData& plane, const PlaneData& other,
-                                        ContactManifold& manifold,
-                                        const CollisionResult& result,
-                                        ContactResolver& contactResolver);
+                                        ContactManifold& manifold, const CollisionResult& result);
 
     static void populateContactManifoldWithOBB(PlaneData& plane, const OBBData& obb,
                                                ContactManifold& manifold,
-                                               const CollisionResult& result,
-                                               ContactResolver& contactResolver);
+                                               const CollisionResult& result);
 
     static void populateContactManifoldWithAABB(PlaneData& plane, const AABBData& aabb,
                                                 ContactManifold& manifold,
-                                                const CollisionResult& result,
-                                                ContactResolver& contactResolver);
+                                                const CollisionResult& result);
 
     static void populateContactManifoldWithPlane(PlaneData& plane, const PlaneData& other,
                                                  ContactManifold& manifold,
-                                                 const CollisionResult& result,
-                                                 ContactResolver& contactResolver);
+                                                 const CollisionResult& result);
 
     static void populateContactManifoldWithConvexHull(PlaneData& plane,
                                                       const ConvexHullData& convexHull,
                                                       ContactManifold& manifold,
-                                                      const CollisionResult& result,
-                                                      ContactResolver& contactResolver);
+                                                      const CollisionResult& result);
 
     static void populateContactManifoldWithTriangle(PlaneData& plane,
                                                     const TriangleData& triangle,
                                                     ContactManifold& manifold,
-                                                    const CollisionResult& result,
-                                                    ContactResolver& contactResolver);
+                                                    const CollisionResult& result);
 
-    static void populateContactManifoldWithSphere(PlaneData& plane,
-                                                  const SphereData& sphere,
+    static void populateContactManifoldWithSphere(PlaneData& plane, const SphereData& sphere,
                                                   ContactManifold& manifold,
-                                                  const CollisionResult& result,
-                                                  ContactResolver& contactResolver);
+                                                  const CollisionResult& result);
 
     // Helpers operating on data
     static glm::vec3 calculateContactNormal(const PlaneData& plane,

@@ -3,7 +3,6 @@
 // #include "collision/shapes/ConvexHull.hpp"
 // #include "collision/shapes/Triangle.hpp"
 // #include "core/PrecompiledHeader.hpp"
-// #include "physics/PhysicsObject.hpp"
 // #include "rendering/Model.hpp"
 
 // ConvexGeometry::ConvexGeometry() {

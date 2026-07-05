@@ -2,9 +2,6 @@
 
 #include "collision/shapes/Plane.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "physics/PhysicsObject.hpp"
-#include "rendering/Model.hpp"
-
 
 bool PlaneGeometry::isPointOnPlane(PlaneData& plane, const glm::vec3& point) {
     return (glm::dot(plane.normal, point) < plane.offset + Config::EPSILON &&

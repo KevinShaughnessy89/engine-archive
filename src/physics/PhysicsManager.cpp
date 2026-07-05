@@ -6,6 +6,7 @@
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Sphere.hpp"
 #include "components/collision/ShapeData.hpp"
+#include "components/physics/JustCreated.hpp"
 #include "components/physics/PhysicsComponents.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entity/fwd.hpp"
@@ -14,12 +15,8 @@
 void PhysicsManager::init() {
 }
 
-void PhysicsManager::applyGravity(float duration) {
-    auto view = Registry.view<InverseMass, Position, Velocity, Acceleration>();
-
-    for (auto e : view) {
-        gravityForceGenerator.updateForce(Registry, e, duration);
-    }
+void PhysicsManager::applyGravity(entt::entity e, float duration) {
+    gravityForceGenerator.updateForce(Registry, e, duration);
 }
 
 void PhysicsManager::applyProjectileForce(glm::vec3 position, glm::vec3 direction,
@@ -29,23 +26,26 @@ void PhysicsManager::applyProjectileForce(glm::vec3 position, glm::vec3 directio
     pf.updateForce(Registry, e, 0.0f);
 }
 
-void PhysicsManager::integrateGlobal(float duration) {
-    auto view = Registry.view<Acceleration, Velocity, Force, InverseMass, Torque, Inertia, Sleep>();
-
-    for (auto e : view) {
-        update(e, duration);
-    }
-}
-
 void PhysicsManager::applyForceOnObject(entt::entity e, const glm::vec3& force) {
     auto& f = Registry.get<Force>(e);
     f.accumulated += force;
 }
 
 void PhysicsManager::runPhysics(float duration) {
-    applyGravity(duration);
+    auto view = Registry.view<Position, Velocity, Acceleration, Force, InverseMass, Torque, Inertia,
+                              Orientation, Sleep, Damping>();
+
+    for (auto e : view) {
+        if (Registry.all_of<JustCreated>(e)) continue;
+        applyGravity(e, duration);
+    }
+
     objectForceRegistry.updateForces(Registry, duration);
-    integrateGlobal(duration);
+
+    for (auto e : view) {
+        if (Registry.all_of<JustCreated>(e)) continue;
+        update(e, duration);
+    }
 }
 
 // ResolvedConstraint PhysicsManager::resolveKinematicMove(
@@ -159,9 +159,9 @@ void PhysicsManager::update(entt::entity e, float duration) {
     auto& force = Registry.get<Force>(e);
     auto& torque = Registry.get<Torque>(e);
 
-    if (shouldSleepNow)
+    if (shouldSleepNow) {
         sleep.sleepTimer += duration;
-    else
+    } else
         sleep.sleepTimer = 0.0f;
 
     if (sleep.sleepTimer > SLEEP_THRESHOLD) sleep.isAwake = false;

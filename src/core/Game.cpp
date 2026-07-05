@@ -1,13 +1,14 @@
 #include "Game.hpp"
 
+#include "CommandBuffer.hpp"
 #include "Config.hpp"
 #include "Core.hpp"
 #include "FrameCounter.hpp"
 #include "audio/AudioManager.hpp"
 #include "collision/CollisionManager.hpp"
 #include "components/collision/ShapeData.hpp"
-#include "components/environment/BiomeState.hpp"
 #include "components/environment/SkyState.hpp"
+#include "components/physics/JustCreated.hpp"
 #include "components/physics/PhysicsComponents.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
@@ -272,10 +273,16 @@ bool Game::init() {
     Display.setRendererWindowWidth(framebufferWidth);
     Display.init();
 
-    // Pre-warm all component pools that are accessed by worker threads.
-    // EnTT's assure() writes to an internal dense_map on first access of any
-    // component type, even for get() calls. All pools must be initialized on
-    // the main thread before any worker threads start accessing the registry.
+    prewarmComponentStorage();
+
+    return true;
+}
+
+// Pre-warm all component pools that are accessed by worker threads.
+// EnTT's assure() writes to an internal dense_map on first access of any
+// component type, even for get() calls. All pools must be initialized on
+// the main thread before any worker threads start accessing the registry.
+void Game::prewarmComponentStorage() {
     Registry.storage<CameraState>();
     Registry.storage<ShapeData>();
     Registry.storage<Renderable>();
@@ -289,12 +296,10 @@ bool Game::init() {
     Registry.storage<Orientation>();
     Registry.storage<Sleep>();
     Registry.storage<Torque>();
-    Registry.storage<CameraState>();
     Registry.storage<SunState>();
     Registry.storage<SkyState>();
     Registry.storage<InstancedRenderable>();
-
-    return true;
+    Registry.storage<JustCreated>();
 }
 
 void Game::runMainMenu() {
@@ -323,18 +328,20 @@ GameState Game::updateMenu() {
     return mainMenu.renderMainMenu();
 }
 
-void Game::updateWorld(double deltaTime, double currentTime) {
+void Game::updateWorldState(double deltaTime, double currentTime) {
     Input.processContinuousKeyboardInput(deltaTime);
     CameraController::Update(deltaTime);
     Chunks.update();
     Environment.update(deltaTime);
+    Commands.processEntityCreation();
+
     Global::frameCounter++;
 }
 
 double renderTime = glfwGetTime();
 double lastRenderTime = glfwGetTime();
 
-void Game::update(double deltaTime, double currentTime) {
+void Game::updateMainThread(double deltaTime, double currentTime) {
     switch (state) {
         case GameState::ENTRY:
             mainMenu.runEntrySplash();
@@ -354,8 +361,9 @@ void Game::update(double deltaTime, double currentTime) {
                 clock240->start();
                 clocksStarted = true;
             }
-            updateWorld(deltaTime, currentTime);
+            updateWorldState(deltaTime, currentTime);
             Display.render(currentTime);
+            Registry.clear<JustCreated>();
             double now = glfwGetTime();
             renderTime = now - lastRenderTime;
             lastRenderTime = now;
@@ -379,7 +387,7 @@ void Game::run() {
         double currentTime = glfwGetTime();
         double deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
-        update(deltaTime, currentTime);
+        updateMainThread(deltaTime, currentTime);
         double now = glfwGetTime();
         double dtUpdate = now - lastUpdateTime;
         lastUpdateTime = now;

@@ -4,17 +4,27 @@
 #include "collision/shapes/ColliderFactory.hpp"
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Sphere.hpp"
+#include "components/physics/JustCreated.hpp"
 #include "components/physics/PhysicsComponents.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/Renderable.hpp"
+#include "core/CommandBuffer.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "environment/ChunkManager.hpp"
+#include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/RenderLayer.hpp"
 
+ProjectileManager::ProjectileManager() {
+    setDefaultKeyBindings();
+}
+
 void ProjectileManager::init() {
 }
+
+ProjectileManager::~ProjectileManager() = default;
 
 void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
     projectileTemplates.push_back(projectile);
@@ -23,47 +33,68 @@ void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
 void ProjectileManager::fireProjectile() {
     for (const auto& projectileType : projectileTemplates)
         if (projectileType.UID == currentProjectileType) {
-            auto view = Registry.view<CameraState>();
-            auto& cameraEntity = *view.begin();
-            CameraState cameraState = view.get<CameraState>(cameraEntity);
+            CameraState cameraState =
+                CameraController::getCameraState(CameraController::activeCamera);
 
             const auto cameraPos = cameraState.cameraPosition;
             const auto cameraForward = cameraState.cameraForward;
-            glm::vec3 velocity = cameraForward * projectileType.force;
-            glm::vec3 acceleration = glm::vec3(0.f);
 
-            if (isLoggingEnabled) {
-                std::cout << "Projectile fired - Position: " << glm::to_string(cameraPos)
-                          << ", Direction: " << glm::to_string(cameraForward) << std::endl;
-            }
+            std::cout << "Projectile fired - Position: " << glm::to_string(cameraPos)
+                      << ", Direction: " << glm::to_string(cameraForward) << std::endl;
 
-            entt::entity e = Registry.create();
-
-            auto model = std::make_unique<Model>(projectileType.filepath);
-
-            Registry.emplace<Position>(e, cameraPos);
-            Registry.emplace<Velocity>(e, velocity, glm::vec3(0.0f));
-            Registry.emplace<Acceleration>(e, acceleration);
-            Registry.emplace<InverseMass>(e, projectileType.inverseMass);
-            Registry.emplace<Renderable>(e, model.get(), Display.getModelShaderID(),
-                                         RenderLayer::Projectiles, true);
-            Registry.emplace<Force>(e, projectileType.force);
-
-            switch (projectileType.boundingVolume) {
-                case CollisionType::Sphere: {
-                    SphereData& data = ColliderFactory::addSphere(Registry, e);
-                    Sphere::defineBoundingVolume(data, model->calculateGeometricData());
-                    break;
-                }
-                case CollisionType::OBB: {
-                    OBBData& data = ColliderFactory::addOBB(Registry, e);
-                    OBB::defineBoundingVolume(data, model->calculateGeometricData());
-                    break;
-                }
-            }
-
-            projectileEntityRegistry.push_back(e);
+            Commands.push(ProjectileSpawnCommand{
+                .modelFilepath = projectileType.filepath,
+                .position = cameraPos,
+                .velocity = cameraForward * projectileType.force,
+                .acceleration = glm::vec3(0.f),
+                .inverseMass = projectileType.inverseMass,
+                .force = projectileType.force,
+                .linearDamping = 0.99f,
+                .angularDamping = 0.99f,
+                .boundingVolume = projectileType.boundingVolume,
+            });
         }
+}
+
+void ProjectileManager::createProjectile(const ProjectileSpawnCommand& command) {
+    entt::entity e = Registry.create();
+
+    auto model = std::make_unique<Model>(command.modelFilepath);
+
+    Registry.emplace<JustCreated>(e);
+    Registry.emplace<ShapeData>(e);
+    Registry.emplace<Position>(e, command.position, command.position);
+    Registry.emplace<Velocity>(e, command.velocity, glm::vec3(0.0f));
+    Registry.emplace<Acceleration>(e, command.acceleration);
+    Registry.emplace<InverseMass>(e, command.inverseMass);
+    Registry.emplace<Renderable>(e, model.get(), Display.getModelShaderID(),
+                                 RenderLayer::Projectiles, true);
+    Registry.emplace<Force>(e, command.force);
+    Registry.emplace<Sleep>(e, Sleep{});
+    Registry.emplace<Torque>(e, glm::vec3(0.0f), glm::vec3(0.0f));
+    Registry.emplace<Inertia>(e, glm::mat3(1.0f), glm::mat3(1.0f), glm::mat3(1.0f),
+                              glm::translate(glm::mat4(1.0f), command.position));
+    Registry.emplace<Damping>(e, command.linearDamping, command.angularDamping);
+    Registry.emplace<Orientation>(e, glm::mat3(1.0f),
+                                  glm::translate(glm::mat4(1.0f), command.position));
+
+    switch (command.boundingVolume) {
+        case CollisionType::Sphere: {
+            SphereData& data = ColliderFactory::addSphere(Registry, e);
+            Sphere::defineRadialLength(data, model->calculateGeometricData());
+            Sphere::defineCenterPosition(data, command.position);
+            break;
+        }
+        case CollisionType::OBB: {
+            OBBData& data = ColliderFactory::addOBB(Registry, e);
+            OBB::defineBoundingVolume(data, model->calculateGeometricData());
+            break;
+        }
+    }
+
+    Chunks.getTerrainAt(command.position)->collisionGrid.insertObject(e);
+    projectileEntityRegistry.push_back(e);
+    projectileModels.emplace_back(e, std::move(model));
 }
 
 void ProjectileManager::switchProjectileType() {

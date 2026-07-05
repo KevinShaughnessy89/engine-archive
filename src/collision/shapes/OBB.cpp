@@ -62,22 +62,25 @@ void OBB::defineBoundingVolume(OBBData& obb, const GeometricData& geoData) {
     obb.currentCorners = obb.initialCorners;
 }
 
-void OBB::update(OBBData& obb, Model* model) {
-    obb.currentCorners = obb.initialCorners;
+void OBB::update(OBBData& obb, const Position& position, const Orientation& orientation) {
+    obb.previousCenter = obb.currentCenter;
 
+    // initialCorners/initialCenter are in local (assimp) space; no scale is
+    // ever applied, so translate-by-position * rotate is the full
+    // local-to-world transform.
+    obb.currentCorners = obb.initialCorners;
     for (auto& corner : obb.currentCorners) {
-        corner = glm::vec3(model->modelMatrix * glm::vec4(corner, 1.0f));
+        corner = position.current + orientation.rotationMatrix * corner;
     }
 
-    obb.currentCenter = glm::vec3(model->modelMatrix * glm::vec4(obb.initialCenter, 1.0f));
+    obb.currentCenter = position.current + orientation.rotationMatrix * obb.initialCenter;
 
     obb.min = obb.currentCenter - obb.halfExtents;
     obb.max = obb.currentCenter + obb.halfExtents;
 
-    glm::mat3 rotationOnly = glm::mat3(model->modelMatrix);
-    obb.currentAxes[0] = rotationOnly[0];
-    obb.currentAxes[1] = rotationOnly[1];
-    obb.currentAxes[2] = rotationOnly[2];
+    obb.currentAxes[0] = orientation.rotationMatrix[0];
+    obb.currentAxes[1] = orientation.rotationMatrix[1];
+    obb.currentAxes[2] = orientation.rotationMatrix[2];
 }
 
 CollisionResult OBB::collideWithPlane(const OBBData& obb, const PlaneData& planeData) {
@@ -179,8 +182,8 @@ CollisionResult OBB::intersectRay(const OBBData& obb, const RayData& rayData) {
 }
 
 void OBB::populateContactManifoldWithPlane(const OBBData& obb, const PlaneData& plane,
-                                           ContactManifold& manifold, const CollisionResult& result,
-                                           ContactResolver& contactResolver) {
+                                           ContactManifold& manifold,
+                                           const CollisionResult& result) {
     int maxContact = 4;
 
     for (const auto& vertex : obb.currentCorners) {
@@ -188,10 +191,10 @@ void OBB::populateContactManifoldWithPlane(const OBBData& obb, const PlaneData& 
             float distance = glm::dot(plane.normal, vertex) - plane.offset;
 
             if (glm::epsilonEqual(distance, 0.0f, Config::EPSILON)) {
-                contactResolver.addContactPoint(manifold, vertex, plane.normal, 0.0f);
+                manifold.addContactPoint(vertex, plane.normal, 0.0f);
                 maxContact--;
             } else if (distance < 0) {
-                contactResolver.addContactPoint(manifold, vertex, plane.normal, -distance);
+                manifold.addContactPoint(vertex, plane.normal, -distance);
                 maxContact--;
             }
         }
@@ -200,15 +203,13 @@ void OBB::populateContactManifoldWithPlane(const OBBData& obb, const PlaneData& 
 
 void OBB::populateContactManifoldWithConvexHull(const ShapeData& obb, const ShapeData& convexHull,
                                                 ContactManifold& manifold,
-                                                const CollisionResult& result,
-                                                ContactResolver& contactResolver) {
+                                                const CollisionResult& result) {
     // Implementation
 }
 
 void OBB::populateContactManifoldWithTriangle(const OBBData& obb, const TriangleData& triangle,
                                               ContactManifold& manifold,
-                                              const CollisionResult& result,
-                                              ContactResolver& contactResolver) {
+                                              const CollisionResult& result) {
     std::cout << "Populating contact manifold for OBB-Triangle collision" << std::endl;
 
     glm::vec3 edge1 = triangle.vertices[1] - triangle.vertices[0];
@@ -269,7 +270,7 @@ void OBB::populateContactManifoldWithTriangle(const OBBData& obb, const Triangle
             float penetration;
             BoxGeometry::getPointPenetration(obb, triangle.vertices[i], normal, penetration);
             std::cout << "added triangle vertex to contact manifold" << std::endl;
-            contactResolver.addContactPoint(manifold, triangle.vertices[i], normal, penetration);
+            manifold.addContactPoint(triangle.vertices[i], normal, penetration);
         }
     }
 
@@ -295,8 +296,7 @@ void OBB::populateContactManifoldWithTriangle(const OBBData& obb, const Triangle
             float distanceToPlane = glm::dot(v - triangle.vertices[0], triangleNormal);
             if (std::abs(distanceToPlane) < minOverlap) {
                 std::cout << "Added OBB vertex to contact manifold" << std::endl;
-                contactResolver.addContactPoint(manifold, v, triangleNormal,
-                                                std::abs(distanceToPlane));
+                manifold.addContactPoint(v, triangleNormal, std::abs(distanceToPlane));
             }
         }
     }
@@ -346,8 +346,8 @@ void OBB::populateContactManifoldWithTriangle(const OBBData& obb, const Triangle
 
         if (contactDistance > 1e-6f && contactDistance < minOverlap && manifold.contacts.empty()) {
             std::cout << "Added edge-edge contact to manifold" << std::endl;
-            contactResolver.addContactPoint(manifold, (closestOnOBB + closestOnTriangle) * 0.5f,
-                                            glm::normalize(contactVector), contactDistance);
+            manifold.addContactPoint((closestOnOBB + closestOnTriangle) * 0.5f,
+                                     glm::normalize(contactVector), contactDistance);
         }
     }
 
@@ -362,8 +362,7 @@ void OBB::populateContactManifoldWithTriangle(const OBBData& obb, const Triangle
 
 void OBB::populateContactManifoldWithSphere(const OBBData& obb, const SphereData& sphere,
                                             ContactManifold& manifold,
-                                            const CollisionResult& result,
-                                            ContactResolver& contactResolver) {
+                                            const CollisionResult& result) {
     // Implementation
 }
 

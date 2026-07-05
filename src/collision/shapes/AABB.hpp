@@ -4,6 +4,8 @@
 #include "collision/shapes/contact/AABBContactDetails.hpp"
 #include "collision/shapes/geometry/AABBGeometry.hpp"
 #include "components/collision/ShapeData.hpp"
+#include "components/physics/Orientation.hpp"
+#include "components/physics/Position.hpp"
 #include "core/PrecompiledHeader.hpp"
 
 class ContactManifold;
@@ -13,7 +15,8 @@ class AABB {
    public:
     // Geometry setup
     static void defineBoundingVolume(AABBData& aabbData, const GeometricData& geoData);
-    static void update(AABBData& aabbData, Model* model);
+    static void update(AABBData& aabbData, const Position& position,
+                       const Orientation& orientation);
 
     // Collisions
     static CollisionResult collideWithPlane(ShapeData& aabb, const PlaneData& plane);

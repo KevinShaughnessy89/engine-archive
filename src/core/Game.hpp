@@ -18,9 +18,10 @@ class Game : public KeyObserver {
    public:
     Game();
     bool init();
+    void prewarmComponentStorage();
     void run();
-    void update(double deltaTime, double currentTime);
-    void updateWorld(double deltaTime, double currentTime);
+    void updateMainThread(double deltaTime, double currentTime);
+    void updateWorldState(double deltaTime, double currentTime);
     void runMainMenu();
     GameState updateLoading();
     GameState updateMenu();

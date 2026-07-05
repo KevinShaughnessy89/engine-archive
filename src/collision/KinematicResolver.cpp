@@ -1,5 +1,6 @@
 #include "KinematicResolver.hpp"
 
+#include "KinematicVisitor.hpp"
 #include "collision/shapes/Ray.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/Core.hpp"
@@ -18,16 +19,17 @@ ResolvedConstraint KinematicResolver::resolveCollisionConstraint(
         rayData.origin = position;
         rayData.origin.y += 50.f;
         rayData.direction = glm::vec3(0.f, -1.f, 0.f);
+
         auto& shapeData = Registry.get<ShapeData>(candidate);
-        auto& triangleData = std::get<TriangleData>(shapeData.data);
-        auto result = Ray::intersectTriangle(rayData, triangleData);
+
+        auto result = std::visit(KinematicVisitor{rayData}, shapeData.data);
+
         if (result.collided &&
-            glm::length(position - result.contactPoint.position) <= state.sphereRadius * 1.05) {
+            glm::length(position - result.contactPoint.position) <= state.headHeight) {
             glm::vec3 finalPosition = result.contactPoint.position;
-            finalPosition.y +=
-                state.sphereRadius -
-                state.sphereRadius / 4.f;  // less than full sphere radius to not separate so far
-                                           // that isGrounded == false
+            finalPosition.y += state.headHeight -
+                               state.headHeight / 10.f;  // less than full head height to not
+                                                         // separate so far that isGrounded == false
             return {finalPosition, true};
         }
     }

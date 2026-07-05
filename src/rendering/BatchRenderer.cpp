@@ -104,6 +104,8 @@ void printVariant(const std::string& name, const UniformValue& value) {
 }
 
 void BatchRenderer::renderBatches(double currentTime) {
+    shapeUpdater.update();
+
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
     glViewport(0, 0, windowWidth, windowHeight);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

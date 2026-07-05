@@ -11,8 +11,6 @@ class Model {
    public:
     // model data
     size_t modelID;
-    glm::mat4 modelMatrix;
-    glm::mat3 inverseTranspose;
     std::vector<Mesh*> meshes;
     std::string directory;
     std::string modelPath;
@@ -53,15 +51,11 @@ class Model {
         }
         return results;
     }
-    glm::mat3 calculateInverseTranspose();
     GeometricData calculateGeometricData();
     glm::vec3 getMaxCoordinates();
     glm::vec3 getMinCoordinates();
     static size_t getNextID();
-    void setModelMatrix(glm::mat4 modelMatrix) { this->modelMatrix = modelMatrix; }
     void setMesh(Mesh* mesh) { meshes.push_back(std::move(mesh)); }
-    glm::mat4 getModelMatrix() { return modelMatrix; }
-    glm::mat3 getInverseTranspose() { return inverseTranspose; }
 
    private:
     void processNode(aiNode* node, const aiScene* scene);

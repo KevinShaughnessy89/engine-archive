@@ -34,14 +34,12 @@ class Triangle {
     static void populateContactManifoldWithSphere(const TriangleData& triangle,
                                                   const SphereData& sphere,
                                                   ContactManifold& manifold,
-                                                  const CollisionResult& result,
-                                                  ContactResolver& contactResolver);
+                                                  const CollisionResult& result);
 
     static void populateContactManifoldWithTriangle(const TriangleData& triangle,
                                                     const TriangleData& other,
                                                     ContactManifold& manifold,
-                                                    const CollisionResult& result,
-                                                    ContactResolver& contactResolver) {}
+                                                    const CollisionResult& result) {}
 
     // Helpers operating on data
     static glm::vec3 calculateContactNormal(const TriangleData& triangle,

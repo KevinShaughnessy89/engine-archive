@@ -18,9 +18,7 @@ class PhysicsManager {
 
     void runPhysics(float duration);
 
-    void applyGravity(float duration);
-
-    void integrateGlobal(float duration);
+    void applyGravity(entt::entity e, float duration);
 
     void applyProjectileForce(glm::vec3 position, glm::vec3 direction, float force,
                               entt::entity entity);

@@ -1,4 +1,5 @@
 #pragma once
+#include "core/CommandTypes.hpp"
 #include "core/Core.hpp"
 #include "core/KeyHandling.hpp"
 #include "core/KeyObserver.hpp"
@@ -7,11 +8,14 @@
 #include "entt-main/src/entt/entt.hpp"
 #include "physics/ProjectileManagerStructs.hpp"
 
+class Model;
 
 class ProjectileManager : public MouseObserver, public KeyObserver {
    private:
     std::vector<ProjectileAsset> projectileTemplates;  // Templates for creating new projectiles
     std::vector<entt::entity> projectileEntityRegistry;
+    // Owns the Models that projectile Renderables point at, keyed by owning entity.
+    std::vector<std::pair<entt::entity, std::unique_ptr<Model>>> projectileModels;
     std::unordered_map<int, std::function<void()>> keyBindings;
 
     void onKeyEvent(int key, int scancode, int action, int mods) override;
@@ -22,10 +26,13 @@ class ProjectileManager : public MouseObserver, public KeyObserver {
     void removeExpiredProjectiles();
 
    public:
-    ProjectileManager() { setDefaultKeyBindings(); }
+    ProjectileManager();
+    // Out-of-line so unique_ptr<Model> can destroy against the complete type
+    // without this header including Model.hpp.
+    ~ProjectileManager();
 
-    std::vector<std::string> availableProjectileTypes = {"cube", "sphere"};
-    std::string currentProjectileType = "cube";
+    std::vector<std::string> availableProjectileTypes = {"box", "sphere"};
+    std::string currentProjectileType = "box";
     int currentProjectileTypeIndex = 0;
 
     void switchProjectileType();
@@ -43,6 +50,7 @@ class ProjectileManager : public MouseObserver, public KeyObserver {
     // Core projectile management
     void addProjectileAsset(const ProjectileAsset& projectile);
     void fireProjectile();
+    void createProjectile(const ProjectileSpawnCommand& command);  // main thread only
     void clearAllProjectiles();
 
     // Callback registration system (improved interface)

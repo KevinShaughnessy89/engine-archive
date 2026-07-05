@@ -101,18 +101,6 @@ ContactPoint::ContactPoint() {
     numFrames = 0;
 }
 
-void ContactResolver::addContactPoint(ContactManifold& manifold, const glm::vec3& position,
-                                      const glm::vec3& normal, float penetrationDepth) {
-    if (manifold.numContacts < manifold.maxContacts) {
-        ContactPoint contact;
-        contact.position = position;
-        contact.normal = normal;
-        contact.penetrationDepth = penetrationDepth;
-        manifold.contacts.push_back(contact);
-        manifold.numContacts++;
-    }
-}
-
 bool ContactResolver::isCornerInContact(const glm::vec3& corner, const ContactManifold& manifold) {
     for (const auto& contact : manifold.contacts) {
         if (glm::distance(corner, contact.position) < Config::EPSILON) {
@@ -175,7 +163,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
 
     const float epsilon = 0.0f;
     const float minPenetrationDepth = 0.005f;
-    const float frictionCoeff = 0.7f;
+    const float frictionCoeff = 0.2f;
     const float velocityThreshold = 2.0f;
     const float impulseScale = 2.0f;
     const float beta = 0.25f;
@@ -404,12 +392,6 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, c
             }
         }
     }
-
-    std::cout << "Final velocities after all contacts resolved:\n";
-    std::cout << "Object 1 Velocity: " << glm::to_string(vel1.linear) << "\n";
-    std::cout << "Object 1 Angular Velocity: " << glm::to_string(vel1.angular) << "\n";
-    std::cout << "Object 2 Velocity: " << glm::to_string(vel2.linear) << "\n";
-    std::cout << "Object 2 Angular Velocity: " << glm::to_string(vel2.angular) << "\n";
 }
 
 void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, float duration,
@@ -425,7 +407,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
 
     const float epsilon = 0.0f;
     const float minPenetrationDepth = 0.005f;
-    const float frictionCoeff = 0.7f;
+    const float frictionCoeff = 1.f;
     const float velocityThreshold = 2.0f;
     const float impulseScale = 2.0f;
     const float beta = 0.25f;
@@ -438,30 +420,16 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
     const float resterImpulseLimit = 0.5f;
     const float resterVelocityLimit = 5.f;
     const float globalVelocityDamping = 1.f;
-    const float restingVelocityDamping = 0.97f;
     const float contactDamping = 0.98f;
+    const float restLinearVelocitySleep = 0.03f;
+    const float restAngularVelocitySleep = 0.03f;
 
     bool enableLogging = false;
 
     for (const auto& contact : manifold.contacts) {
         if (enableLogging) {
-            int movingAwayCount = 0;
-            int shallowCount = 0;
-            float maxPenetration = 0.0f;
-
-            for (const auto& c : manifold.contacts) {
-                glm::vec3 r = c.position - pos.current;
-                glm::vec3 velocityAtContact = vel.linear + glm::cross(vel.angular, r);
-                float normalVelocity = glm::dot(velocityAtContact, c.normal);
-                if (normalVelocity > 0.0f) movingAwayCount++;
-                if (c.penetrationDepth <= slop) shallowCount++;
-                maxPenetration = std::max(maxPenetration, c.penetrationDepth);
-            }
-
-            std::cout << "Contacts moving away: " << movingAwayCount << "\n";
-            std::cout << "Contacts with shallow penetration: " << shallowCount << "\n";
-            std::cout << "Max penetration depth: " << maxPenetration << "\n";
-            std::cout << "=====================================\n";
+            std::cout << "===============================\n";
+            std::cout << "Dynamic-Static Contact Resolution:\n";
         }
 
         glm::vec3 r = contact.position - pos.current;
@@ -488,7 +456,18 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
 
             if (impulseDenominator < 1e-6f) continue;
 
-            float baumgarte = (beta / duration) * std::max(contact.penetrationDepth - slop, 0.0f);
+            bool isRestingContact = (std::abs(normalVelocity) < resterVelocityLimit &&
+                                     glm::length(vel.linear) < resterVelocityLimit);
+
+            // Baumgarte bias resolves penetration through velocity; the needsPositionCorrection
+            // block below already resolves the same penetration positionally. Applying both to a
+            // resting contact means gravity's per-tick re-penetration keeps re-injecting a velocity
+            // kick every frame, which is what shows up as the object never fully settling. Only use
+            // the velocity bias for non-resting contacts, where fast position correction matters.
+            float baumgarte =
+                isRestingContact
+                    ? 0.0f
+                    : (beta / duration) * std::max(contact.penetrationDepth - slop, 0.0f);
 
             float j = 0.0f;
             if (std::abs(normalVelocity) < velocityThreshold) {
@@ -497,8 +476,16 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
                 j = (-(1.0f + epsilon) * normalVelocity + baumgarte) / impulseDenominator;
             }
 
-            bool isRestingContact = (std::abs(normalVelocity) < resterVelocityLimit &&
-                                     glm::length(vel.linear) < resterVelocityLimit);
+            j = std::max(j, 0.0f);
+            float massScaledLimit = maxImpulsePerMass / invMass.value;
+
+            // The resting/shallow-penetration caps below intentionally neuter the normal impulse to
+            // keep resting contacts from popping. Friction's Coulomb limit needs to be sized off
+            // how much normal force is actually being generated, not that neutered value —
+            // otherwise an object that's merely "resting-ish" (anything under resterVelocityLimit)
+            // gets its friction budget capped far below what's needed to arrest gravity's
+            // tangential component, and it never stops creeping downslope.
+            float physicalNormalImpulse = std::min(std::min(j, massScaledLimit), maxImpulse);
 
             if (isRestingContact) {
                 j = std::min(j, resterImpulseLimit / invMass.value);
@@ -507,7 +494,6 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
                     std::cout << "RESTING CONTACT - Limited impulse to: " << j << "\n";
                 }
             } else {
-                float massScaledLimit = maxImpulsePerMass / invMass.value;
                 j = std::min(j, massScaledLimit);
             }
 
@@ -537,8 +523,19 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
             }
 
             if (isRestingContact) {
-                vel.linear *= restingVelocityDamping;
-                vel.angular *= restingVelocityDamping;
+                // No blanket multiplicative damping here: it would decay the whole velocity vector
+                // (including the downhill/tangential component) every contact tick regardless of
+                // slope or frictionCoefficient, fighting the physically-modeled friction impulse
+                // above and stopping objects on slopes they should keep sliding/rolling down. The
+                // friction impulse is the only thing that should decide whether tangential motion
+                // is arrested. Snap true near-zero residue to exact rest so it doesn't linger
+                // forever.
+                if (glm::length(vel.linear) < restLinearVelocitySleep) {
+                    vel.linear = glm::vec3(0.0f);
+                }
+                if (glm::length(vel.angular) < restAngularVelocitySleep) {
+                    vel.angular = glm::vec3(0.0f);
+                }
             } else {
                 vel.linear *= globalVelocityDamping;
                 vel.angular *= contactDamping;
@@ -560,7 +557,7 @@ void ContactResolver::resolveCollisionImpulse(const ContactManifold& manifold, f
                 if (frictionDenominator > 1e-6f) {
                     float jt = -tangentialSpeed / frictionDenominator;
 
-                    float maxFriction = frictionCoeff * j;
+                    float maxFriction = frictionCoeff * physicalNormalImpulse;
                     jt = glm::clamp(jt, -maxFriction, maxFriction);
 
                     glm::vec3 frictionImpulse = jt * tangent;

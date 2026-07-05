@@ -40,32 +40,14 @@ class TerrainMeshGenerator {
 
     std::vector<unsigned int> generateStripIndices();
     std::vector<unsigned int> generateQuadIndices();
-    std::vector<glm::vec3> calculateSmoothNormals(
-        const std::vector<entt::entity>& terrainTriangles);
     std::vector<glm::vec2> generateNormalizedUVs(const std::vector<glm::vec3>& vertices);
-
-    std::vector<glm::vec3> calculateTangents(const std::vector<unsigned int>& indices,
-                                             const std::vector<glm::vec3>& vertices,
-                                             const std::vector<glm::vec2>& uvs);
-
-    std::vector<glm::vec3> calculateBitangents(std::vector<glm::vec3>& tangents,
-                                               const std::vector<glm::vec3>& vertices,
-                                               const std::vector<unsigned int>& indices,
-                                               const std::vector<glm::vec2>& uvs,
-                                               std::vector<glm::vec3> normals);
-
-    void OrthogonalizeAndNormalizeTBN(const std::vector<glm::vec3>& normals,
-                                      std::vector<glm::vec3>& tangents,
-                                      std::vector<glm::vec3>& bitangents);
 
     void generateHeightMap(TerrainMeshData& data, int minX, int minZ, int maxX, int maxZ);
 
-    std::vector<GLuint> generateHeightMapTexture(const std::vector<float>& heightMapData,
-                                                 float minHeight, float maxHeight, int minX,
-                                                 int minZ, int maxX, int maxZ);
+    std::vector<GLuint> generateHeightMapTextures(const std::vector<float>& heightMapData,
+                                                  float minHeight, float maxHeight, int minX,
+                                                  int minZ, int maxX, int maxZ);
 
     std::vector<TriangleEntityBuilder> generateTerrainTriangles(
         const std::vector<glm::vec3>& vertices);
-
-    bool triangleContainsVertex(entt::entity searchTriangle, unsigned int index);
 };

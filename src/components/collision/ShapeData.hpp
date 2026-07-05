@@ -7,80 +7,82 @@
 
 struct TriangleData {
     static int triangleIndex;
-    glm::vec3 vertices[3];
-    int indices[3];
-    glm::vec3 normal;
+    glm::vec3 vertices[3] = {glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(0.0f)};
+    int indices[3] = {0, 0, 0};
+    glm::vec3 normal{0.0f};
     float planeOffset = 0.f;
-    glm::vec3 initialCenter;
-    glm::vec3 currentCenter;
-    glm::vec3 previousCenter;
-    glm::vec3 min;
-    glm::vec3 max;
+    glm::vec3 initialCenter{0.0f};
+    glm::vec3 currentCenter{0.0f};
+    glm::vec3 previousCenter{0.0f};
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
 };
 
 struct SphereData {
-    glm::vec3 initialCenter;
-    glm::vec3 currentCenter;
-    glm::vec3 previousCenter;
-    glm::vec3 min;
-    glm::vec3 max;
-    glm::vec3 center;
-    float radius;
+    glm::vec3 initialCenter{0.0f};
+    glm::vec3 currentCenter{0.0f};
+    glm::vec3 previousCenter{0.0f};
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
+    float radius = 0.0f;
+    bool radiusDefined = false;
+    bool centerDefined = false;
 };
 
 struct OBBData {
-    glm::vec3 initialCenter;
-    glm::vec3 currentCenter;
-    glm::vec3 previousCenter;
-    glm::vec3 min;
-    glm::vec3 max;
+    glm::vec3 initialCenter{0.0f};
+    glm::vec3 currentCenter{0.0f};
+    glm::vec3 previousCenter{0.0f};
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
     std::vector<glm::vec3> initialCorners;
     std::vector<glm::vec3> currentCorners;
-    std::array<glm::vec3, 3> initialAxes;
-    std::array<glm::vec3, 3> currentAxes;
-    glm::vec3 halfExtents;
+    std::array<glm::vec3, 3> initialAxes{glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(0.0f)};
+    std::array<glm::vec3, 3> currentAxes{glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(0.0f)};
+    glm::vec3 halfExtents{0.0f};
 };
 
 struct PlaneData {
-    glm::vec3 normal;
-    float offset;
-    glm::vec3 pointOnPlane;
-    glm::vec3 min;
-    glm::vec3 max;
+    glm::vec3 normal{0.0f};
+    float offset = 0.0f;
+    glm::vec3 pointOnPlane{0.0f};
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
 };
 
 struct AABBData {
-    glm::vec3 initialCenter;
-    glm::vec3 currentCenter;
-    glm::vec3 previousCenter;
-    glm::vec3 min;
-    glm::vec3 max;
-    glm::vec3 halfExtents;
+    glm::vec3 initialCenter{0.0f};
+    glm::vec3 currentCenter{0.0f};
+    glm::vec3 previousCenter{0.0f};
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
+    glm::vec3 halfExtents{0.0f};
 };
 
 struct RayData {
-    glm::vec3 origin;
-    glm::vec3 direction;
-    glm::vec3 min;
-    glm::vec3 max;
+    glm::vec3 origin{0.0f};
+    glm::vec3 direction{0.0f};
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
 };
 
 struct ConvexHullData {
-    glm::vec3 initialCenter;
-    glm::vec3 currentCenter;
-    glm::vec3 previousCenter;
-    glm::vec3 min;
-    glm::vec3 max;
+    glm::vec3 initialCenter{0.0f};
+    glm::vec3 currentCenter{0.0f};
+    glm::vec3 previousCenter{0.0f};
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
 };
 
 struct ShapeData {
     std::variant<TriangleData, SphereData, OBBData> data;
-    CollisionType type;
-    entt::entity owner;
+    // Matches the variant's default alternative (TriangleData).
+    CollisionType type = CollisionType::Triangle;
+    entt::entity owner = entt::null;
 };
 
 struct GeometricData {
-    glm::vec3 min;
-    glm::vec3 max;
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
     std::vector<quickhull::Vector3<float>> pointCloud;
 };

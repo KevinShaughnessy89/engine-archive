@@ -1,5 +1,6 @@
 #include "collision/shapes/Triangle.hpp"
 
+#include "collision/ContactManifold.hpp"
 #include "collision/ContactResolver.hpp"
 #include "collision/shapes/AABB.hpp"
 #include "collision/shapes/ConvexHull.hpp"
@@ -11,6 +12,7 @@
 #include "collision/shapes/geometry/TriangleGeometry.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/ShaderProgram.hpp"
+
 
 void Triangle::defineBoundingVolume(TriangleData& triangle) {
     TriangleGeometry::calculateTriangleMinMax(triangle);
@@ -128,8 +130,7 @@ CollisionResult Triangle::collideWithSphere(const TriangleData& tri, const Spher
 
 void Triangle::populateContactManifoldWithSphere(const TriangleData& tri, const SphereData& s,
                                                  ContactManifold& manifold,
-                                                 const CollisionResult& result,
-                                                 ContactResolver& contactResolver) {
+                                                 const CollisionResult& result) {
     // 1. Closest point on triangle to sphere center
     glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(tri, s.currentCenter);
 
@@ -153,6 +154,6 @@ void Triangle::populateContactManifoldWithSphere(const TriangleData& tri, const 
         float penetration = s.radius - dist;
         glm::vec3 contactOnSphere = s.currentCenter - normal * s.radius;
 
-        contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration);
+        manifold.addContactPoint(contactOnSphere, normal, penetration);
     }
 }

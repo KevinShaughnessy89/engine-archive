@@ -15,23 +15,37 @@
 #include "collision/shapes/geometry/TriangleGeometry.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "physics/PhysicsObject.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
 
-void Sphere::defineBoundingVolume(SphereData& sphereData, const GeometricData& geoData) {
+void Sphere::defineRadialLength(SphereData& sphereData, const GeometricData& geoData) {
     sphereData.max = geoData.max;
     sphereData.min = geoData.min;
 
-    sphereData.initialCenter = (sphereData.max + sphereData.min) / 2.0f;
     sphereData.radius = (sphereData.max.x - sphereData.min.x) / 2;
-    sphereData.currentCenter = sphereData.initialCenter;
+    sphereData.radiusDefined = true;
 }
 
-void Sphere::update(SphereData& sphereData, const Model* model) {
+void Sphere::defineCenterPosition(SphereData& sphereData, const glm::vec3& position) {
+    // initialCenter is local-space (mesh-local offset)
+    // Sphere::update() adds position.current to it every tick.
+    sphereData.initialCenter = (sphereData.min + sphereData.max) / 2.0f;
+    sphereData.currentCenter = position + sphereData.initialCenter;
+    sphereData.centerDefined = true;
+}
+
+void Sphere::update(SphereData& sphereData, const Position& position,
+                    const Orientation& orientation) {
+    if (!sphereData.radiusDefined) {
+        std::cout << "Warning: sphere radius data not set" << std::endl;
+    }
+    if (!sphereData.centerDefined) {
+        std::cout << "Warning: sphere center data not set" << std::endl;
+    }
+
     sphereData.previousCenter = sphereData.currentCenter;
     sphereData.currentCenter =
-        glm::vec3(model->modelMatrix * glm::vec4(sphereData.initialCenter, 1.0f));
+        position.current + orientation.rotationMatrix * sphereData.initialCenter;
 }
 
 CollisionResult Sphere::collideWithAABB(const SphereData& s, const AABBData& a) {
@@ -57,6 +71,10 @@ CollisionResult Sphere::collideWithTriangle(const SphereData& s, const TriangleD
 
     glm::vec3 closestPoint = TriangleGeometry::closestPointOnTriangle(t, s.currentCenter);
     float distanceSquared = glm::distance2(closestPoint, s.currentCenter);
+
+    // std::cout << "distance: " << glm::sqrt(distanceSquared)
+    //           << " current center: " << glm::to_string(s.currentCenter)
+    //           << " closest point: " << glm::to_string(closestPoint) << std::endl;
 
     if (distanceSquared <= s.radius * s.radius) {
         result.collided = true;
@@ -180,15 +198,13 @@ CollisionResult Sphere::collideWithConvexHull(const ShapeData& sphere, const Sha
 
 void Sphere::populateContactManifoldWithOBB(const SphereData& s, const OBBData& o,
                                             ContactManifold& manifold,
-                                            const CollisionResult& result,
-                                            ContactResolver& contactResolver) {
+                                            const CollisionResult& result) {
     // Implementation
 }
 
 void Sphere::populateContactManifoldWithTriangle(const SphereData& s, const TriangleData& t,
                                                  ContactManifold& manifold,
-                                                 const CollisionResult& result,
-                                                 ContactResolver& contactResolver) {
+                                                 const CollisionResult& result) {
     // Closest point on triangle to sphere center
     glm::vec3 closest = TriangleGeometry::closestPointOnTriangle(t, s.currentCenter);
     glm::vec3 toSphere = s.currentCenter - closest;
@@ -205,14 +221,31 @@ void Sphere::populateContactManifoldWithTriangle(const SphereData& s, const Tria
     // Contact point on the sphere
     glm::vec3 contactOnSphere = s.currentCenter - normal * s.radius;
 
-    // Add to manifold
-    contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration);
+    // CollisionManager folds every overlapping terrain triangle under this sphere into one
+    // shared manifold, calling this function once per triangle. A sphere only ever has a single
+    // true contact point against a locally flat surface, so if several adjacent triangles each
+    // contribute their own (slightly offset) contact point, the resolver ends up applying
+    // friction impulses at multiple different points around the sphere's surface in the same
+    // solve. Each of those is individually fine (radial r, torque confined to the correct
+    // rolling axis), but summed together they produce a net torque around the normal axis —
+    // visible as the sphere spinning in place like a top. Keep only the deepest contact so a
+    // sphere is always resolved against a single point.
+    if (!manifold.contacts.empty()) {
+        ContactPoint& existing = manifold.contacts[0];
+        if (penetration > existing.penetrationDepth) {
+            existing.position = contactOnSphere;
+            existing.normal = normal;
+            existing.penetrationDepth = penetration;
+        }
+        return;
+    }
+
+    manifold.addContactPoint(contactOnSphere, normal, penetration);
 }
 
 void Sphere::populateContactManifoldWithSphere(const SphereData& s, const SphereData& o,
                                                ContactManifold& manifold,
-                                               const CollisionResult& result,
-                                               ContactResolver& contactResolver) {
+                                               const CollisionResult& result) {
     glm::vec3 delta = o.currentCenter - s.currentCenter;
     float distance = glm::length(delta);
     if (distance == 0.0f) return;  // Prevent division by zero
@@ -223,7 +256,7 @@ void Sphere::populateContactManifoldWithSphere(const SphereData& s, const Sphere
     glm::vec3 normal = distance > 0 ? delta / distance : glm::vec3(1, 0, 0);
     glm::vec3 contactOnSphere = s.currentCenter + normal * (s.radius - 0.5f * penetration);
 
-    contactResolver.addContactPoint(manifold, contactOnSphere, normal, penetration);
+    manifold.addContactPoint(contactOnSphere, normal, penetration);
 }
 
 // ---- Helpers (unchanged) ----

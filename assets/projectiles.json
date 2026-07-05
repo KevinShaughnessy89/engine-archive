@@ -2,10 +2,10 @@
     {
         "UID": "sphere",
         "filepath": "../assets/models/sphere.obj",
-        "inverseMass": 0.1,
+        "inverseMass": 1,
         "velocity": 50.0,
         "acceleration": 9.8,
-        "force": 10.0,
+        "force": 30.0,
         "staticFlag": 0,
         "position": [
             0.0,

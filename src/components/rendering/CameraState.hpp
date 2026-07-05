@@ -3,7 +3,7 @@
 #include "rendering/CameraMode.hpp"
 
 struct CameraState {
-    CameraMode cameraMode;
+    CameraMode cameraMode = CameraMode::FREE;
     bool modeChangedFlag = false;
 
     // Position and movement
@@ -34,7 +34,7 @@ struct CameraState {
 
     // Special positions
     glm::vec3 cameraBarycentricPosition = glm::vec3(0.0f);
-    float sphereRadius = 1.5f;
+    float headHeight = 1.8f;  // Average human head height in meters
 
     // Existing members
     double deltaTime = 0.0f;

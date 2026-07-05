@@ -7,18 +7,10 @@
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/TextureManager.hpp"
 
-Model::Model()
-    : modelPath(std::string("")),
-      modelMatrix(glm::mat4(1.0f)),
-      inverseTranspose(glm::mat3(1.0f)),
-      modelID(Model::getNextID()) {
+Model::Model() : modelPath(std::string("")), modelID(Model::getNextID()) {
 }
 
-Model::Model(std::string modelPath)
-    : modelPath(modelPath),
-      modelMatrix(glm::mat4(1.0f)),
-      inverseTranspose(glm::mat3(1.0f)),
-      modelID(Model::getNextID()) {
+Model::Model(std::string modelPath) : modelPath(modelPath), modelID(Model::getNextID()) {
     loadModel();
     calculateGeometricData();
 }
@@ -39,10 +31,7 @@ Model::Model(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& ind
 }
 
 Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, Texture* texture)
-    : modelPath(""),
-      modelMatrix(glm::mat4(1.0f)),
-      inverseTranspose(glm::mat3(1.0f)),
-      modelID(Model::getNextID()) {
+    : modelPath(""), modelID(Model::getNextID()) {
     if (texture == nullptr) {
         std::cout << "Warning: Texture is null for model creation." << std::endl;
         return;
@@ -55,8 +44,6 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
 
 Model::Model(Model& other) {
     this->modelPath = other.modelPath;
-    this->modelMatrix = other.modelMatrix;
-    this->inverseTranspose = other.inverseTranspose;
     this->modelID = Model::getNextID();
     for (Mesh* mesh : other.meshes) {
         this->meshes.push_back(new Mesh(*mesh));
@@ -150,9 +137,8 @@ void Model::processMesh(aiMesh* mesh, const aiScene* scene) {
     // walk through each of the mesh's vertices
     for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
         MeshVertex vertex;
-        glm::vec3 vector;  // we declare a placeholder vector since assimp uses its own vector class
-                           // that doesn't directly convert to glm's vec3 class so we transfer the
-                           // data to this placeholder glm::vec3 first.
+        glm::vec3 vector;
+
         // positions
         vector.x = mesh->mVertices[i].x;
         vector.y = mesh->mVertices[i].y;
@@ -349,25 +335,6 @@ glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh*>& meshes) {
 size_t Model::getNextID() {
     static int id = 1;
     return id++;
-}
-
-glm::mat3 Model::calculateInverseTranspose() {
-    glm::mat3 mat3Model = glm::mat3(modelMatrix);
-
-    float determinant = glm::determinant(mat3Model);
-
-    if (std::abs(determinant) < 1e-6) {
-        std::cerr << "Error: Determinant is zero, matrix is not invertible! "
-                     "(calculateInverseTranspose() on object "
-                  << std::endl;
-        glm::mat3 identityMatrix = glm::mat3(1.0f);
-        return identityMatrix;
-    }
-
-    glm::mat3 inverseMat = glm::inverse(mat3Model);
-    glm::mat3 inverseTranspose = glm::transpose(inverseMat);
-
-    return inverseTranspose;
 }
 
 GeometricData Model::calculateGeometricData() {

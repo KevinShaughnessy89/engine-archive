@@ -95,8 +95,20 @@ vec3 getBlendedNormal(vec3 geometryNormal, vec3 detailNormal) {
     return normalize(mix(geometryNormal, detailNormal, 0.5));
 }
 
-vec3 getAlbedoColor(vec2 worldPos) {
-    return texture(terrain_albedo, worldPos / albedoWorldTileSize).rgb;
+ float albedoNearTileSize = 4.0; // e.g. 4.0 - crisp close-up detail
+ float albedoFarTileSize = 40.0;  // e.g. 40.0 - loose tiling, less periodicity visible
+ float blendNearDist = 20.0;     // e.g. 20.0
+ float blendFarDist = 100.0;       // e.g. 100.0
+
+vec3 getAlbedoColor(vec2 worldPos, float distToCamera) {
+    vec3 nearAlbedo = texture(terrain_albedo, worldPos / albedoNearTileSize).rgb;
+    vec3 farAlbedo  = texture(terrain_albedo, worldPos / albedoFarTileSize).rgb;
+
+    float t = clamp((distToCamera - blendNearDist) / (blendFarDist - blendNearDist), 0.0, 1.0);
+    // smoothstep instead of linear mix avoids a visible seam line at the blend boundary
+    t = smoothstep(0.0, 1.0, t);
+
+    return mix(nearAlbedo, farAlbedo, t);
 }
 
 vec3 getSpecularReflection(vec3 normal, vec3 viewDir, float grassWeight) {
@@ -141,11 +153,6 @@ void main() {
     vec3 geometryNormal = normalize(cross(T, B));
     mat3 TBN = mat3(T, B, geometryNormal);
 
-    float slope     = 1.0 - dot(geometryNormal, vec3(0, 1, 0));
-    float elevation = (FragPos.y - globalMinHeight) / (globalMaxHeight - globalMinHeight);
-
-    float grassWeight = smoothstep(0.0, 0.3, 1.0 - slope) * (1.0 - smoothstep(0.2, 0.5, elevation));
-
     // normalDetail is a tangent-space normal map, so run it through the TBN matrix rather than
     // treating it as albedo. Tiling is driven by FragPos directly (world-space units), not worldUV,
     // so texel density stays fixed regardless of how much terrain has streamed in.
@@ -153,11 +160,11 @@ void main() {
     vec3 detailNormal = getDetailNormal(detailSample, TBN);
     vec3 N = getBlendedNormal(geometryNormal, detailNormal);
 
-    vec3 baseColor = getAlbedoColor(FragPos.xz);
+    vec3 baseColor = getAlbedoColor(FragPos.xz, length(FragPos - ViewPos));
 
     vec3 viewDir  = normalize(ViewPos - FragPos);
     vec3 diffuse  = getDiffuseLighting(N);
-    vec3 specular = getSpecularReflection(N, viewDir, grassWeight);
+    vec3 specular = getSpecularReflection(N, viewDir, 0.0);
 
     vec3 result = getDaylightInfusedColor(baseColor, diffuse, specular);
 

@@ -1,13 +1,16 @@
-#include "core/PrecompiledHeader.hpp"
 #include "Plane.hpp"
-#include "collision/shapes/Triangle.hpp"
-#include "collision/shapes/OBB.hpp"
+
+#include "collision/ContactManifold.hpp"
+#include "collision/ContactResolver.hpp"
 #include "collision/shapes/AABB.hpp"
 #include "collision/shapes/ConvexHull.hpp"
-#include "collision/ContactResolver.hpp"
+#include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Ray.hpp"
 #include "collision/shapes/Sphere.hpp"
+#include "collision/shapes/Triangle.hpp"
 #include "collision/shapes/contact/PlaneContactDetails.hpp"
+#include "core/PrecompiledHeader.hpp"
+
 
 void Plane::defineBoundingVolume(PlaneData& plane, const GeometricData& geoData) {
     // Implementation
@@ -25,7 +28,8 @@ CollisionResult Plane::collideWithPlane(PlaneData& plane, const PlaneData& other
     if (std::abs(relativeAngle) < 1.0f - Config::EPSILON) {
         result.collided = true;
         result.contactPoint.normal = plane.normal;
-        result.contactPoint.position = PlaneContactDetails::getPlanePlaneIntersectionPoint(plane, other);
+        result.contactPoint.position =
+            PlaneContactDetails::getPlanePlaneIntersectionPoint(plane, other);
     }
 
     return result;
@@ -66,16 +70,13 @@ CollisionResult Plane::collideWithConvexHull(PlaneData& plane, const ConvexHullD
 }
 
 void Plane::populateContactManifold(PlaneData& plane, const PlaneData& other,
-                                    ContactManifold& manifold,
-                                    const CollisionResult& result,
-                                    ContactResolver& contactResolver) {
+                                    ContactManifold& manifold, const CollisionResult& result) {
     // Implementation
 }
 
 void Plane::populateContactManifoldWithOBB(PlaneData& plane, const OBBData& obb,
                                            ContactManifold& manifold,
-                                           const CollisionResult& result,
-                                           ContactResolver& contactResolver) {
+                                           const CollisionResult& result) {
     int maxContact = 4;
 
     for (const auto& vertex : obb.currentCorners) {
@@ -83,10 +84,10 @@ void Plane::populateContactManifoldWithOBB(PlaneData& plane, const OBBData& obb,
             float distance = glm::dot(plane.normal, vertex) - plane.offset;
 
             if (glm::epsilonEqual(distance, 0.0f, Config::EPSILON)) {
-                contactResolver.addContactPoint(manifold, vertex, plane.normal, 0.0f);
+                manifold.addContactPoint(vertex, plane.normal, 0.0f);
                 maxContact--;
             } else if (distance < 0) {
-                contactResolver.addContactPoint(manifold, vertex, plane.normal, -distance);
+                manifold.addContactPoint(vertex, plane.normal, -distance);
                 maxContact--;
             }
         }
@@ -95,43 +96,39 @@ void Plane::populateContactManifoldWithOBB(PlaneData& plane, const OBBData& obb,
 
 void Plane::populateContactManifoldWithAABB(PlaneData& plane, const AABBData& aabb,
                                             ContactManifold& manifold,
-                                            const CollisionResult& result,
-                                            ContactResolver& contactResolver) {
+                                            const CollisionResult& result) {
     // Implementation
 }
 
 void Plane::populateContactManifoldWithPlane(PlaneData& plane, const PlaneData& other,
                                              ContactManifold& manifold,
-                                             const CollisionResult& result,
-                                             ContactResolver& contactResolver) {
-    contactResolver.addContactPoint(manifold,
-                                    result.contactPoint.position,
-                                    result.contactPoint.normal,
-                                    PlaneContactDetails::getPenetrationDepth(other, result.contactPoint.position));
+                                             const CollisionResult& result) {
+    manifold.addContactPoint(
+        result.contactPoint.position, result.contactPoint.normal,
+        PlaneContactDetails::getPenetrationDepth(other, result.contactPoint.position));
 }
 
-void Plane::populateContactManifoldWithConvexHull(PlaneData& plane, const ConvexHullData& convexHull,
+void Plane::populateContactManifoldWithConvexHull(PlaneData& plane,
+                                                  const ConvexHullData& convexHull,
                                                   ContactManifold& manifold,
-                                                  const CollisionResult& result,
-                                                  ContactResolver& contactResolver) {
+                                                  const CollisionResult& result) {
     // Implementation
 }
 
 void Plane::populateContactManifoldWithTriangle(PlaneData& plane, const TriangleData& triangle,
                                                 ContactManifold& manifold,
-                                                const CollisionResult& result,
-                                                ContactResolver& contactResolver) {
+                                                const CollisionResult& result) {
     // Implementation
 }
 
 void Plane::populateContactManifoldWithSphere(PlaneData& plane, const SphereData& sphere,
                                               ContactManifold& manifold,
-                                              const CollisionResult& result,
-                                              ContactResolver& contactResolver) {
+                                              const CollisionResult& result) {
     // Implementation
 }
 
-glm::vec3 Plane::calculateContactNormal(const PlaneData& plane, const glm::vec3& intersectionPoint) {
+glm::vec3 Plane::calculateContactNormal(const PlaneData& plane,
+                                        const glm::vec3& intersectionPoint) {
     return glm::vec3(0.0f);
 }
 

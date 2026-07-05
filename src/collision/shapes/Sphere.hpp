@@ -2,6 +2,8 @@
 
 #include "collision/CollisionResult.hpp"
 #include "components/collision/ShapeData.hpp"
+#include "components/physics/Orientation.hpp"
+#include "components/physics/Position.hpp"
 #include "core/PrecompiledHeader.hpp"
 
 class Model;
@@ -13,8 +15,10 @@ class Sphere {
     Sphere() = default;
 
     // Geometry setup
-    static void defineBoundingVolume(SphereData& sphereData, const GeometricData& geoData);
-    static void update(SphereData& sphereData, const Model* model);
+    static void defineRadialLength(SphereData& sphereData, const GeometricData& geoData);
+    static void defineCenterPosition(SphereData& sphereData, const glm::vec3& position);
+    static void update(SphereData& sphereData, const Position& position,
+                       const Orientation& orientation);
 
     // Collisions
     static CollisionResult collideWithAABB(const SphereData& sphere, const AABBData& aabb);
@@ -29,24 +33,20 @@ class Sphere {
 
     static void populateContactManifoldWithOBB(const SphereData& sphere, const OBBData& obb,
                                                ContactManifold& manifold,
-                                               const CollisionResult& result,
-                                               ContactResolver& contactResolver);
+                                               const CollisionResult& result);
 
     static void populateContactManifoldWithPlane(const SphereData& sphere, const PlaneData& plane,
                                                  ContactManifold& manifold,
-                                                 const CollisionResult& result,
-                                                 ContactResolver& contactResolver);
+                                                 const CollisionResult& result);
 
     static void populateContactManifoldWithTriangle(const SphereData& sphere,
                                                     const TriangleData& triangle,
                                                     ContactManifold& manifold,
-                                                    const CollisionResult& result,
-                                                    ContactResolver& contactResolver);
+                                                    const CollisionResult& result);
 
     static void populateContactManifoldWithSphere(const SphereData& sphere, const SphereData& other,
                                                   ContactManifold& manifold,
-                                                  const CollisionResult& result,
-                                                  ContactResolver& contactResolver);
+                                                  const CollisionResult& result);
 
     // Helpers operating on data
     static glm::vec3 calculateContactNormal(const SphereData& sphere,

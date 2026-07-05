@@ -1,5 +1,5 @@
 #pragma once
 
 struct BiomeState {
-    int biomeType;
+    int biomeType = 0;
 };

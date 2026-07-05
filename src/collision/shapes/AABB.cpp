@@ -28,8 +28,8 @@ void AABB::defineBoundingVolume(AABBData& aabb, const GeometricData& geoData) {
     aabb.initialCenter = initialCenter;
 }
 
-void AABB::update(AABBData& aabb, Model* model) {
-    aabb.currentCenter = glm::vec3(model->modelMatrix * glm::vec4(aabb.initialCenter, 1.0f));
+void AABB::update(AABBData& aabb, const Position& position, const Orientation& orientation) {
+    aabb.currentCenter = position.current + orientation.rotationMatrix * aabb.initialCenter;
 
     aabb.min = aabb.currentCenter - aabb.halfExtents;
     aabb.max = aabb.currentCenter + aabb.halfExtents;

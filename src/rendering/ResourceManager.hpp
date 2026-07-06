@@ -3,6 +3,7 @@
 
 #include "core/PrecompiledHeader.hpp"
 #include "physics/ProjectileManagerStructs.hpp"
+#include "rendering/ShaderType.hpp"
 
 class Model;
 class PhysicsObject;
@@ -13,12 +14,13 @@ enum class CollisionType : int;
 struct ObjectAsset {
     std::string UID;
     std::string filepath;
-    std::string shaderType;
+    ShaderType shaderType;
     float inverseMass;
     float initialAcceleration;
     int staticFlag;
     glm::vec4 position;
     CollisionType boundingVolume;
+    std::vector<std::string> textures;
 
     ObjectAsset() { UID, filepath = ""; }
 

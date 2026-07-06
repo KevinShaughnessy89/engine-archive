@@ -1,6 +1,7 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/BatchRenderer.hpp"
+#include "rendering/ShaderType.hpp"
 
 class ShaderProgram;
 class BatchRenderer;
@@ -12,7 +13,6 @@ class DisplayManager {
     DisplayManager();
     ~DisplayManager();
     BatchRenderer batchRenderer;
-    ShaderProgram* getShader(const std::string shaderType);
     ShaderProgram* getModelShader();
     ShaderProgram* getLightShader();
     ShaderProgram* getTerrainShader();
@@ -55,6 +55,7 @@ class DisplayManager {
     GLuint getParticleShaderID();
     GLuint getSunShaderID();
     ShaderProgram* getShaderProgramFromID(GLuint id);
+    GLuint getShaderIdFromShaderType(ShaderType shaderType);
 
     ShaderProgram* modelShader;
     ShaderProgram* lightShader;

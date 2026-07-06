@@ -34,7 +34,8 @@ struct CameraState {
 
     // Special positions
     glm::vec3 cameraBarycentricPosition = glm::vec3(0.0f);
-    float headHeight = 1.8f;  // Average human head height in meters
+    float headHeight = 0.75f;  // There is a minimum head height needed to clear steep slopes
+                               // without losing grounding
 
     // Existing members
     double deltaTime = 0.0f;

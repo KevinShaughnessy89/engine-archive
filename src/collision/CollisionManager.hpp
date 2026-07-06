@@ -5,6 +5,7 @@
 #include "collision/ContactResolver.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/PrecompiledHeader.hpp"
+#include "environment/HeightMapGenerator.hpp"
 
 class PhysicsManager;
 struct ContactPoint;
@@ -17,10 +18,10 @@ class CollisionManager {
    public:
     CollisionManager() {}
     ContactResolver contactResolver;
+    HeightMapGenerator heightMapGenerator;
     std::vector<ContactManifold> checkDynamicIntersections(
         std::vector<entt::entity> dynamicObjects);
-    std::vector<ContactManifold> checkStaticGeometryIntersections(
-        std::vector<entt::entity> dynamicObjects);
+    void processHeightMapCollisions(std::vector<entt::entity> dynamicObjects, float duration);
     CollisionResult checkIntersection(const ShapeData& objectA, const ShapeData& objectB);
     ContactManifold populatManifold(CollisionResult result, const ShapeData& objectA,
                                     const ShapeData& objectB);

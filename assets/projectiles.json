@@ -2,7 +2,7 @@
     {
         "UID": "sphere",
         "filepath": "../assets/models/sphere.obj",
-        "inverseMass": 1,
+        "inverseMass": 0.1,
         "velocity": 50.0,
         "acceleration": 9.8,
         "force": 30.0,
@@ -12,7 +12,8 @@
             1.5,
             0.0
         ],
-        "boundingVolume": "Sphere"
+        "boundingVolume": "Sphere",
+        "textures": {}
     },
     {
         "UID": "box",
@@ -27,6 +28,7 @@
             2.0,
             2.0
         ],
-        "boundingVolume": "OBB"
+        "boundingVolume": "OBB",
+        "textures": {}
     }
 ]

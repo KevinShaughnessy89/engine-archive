@@ -3,7 +3,6 @@
 #include "core/PrecompiledHeader.hpp"
 #include "environment/BiomeMapGenerator.hpp"
 
-
 class HeightMapGenerator {
    public:
    public:
@@ -17,15 +16,13 @@ class HeightMapGenerator {
     BiomeType getBiomeTypeAt(int worldX, int worldZ);
     float clampHeightChange(float noiseValue, float previousHeight, BiomeType biome,
                             const BiomeSettings& settings);
-    std::vector<std::vector<float>> heightMap;
-    std::vector<std::vector<float>> getHeightMap() { return heightMap; }
     std::vector<std::vector<float>> generateHeightMap(int gridSize, int minX, int minZ);
     float generateOctaveNoise(float x, float z, int octaves, float baseFrequency, float persistence,
                               float lacunarity);
     void laplacianSmooth(std::vector<std::vector<float>>& heightMap, int iterations, float lambda);
     void applyBlurFilter();
-    float heightMapAt(const std::vector<std::vector<float>>& heightMap, float x, float z, int minX,
-                      int minZ);
+    float bilerpHeightAt(const std::vector<std::vector<float>>& heightMap, float x, float z,
+                         int minX, int minZ);
     float getHeightAt(float worldX, float worldZ);
-    void setHeighMapAt(float x, float y, float z) { heightMap[x][z] = y; }
+    glm::vec3 getNormalAt(float worldX, float worldZ, float epsilon = 0.01f);
 };

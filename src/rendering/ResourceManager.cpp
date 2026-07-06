@@ -11,7 +11,7 @@
 #include "rendering/LightManager.hpp"
 #include "rendering/LightSource.hpp"
 #include "rendering/Model.hpp"
-#include "rendering/ShaderProgram.hpp"
+#include "rendering/TextureManager.hpp"
 
 ResourceManager::ResourceManager() {
     std::cout << "[ResourceManager] Loading Object JSON from " << Config::ObjectPath << "\n";
@@ -90,7 +90,7 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(
         ObjectAsset gameAsset;
         gameAsset.UID = object["UID"].GetString();
         gameAsset.filepath = object["filepath"].GetString();
-        gameAsset.shaderType = object["shaderType"].GetString();
+        gameAsset.shaderType = shaderTypeFromString(object["shaderType"].GetString());
         gameAsset.inverseMass = object["inverseMass"].GetFloat();
         gameAsset.staticFlag = object["staticFlag"].GetInt();
         const rapidjson::Value& position = object["position"];
@@ -99,6 +99,12 @@ std::unordered_set<ObjectAsset> ResourceManager::parseObjectsFromJSON(
         gameAsset.position.z = position[2].GetFloat();
         gameAsset.boundingVolume =
             ColliderFactory::fromString(object["boundingVolume"].GetString());
+        if (object.HasMember("textures") && object["textures"].IsArray()) {
+            const rapidjson::Value& texturesArray = object["textures"];
+            for (rapidjson::SizeType j = 0; j < texturesArray.Size(); j++) {
+                gameAsset.textures.push_back(texturesArray[j].GetString());
+            }
+        }
         objects.insert(gameAsset);
     }
     return objects;
@@ -243,11 +249,20 @@ void ResourceManager::buildObjects() {
         if (object.filepath.compare("null") != 0) {
             std::unique_ptr<Model> model = std::make_unique<Model>(object.filepath);
 
-            ShaderProgram* shader = Display.getShader(object.shaderType);
+            for (const std::string& textureName : object.textures) {
+                Texture* texture = Textures.getTextureAs(textureName, textureName);
+                for (Mesh* mesh : model->meshes) {
+                    mesh->textures.push_back(texture);
+                }
+            }
+
+            GLuint shaderId = Display.getShaderIdFromShaderType(object.shaderType);
             Model* rawModelPtr = model.get();
 
             entt::entity e = Registry.create();
-            Registry.emplace<Renderable>(e, rawModelPtr, shader->ID, RenderLayer::Objects, true);
+            Registry.emplace<Renderable>(e, rawModelPtr, shaderId, RenderLayer::Objects, true);
+
+            addModel(shaderId, std::move(model));
         }
     }
 }

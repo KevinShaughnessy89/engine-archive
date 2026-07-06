@@ -136,7 +136,6 @@ std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSi
  */
 
 float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
-    BiomeType biome = biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
     BiomeSettings settings = biomeMapGenerator.biomeSettings[BiomeType::PLAINS_LOW];
 
     return generateOctaveNoise(worldX, worldZ, settings.octaves, settings.baseFrequency,
@@ -175,8 +174,8 @@ float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, flo
     return result;
 }
 
-float HeightMapGenerator::heightMapAt(const std::vector<std::vector<float>>& heightMap, float x,
-                                      float z, int minX, int minZ) {
+float HeightMapGenerator::bilerpHeightAt(const std::vector<std::vector<float>>& heightMap, float x,
+                                         float z, int minX, int minZ) {
     // Convert world coordinates to heightmap space
     float heightMapX = x - minX;
     float heightMapZ = z - minZ;
@@ -212,6 +211,18 @@ float HeightMapGenerator::heightMapAt(const std::vector<std::vector<float>>& hei
     float height = h0 * (1.0f - fz) + h1 * fz;
 
     return height;
+}
+
+glm::vec3 HeightMapGenerator::getNormalAt(float worldX, float worldZ, float epsilon) {
+    float hL = getHeightAt(worldX - epsilon, worldZ);
+    float hR = getHeightAt(worldX + epsilon, worldZ);
+    float hD = getHeightAt(worldX, worldZ - epsilon);
+    float hU = getHeightAt(worldX, worldZ + epsilon);
+
+    float dhdx = (hR - hL) / (2.0f * epsilon);
+    float dhdz = (hU - hD) / (2.0f * epsilon);
+
+    return glm::normalize(glm::vec3(-dhdx, 1.0f, -dhdz));
 }
 
 BiomeType HeightMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {

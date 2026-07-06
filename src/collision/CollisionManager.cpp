@@ -53,10 +53,8 @@ std::vector<ContactManifold> CollisionManager::checkIntersectionsFromCandidates(
     return results;
 }
 
-std::vector<ContactManifold> CollisionManager::checkStaticGeometryIntersections(
-    std::vector<entt::entity> dynamicObjects) {
-    std::vector<ContactManifold> results;
-
+void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dynamicObjects,
+                                                  float duration) {
     for (auto dynamicEntity : dynamicObjects) {
         Position position = Registry.get<Position>(dynamicEntity);
         ShapeData& dynamicShape = Registry.get<ShapeData>(dynamicEntity);
@@ -69,35 +67,28 @@ std::vector<ContactManifold> CollisionManager::checkStaticGeometryIntersections(
         std::vector<entt::entity> staticCandidates =
             terrain->collisionGrid.getAdjacentObjects(position.current);
 
-        // Every colliding triangle for this entity is folded into one manifold (up to
-        // ContactManifold::maxContacts) instead of one manifold per triangle. Resolving each
-        // overlapping triangle as its own independent impulse call let a resting object pick up
-        // a stacked velocity kick from every triangle under it in the same tick, which could push
-        // it past the resting-impulse clamp mid-tick and blow up.
-        bool hasManifold = false;
-        ContactManifold manifold;
-
         for (auto staticEntity : staticCandidates) {
             if (staticEntity == dynamicEntity) continue;
 
-            ShapeData& staticShape = Registry.get<ShapeData>(staticEntity);
+            ShapeData& shapeData = Registry.get<ShapeData>(staticEntity);
+            SphereData& sphereData = std::get<SphereData>(shapeData.data);
 
-            CollisionResult result = checkIntersection(dynamicShape, staticShape);
+            CollisionResult result = checkIntersection(dynamicShape, shapeData);
             if (result.collided) {
-                if (!hasManifold) {
-                    manifold = ContactManifold(staticShape.owner, dynamicShape.owner);
-                    hasManifold = true;
-                }
-                std::visit(ManifoldVisitor{manifold, result}, staticShape.data, dynamicShape.data);
+                glm::vec3 normal =
+                    heightMapGenerator.getNormalAt(position.current.x, position.current.z, 5.f);
+
+                glm::vec3 contactPosition = position.current - normal * sphereData.radius;
+
+                float height =
+                    heightMapGenerator.getHeightAt(position.current.x, position.current.z);
+
+                contactResolver.resolveHeightMapCollision(
+                    glm::vec3(contactPosition.x, height, contactPosition.z), normal, duration,
+                    dynamicEntity);
             }
         }
-
-        if (hasManifold) {
-            results.push_back(manifold);
-        }
     }
-
-    return results;
 }
 
 std::vector<ContactManifold> CollisionManager::checkDynamicIntersections(
@@ -125,19 +116,17 @@ void CollisionManager::processCollisions(float duration) {
     auto view = Registry.view<Velocity, ShapeData>();
 
     std::vector<entt::entity> dynamicObjects;
+
     for (auto entity : view) {
         if (Registry.all_of<JustCreated>(entity)) continue;
         dynamicObjects.push_back(entity);
     }
 
-    std::vector<ContactManifold> staticResults = checkStaticGeometryIntersections(dynamicObjects);
+    processHeightMapCollisions(dynamicObjects, duration);
+
     std::vector<ContactManifold> dynamicResults = checkDynamicIntersections(dynamicObjects);
 
-    std::vector<ContactManifold> results;
-    results.insert(results.end(), staticResults.begin(), staticResults.end());
-    results.insert(results.end(), dynamicResults.begin(), dynamicResults.end());
-
-    for (const auto& manifold : results) {
+    for (auto& manifold : dynamicResults) {
         contactResolver.resolveCollisionImpulse(manifold, duration, manifold.a, manifold.b);
     }
 }

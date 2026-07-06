@@ -133,41 +133,6 @@ void DisplayManager::render(double currentTime) {
     Display.getBatchRenderer().renderBatches(currentTime);
 }
 
-constexpr uint64_t hash(std::string_view str) {
-    uint64_t hash = 5381;
-    for (char c : str) {
-        hash = ((hash << 5) + hash) + c;
-    }
-    return hash;
-}
-
-ShaderProgram* DisplayManager::getShader(const std::string shaderType) {
-    ShaderProgram* shader = nullptr;
-
-    switch (hash(shaderType)) {
-        case hash("model"):
-            shader = getModelShader();
-            break;
-        case hash("light"):
-            shader = getLightShader();
-            break;
-        case hash("terrain"):
-            shader = getTerrainShader();
-            break;
-        case hash("sky"):
-            shader = getSkyShader();
-            break;
-        case hash("particle"):
-            shader = getParticleShader();
-            break;
-        default:
-            std::cout << "Cannot find shader " << shaderType << std::endl;
-            break;
-    }
-
-    return shader;
-}
-
 ShaderProgram* DisplayManager::getShaderProgramFromID(GLuint id) {
     if (modelShader && id == modelShader->ID) return modelShader;
     if (lightShader && id == lightShader->ID) return lightShader;
@@ -196,4 +161,29 @@ GLuint DisplayManager::getParticleShaderID() {
 };
 GLuint DisplayManager::getSunShaderID() {
     return sunShader->ID;
+};
+
+GLuint DisplayManager::getShaderIdFromShaderType(ShaderType shaderType) {
+    switch (shaderType) {
+        case ShaderType::Model:
+            return modelShader->ID;
+        case ShaderType::Light:
+            return lightShader->ID;
+        case ShaderType::Terrain:
+            return terrainShader->ID;
+        case ShaderType::Sky:
+            return skyShader->ID;
+        case ShaderType::Particle:
+            return particleShader->ID;
+        case ShaderType::Blur:
+            return blurShader->ID;
+        case ShaderType::Combine:
+            return combineShader->ID;
+        case ShaderType::Sun:
+            return sunShader->ID;
+        case ShaderType::NormalMap:
+            return normalMapShader->ID;
+    }
+
+    return 0;
 };

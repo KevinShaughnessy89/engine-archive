@@ -15,13 +15,10 @@ class ContactResolver {
     float averageTime;
     float referenceAverageTime;
     float cumulativeDrift;
-    std::vector<float> populateGompertzLookUp();
-    void updateAverageTime(float duration);
-    float calculateContactWeight(ContactPoint contact, float duration);
-    static void resolveCollisionImpulse(const ContactManifold& manifold, const float duration,
+    static void resolveCollisionImpulse(ContactManifold& manifold, const float duration,
                                         entt::entity object1, entt::entity object2);
-    static void resolveCollisionImpulse(const ContactManifold& manifold, const float duration,
-                                        entt::entity object);
+    static void resolveHeightMapCollision(glm::vec3 position, const glm::vec3& normal,
+                                          const float duration, entt::entity object);
     // FeatureID* getAABBFeatureID(const glm::vec3& pointCoordinates);
     glm::vec3 calculateMomentArm(const ContactManifold& manifold, entt::entity object);
     glm::vec3 calculateSingleContactMomentArm(const ContactManifold& manifold, entt::entity object);

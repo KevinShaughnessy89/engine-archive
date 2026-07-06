@@ -3,9 +3,9 @@
         "UID": "sphere",
         "filepath": "../assets/models/sphere.obj",
         "inverseMass": 0.1,
-        "velocity": 50.0,
-        "acceleration": 9.8,
-        "force": 30.0,
+        "velocity": 10.0,
+        "acceleration": 0.0,
+        "force": 5.0,
         "staticFlag": 0,
         "position": [
             0.0,

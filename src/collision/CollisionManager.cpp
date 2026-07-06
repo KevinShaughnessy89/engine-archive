@@ -14,6 +14,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
+#include "environment/TerrainConfig.hpp"
 
 std::vector<entt::entity> CollisionManager::getCandidates(const glm::vec3& position) {
     std::vector<entt::entity> aggregateCandidates;
@@ -64,29 +65,72 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
             continue;
         }
 
-        std::vector<entt::entity> staticCandidates =
-            terrain->collisionGrid.getAdjacentObjects(position.current);
+        if (!std::holds_alternative<SphereData>(dynamicShape.data)) continue;
 
+        constexpr bool logTerrainContacts = true;
+
+        std::vector<entt::entity> staticCandidates =
+            terrain->collisionGrid.getAdjacentObjects(dynamicEntity);
+
+        bool touchingTerrain = false;
         for (auto staticEntity : staticCandidates) {
             if (staticEntity == dynamicEntity) continue;
 
-            ShapeData& shapeData = Registry.get<ShapeData>(staticEntity);
-            SphereData& sphereData = std::get<SphereData>(shapeData.data);
+            ShapeData& staticShape = Registry.get<ShapeData>(staticEntity);
 
-            CollisionResult result = checkIntersection(dynamicShape, shapeData);
-            if (result.collided) {
-                glm::vec3 normal =
-                    heightMapGenerator.getNormalAt(position.current.x, position.current.z, 5.f);
-
-                glm::vec3 contactPosition = position.current - normal * sphereData.radius;
-
-                float height =
-                    heightMapGenerator.getHeightAt(position.current.x, position.current.z);
-
-                contactResolver.resolveHeightMapCollision(
-                    glm::vec3(contactPosition.x, height, contactPosition.z), normal, duration,
-                    dynamicEntity);
+            if (checkIntersection(dynamicShape, staticShape).collided) {
+                touchingTerrain = true;
+                break;
             }
+        }
+
+        SphereData& sphereData = std::get<SphereData>(dynamicShape.data);
+
+        constexpr float normalSampleSpacing =
+            static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
+
+        glm::vec3 normal = heightMapGenerator.getNormalAt(
+            sphereData.currentCenter.x, sphereData.currentCenter.z, normalSampleSpacing);
+
+        float height =
+            heightMapGenerator.getHeightAt(sphereData.currentCenter.x, sphereData.currentCenter.z);
+
+        glm::vec3 terrainPoint(sphereData.currentCenter.x, height, sphereData.currentCenter.z);
+
+        glm::vec3 contactPosition = sphereData.currentCenter - normal * sphereData.radius;
+
+        glm::vec3 distanceToCenter = sphereData.currentCenter - terrainPoint;
+
+        float normalDistance = glm::dot(distanceToCenter, normal);
+
+        float penetrationDepth = sphereData.radius - normalDistance;
+
+        if (touchingTerrain) {
+            glm::vec3 velBefore = Registry.get<Velocity>(dynamicEntity).linear;
+
+            contactResolver.resolveHeightMapCollision(contactPosition, normal, penetrationDepth,
+                                                      duration, dynamicEntity);
+
+            if (logTerrainContacts) {
+                const auto& velAfter = Registry.get<Velocity>(dynamicEntity);
+                std::cout << "[terrain] e=" << static_cast<uint32_t>(dynamicEntity)
+                          << " pen=" << penetrationDepth << " n.y=" << normal.y
+                          << " vPre=" << glm::to_string(velBefore)
+                          << " vPost=" << glm::to_string(velAfter.linear)
+                          << " |w|=" << glm::length(velAfter.angular)
+                          << " candidates=" << staticCandidates.size() << "\n";
+            }
+        } else if (logTerrainContacts && penetrationDepth > 0.0f &&
+                   penetrationDepth < 2.0f * sphereData.radius) {
+            // The analytic surface says the sphere is inside the terrain, but no candidate
+            // triangle intersects it. This is the exact moment a ball starts falling
+            // through: either the collision grid returned the wrong/empty cell (chunk
+            // seam?) or the triangle test disagrees with the height map here.
+            std::cout << "[terrain] GATE MISS e=" << static_cast<uint32_t>(dynamicEntity)
+                      << " pen=" << penetrationDepth
+                      << " center=" << glm::to_string(sphereData.currentCenter)
+                      << " pos=" << glm::to_string(position.current)
+                      << " candidates=" << staticCandidates.size() << "\n";
         }
     }
 }

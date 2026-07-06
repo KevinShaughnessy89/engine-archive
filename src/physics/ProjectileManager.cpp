@@ -92,7 +92,6 @@ void ProjectileManager::createProjectile(const ProjectileSpawnCommand& command) 
         }
     }
 
-    Chunks.getTerrainAt(command.position)->collisionGrid.insertObject(e);
     projectileEntityRegistry.push_back(e);
     projectileModels.emplace_back(e, std::move(model));
 }

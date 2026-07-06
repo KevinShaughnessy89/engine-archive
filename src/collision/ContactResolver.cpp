@@ -299,59 +299,78 @@ void ContactResolver::resolveCollisionImpulse(ContactManifold& manifold, const f
 }
 
 void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::vec3& normal,
-                                                float duration, entt::entity object) {
+                                                float penetrationDepth, float duration,
+                                                entt::entity object) {
     // --- Retrieve components from ECS registry ---
     auto& pos = Registry.get<Position>(object);
     auto& vel = Registry.get<Velocity>(object);
     auto& invMass = Registry.get<InverseMass>(object);
     auto& inertia = Registry.get<Inertia>(object);
     auto& orient = Registry.get<Orientation>(object);
+    auto& shapeData = Registry.get<ShapeData>(object);
 
     const float epsilon = 0.2f;
-    const float frictionCoeff = 0.05f;
+    const float frictionCoeff = 0.3f;
     const float beta = 0.25f;
     const float percent = 0.4f;
     const float slop = 0.01f;
     const float maxLinearCorrection = 100.0f;
 
+    SphereData& sphereData = std::get<SphereData>(shapeData.data);
+
     float accumulatedImpulse = 0.f;
 
-    std::cout << "=== resolveHeightMapCollision START ===\n";
-    std::cout << "Contact position: " << glm::to_string(position) << "\n";
-    std::cout << "Contact normal: " << glm::to_string(normal) << "\n";
-    std::cout << "Object position: " << glm::to_string(pos.current) << "\n";
-    std::cout << "Object linear velocity: " << glm::to_string(vel.linear) << "\n";
-    std::cout << "Object angular velocity: " << glm::to_string(vel.angular) << "\n";
+    bool loggingEnabled = false;
+
+    if (loggingEnabled) {
+        std::cout << "=== resolveHeightMapCollision START ===\n";
+        std::cout << "duration: " << duration << "\n";
+        std::cout << "Contact position: " << glm::to_string(position) << "\n";
+        std::cout << "Contact normal: " << glm::to_string(normal) << "\n";
+        std::cout << "Object position: " << glm::to_string(sphereData.currentCenter) << "\n";
+        std::cout << "Object linear velocity: " << glm::to_string(vel.linear) << "\n";
+        std::cout << "Object angular velocity: " << glm::to_string(vel.angular) << "\n";
+    }
+
+    float baumgarte = (beta / duration) * std::max(penetrationDepth - slop, 0.0f);
+
+    if (loggingEnabled) {
+        std::cout << "Baumgarte stabilization term: " << baumgarte << "\n";
+    }
 
     int N_ITERATIONS = 4;
     for (int i = 0; i < N_ITERATIONS; i++) {
-        std::cout << "\n--- Iteration " << i << " ---\n";
+        if (loggingEnabled) {
+            std::cout << "\n--- Iteration " << i << " ---\n";
+        }
 
-        glm::vec3 r = position - pos.current;
+        glm::vec3 r =
+            position - sphereData.currentCenter;  // Vector from center of mass to contact point
         glm::vec3 velocityAtContact = vel.linear + glm::cross(vel.angular, r);
         float normalVelocity = glm::dot(velocityAtContact, normal);
 
-        std::cout << "r vector (contact - pos): " << glm::to_string(r) << "\n";
-        std::cout << "Velocity at contact point: " << glm::to_string(velocityAtContact) << "\n";
-        std::cout << "Normal velocity: " << normalVelocity << "\n";
+        if (loggingEnabled) {
+            std::cout << "r vector (contact - pos): " << glm::to_string(r) << "\n";
+            std::cout << "Velocity at contact point: " << glm::to_string(velocityAtContact) << "\n";
+            std::cout << "Normal velocity: " << normalVelocity << "\n";
+        }
 
         glm::vec3 rCrossN = glm::cross(r, normal);
         glm::vec3 Iinv_rCrossN = inertia.inverseInertiaTensorWorld * rCrossN;
         float impulseDenominator = invMass.value + glm::dot(rCrossN, Iinv_rCrossN);
 
-        std::cout << "Impulse denominator: " << impulseDenominator << "\n";
+        if (loggingEnabled) {
+            std::cout << "Impulse denominator: " << impulseDenominator << "\n";
+        }
 
         if (impulseDenominator < 1e-6f) {
-            std::cout << "Impulse denominator too small, skipping\n";
+            if (loggingEnabled) {
+                std::cout << "Impulse denominator too small, skipping\n";
+            }
             continue;
         }
 
-        // float baumgarte = (beta / duration) * std::max(contact.penetrationDepth - slop, 0.0f);
-
-        float j = (-(1.0f + epsilon) * normalVelocity) / impulseDenominator;
-        j = std::max(j, 0.0f);
-
-        float dLambda = (-(1.0f + epsilon) * normalVelocity) / impulseDenominator;
+        float dLambda = (-(1.0f + epsilon) * normalVelocity + baumgarte) / impulseDenominator;
 
         float newImpulse = std::max(accumulatedImpulse + dLambda, 0.0f);
         dLambda = newImpulse - accumulatedImpulse;
@@ -359,15 +378,22 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
 
         glm::vec3 normalImpulse = dLambda * normal;
 
-        std::cout << "dLambda (impulse delta): " << dLambda << "\n";
-        std::cout << "Accumulated impulse: " << accumulatedImpulse << "\n";
-        std::cout << "Normal impulse vector: " << glm::to_string(normalImpulse) << "\n";
+        if (loggingEnabled) {
+            std::cout << "dLambda (impulse delta): " << dLambda << "\n";
+            std::cout << "newImpulse (accumulated): " << newImpulse << "\n";
+            std::cout << "Accumulated impulse: " << accumulatedImpulse << "\n";
+            std::cout << "Normal impulse vector: " << glm::to_string(normalImpulse) << "\n";
+        }
 
         vel.linear += invMass.value * normalImpulse;
         vel.angular += inertia.inverseInertiaTensorWorld * glm::cross(r, normalImpulse);
 
-        std::cout << "Linear velocity after normal impulse: " << glm::to_string(vel.linear) << "\n";
-        std::cout << "Angular velocity after normal impulse: " << glm::to_string(vel.angular) << "\n";
+        if (loggingEnabled) {
+            std::cout << "Linear velocity after normal impulse: " << glm::to_string(vel.linear)
+                      << "\n";
+            std::cout << "Angular velocity after normal impulse: " << glm::to_string(vel.angular)
+                      << "\n";
+        }
 
         // Recalculate velocity after normal impulse for friction
         velocityAtContact = vel.linear + glm::cross(vel.angular, r);
@@ -376,8 +402,10 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
         glm::vec3 tangentialVelocity = velocityAtContact - normalVelocity * normal;
         float tangentialSpeed = glm::length(tangentialVelocity);
 
-        std::cout << "Tangential velocity: " << glm::to_string(tangentialVelocity) << "\n";
-        std::cout << "Tangential speed: " << tangentialSpeed << "\n";
+        if (loggingEnabled) {
+            std::cout << "Tangential velocity: " << glm::to_string(tangentialVelocity) << "\n";
+            std::cout << "Tangential speed: " << tangentialSpeed << "\n";
+        }
 
         if (tangentialSpeed > 1e-6f) {
             glm::vec3 tangent = tangentialVelocity / tangentialSpeed;
@@ -385,7 +413,9 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
             glm::vec3 Iinv_rCrossT = inertia.inverseInertiaTensorWorld * rCrossT;
             float frictionDenominator = invMass.value + glm::dot(rCrossT, Iinv_rCrossT);
 
-            std::cout << "Friction denominator: " << frictionDenominator << "\n";
+            if (loggingEnabled) {
+                std::cout << "Friction denominator: " << frictionDenominator << "\n";
+            }
 
             if (frictionDenominator > 1e-6f) {
                 float jt = -tangentialSpeed / frictionDenominator;
@@ -397,22 +427,57 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
 
                 glm::vec3 frictionImpulse = jt * tangent;
 
-                std::cout << "Friction impulse scalar jt: " << jt << "\n";
-                std::cout << "Max friction: " << maxFriction << "\n";
-                std::cout << "Friction impulse vector: " << glm::to_string(frictionImpulse) << "\n";
+                if (loggingEnabled) {
+                    std::cout << "Friction impulse scalar jt: " << jt << "\n";
+                    std::cout << "Max friction: " << maxFriction << "\n";
+                    std::cout << "Friction impulse vector: " << glm::to_string(frictionImpulse)
+                              << "\n";
+                }
 
                 vel.linear += invMass.value * frictionImpulse;
                 vel.angular += inertia.inverseInertiaTensorWorld * glm::cross(r, frictionImpulse);
 
-                std::cout << "Linear velocity after friction: " << glm::to_string(vel.linear) << "\n";
-                std::cout << "Angular velocity after friction: " << glm::to_string(vel.angular) << "\n";
+                if (loggingEnabled) {
+                    std::cout << "Linear velocity after friction: " << glm::to_string(vel.linear)
+                              << "\n";
+                    std::cout << "Angular velocity after friction: " << glm::to_string(vel.angular)
+                              << "\n";
+                }
             }
         }
     }
 
-    std::cout << "\n=== resolveHeightMapCollision END ===\n";
-    std::cout << "Final position: " << glm::to_string(pos.current) << "\n";
-    std::cout << "Final linear velocity: " << glm::to_string(vel.linear) << "\n";
-    std::cout << "Final angular velocity: " << glm::to_string(vel.angular) << "\n";
-    std::cout << "Final accumulated impulse: " << accumulatedImpulse << "\n\n";
+    bool needsPositionCorrection = penetrationDepth > slop;
+    if (needsPositionCorrection && invMass.value > 0.0f) {
+        float correctionMagnitude = percent * (penetrationDepth - slop);
+        glm::vec3 positionCorrection = correctionMagnitude * normal;
+
+        if (glm::length(positionCorrection) > maxLinearCorrection) {
+            positionCorrection = glm::normalize(positionCorrection) * maxLinearCorrection;
+        }
+
+        if (loggingEnabled) {
+            std::cout << "Position correction: " << glm::to_string(positionCorrection) << "\n";
+        }
+
+        pos.current += positionCorrection;
+
+        glm::vec3 r = position - pos.current;
+        glm::vec3 angularCorrection =
+            inertia.inverseInertiaTensorWorld * glm::cross(r, positionCorrection * 0.1f);
+        float angle = glm::length(angularCorrection);
+        if (angle > 1e-6f) {
+            glm::vec3 axis = angularCorrection / angle;
+            glm::mat3 rot = glm::mat3(glm::rotate(glm::mat4(1.0f), angle, axis));
+            orient.rotationMatrix = rot * orient.rotationMatrix;
+        }
+    }
+
+    if (loggingEnabled) {
+        std::cout << "\n=== resolveHeightMapCollision END ===\n";
+        std::cout << "Final position: " << glm::to_string(pos.current) << "\n";
+        std::cout << "Final linear velocity: " << glm::to_string(vel.linear) << "\n";
+        std::cout << "Final angular velocity: " << glm::to_string(vel.angular) << "\n";
+        std::cout << "Final accumulated impulse: " << accumulatedImpulse << "\n\n";
+    }
 }

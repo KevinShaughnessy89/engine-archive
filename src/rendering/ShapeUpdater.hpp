@@ -13,8 +13,10 @@
 /*
  * ShapeUpdater - syncs the collision shapes of active dynamic objects
  * (Velocity + ShapeData + Renderable) to their physics transforms
- * (Position + Orientation, the source of truth). Must run on the main thread,
- * after queued fixed-rate commands are processed and before any render logic.
+ * (Position + Orientation, the source of truth). Runs on the fixed-rate
+ * clock thread, sequentially between Physics.runPhysics() and
+ * Collision.processCollisions(), so collision always sees shapes that match
+ * the transforms physics just wrote and nothing mutates them mid-solve.
  */
 
 class ShapeUpdater {

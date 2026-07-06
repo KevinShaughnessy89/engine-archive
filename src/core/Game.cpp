@@ -32,6 +32,7 @@
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/ResourceManager.hpp"
+#include "rendering/ShapeUpdater.hpp"
 #include "rendering/TextureManager.hpp"
 
 GameState Game::state = GameState::MAIN_MENU;
@@ -222,11 +223,13 @@ bool Game::init() {
     Display.setAspectValues(framebufferWidth, framebufferHeight);
     // Register clock callbacks
     clock120 = new FixedRateClock(120);
-    clock240 = new FixedRateClock(240);
+    clock240 = new FixedRateClock(120);
 
     clock240->registerCallback([](float deltaTime) {
+        static ShapeUpdater shapeUpdater;
         float dt = static_cast<float>(deltaTime) / 1e9;
         Physics.runPhysics(dt);
+        shapeUpdater.update();
         Collision.processCollisions(dt);
     });
 

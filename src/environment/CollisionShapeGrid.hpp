@@ -26,5 +26,6 @@ class CollisionShapeGrid {
     void insertObject(entt::entity object);
     std::vector<entt::entity> getObjectsInArea(const glm::vec2& gridMin, const glm::vec2& gridMax);
     std::vector<entt::entity> getGridObjects();
+    std::vector<entt::entity> getAdjacentObjects(entt::entity objects);
     std::vector<entt::entity> getAdjacentObjects(const glm::vec3& worldPos);
 };

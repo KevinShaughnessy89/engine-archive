@@ -13,6 +13,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
+#include "environment/TriangleManager.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "rendering/Camera.hpp"
@@ -38,6 +39,7 @@ TextureManager& Textures = Core::Textures();
 ModuleManager& Modules = Core::Modules();
 EnemyManager& Enemies = Core::Enemies();
 CommandBuffer& Commands = Core::Commands();
+TriangleManager& Triangles = Core::Triangles();
 entt::registry& Registry = Core::Registry();
 
 TextureManager& Core::Textures() {
@@ -139,6 +141,12 @@ EnemyManager& Core::Enemies() {
 CommandBuffer& Core::Commands() {
     static CommandBuffer instance;
     std::cout << "[Core] CommandBuffer constructed\n";
+    return instance;
+}
+
+TriangleManager& Core::Triangles() {
+    static TriangleManager instance;
+    std::cout << "[Core] TriangleManager constructed\n";
     return instance;
 }
 

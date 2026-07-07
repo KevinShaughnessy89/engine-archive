@@ -1,13 +1,11 @@
 #pragma once
 
-#include "collision/shapes/ColliderFactory.hpp"
 #include "collision/shapes/Triangle.hpp"
-#include "entt-main/src/entt/entity/fwd.hpp"
+#include "environment/TriangleManager.hpp"
 
 class TriangleEntityBuilder {
    public:
     TriangleEntityBuilder() = default;
-    static uint32_t nextTriangleID = 0;
 
     std::array<glm::vec3, 3> vertices;
     std::array<unsigned int, 3> indices;
@@ -22,10 +20,8 @@ class TriangleEntityBuilder {
         indices[2] = indexC;
     }
 
-    uint32_t buildEntity(entt::registry& reg) const {
-        uint32_t triangleID = nextTriangleID++;
+    uint32_t buildEntity(TriangleManager& triangleManager) const {
         TriangleData triangleData = TriangleData();
-        triangleData.triangleIndex = triangleID;
         triangleData.vertices[0] = vertices[0];
         triangleData.vertices[1] = vertices[1];
         triangleData.vertices[2] = vertices[2];
@@ -33,6 +29,6 @@ class TriangleEntityBuilder {
         triangleData.indices[1] = indices[1];
         triangleData.indices[2] = indices[2];
         Triangle::defineBoundingVolume(triangleData);
-        return triangleID;
+        return triangleManager.create(std::move(triangleData));
     }
 };

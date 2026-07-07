@@ -77,6 +77,14 @@ std::unique_ptr<Model> TerrainMeshGenerator::createModelFromMeshData(TerrainMesh
 
     std::unique_ptr<Model> terrainModel =
         std::make_unique<Model>(meshData.meshVertices, meshData.indices, meshData.textures);
+
+    terrainModel->min[0] = meshData.minX;
+    terrainModel->min[1] = meshData.minHeight;
+    terrainModel->min[2] = meshData.minZ;
+    terrainModel->max[0] = meshData.maxX;
+    terrainModel->max[1] = meshData.maxHeight;
+    terrainModel->max[2] = meshData.maxZ;
+
     terrainModel->useTriangleStrips(TerrainConfig::useTriangleStrips);
 
     return std::move(terrainModel);
@@ -303,8 +311,8 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(int minX, int maxX
             float t_z = static_cast<float>(z) / TerrainConfig::triangleCount;
             float posX = minX + t_x * (maxX - minX);
             float posZ = minZ + t_z * (maxZ - minZ);
-            float height =
-                heightMapGenerator->getHeightAt(posX, posZ) + smallNoise(x, z, 0.00002f, 5.0f);
+            float height = heightMapGenerator->getHeightAt(posX, posZ) +
+                           smallNoise(x + minX, z + minZ, 0.00002f, 5.0f);
 
             glm::vec3 vertex = glm::vec3(posX, height, posZ);
             vertices.emplace_back(vertex);

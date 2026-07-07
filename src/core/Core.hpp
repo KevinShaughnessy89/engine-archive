@@ -21,6 +21,7 @@ class ModuleManager;
 class EnemyManager;
 class WorldObjects;
 class CommandBuffer;
+class TriangleManager;
 
 class Core {
    public:
@@ -48,6 +49,7 @@ class Core {
     static ModuleManager& Modules();
     static EnemyManager& Enemies();
     static CommandBuffer& Commands();
+    static TriangleManager& Triangles();
     static entt::registry& Registry();
 };
 
@@ -68,4 +70,5 @@ extern TextureManager& Textures;
 extern ModuleManager& Modules;
 extern EnemyManager& Enemies;
 extern CommandBuffer& Commands;
+extern TriangleManager& Triangles;
 extern entt::registry& Registry;

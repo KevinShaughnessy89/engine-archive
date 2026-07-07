@@ -2,19 +2,18 @@
 
 #include <memory>
 
-#include "ChunkBuilder.hpp"
-#include "StaticGeometrySource.hpp"
+#include "Chunk.hpp"
 #include "TerrainMeshGenerator.hpp"
 #include "TerrainMeshGeneratorStructs.hpp"
-#include "components/rendering/Renderable.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "rendering/DisplayManager.hpp"
+#include "rendering/TextureManager.hpp"
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
-    std::unordered_map<glm::ivec2, std::unique_ptr<StaticGeometrySource>, PairHash_1>& chunkGrid,
-    int maxChunksPerIteration)
-    : chunkGrid(chunkGrid),
+    std::unordered_map<glm::ivec2, CollisionShapeGrid, PairHash_1>& chunkCollisionGrid,
+    ChunkModel* chunkModel, int maxChunksPerIteration)
+    : chunkCollisionGrid(chunkCollisionGrid),
+      chunkModel(chunkModel),
       terrainSerializer(terrainSerializer),
       terrainMeshGenerator(terrainMeshGenerator),
       isLoading(false),
@@ -43,6 +42,25 @@ void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
     }
 }
 
+std::unique_ptr<Chunk> ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
+    auto& vertices = meshData.meshVertices;
+    int startIndex = chunkVertices.size();
+    int endIndex = startIndex + vertices.size();
+
+    std::vector<uint32_t> triangles;
+    for (const auto& triangle : meshData.triangles) {
+        triangles.push_back(triangle.buildEntity(Triangles));
+    }
+
+    for (int i = startIndex; i < endIndex; i++) {
+        chunkVertices[i] = vertices[i - startIndex].position;
+    }
+
+    return std::make_unique<Chunk>(triangles, startIndex, endIndex, meshData.minX, meshData.maxX,
+                                   meshData.minZ, meshData.maxZ, meshData.minHeight,
+                                   meshData.maxHeight);
+}
+
 void ChunkGenerationPipeline::processAttributeGenerationQueue() {
     int currentChunkIteration = 0;
     while (!attributeGenerationQueue.empty() && currentChunkIteration < maxChunksPerIteration) {
@@ -65,11 +83,11 @@ void ChunkGenerationPipeline::runPostProcessing() {
     // nothing to do for now
 }
 
-void createChunkEntity(StaticGeometrySource* chunk) {
-    entt::entity e = Registry.create();
-    Registry.emplace<Renderable>(e, chunk->getModel(), Display.getTerrainShaderID(),
-                                 RenderLayer::Terrain, true);
-}
+// void createChunkEntity(StaticTriangleSource* chunk) {
+//     entt::entity e = Registry.create();
+//     Registry.emplace<Renderable>(e, chunk->getModel(), Display.getTerrainShaderID(),
+//                                  RenderLayer::Terrain, true);
+// }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
     currentChunkIteration = 0;
@@ -79,11 +97,9 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
         TerrainMeshData meshData;
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             meshData = it->get();
-            std::unique_ptr<StaticGeometrySource> chunk =
-                ChunkBuilder::generateTerrain(terrainMeshGenerator, meshData);
-            createChunkEntity(chunk.get());
+            std::unique_ptr<Chunk> chunk = createChunk(meshData);
             if (!terrainSerializer.fileExists(meshData.gridCoords)) {
-                terrainSerializer.serialize(chunk.get(), meshData.gridCoords);
+                terrainSerializer.serialize(meshData);
             }
             chunkGrid[meshData.gridCoords] = std::move(chunk);
 
@@ -119,16 +135,17 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& g
 }
 
 TerrainMeshData ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords) {
-    int minX = gridCoords.x * TerrainConfig::gridSize;
-    int maxX = minX + TerrainConfig::gridSize;
-    int minZ = gridCoords.y * TerrainConfig::gridSize;
-    int maxZ = minZ + TerrainConfig::gridSize;
+    TerrainMeshData meshData = terrainSerializer.deserialize(gridCoords);
 
-    std::vector<glm::vec3> vertices = terrainSerializer.deserializeMeshVertices(gridCoords);
+    updateWorldBounds(meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
 
-    updateWorldBounds(minX, minZ, maxX, maxZ);
+    Texture* detailNormal = Textures.getTextureAs("normalDetail", "normalDetail");
+    detailNormal->setUniform("normalDetail");
+    Texture* terrainAlbedo = Textures.getTextureAs("terrain_albedo", "terrain_albedo");
+    terrainAlbedo->setUniform("terrain_albedo");
+    meshData.textures = {detailNormal, terrainAlbedo};
 
-    return terrainMeshGenerator->calculateMeshData(vertices, minX, minZ, maxX, maxZ, gridCoords);
+    return meshData;
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {

@@ -29,12 +29,19 @@
 #include "RenderLayer.hpp"
 #include "UniformData.hpp"
 #include "UniformUpdater.hpp"
+#include "environment/HeightMapGenerator.hpp"
+
+struct ChunkVertexCache {
+    std::vector<glm::vec3> vertices;
+    int numChunks = 0;
+};
+
 class BatchRenderer {
    public:
     BatchRenderer() {}
 
     UniformUpdater uniformUpdater;
-
+    HeightMapGenerator heightMapGenerator;
     std::vector<RenderLayer> renderOrder = {RenderLayer::Skybox,  RenderLayer::Sun,
                                             RenderLayer::Terrain, RenderLayer::Objects,
                                             RenderLayer::Weather, RenderLayer::Projectiles};
@@ -59,4 +66,9 @@ class BatchRenderer {
 
     void setWindowHeight(int height) { this->windowHeight = height; };
     void setWindowWidth(int width) { this->windowWidth = width; };
+
+    bool shouldFrustrumCull(Model* model);
+    std::array<glm::vec4, 6> getFrustrumPlanes();
+    bool shouldOccludeCull(Model* model);
+    bool aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min, const glm::vec3& max);
 };

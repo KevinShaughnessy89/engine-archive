@@ -71,7 +71,7 @@ can block on a specific module via `Modules.getReadyFuture("Name").wait()` (see 
 `Game::init()`) rather than assuming init order.
 
 **Terrain / chunk streaming pipeline.** `ChunkManager` (`src/environment/ChunkManager.hpp`) owns a
-`chunkGrid: unordered_map<glm::ivec2, unique_ptr<StaticGeometrySource>>` and delegates actual generation to
+`chunkGrid: unordered_map<glm::ivec2, unique_ptr<StaticTriangleSource>>` and delegates actual generation to
 `ChunkGenerationPipeline`. The pipeline queues `ChunkTask`s (`creationTaskQueue` / `attributeGenerationQueue`),
 dispatches mesh/height/biome generation asynchronously (`std::future<TerrainMeshData>` per chunk, produced by
 `TerrainMeshGenerator` + `HeightMapGenerator` + `BiomeMapGenerator` + `PerlinNoise`), and either builds terrain

@@ -3,7 +3,6 @@
 #include "components/rendering/CameraState.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "environment/StaticGeometrySource.hpp"
 
 uint32_t ChunkManager::hash(uint32_t x) {
     x ^= x >> 16;
@@ -15,6 +14,7 @@ uint32_t ChunkManager::hash(uint32_t x) {
 }
 
 void ChunkManager::init() {
+    chunkVertices.resize(TerrainConfig::renderRadius * TerrainConfig::renderRadius);
     if (genPipeline.isLoaded) return;
 
     genPipeline.isLoaded = false;
@@ -70,7 +70,7 @@ void ChunkManager::lookAhead() {
 }
 
 // distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))
-StaticGeometrySource* ChunkManager::getTerrainAt(const glm::vec3& worldPosition) {
+Chunk* ChunkManager::getTerrainAt(const glm::vec3& worldPosition) {
     auto gridCoords = worldToChunkIndex(worldPosition);
     auto it = chunkGrid.find(gridCoords);
     return it != chunkGrid.end() ? it->second.get() : nullptr;

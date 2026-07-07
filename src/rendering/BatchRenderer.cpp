@@ -1,13 +1,16 @@
 #include "BatchRenderer.hpp"
 
-#include "TextureManager.hpp"
+#include <glm/ext/vector_float3.hpp>
+#include <glm/gtc/matrix_access.hpp>
+
+#include "CameraController.hpp"
 #include "TextureState.hpp"
+#include "components/rendering/CameraState.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "environment/ChunkManager.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/Model.hpp"
@@ -120,6 +123,10 @@ void BatchRenderer::renderBatches(double currentTime) {
 
     for (auto entity : view1) {
         auto t = view1.get<Renderable>(entity);
+        if (shouldFrustrumCull(t.model) || shouldOccludeCull(t.model))
+            t.shouldRender = false;
+        else
+            t.shouldRender = true;
         batches[t.layer].push_back(entity);
     }
 
@@ -372,4 +379,71 @@ void BatchRenderer::combine() {
     combineShader->setInt("bloomBlur", 1);
 
     drawQuad();
+}
+
+bool BatchRenderer::shouldFrustrumCull(Model* model) {
+    glm::vec3 min = model->getMinCoordinates();
+    glm::vec3 max = model->getMaxCoordinates();
+
+    auto planes = getFrustrumPlanes();
+
+    for (const auto& plane : planes) {
+        if (aabbOutsidePlane(plane, min, max)) {
+            return true;  // Cull this model
+        }
+    }
+}
+
+std::array<glm::vec4, 6> BatchRenderer::getFrustrumPlanes() {
+    auto& cam = Registry.get<CameraState>(Registry.view<CameraState>().front());
+
+    glm::mat4 viewMatrix = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
+                                         CameraConstants::WORLD_UP_AXIS);
+
+    glm::mat4 vp = Display.getPerspectiveMatrix() * viewMatrix;
+
+    std::array<glm::vec4, 6> planes;
+
+    planes[0] = glm::row(vp, 3) + glm::row(vp, 0);  // Left
+    planes[1] = glm::row(vp, 3) - glm::row(vp, 0);  // Right
+    planes[2] = glm::row(vp, 3) + glm::row(vp, 1);  // Bottom
+    planes[3] = glm::row(vp, 3) - glm::row(vp, 1);  // Top
+    planes[4] = glm::row(vp, 3) + glm::row(vp, 2);  // Near
+    planes[5] = glm::row(vp, 3) - glm::row(vp, 2);  // Far
+
+    for (auto& p : planes) {
+        float len = glm::length(glm::vec3(p));
+        p /= len;
+    }
+    return planes;
+}
+
+bool BatchRenderer::aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min,
+                                     const glm::vec3& max) {
+    glm::vec3 positiveVertex = min;
+    if (plane.x >= 0) positiveVertex.x = max.x;
+    if (plane.y >= 0) positiveVertex.y = max.y;
+    if (plane.z >= 0) positiveVertex.z = max.z;
+
+    float distance = plane.x * positiveVertex.x + plane.y * positiveVertex.y +
+                     plane.z * positiveVertex.z + plane.w;
+    return distance < 0;  // fully behind (outside) this plane
+}
+
+bool BatchRenderer::shouldOccludeCull(Model* model) {
+    CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
+    glm::vec3 cameraPosition = cam.cameraPosition;
+    int numSamples = 8;
+    glm::vec3 toChunk = model->getMaxCoordinates() - cameraPosition;
+
+    for (int i = 1; i < numSamples; i++) {
+        float t = static_cast<float>(i) / numSamples;
+        glm::vec3 samplePos = cameraPosition + toChunk * t;
+        float terrainHeight = heightMapGenerator.getHeightAt(samplePos.x, samplePos.z);
+
+        if (terrainHeight > samplePos.y) {
+            return true;
+        }
+    }
+    return false;
 }

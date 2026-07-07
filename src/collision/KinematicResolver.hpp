@@ -11,7 +11,9 @@ struct KinematicResolverConfig {
 
 class KinematicResolver {
    public:
+    // Only terrain triangles ever produce a hit here (KinematicVisitor's Sphere/OBB branches
+    // are no-ops) - candidates are triangle ids rather than entt::entity.
     static ResolvedConstraint resolveCollisionConstraint(
-        glm::vec3 position, const std::vector<entt::entity>& candidates, const CameraState& state);
+        glm::vec3 position, const std::vector<uint32_t>& candidates, const CameraState& state);
     static bool checkIsGrounded(const glm::vec3& normal);
 };

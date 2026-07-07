@@ -15,42 +15,52 @@
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/TerrainConfig.hpp"
+#include "environment/TriangleManager.hpp"
 
-std::vector<entt::entity> CollisionManager::getCandidates(const glm::vec3& position) {
-    std::vector<entt::entity> aggregateCandidates;
+CandidateSet CollisionManager::getCandidates(const glm::vec3& position) {
+    CandidateSet candidates;
 
-    std::vector<entt::entity> staticCandidates =
-        Chunks.getTerrainAt(position)->collisionGrid.getAdjacentObjects(position);
+    candidates.triangleCandidates =
+        Chunks.getTerrainAt(position)->collisionGrid.getAdjacentTriangles(position);
 
     auto view = Registry.view<Velocity, ShapeData>();
 
-    aggregateCandidates.insert(aggregateCandidates.end(), staticCandidates.begin(),
-                               staticCandidates.end());
-
     for (auto& candidate : view) {
         if (Registry.all_of<JustCreated>(candidate)) continue;
-        aggregateCandidates.push_back(candidate);
+        candidates.dynamicCandidates.push_back(candidate);
     }
 
-    return aggregateCandidates;
+    return candidates;
 }
 
 std::vector<ContactManifold> CollisionManager::checkIntersectionsAtPoint(
     const glm::vec3& position, const ShapeData& incidentVolume) {
-    return checkIntersectionsFromCandidates(getCandidates(position), incidentVolume);
+    CandidateSet candidates = getCandidates(position);
+    return checkIntersectionsFromCandidates(candidates.dynamicCandidates,
+                                            candidates.triangleCandidates, incidentVolume);
 }
 
 std::vector<ContactManifold> CollisionManager::checkIntersectionsFromCandidates(
-    const std::vector<entt::entity>& candidates, const ShapeData& incidentVolume) {
+    const std::vector<entt::entity>& dynamicCandidates,
+    const std::vector<uint32_t>& triangleCandidates, const ShapeData& incidentVolume) {
     std::vector<ContactManifold> results;
 
-    for (auto candidate : candidates) {
+    for (auto candidate : dynamicCandidates) {
         ShapeData& shapeData = Registry.get<ShapeData>(candidate);
         CollisionResult result = checkIntersection(shapeData, incidentVolume);
         if (result.collided) {
             results.push_back(populateManifold(incidentVolume, shapeData, result));
         }
     }
+
+    for (auto triangleId : triangleCandidates) {
+        const TriangleData& triangleData = Triangles.get(triangleId);
+        CollisionResult result = checkIntersection(incidentVolume, triangleData);
+        if (result.collided) {
+            results.push_back(populateManifold(incidentVolume, triangleData, result));
+        }
+    }
+
     return results;
 }
 
@@ -81,28 +91,27 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
         glm::ivec2 maxChunk = ChunkManager::worldToChunkIndex(
             currentCenter + glm::vec3(footprintX, 0.0f, footprintZ));
 
-        std::vector<entt::entity> staticCandidates;
+        std::vector<uint32_t> triangleCandidates;
         for (int cx = minChunk.x; cx <= maxChunk.x; ++cx) {
             for (int cz = minChunk.y; cz <= maxChunk.y; ++cz) {
                 auto it = Chunks.chunkGrid.find(glm::ivec2(cx, cz));
                 if (it == Chunks.chunkGrid.end()) continue;
 
-                std::vector<entt::entity> local =
-                    it->second->collisionGrid.getAdjacentObjects(dynamicEntity);
-                staticCandidates.insert(staticCandidates.end(), local.begin(), local.end());
+                std::vector<uint32_t> local =
+                    it->second->collisionGrid.getAdjacentTriangles(dynamicEntity);
+                triangleCandidates.insert(triangleCandidates.end(), local.begin(), local.end());
             }
         }
-        std::sort(staticCandidates.begin(), staticCandidates.end());
-        staticCandidates.erase(std::unique(staticCandidates.begin(), staticCandidates.end()),
-                               staticCandidates.end());
+        std::sort(triangleCandidates.begin(), triangleCandidates.end());
+        triangleCandidates.erase(
+            std::unique(triangleCandidates.begin(), triangleCandidates.end()),
+            triangleCandidates.end());
 
         bool touchingTerrain = false;
-        for (auto staticEntity : staticCandidates) {
-            if (staticEntity == dynamicEntity) continue;
+        for (auto triangleId : triangleCandidates) {
+            const TriangleData& triangleData = Triangles.get(triangleId);
 
-            ShapeData& staticShape = Registry.get<ShapeData>(staticEntity);
-
-            if (checkIntersection(dynamicShape, staticShape).collided) {
+            if (checkIntersection(dynamicShape, triangleData).collided) {
                 touchingTerrain = true;
                 break;
             }
@@ -183,12 +192,30 @@ CollisionResult CollisionManager::checkIntersection(const ShapeData& objectA,
     return std::visit(CollisionVisitor{}, objectA.data, objectB.data);
 }
 
+CollisionResult CollisionManager::checkIntersection(const ShapeData& objectA,
+                                                    const TriangleData& triangleB) {
+    return std::visit(CollisionVisitor{}, objectA.data,
+                      std::variant<TriangleData, SphereData, OBBData>(triangleB));
+}
+
 ContactManifold CollisionManager::populateManifold(const ShapeData& objectA,
                                                    const ShapeData& objectB,
                                                    CollisionResult result) {
     ContactManifold manifold(objectA.owner, objectB.owner);
 
     std::visit(ManifoldVisitor{manifold, result}, objectA.data, objectB.data);
+
+    return manifold;
+}
+
+// Triangles have no owning entity - only objectA contributes an owner to the manifold.
+ContactManifold CollisionManager::populateManifold(const ShapeData& objectA,
+                                                   const TriangleData& triangleB,
+                                                   CollisionResult result) {
+    ContactManifold manifold(objectA.owner, entt::null);
+
+    std::visit(ManifoldVisitor{manifold, result}, objectA.data,
+              std::variant<TriangleData, SphereData, OBBData>(triangleB));
 
     return manifold;
 }

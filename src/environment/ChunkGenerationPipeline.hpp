@@ -1,16 +1,17 @@
 #pragma once
 #include <deque>
 #include <future>
+#include <vector>
 
-#include "ChunkBuilder.hpp"
-#include "StaticGeometrySource.hpp"
 #include "TerrainConfig.hpp"
 #include "common/PairHash.hpp"
-#include "core/PrecompiledHeader.hpp"
+#include "environment/CollisionShapeGrid.hpp"
 #include "environment/TerrainSerializer.hpp"
+#include "rendering/ChunkModel.hpp"
 
 class TerrainMeshGenerator;
 struct TerrainMeshData;
+class Chunk;
 
 struct ChunkTask {
     glm::ivec2 gridCoords = glm::ivec2(0);
@@ -23,19 +24,19 @@ struct ChunkTask {
 
 class ChunkGenerationPipeline {
    public:
-    ChunkGenerationPipeline(std::unordered_map<glm::ivec2, std::unique_ptr<StaticGeometrySource>,
-                                               PairHash_1>& chunkGrid,
-                            int maxChunksPerIteration = 10);
+    ChunkGenerationPipeline(
+        std::unordered_map<glm::ivec2, CollisionShapeGrid, PairHash_1>& chunkCollisionGrid,
+        ChunkModel* chunkModel, int maxChunksPerIteration = 10);
     ~ChunkGenerationPipeline();
 
     TerrainSerializer terrainSerializer;
 
     void init();
     void addChunkCreationTask(const ChunkTask& task);
+    std::unique_ptr<Chunk> createChunk(TerrainMeshData& meshData);
     void processAttributeGenerationQueue();
     void completeAttributeGenerationQueue();
     void runIfNeeded();
-    void sendTerrainToRenderer(StaticGeometrySource* chunk);
     bool chunkExists(const glm::ivec2& gridCoords) const;
     void updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX, float chunkMaxZ);
 
@@ -50,9 +51,10 @@ class ChunkGenerationPipeline {
 
     std::vector<std::future<TerrainMeshData>> attributeGenerationFutures;
     std::unordered_set<glm::ivec2, PairHash_1> processingChunks;
-    std::unordered_map<glm::ivec2, std::unique_ptr<StaticGeometrySource>, PairHash_1>& chunkGrid;
+    std::unordered_map<glm::ivec2, CollisionShapeGrid, PairHash_1>& chunkCollisionGrid;
 
     TerrainMeshGenerator* terrainMeshGenerator;
+    std::unique_ptr<ChunkModel> chunkModel;
 
     bool isLoading = false;
     bool isLoaded = false;

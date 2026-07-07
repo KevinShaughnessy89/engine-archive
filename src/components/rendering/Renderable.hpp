@@ -7,7 +7,6 @@
 #include "rendering/Texture.hpp"
 #include "rendering/UniformData.hpp"
 
-
 class ShaderProgram;
 class Model;
 

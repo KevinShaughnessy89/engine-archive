@@ -6,14 +6,8 @@
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "environment/EnvironmentManager.hpp"
-#include "physics/PhysicsManager.hpp"
-#include "physics/ProjectileManager.hpp"
 #include "rendering/BatchRenderer.hpp"
-#include "rendering/Camera.hpp"
-#include "rendering/LightManager.hpp"
-#include "rendering/Model.hpp"
-#include "rendering/Texture.hpp"
+
 
 DisplayManager::DisplayManager() {
     orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f,

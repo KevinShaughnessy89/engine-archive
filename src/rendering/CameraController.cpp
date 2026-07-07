@@ -67,10 +67,10 @@ void CameraController::Update(double deltaTime) {
                 state.wasGrounded = true;
             }
 
-            std::vector<entt::entity> candidates = Collision.getCandidates(state.cameraTarget);
+            CandidateSet candidates = Collision.getCandidates(state.cameraTarget);
 
             ResolvedConstraint resolvedConstraint = KinematicResolver::resolveCollisionConstraint(
-                state.cameraTarget, candidates, state);
+                state.cameraTarget, candidates.triangleCandidates, state);
 
             state.isGrounded = resolvedConstraint.isGrounded;
             glm::vec3 diff = resolvedConstraint.position - state.cameraPosition;

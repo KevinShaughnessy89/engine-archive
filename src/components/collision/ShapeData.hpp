@@ -6,7 +6,7 @@
 #include "entt-main/src/entt/entt.hpp"
 
 struct TriangleData {
-    static int triangleIndex;
+    uint32_t triangleIndex = 0;
     glm::vec3 vertices[3] = {glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(0.0f)};
     int indices[3] = {0, 0, 0};
     glm::vec3 normal{0.0f};

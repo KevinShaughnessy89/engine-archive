@@ -1,13 +1,13 @@
 #include "KinematicResolver.hpp"
 
-#include "KinematicVisitor.hpp"
 #include "collision/shapes/Ray.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
+#include "environment/TriangleManager.hpp"
 
 ResolvedConstraint KinematicResolver::resolveCollisionConstraint(
-    glm::vec3 position, const std::vector<entt::entity>& candidates, const CameraState& state) {
+    glm::vec3 position, const std::vector<uint32_t>& candidates, const CameraState& state) {
     bool isGrounded = false;
 
     if (candidates.size() == 0) {
@@ -20,9 +20,9 @@ ResolvedConstraint KinematicResolver::resolveCollisionConstraint(
         rayData.origin.y += 50.f;
         rayData.direction = glm::vec3(0.f, -1.f, 0.f);
 
-        auto& shapeData = Registry.get<ShapeData>(candidate);
+        const TriangleData& triangleData = Triangles.get(candidate);
 
-        auto result = std::visit(KinematicVisitor{rayData}, shapeData.data);
+        auto result = Ray::intersectTriangle(rayData, triangleData);
 
         if (result.collided &&
             glm::length(position - result.contactPoint.position) <= state.headHeight) {

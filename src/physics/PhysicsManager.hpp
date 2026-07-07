@@ -6,8 +6,6 @@
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 
-class StaticGeometrySource;
-
 class PhysicsManager {
    public:
     GravityForceGenerator gravityForceGenerator;

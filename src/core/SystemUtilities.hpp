@@ -1,10 +1,9 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
-
 #include "core/Core.hpp"
-
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/BatchRenderer.hpp"
 #include "rendering/DisplayManager.hpp"
+
 
 inline void toggleFullscreen(GLFWwindow* window) {
     static int windowedX, windowedY, windowedWidth, windowedHeight;
@@ -29,6 +28,9 @@ inline void toggleFullscreen(GLFWwindow* window) {
 
 inline void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     // Update engine-side sizes
+
+    if (width == 0 || height == 0) return;
+
     Display.getBatchRenderer().setWindowWidth(width);
     Display.getBatchRenderer().setWindowHeight(height);
     Display.setAspectValues((float)width, (float)height);

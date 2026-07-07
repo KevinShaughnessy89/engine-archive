@@ -1,17 +1,19 @@
 #include "ChunkGenerationPipeline.hpp"
 
+#include <algorithm>
 #include <memory>
 
-#include "Chunk.hpp"
 #include "TerrainMeshGenerator.hpp"
 #include "TerrainMeshGeneratorStructs.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
-    std::unordered_map<glm::ivec2, CollisionShapeGrid, PairHash_1>& chunkCollisionGrid,
-    ChunkModel* chunkModel, int maxChunksPerIteration)
+    std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>, PairHash_1>&
+        chunkCollisionGrid,
+    ChunkModel& chunkModel, int maxChunksPerIteration)
     : chunkCollisionGrid(chunkCollisionGrid),
       chunkModel(chunkModel),
       terrainSerializer(terrainSerializer),
@@ -42,23 +44,23 @@ void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
     }
 }
 
-std::unique_ptr<Chunk> ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
-    auto& vertices = meshData.meshVertices;
-    int startIndex = chunkVertices.size();
-    int endIndex = startIndex + vertices.size();
-
+void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
     std::vector<uint32_t> triangles;
     for (const auto& triangle : meshData.triangles) {
         triangles.push_back(triangle.buildEntity(Triangles));
     }
 
-    for (int i = startIndex; i < endIndex; i++) {
-        chunkVertices[i] = vertices[i - startIndex].position;
+    std::vector<glm::vec3> vertices;
+    for (const auto& vertex : meshData.meshVertices) {
+        vertices.push_back(vertex.position);
     }
 
-    return std::make_unique<Chunk>(triangles, startIndex, endIndex, meshData.minX, meshData.maxX,
-                                   meshData.minZ, meshData.maxZ, meshData.minHeight,
-                                   meshData.maxHeight);
+    chunkModel.loadChunk(vertices, glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
+                         glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ));
+
+    chunkCollisionGrid[meshData.gridCoords] =
+        std::make_unique<CollisionShapeGrid>(glm::vec2(meshData.minX, meshData.minZ),
+                                             glm::vec2(meshData.maxX, meshData.maxZ), triangles);
 }
 
 void ChunkGenerationPipeline::processAttributeGenerationQueue() {
@@ -80,7 +82,28 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
 }
 
 void ChunkGenerationPipeline::runPostProcessing() {
-    // nothing to do for now
+    float vertexSpacing =
+        static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
+    int worldResolution = static_cast<int>(
+        std::round((EnvironmentState::worldMax.x - EnvironmentState::worldMin.x) / vertexSpacing));
+
+    std::vector<float> heightMap = terrainMeshGenerator->generateWorldHeightMap(
+        worldResolution, EnvironmentState::worldMin.x, EnvironmentState::worldMin.y,
+        EnvironmentState::worldMax.x, EnvironmentState::worldMax.y);
+
+    std::vector<GLuint> generatedTextures = terrainMeshGenerator->generateHeightMapTextures(
+        heightMap, EnvironmentState::globalMinHeight, EnvironmentState::globalMaxHeight,
+        EnvironmentState::worldMin.x, EnvironmentState::worldMin.y, EnvironmentState::worldMax.x,
+        EnvironmentState::worldMax.y, worldResolution);
+
+    Texture* normalMap = new Texture2D(generatedTextures[0], "generatedNormalMap", "2D", "");
+    Texture* tangentMap = new Texture2D(generatedTextures[1], "generatedTangentMap", "2D", "");
+    Texture* bitangentMap = new Texture2D(generatedTextures[2], "generatedBitangentMap", "2D", "");
+
+    Texture* detailNormal = Textures.getTextureAs("normalDetail", "normalDetail");
+    Texture* terrainAlbedo = Textures.getTextureAs("terrain_albedo", "terrain_albedo");
+
+    chunkModel.textures = {detailNormal, terrainAlbedo, normalMap, tangentMap, bitangentMap};
 }
 
 // void createChunkEntity(StaticTriangleSource* chunk) {
@@ -97,12 +120,10 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
         TerrainMeshData meshData;
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             meshData = it->get();
-            std::unique_ptr<Chunk> chunk = createChunk(meshData);
+            createChunk(meshData);
             if (!terrainSerializer.fileExists(meshData.gridCoords)) {
                 terrainSerializer.serialize(meshData);
             }
-            chunkGrid[meshData.gridCoords] = std::move(chunk);
-
             it = attributeGenerationFutures.erase(it);
             processingChunks.erase(meshData.gridCoords);
 
@@ -149,7 +170,8 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& g
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
-    return chunkGrid.find(gridCoords) != chunkGrid.end() || processingChunks.contains(gridCoords);
+    return chunkCollisionGrid.find(gridCoords) != chunkCollisionGrid.end() ||
+           processingChunks.contains(gridCoords);
 }
 
 void ChunkGenerationPipeline::updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX,

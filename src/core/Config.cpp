@@ -18,6 +18,8 @@ const std::string Config::combineFragmentPath = "src/rendering/shaders/combine.f
 const std::string Config::sunVertexPath = "src/rendering/shaders/sun.vert";
 const std::string Config::sunFragmentPath = "src/rendering/shaders/sun.frag";
 const std::string Config::computeShaderPath = "src/rendering/shaders/compute.comp";
+const std::string Config::shadowDepthVertexPath = "src/rendering/shaders/shadowDepth.vert";
+const std::string Config::shadowDepthFragmentPath = "src/rendering/shaders/shadowDepth.frag";
 
 const std::string Config::ObjectPath = "assets/objects.json";
 const std::string Config::ProjectilePath = "assets/projectiles.json";

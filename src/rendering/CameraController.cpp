@@ -70,7 +70,7 @@ void CameraController::Update(double deltaTime) {
             CandidateSet candidates = Collision.getCandidates(state.cameraTarget);
 
             ResolvedConstraint resolvedConstraint = KinematicResolver::resolveCollisionConstraint(
-                state.cameraTarget, candidates.triangleCandidates, state);
+                state.cameraTarget, candidates.triangleCandidates, state, deltaTime);
 
             state.isGrounded = resolvedConstraint.isGrounded;
             glm::vec3 diff = resolvedConstraint.position - state.cameraPosition;

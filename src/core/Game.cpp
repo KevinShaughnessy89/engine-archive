@@ -151,7 +151,7 @@ bool Game::init() {
 
     std::cout << "Setting GLFW window hints...\n";
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_DEPTH_BITS, 24);  // request a 24-bit depth buffer
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
@@ -169,6 +169,10 @@ bool Game::init() {
 
     std::cout << "Making context current...\n";
     glfwMakeContextCurrent(window);
+    // Without this, frame pacing is left to OS/driver defaults, which differ between windowed
+    // (implicitly paced by DWM composition) and exclusive fullscreen (DWM bypassed, uncapped) -
+    // that inconsistency in deltaTime is what was causing fullscreen-only physics jitter.
+    glfwSwapInterval(1);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     std::cout << "Initializing GLEW...\n";
     glewExperimental = GL_TRUE;
@@ -203,6 +207,7 @@ bool Game::init() {
     glPrimitiveRestartIndex(0xFFFF);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEBUG_OUTPUT);
+    glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
 
     std::cout << "OpenGL state initialized.\n";
 

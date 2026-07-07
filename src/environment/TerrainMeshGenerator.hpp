@@ -44,9 +44,12 @@ class TerrainMeshGenerator {
 
     void generateHeightMap(TerrainMeshData& data, int minX, int minZ, int maxX, int maxZ);
 
+    std::vector<float> generateWorldHeightMap(int resolution, int minX, int minZ, int maxX,
+                                              int maxZ);
+
     std::vector<GLuint> generateHeightMapTextures(const std::vector<float>& heightMapData,
                                                   float minHeight, float maxHeight, int minX,
-                                                  int minZ, int maxX, int maxZ);
+                                                  int minZ, int maxX, int maxZ, int resolution);
 
     std::vector<TriangleEntityBuilder> generateTerrainTriangles(
         const std::vector<glm::vec3>& vertices);

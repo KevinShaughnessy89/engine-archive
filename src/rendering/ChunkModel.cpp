@@ -1,8 +1,12 @@
 #include "ChunkModel.hpp"
 
-void ChunkModel::initialize() {
+#include "environment/TerrainConfig.hpp"
+#include "rendering/ShaderProgram.hpp"
+#include "rendering/Texture.hpp"
+
+void ChunkModel::initialize(int maxLoaded) {
     maxLoadedChunks = maxLoaded;
-    verticesPerChunk = (triCount + 1) * (triCount + 1);
+    verticesPerChunk = (TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1);
 
     slots.resize(maxLoadedChunks);
     freeSlots.resize(maxLoadedChunks);
@@ -10,22 +14,53 @@ void ChunkModel::initialize() {
 
     glGenBuffers(1, &sharedVBO);
     glBindBuffer(GL_ARRAY_BUFFER, sharedVBO);
-    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk * sizeof(Vertex), nullptr,
+    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk * sizeof(glm::vec3), nullptr,
                  GL_DYNAMIC_DRAW);
 
-    // sharedEBO built once too — same topology for every chunk, generated a single time
+    // Every chunk shares the same grid topology, so the index buffer is built once here
+    // rather than per-chunk; loadChunk() only ever uploads vertex positions.
+    glGenBuffers(1, &sharedEBO);
 
     glGenVertexArrays(1, &sharedVAO);
     glBindVertexArray(sharedVAO);
     glBindBuffer(GL_ARRAY_BUFFER, sharedVBO);
-    // your usual glVertexAttribPointer calls
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO);
 
-    glGenBuffers(1, &indirectBuffer);  // sized/filled per-frame in render()
+    buildSharedIndices();
 }
 
-int TerrainModel::loadChunk(const std::vector<Vertex>& vertices, const glm::vec3& aabbMin,
-                            const glm::vec3& aabbMax) {
+void ChunkModel::buildSharedIndices() {
+    std::vector<GLuint> indices;
+    int rowWidth = TerrainConfig::triangleCount + 1;
+
+    for (int z = 0; z < TerrainConfig::triangleCount; z++) {
+        for (int x = 0; x < TerrainConfig::triangleCount; x++) {
+            GLuint topLeft = z * rowWidth + x;
+            GLuint topRight = topLeft + 1;
+            GLuint bottomLeft = (z + 1) * rowWidth + x;
+            GLuint bottomRight = bottomLeft + 1;
+
+            indices.push_back(topLeft);
+            indices.push_back(bottomLeft);
+            indices.push_back(topRight);
+
+            indices.push_back(topRight);
+            indices.push_back(bottomLeft);
+            indices.push_back(bottomRight);
+        }
+    }
+
+    sharedIndexCount = indices.size();
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(GLuint), indices.data(),
+                 GL_STATIC_DRAW);
+}
+
+int ChunkModel::loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec3& aabbMin,
+                          const glm::vec3& aabbMax) {
     int slot = freeSlots.back();
     freeSlots.pop_back();
 
@@ -33,11 +68,38 @@ int TerrainModel::loadChunk(const std::vector<Vertex>& vertices, const glm::vec3
     slots[slot].aabbMin = aabbMin;
     slots[slot].aabbMax = aabbMax;
     slots[slot].baseVertex = slot * verticesPerChunk;
-    slots[slot].indexCount = /* fixed, same for every chunk */;
+    slots[slot].indexCount = sharedIndexCount;
 
     glBindBuffer(GL_ARRAY_BUFFER, sharedVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, slot * verticesPerChunk * sizeof(Vertex),
-                    vertices.size() * sizeof(Vertex), vertices.data());
+    glBufferSubData(GL_ARRAY_BUFFER, slot * verticesPerChunk * sizeof(glm::vec3),
+                    vertices.size() * sizeof(glm::vec3), vertices.data());
 
     return slot;
+}
+
+void ChunkModel::unloadChunk(int slot) {
+    slots[slot].active = false;
+    freeSlots.push_back(slot);
+}
+
+void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId) {
+    bool anyVisible = false;
+    for (auto& s : slots) {
+        if (s.active && s.shouldRender) {
+            anyVisible = true;
+            break;
+        }
+    }
+    if (!anyVisible) return;
+
+    for (unsigned int i = firstFreeTextureId; i < textures.size(); i++) {
+        textures[i]->bindTexture(shader, i);
+    }
+
+    glBindVertexArray(sharedVAO);
+    for (auto& s : slots) {
+        if (!s.active || !s.shouldRender) continue;
+        glDrawElementsBaseVertex(GL_TRIANGLES, s.indexCount, GL_UNSIGNED_INT, nullptr,
+                                 s.baseVertex);
+    }
 }

@@ -50,13 +50,17 @@ class ChunkManager {
     glm::vec2 currentGridMax;
     glm::vec2 currentGridMin;
 
-    Chunk* getTerrainAt(const glm::vec3& worldPosition);
+    CollisionShapeGrid* getTerrainAt(const glm::vec3& worldPosition);
 
     static glm::ivec2 worldToChunkIndex(glm::vec3 worldCoordinates);
     static glm::vec2 chunkIndexToWorldOrigin(int chunkX, int chunkZ);
     std::vector<glm::vec3>& getChunkVertices() { return chunkVertices; }
 
-    std::unordered_map<glm::ivec2, std::unique_ptr<Chunk>, PairHash_1> chunkGrid;
+    ChunkModel chunkModel;
+    ChunkModel& getChunkModel() { return chunkModel; }
+
+    std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>, PairHash_1>
+        chunkCollisionGrid;
     std::vector<glm::vec3> chunkVertices;
-    ChunkGenerationPipeline genPipeline = ChunkGenerationPipeline(chunkGrid, chunkVertices);
+    ChunkGenerationPipeline genPipeline = ChunkGenerationPipeline(chunkCollisionGrid, chunkModel);
 };

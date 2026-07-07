@@ -47,6 +47,8 @@ void DisplayManager::loadShaders() {
     combineShader = new ShaderProgram(Config::combineVertexPath, Config::combineFragmentPath);
     blurShader = new ShaderProgram(Config::blurVertexPath, Config::blurFragmentPath);
     sunShader = new ShaderProgram(Config::sunVertexPath, Config::sunFragmentPath);
+    shadowDepthShader =
+        new ShaderProgram(Config::shadowDepthVertexPath, Config::shadowDepthFragmentPath);
     normalMapShader = new ComputeShader(Config::computeShaderPath);
 }
 
@@ -177,6 +179,8 @@ GLuint DisplayManager::getShaderIdFromShaderType(ShaderType shaderType) {
             return sunShader->ID;
         case ShaderType::NormalMap:
             return normalMapShader->ID;
+        case ShaderType::ShadowDepth:
+            return shadowDepthShader->ID;
     }
 
     return 0;

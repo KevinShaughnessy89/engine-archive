@@ -8,6 +8,6 @@ inline float mouseSensitivity = 1.f;
 inline float terminalVelocity = -56.f;
 inline float gravity = -240.f;
 inline float maxYawRate = 10.f;
-inline float headHeight = 1.f;
+inline float headHeight = 1.5f;
 inline float maxPitchRate = 10.f;
 };  // namespace CameraConstants

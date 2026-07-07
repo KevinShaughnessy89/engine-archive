@@ -2,7 +2,18 @@
 
 #include "core/PrecompiledHeader.hpp"
 
-enum class ShaderType { Model, Light, Terrain, Sky, Particle, Blur, Combine, Sun, NormalMap };
+enum class ShaderType {
+    Model,
+    Light,
+    Terrain,
+    Sky,
+    Particle,
+    Blur,
+    Combine,
+    Sun,
+    NormalMap,
+    ShadowDepth
+};
 
 inline ShaderType shaderTypeFromString(const std::string& typeStr) {
     if (typeStr == "model") return ShaderType::Model;
@@ -14,6 +25,7 @@ inline ShaderType shaderTypeFromString(const std::string& typeStr) {
     if (typeStr == "combine") return ShaderType::Combine;
     if (typeStr == "sun") return ShaderType::Sun;
     if (typeStr == "normalMap") return ShaderType::NormalMap;
+    if (typeStr == "shadowDepth") return ShaderType::ShadowDepth;
 
     std::cout << "Cannot find shader " << typeStr << std::endl;
     return ShaderType::Model;

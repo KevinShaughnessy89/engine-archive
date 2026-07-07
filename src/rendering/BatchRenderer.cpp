@@ -6,19 +6,24 @@
 #include "CameraController.hpp"
 #include "TextureState.hpp"
 #include "components/rendering/CameraState.hpp"
+#include "components/rendering/ChunkRenderable.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "rendering/ChunkModel.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
+#include "rendering/ShadowState.hpp"
+#include "rendering/sky/SunHelper.hpp"
 
 void BatchRenderer::init() {
     initializeFramebuffer();
     initializeQuad();
+    initializeShadowMap();
 }
 
 void BatchRenderer::updateFramebufferWindowSize() {
@@ -107,6 +112,8 @@ void printVariant(const std::string& name, const UniformValue& value) {
 }
 
 void BatchRenderer::renderBatches(double currentTime) {
+    renderShadowPass();
+
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
     glViewport(0, 0, windowWidth, windowHeight);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -120,10 +127,12 @@ void BatchRenderer::renderBatches(double currentTime) {
 
     auto view1 = Registry.view<Renderable>();
     auto view2 = Registry.view<InstancedRenderable>();
+    auto view3 = Registry.view<ChunkRenderable>();
 
     for (auto entity : view1) {
         auto t = view1.get<Renderable>(entity);
-        if (shouldFrustrumCull(t.model) || shouldOccludeCull(t.model))
+        if (shouldFrustrumCull(t.model->getMinCoordinates(), t.model->getMaxCoordinates()) ||
+            shouldOccludeCull(t.model->getMaxCoordinates()))
             t.shouldRender = false;
         else
             t.shouldRender = true;
@@ -135,13 +144,42 @@ void BatchRenderer::renderBatches(double currentTime) {
         instancedBatches[t.layer].push_back(instancedEntity);
     }
 
+    for (auto chunkEntity : view3) {
+        auto& t = view3.get<ChunkRenderable>(chunkEntity);
+        for (auto& slot : t.model->slots) {
+            if (!slot.active) continue;
+            // shouldOccludeCull() disabled: a single straight-line height sample to
+            // slot.aabbMax is unreliable at low camera height (grazing-angle false positives
+            // cull nearby terrain). Revisit with a proper occlusion technique later.
+            slot.shouldRender = !shouldFrustrumCull(slot.aabbMin, slot.aabbMax);
+            // slot.shouldRender = !(shouldFrustrumCull(slot.aabbMin, slot.aabbMax) ||
+            //                       shouldOccludeCull(slot.aabbMax));
+        }
+        batches[t.layer].push_back(chunkEntity);
+    }
+
     for (const auto currentLayer : renderOrder) {
         auto& renderableEntities = batches[currentLayer];
 
         if (renderableEntities.size() == 0) continue;
 
-        ShaderProgram* shader = Display.getShaderProgramFromID(
-            Registry.get<Renderable>(renderableEntities.front()).shaderID);
+        ShaderProgram* shader = nullptr;
+
+        auto renderable = Registry.try_get<Renderable>(renderableEntities[0]);
+        auto chunkRenderable = Registry.try_get<ChunkRenderable>(renderableEntities[0]);
+        auto instancedRenderable = Registry.try_get<InstancedRenderable>(renderableEntities[0]);
+
+        bool hasRenderables = renderable != nullptr;
+        bool hasChunkRenderables = chunkRenderable != nullptr;
+        bool hasInstancedRenderables = instancedRenderable != nullptr;
+
+        if (hasRenderables) {
+            shader = Display.getShaderProgramFromID(renderable->shaderID);
+        } else if (hasChunkRenderables) {
+            shader = Display.getShaderProgramFromID(chunkRenderable->shaderID);
+        } else if (hasInstancedRenderables) {
+            shader = Display.getShaderProgramFromID(instancedRenderable->shaderID);
+        }
 
         shader->use();
 
@@ -150,6 +188,7 @@ void BatchRenderer::renderBatches(double currentTime) {
 
         // MODELS
         for (auto entity : renderableEntities) {
+            if (!hasRenderables) continue;
             auto renderableData = Registry.get<Renderable>(entity);
             if (!renderableData.shouldRender) continue;
             TextureState::firstFreeTextureID = 0;
@@ -185,6 +224,7 @@ void BatchRenderer::renderBatches(double currentTime) {
         auto& instancedRenderableEntitiees = instancedBatches[currentLayer];
 
         for (auto renderableEntity : instancedRenderableEntitiees) {
+            if (!hasInstancedRenderables) continue;
             auto& renderData = Registry.get<InstancedRenderable>(renderableEntity);
             uniformUpdater.updateUniforms(renderData, renderableEntity);
             if (renderData.shouldRender) {
@@ -202,6 +242,14 @@ void BatchRenderer::renderBatches(double currentTime) {
                 }
             }
         }
+
+        // CHUNK
+        if (!hasChunkRenderables) continue;
+        TextureState::firstFreeTextureID = 0;
+
+        uniformUpdater.updateUniforms(*chunkRenderable);
+
+        chunkRenderable->model->render(shader, TextureState::firstFreeTextureID);
     }
 
     // render
@@ -380,11 +428,7 @@ void BatchRenderer::combine() {
 
     drawQuad();
 }
-
-bool BatchRenderer::shouldFrustrumCull(Model* model) {
-    glm::vec3 min = model->getMinCoordinates();
-    glm::vec3 max = model->getMaxCoordinates();
-
+bool BatchRenderer::shouldFrustrumCull(const glm::vec3& min, const glm::vec3& max) {
     auto planes = getFrustrumPlanes();
 
     for (const auto& plane : planes) {
@@ -392,6 +436,7 @@ bool BatchRenderer::shouldFrustrumCull(Model* model) {
             return true;  // Cull this model
         }
     }
+    return false;
 }
 
 std::array<glm::vec4, 6> BatchRenderer::getFrustrumPlanes() {
@@ -430,11 +475,11 @@ bool BatchRenderer::aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& mi
     return distance < 0;  // fully behind (outside) this plane
 }
 
-bool BatchRenderer::shouldOccludeCull(Model* model) {
+bool BatchRenderer::shouldOccludeCull(const glm::vec3& targetPoint) {
     CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
     glm::vec3 cameraPosition = cam.cameraPosition;
     int numSamples = 8;
-    glm::vec3 toChunk = model->getMaxCoordinates() - cameraPosition;
+    glm::vec3 toChunk = targetPoint - cameraPosition;
 
     for (int i = 1; i < numSamples; i++) {
         float t = static_cast<float>(i) / numSamples;
@@ -446,4 +491,87 @@ bool BatchRenderer::shouldOccludeCull(Model* model) {
         }
     }
     return false;
+}
+
+void BatchRenderer::initializeShadowMap() {
+    glGenFramebuffers(1, &shadowMapFBO);
+
+    glGenTextures(1, &shadowMapTexture);
+    glBindTexture(GL_TEXTURE_2D, shadowMapTexture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, shadowMapSize, shadowMapSize, 0,
+                 GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+    // Outside the shadow map's covered area reads as max depth, i.e. "not in shadow", rather
+    // than wrapping/repeating whatever happens to be at the opposite edge.
+    float borderColor[] = {1.0f, 1.0f, 1.0f, 1.0f};
+    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowMapTexture, 0);
+    glDrawBuffer(GL_NONE);
+    glReadBuffer(GL_NONE);
+
+    GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    if (status != GL_FRAMEBUFFER_COMPLETE) {
+        std::cout << "Shadow map framebuffer incomplete: " << std::hex << status << std::endl;
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    ShadowState::shadowMapTexture = shadowMapTexture;
+}
+
+glm::mat4 BatchRenderer::computeLightSpaceMatrix() {
+    glm::vec3 sunPosition;
+    glm::vec3 sunColour;
+    SunHelper::updateSunPosition(sunPosition, sunColour);
+    glm::vec3 lightDir = glm::normalize(sunPosition);
+
+    CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
+    glm::vec3 sceneCenter = cam.cameraPosition;
+
+    glm::vec3 eye = sceneCenter + lightDir * shadowDistance;
+    glm::mat4 lightView = glm::lookAt(eye, sceneCenter, CameraConstants::WORLD_UP_AXIS);
+    glm::mat4 lightProjection =
+        glm::ortho(-shadowOrthoHalfExtent, shadowOrthoHalfExtent, -shadowOrthoHalfExtent,
+                   shadowOrthoHalfExtent, shadowNearPlane, shadowFarPlane);
+
+    return lightProjection * lightView;
+}
+
+void BatchRenderer::renderShadowPass() {
+    ShadowState::lightSpaceMatrix = computeLightSpaceMatrix();
+
+    ShaderProgram* shadowShader = Display.getShadowDepthShader();
+
+    glViewport(0, 0, shadowMapSize, shadowMapSize);
+    glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
+    glClear(GL_DEPTH_BUFFER_BIT);
+
+    shadowShader->use();
+    shadowShader->setMat4("lightSpaceMatrix", ShadowState::lightSpaceMatrix);
+
+    auto chunkView = Registry.view<ChunkRenderable>();
+    for (auto entity : chunkView) {
+        auto& renderable = chunkView.get<ChunkRenderable>(entity);
+        shadowShader->setMat4("model", glm::mat4(1.0f));
+        renderable.model->render(shadowShader, 0);
+    }
+
+    auto renderableView = Registry.view<Renderable>();
+    for (auto entity : renderableView) {
+        auto& renderable = renderableView.get<Renderable>(entity);
+        if (renderable.layer == RenderLayer::Skybox || renderable.layer == RenderLayer::Sun)
+            continue;
+
+        shadowShader->setMat4("model", uniformUpdater.calculateModelMatrix(entity));
+        renderable.model->render(shadowShader, 0);
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, windowWidth, windowHeight);
 }

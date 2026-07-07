@@ -9,8 +9,11 @@ in vec3 ViewPos;
 
 uniform sampler2D normalDetail;
 uniform sampler2D terrain_albedo;
+uniform sampler2D generatedNormalMap;
 uniform sampler2D generatedTangentMap;
 uniform sampler2D generatedBitangentMap;
+uniform sampler2D shadowMap;
+uniform mat4 lightSpaceMatrix;
 uniform float globalMinHeight;
 uniform float globalMaxHeight;
 uniform vec3 sunPosition;
@@ -30,6 +33,10 @@ const float ambientStrengthNight = .65;
 const vec3 lightColor = vec3(1.0, 0.9, 0.7);
 
 vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords) {
+    // Derivatives of the pre-rotation coordinate — smooth, no per-tile discontinuity.
+    vec2 dTileCoordsX = dFdx(tileCoords);
+    vec2 dTileCoordsY = dFdy(tileCoords);
+
     vec2 hashInput = currentTileID * 0.1;
     float hash1 = fract(sin(dot(hashInput, vec2(12.9898, 78.233))) * 43758.5453);
     float hash2 = fract(sin(dot(hashInput, vec2(93.9898, 47.233))) * 28571.1234);
@@ -45,16 +52,17 @@ vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords) {
     vec2 tileJitter = vec2(hash1 * 0.03, hash2 * 0.03);
     rotatedUV += tileJitter;
 
-    // The UV lookup was rotated to break up tiling, so the tangent-space normal's XY (the bump
-    // direction) must be counter-rotated back, or the bump directions end up essentially random
-    // per tile and average out to near-flat once blended below.
+    // Rotate+scale the derivative the same way we rotated+scaled the coordinate.
+    // (Jitter/offset are constants per-tile, so they contribute zero to the derivative;
+    // fract() is piecewise-identity so its derivative is the same as the argument's,
+    // except at the wrap boundary itself, which we're not trying to fix here.)
+    vec2 dRotUVx = rotMatrix * dTileCoordsX * 2.0;
+    vec2 dRotUVy = rotMatrix * dTileCoordsY * 2.0;
+
     mat2 invRotMatrix = mat2(cosR, sinR, -sinR, cosR);
-    vec3 sample1 = texture(normalDetail, rotatedUV).rgb * 2.0 - 1.0;
+    vec3 sample1 = textureGrad(normalDetail, rotatedUV, dRotUVx, dRotUVy).rgb * 2.0 - 1.0;
     sample1.xy = invRotMatrix * sample1.xy;
 
-    // Second pass, hashed from an offset tile ID so its rotation/jitter is decorrelated from the
-    // first. A single per-tile rotation still leaves a visible seam at tile borders; blending in
-    // an independently-rotated second sample breaks up that residual periodicity.
     vec2 hashInput2 = (currentTileID + vec2(17.0, 31.0)) * 0.1;
     float hash3 = fract(sin(dot(hashInput2, vec2(12.9898, 78.233))) * 43758.5453);
     float hash4 = fract(sin(dot(hashInput2, vec2(93.9898, 47.233))) * 28571.1234);
@@ -70,8 +78,11 @@ vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords) {
     vec2 tileJitter2 = vec2(hash3 * 0.03, hash4 * 0.03);
     rotatedUV2 += tileJitter2;
 
+    vec2 dRotUV2x = rotMatrix2 * dTileCoordsX * 2.0;
+    vec2 dRotUV2y = rotMatrix2 * dTileCoordsY * 2.0;
+
     mat2 invRotMatrix2 = mat2(cosR2, sinR2, -sinR2, cosR2);
-    vec3 sample2 = texture(normalDetail, rotatedUV2).rgb * 2.0 - 1.0;
+    vec3 sample2 = textureGrad(normalDetail, rotatedUV2, dRotUV2x, dRotUV2y).rgb * 2.0 - 1.0;
     sample2.xy = invRotMatrix2 * sample2.xy;
 
     return normalize(mix(sample1, sample2, 0.5));
@@ -129,6 +140,20 @@ vec3 getDiffuseLighting(vec3 normal) {
     return lightColor * diff;
 }
 
+float calculateShadow(vec3 fragPosWorld) {
+    vec4 fragPosLightSpace = lightSpaceMatrix * vec4(fragPosWorld, 1.0);
+    vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;  // perspective divide
+    projCoords = projCoords * 0.5 + 0.5;  // NDC [-1,1] -> texture coords [0,1]
+
+    if (projCoords.z > 1.0) return 1.0;
+
+    float closestDepth = texture(shadowMap, projCoords.xy).r;
+    float currentDepth = projCoords.z;
+
+    float bias = 0.005;  // tune to avoid shadow acne
+    return currentDepth - bias > closestDepth ? 0.5 : 1.0;  // 0.5 = in shadow, 1.0 = lit
+}
+
 vec3 getDaylightInfusedColor(vec3 baseColor, vec3 diffuse, vec3 specular) {
     float transitionStart = 15.0;
     float transitionEnd   = -15.0;
@@ -145,12 +170,11 @@ void main() {
 
     vec2 worldUV = (FragPos.xz - worldMin) / (worldMax - worldMin);
 
-    // Macro normal + full TBN basis from the CPU/compute-generated tangent and bitangent maps
-    // (compute.comp builds N, T, B as an orthonormal set with B = cross(N, T), so cross(T, B)
-    // recovers N).
+    // Macro normal + full TBN basis, all sampled directly from the compute-generated maps
+    // (compute.comp builds N, T, B as an orthonormal set).
     vec3 T = normalize(texture(generatedTangentMap, worldUV).rgb * 2.0 - 1.0);
     vec3 B = normalize(texture(generatedBitangentMap, worldUV).rgb * 2.0 - 1.0);
-    vec3 geometryNormal = normalize(cross(T, B));
+    vec3 geometryNormal = normalize(texture(generatedNormalMap, worldUV).rgb * 2.0 - 1.0);
     mat3 TBN = mat3(T, B, geometryNormal);
 
     // normalDetail is a tangent-space normal map, so run it through the TBN matrix rather than
@@ -165,6 +189,12 @@ void main() {
     vec3 viewDir  = normalize(ViewPos - FragPos);
     vec3 diffuse  = getDiffuseLighting(N);
     vec3 specular = getSpecularReflection(N, viewDir, 0.0);
+
+    // Ambient represents indirect/sky light and shouldn't be shadowed, so the factor is applied
+    // to diffuse/specular only, before getDaylightInfusedColor mixes in ambientStrengthDay.
+    float shadow = calculateShadow(FragPos);
+    diffuse  *= shadow;
+    specular *= shadow;
 
     vec3 result = getDaylightInfusedColor(baseColor, diffuse, specular);
 

@@ -64,11 +64,23 @@ class BatchRenderer {
     GLuint pingpongFBO[2], pingpongTex[2];
     bool horizontal = true;
 
+    // Shadow mapping (single directional shadow map, no cascades yet).
+    void initializeShadowMap();
+    void renderShadowPass();
+    glm::mat4 computeLightSpaceMatrix();
+    GLuint shadowMapFBO;
+    GLuint shadowMapTexture;
+    int shadowMapSize = 2048;
+    float shadowOrthoHalfExtent = 200.0f;
+    float shadowNearPlane = 1.0f;
+    float shadowFarPlane = 600.0f;
+    float shadowDistance = 300.0f;
+
     void setWindowHeight(int height) { this->windowHeight = height; };
     void setWindowWidth(int width) { this->windowWidth = width; };
 
-    bool shouldFrustrumCull(Model* model);
     std::array<glm::vec4, 6> getFrustrumPlanes();
-    bool shouldOccludeCull(Model* model);
+    bool shouldFrustrumCull(const glm::vec3& min, const glm::vec3& max);
+    bool shouldOccludeCull(const glm::vec3& targetPoint);
     bool aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min, const glm::vec3& max);
 };

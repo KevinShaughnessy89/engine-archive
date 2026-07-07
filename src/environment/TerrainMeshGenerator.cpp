@@ -60,9 +60,9 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::v
 }
 
 std::unique_ptr<Model> TerrainMeshGenerator::createModelFromMeshData(TerrainMeshData& meshData) {
-    std::vector<GLuint> textures =
-        generateHeightMapTextures(meshData.normalHeightMap, meshData.minHeight, meshData.maxHeight,
-                                  meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
+    std::vector<GLuint> textures = generateHeightMapTextures(
+        meshData.normalHeightMap, meshData.minHeight, meshData.maxHeight, meshData.minX,
+        meshData.minZ, meshData.maxX, meshData.maxZ, TerrainConfig::triangleCount);
 
     Texture* normalMap =
         new Texture2D(textures[0], "generatedNormalMap", "2D", "generatedNormalMap");
@@ -131,15 +131,37 @@ void TerrainMeshGenerator::generateHeightMap(TerrainMeshData& data, int minX, in
     }
 }
 
+std::vector<float> TerrainMeshGenerator::generateWorldHeightMap(int resolution, int minX, int minZ,
+                                                                int maxX, int maxZ) {
+    std::vector<float> heightMap((resolution + 3) * (resolution + 3));
+
+    if (heightMapGenerator->perlinNoise.seed != TerrainConfig::seed) {
+        heightMapGenerator->perlinNoise.setSeed(TerrainConfig::seed);
+    }
+
+    for (int z = -1; z <= resolution + 1; z++) {
+        for (int x = -1; x <= resolution + 1; x++) {
+            float t_x = static_cast<float>(x) / resolution;
+            float t_z = static_cast<float>(z) / resolution;
+            float posX = minX + t_x * (maxX - minX);
+            float posZ = minZ + t_z * (maxZ - minZ);
+            heightMap[(x + 1) + (z + 1) * (resolution + 3)] =
+                heightMapGenerator->getHeightAt(posX, posZ);
+        }
+    }
+
+    return heightMap;
+}
+
 std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTextures(
     const std::vector<float>& heightMap, float minHeight, float maxHeight, int minX, int minZ,
-    int maxX, int maxZ) {
+    int maxX, int maxZ, int resolution) {
     GLuint heightMapTexture;
     int chunkWidth = maxX - minX;
     int chunkHeight = maxZ - minZ;
 
-    int heightMapSize = TerrainConfig::triangleCount + 3;
-    int normalMapSize = TerrainConfig::triangleCount;
+    int heightMapSize = resolution + 3;
+    int normalMapSize = resolution;
 
     glGenTextures(1, &heightMapTexture);
 
@@ -168,13 +190,9 @@ std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTextures(
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    // Generate mipmaps
-    glGenerateMipmap(GL_TEXTURE_2D);
-
-    // Use linear filtering for minification with mipmaps
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-
-    // Use linear filtering for magnification
+    // No mipmaps: the compute shader only ever writes mip level 0, so generating mips here (before
+    // that write happens) would just bake in stale/garbage data at every level above 0.
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     GLuint tangentMapTexture;

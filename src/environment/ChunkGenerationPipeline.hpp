@@ -24,16 +24,16 @@ struct ChunkTask {
 
 class ChunkGenerationPipeline {
    public:
-    ChunkGenerationPipeline(
-        std::unordered_map<glm::ivec2, CollisionShapeGrid, PairHash_1>& chunkCollisionGrid,
-        ChunkModel* chunkModel, int maxChunksPerIteration = 10);
+    ChunkGenerationPipeline(std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>,
+                                               PairHash_1>& chunkCollisionGrid,
+                            ChunkModel& chunkModel, int maxChunksPerIteration = 10);
     ~ChunkGenerationPipeline();
 
     TerrainSerializer terrainSerializer;
 
     void init();
     void addChunkCreationTask(const ChunkTask& task);
-    std::unique_ptr<Chunk> createChunk(TerrainMeshData& meshData);
+    void createChunk(TerrainMeshData& meshData);
     void processAttributeGenerationQueue();
     void completeAttributeGenerationQueue();
     void runIfNeeded();
@@ -51,10 +51,11 @@ class ChunkGenerationPipeline {
 
     std::vector<std::future<TerrainMeshData>> attributeGenerationFutures;
     std::unordered_set<glm::ivec2, PairHash_1> processingChunks;
-    std::unordered_map<glm::ivec2, CollisionShapeGrid, PairHash_1>& chunkCollisionGrid;
+    std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>, PairHash_1>&
+        chunkCollisionGrid;
 
     TerrainMeshGenerator* terrainMeshGenerator;
-    std::unique_ptr<ChunkModel> chunkModel;
+    ChunkModel& chunkModel;
 
     bool isLoading = false;
     bool isLoaded = false;

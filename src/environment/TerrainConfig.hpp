@@ -3,7 +3,7 @@
 #include <cstdint>
 
 struct TerrainConfig {
-    inline static constexpr int triangleCount = 8;
+    inline static constexpr int triangleCount = 32;
     inline static constexpr bool useTriangleStrips = true;
     inline static constexpr int gridSize = 32;
     inline static constexpr int gridResolution = gridSize;

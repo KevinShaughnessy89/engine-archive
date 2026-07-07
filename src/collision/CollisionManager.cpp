@@ -20,8 +20,7 @@
 CandidateSet CollisionManager::getCandidates(const glm::vec3& position) {
     CandidateSet candidates;
 
-    candidates.triangleCandidates =
-        Chunks.getTerrainAt(position)->collisionGrid.getAdjacentTriangles(position);
+    candidates.triangleCandidates = Chunks.getTerrainAt(position)->getAdjacentTriangles(position);
 
     auto view = Registry.view<Velocity, ShapeData>();
 
@@ -70,13 +69,6 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
         Position position = Registry.get<Position>(dynamicEntity);
         ShapeData& dynamicShape = Registry.get<ShapeData>(dynamicEntity);
 
-        auto* terrain = Chunks.getTerrainAt(position.current);
-        if (!terrain) {
-            continue;
-        }
-
-        // Triangle shapes are only ever the static terrain side of a collision, never the
-        // dynamic collider processed here.
         if (std::holds_alternative<TriangleData>(dynamicShape.data)) continue;
 
         glm::vec3 currentCenter =
@@ -94,18 +86,16 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
         std::vector<uint32_t> triangleCandidates;
         for (int cx = minChunk.x; cx <= maxChunk.x; ++cx) {
             for (int cz = minChunk.y; cz <= maxChunk.y; ++cz) {
-                auto it = Chunks.chunkGrid.find(glm::ivec2(cx, cz));
-                if (it == Chunks.chunkGrid.end()) continue;
+                auto it = Chunks.chunkCollisionGrid.find(glm::ivec2(cx, cz));
+                if (it == Chunks.chunkCollisionGrid.end()) continue;
 
-                std::vector<uint32_t> local =
-                    it->second->collisionGrid.getAdjacentTriangles(dynamicEntity);
+                std::vector<uint32_t> local = it->second->getAdjacentTriangles(dynamicEntity);
                 triangleCandidates.insert(triangleCandidates.end(), local.begin(), local.end());
             }
         }
         std::sort(triangleCandidates.begin(), triangleCandidates.end());
-        triangleCandidates.erase(
-            std::unique(triangleCandidates.begin(), triangleCandidates.end()),
-            triangleCandidates.end());
+        triangleCandidates.erase(std::unique(triangleCandidates.begin(), triangleCandidates.end()),
+                                 triangleCandidates.end());
 
         bool touchingTerrain = false;
         for (auto triangleId : triangleCandidates) {
@@ -215,7 +205,7 @@ ContactManifold CollisionManager::populateManifold(const ShapeData& objectA,
     ContactManifold manifold(objectA.owner, entt::null);
 
     std::visit(ManifoldVisitor{manifold, result}, objectA.data,
-              std::variant<TriangleData, SphereData, OBBData>(triangleB));
+               std::variant<TriangleData, SphereData, OBBData>(triangleB));
 
     return manifold;
 }

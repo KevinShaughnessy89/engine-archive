@@ -33,6 +33,7 @@ class DisplayManager {
     ShaderProgram* getBlurShader() { return blurShader; }
     ShaderProgram* getCombineShader() { return combineShader; }
     ShaderProgram* getSunShader() { return sunShader; }
+    ShaderProgram* getShadowDepthShader() { return shadowDepthShader; }
     ComputeShader* getNormalMapShader() { return normalMapShader; }
     void init();
     void render(double currentTime);
@@ -65,6 +66,7 @@ class DisplayManager {
     ShaderProgram* blurShader;
     ShaderProgram* combineShader;
     ShaderProgram* sunShader;
+    ShaderProgram* shadowDepthShader;
     ComputeShader* normalMapShader;
     glm::mat4 orthographicMatrix;
     glm::mat4 perspectiveMatrix;

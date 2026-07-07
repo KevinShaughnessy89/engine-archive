@@ -17,7 +17,7 @@ class SunModel {
     SunModel() {
         const int sectors = 36;
         const int stacks = 18;
-
+        const int scale = 4;
         // Generate vertices
         for (int i = 0; i <= stacks; ++i) {
             float stackAngle = i * std::numbers::pi_v<float> / stacks;  // 0 to Ï€
@@ -27,8 +27,8 @@ class SunModel {
             for (int j = 0; j <= sectors; ++j) {
                 float sectorAngle = j * 2 * std::numbers::pi_v<float> / sectors;
 
-                float x = xy * cos(sectorAngle);
-                float y = xy * sin(sectorAngle);
+                float x = xy * cos(sectorAngle) * scale;
+                float y = xy * sin(sectorAngle) * scale;
 
                 vertices.push_back({{x, y, z, 1.0f},
                                     {0.0f, 0.0f, 0.0f},

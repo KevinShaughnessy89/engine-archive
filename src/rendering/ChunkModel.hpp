@@ -1,17 +1,29 @@
 #pragma once
 
-#include "MeshStructs.hpp"
 #include "core/PrecompiledHeader.hpp"
+
+class Texture;
+class ShaderProgram;
+
+struct ChunkSlot {
+    bool active = false;
+    bool shouldRender = false;
+    glm::vec3 aabbMin, aabbMax;
+    GLint baseVertex;
+    GLuint indexCount;
+};
 
 class ChunkModel {
    public:
-    void initialize(int maxLoadedChunks, int triangleCount);
-    int loadChunk(const std::vector<MeshVertex>& vertices, const glm::vec3& aabbMin,
+    ChunkModel() = default;
+    void initialize(int maxLoadedChunks);
+    int loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec3& aabbMin,
                   const glm::vec3& aabbMax);
     void unloadChunk(int slot);
-    void updateVisibility(const std::array<glm::vec4, 6>& frustumPlanes,
-                          const glm::vec3& cameraPos);
-    void render();  // rebuilds indirect buffer from visible chunks, issues one draw call
+    void render(ShaderProgram* shader,
+                GLuint firstFreeTextureId);  // issues one draw call per visible chunk
+    std::vector<ChunkSlot> slots;            // indexed by slot number
+    std::vector<Texture*> textures;
 
    private:
     GLuint sharedVAO, sharedVBO, sharedEBO;
@@ -19,15 +31,9 @@ class ChunkModel {
 
     size_t verticesPerChunk;
     size_t maxLoadedChunks;
+    size_t sharedIndexCount;
 
     std::vector<int> freeSlots;
 
-    struct ChunkSlot {
-        bool active = false;
-        bool shouldRender = false;
-        glm::vec3 aabbMin, aabbMax;
-        GLint baseVertex;
-        GLuint indexCount;
-    };
-    std::vector<ChunkSlot> slots;  // indexed by slot number
+    void buildSharedIndices();
 };

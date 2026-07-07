@@ -11,6 +11,7 @@
 #include "environment/EnvironmentState.hpp"
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/ShadowState.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/sky/SunHelper.hpp"
 
@@ -29,6 +30,32 @@ glm::mat4 UniformUpdater::calculateModelMatrix(entt::entity entity) {
     } else {
         return glm::mat4(1.f);
     }
+}
+
+void UniformUpdater::updateUniforms(const ChunkRenderable& renderable) {
+    ShaderProgram* shader = Display.getShaderProgramFromID(renderable.shaderID);
+
+    glm::mat4 modelMatrix = glm::mat4(1.f);
+    updateUniform(UniformData("model", modelMatrix), shader);
+
+    updateUniform(UniformData("globalMinHeight", EnvironmentState::globalMinHeight), shader);
+    updateUniform(UniformData("globalMaxHeight", EnvironmentState::globalMaxHeight), shader);
+    updateUniform(UniformData("worldMin", EnvironmentState::worldMin), shader);
+    updateUniform(UniformData("worldMax", EnvironmentState::worldMax), shader);
+
+    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+    updateUniform(UniformData("viewPos", cameraState.cameraPosition), shader);
+
+    glm::vec3 sunPosition;
+    glm::vec3 sunColour;
+    SunHelper::updateSunPosition(sunPosition, sunColour);
+
+    updateUniform(UniformData("sunPosition", sunPosition), shader);
+
+    updateUniform(UniformData("lightSpaceMatrix", ShadowState::lightSpaceMatrix), shader);
+    glActiveTexture(GL_TEXTURE0 + ShadowState::shadowMapTextureUnit);
+    glBindTexture(GL_TEXTURE_2D, ShadowState::shadowMapTexture);
+    shader->setInt("shadowMap", ShadowState::shadowMapTextureUnit);
 }
 
 void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity entity) {

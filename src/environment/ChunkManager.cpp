@@ -1,8 +1,10 @@
 #include "ChunkManager.hpp"
 
 #include "components/rendering/CameraState.hpp"
+#include "components/rendering/ChunkRenderable.hpp"
 #include "core/Core.hpp"
-#include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entt.hpp"
+#include "rendering/DisplayManager.hpp"
 
 uint32_t ChunkManager::hash(uint32_t x) {
     x ^= x >> 16;
@@ -14,7 +16,11 @@ uint32_t ChunkManager::hash(uint32_t x) {
 }
 
 void ChunkManager::init() {
-    chunkVertices.resize(TerrainConfig::renderRadius * TerrainConfig::renderRadius);
+    chunkModel.initialize(256);
+
+    auto e = Registry.create();
+    Registry.emplace<ChunkRenderable>(e, &chunkModel, Display.getTerrainShaderID(),
+                                      RenderLayer::Terrain, true);
     if (genPipeline.isLoaded) return;
 
     genPipeline.isLoaded = false;
@@ -70,14 +76,14 @@ void ChunkManager::lookAhead() {
 }
 
 // distance < sqrt(pow(closestX, 2) + pow(closestZ, 2))
-Chunk* ChunkManager::getTerrainAt(const glm::vec3& worldPosition) {
+CollisionShapeGrid* ChunkManager::getTerrainAt(const glm::vec3& worldPosition) {
     auto gridCoords = worldToChunkIndex(worldPosition);
-    auto it = chunkGrid.find(gridCoords);
-    return it != chunkGrid.end() ? it->second.get() : nullptr;
+    auto it = chunkCollisionGrid.find(gridCoords);
+    return it != chunkCollisionGrid.end() ? it->second.get() : nullptr;
 }
 
 bool ChunkManager::chunkExistsDeployed(const glm::ivec2& gridCoords) const {
-    return chunkGrid.find(gridCoords) != chunkGrid.end();
+    return chunkCollisionGrid.find(gridCoords) != chunkCollisionGrid.end();
 }
 
 glm::ivec2 ChunkManager::worldToChunkIndex(glm::vec3 worldCoordinates) {

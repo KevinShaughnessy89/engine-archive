@@ -13,7 +13,7 @@
 #include "rendering/TextureManager.hpp"
 
 void TerrainMeshGenerator::generateSeed() {
-    this->currentSeed = static_cast<uint32_t>(std::time(nullptr));
+    this->currentSeed = TerrainConfig::seed;
 }
 
 TerrainMeshGenerator::TerrainMeshGenerator() {
@@ -104,8 +104,8 @@ void TerrainMeshGenerator::generateHeightMap(TerrainMeshData& data, int minX, in
         row.resize(TerrainConfig::triangleCount + 3);
     }
 
-    if (heightMapGenerator->perlinNoise.seed != data.currentSeed) {
-        heightMapGenerator->perlinNoise.setSeed(data.currentSeed);
+    if (heightMapGenerator->perlinNoise.seed != TerrainConfig::seed) {
+        heightMapGenerator->perlinNoise.setSeed(TerrainConfig::seed);
     }
 
     for (int z = -1; z <= TerrainConfig::triangleCount + 1; z++) {

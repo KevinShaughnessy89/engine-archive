@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "collision/CollisionVisitor.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
@@ -74,13 +75,19 @@ std::vector<entt::entity> CollisionShapeGrid::getAdjacentObjects(entt::entity ob
 
     ShapeData& shapeData = Registry.get<ShapeData>(object);
 
-    SphereData& sphereData = std::get<SphereData>(shapeData.data);
+    glm::vec3 currentCenter =
+        std::visit([](const auto& data) { return data.currentCenter; }, shapeData.data);
 
-    float normalizedX = (sphereData.currentCenter.x - gridMin.x) / (gridMax.x - gridMin.x);
-    float normalizedZ = (sphereData.currentCenter.z - gridMin.y) / (gridMax.y - gridMin.y);
+    float extentX =
+        std::visit(ExtentAlongDirectionVisitor{glm::vec3(1.0f, 0.0f, 0.0f)}, shapeData.data);
+    float extentZ =
+        std::visit(ExtentAlongDirectionVisitor{glm::vec3(0.0f, 0.0f, 1.0f)}, shapeData.data);
 
-    int gridsToTraverseX = sphereData.radius / ((gridMax.x - gridMin.x) / numCellsX) + 1;
-    int gridsToTraverseZ = sphereData.radius / ((gridMax.y - gridMin.y) / numCellsZ) + 1;
+    float normalizedX = (currentCenter.x - gridMin.x) / (gridMax.x - gridMin.x);
+    float normalizedZ = (currentCenter.z - gridMin.y) / (gridMax.y - gridMin.y);
+
+    int gridsToTraverseX = extentX / ((gridMax.x - gridMin.x) / numCellsX) + 1;
+    int gridsToTraverseZ = extentZ / ((gridMax.y - gridMin.y) / numCellsZ) + 1;
 
     int centerGridX =
         std::min(static_cast<int>(normalizedX * numCellsX), static_cast<int>(numCellsX) - 1);
@@ -90,8 +97,8 @@ std::vector<entt::entity> CollisionShapeGrid::getAdjacentObjects(entt::entity ob
     centerGridX = std::max(0, centerGridX);
     centerGridZ = std::max(0, centerGridZ);
 
-    for (int dx = -gridsToTraverseX / 2; dx <= gridsToTraverseX / 2; ++dx) {
-        for (int dz = -gridsToTraverseZ / 2; dz <= gridsToTraverseZ / 2; ++dz) {
+    for (int dx = -gridsToTraverseX; dx <= gridsToTraverseX; ++dx) {
+        for (int dz = -gridsToTraverseZ; dz <= gridsToTraverseZ; ++dz) {
             int gridX = centerGridX + dx;
             int gridZ = centerGridZ + dz;
 

@@ -15,12 +15,11 @@ class OBB {
    public:
     // Geometry setup
     static void defineBoundingVolume(OBBData& obbData, const GeometricData& geoData);
-    static void update(OBBData& obbData, const Position& position,
-                       const Orientation& orientation);
+    static void update(OBBData& obbData, const Position& position, const Orientation& orientation);
 
     // Collisions
     static CollisionResult collideWithPlane(const OBBData& obb, const PlaneData& plane);
-    static CollisionResult collideWithAABB(const OBBData& obb, const AABBData& aabb);
+    //  static CollisionResult collideWithAABB(const OBBData& obb, const AABBData& aabb);
     static CollisionResult collideWithTriangle(const OBBData& obb, const TriangleData& triangle);
     static CollisionResult intersectRay(const OBBData& obb, const RayData& ray);
     static CollisionResult collideWithOBB(const OBBData& obb, const OBBData& other);
@@ -50,6 +49,10 @@ class OBB {
 
     // Helpers operating on data
     static glm::vec3 calculateContactNormal(const OBBData& obb, const glm::vec3& intersectionPoint);
+
+    // Half-width of the box as measured along an arbitrary direction, i.e. the distance from
+    // currentCenter to the box's surface along that direction (accounts for orientation).
+    static float getExtentAlongDirection(const OBBData& obb, const glm::vec3& direction);
 
     static std::vector<int> getFurthestVertices(const OBBData& obb, const glm::vec3& point);
 

@@ -71,6 +71,12 @@ void Model::render(ShaderProgram* shader, int firstFreeTextureId) {
     }
 }
 
+void Model::destructMesh() {
+    for (Mesh* mesh : meshes) {
+        mesh->cleanUp();
+    }
+}
+
 glm::vec3 Model::getMaxCoordinates() {
     float* temp = new float[3];
     temp[0] = max[0];

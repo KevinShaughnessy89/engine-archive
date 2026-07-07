@@ -73,3 +73,15 @@ struct ManifoldVisitor {
         OBB::populateContactManifoldWithOBB(a, b, manifold, result);
     }
 };
+
+// Half-width of whichever shape is held, measured along `direction` (see
+// Sphere/OBB/Triangle::getExtentAlongDirection).
+struct ExtentAlongDirectionVisitor {
+    glm::vec3 direction;
+
+    float operator()(const SphereData& s) const { return Sphere::getExtentAlongDirection(s, direction); }
+    float operator()(const OBBData& o) const { return OBB::getExtentAlongDirection(o, direction); }
+    float operator()(const TriangleData& t) const {
+        return Triangle::getExtentAlongDirection(t, direction);
+    }
+};

@@ -45,6 +45,12 @@ class Triangle {
     static glm::vec3 calculateContactNormal(const TriangleData& triangle,
                                             const glm::vec3& intersectionPoint);
 
+    // Triangles are only ever the static side of a collision (terrain), never the dynamic
+    // shape being measured, so they have no meaningful extent along a direction.
+    static float getExtentAlongDirection(const TriangleData& triangle, const glm::vec3& direction) {
+        return 0.0f;
+    }
+
     static std::vector<int> getFurthestVertices(const TriangleData& triangle,
                                                 const glm::vec3& point);
 

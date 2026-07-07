@@ -54,6 +54,13 @@ class Sphere {
         return glm::vec3(0.f);
     }
 
+    // Half-width of the shape as measured along an arbitrary direction, i.e. the distance
+    // from currentCenter to the shape's surface along that direction. A sphere's radius is
+    // the same in every direction.
+    static float getExtentAlongDirection(const SphereData& sphere, const glm::vec3& direction) {
+        return sphere.radius;
+    }
+
     static std::vector<int> getFurthestVertices(const SphereData& sphere, const glm::vec3& point);
 
     static glm::vec3 getVertexAtIndex(const SphereData& sphere, int index);

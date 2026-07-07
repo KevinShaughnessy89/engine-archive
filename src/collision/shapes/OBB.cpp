@@ -44,10 +44,10 @@ void OBB::defineBoundingVolume(OBBData& obb, const GeometricData& geoData) {
         glm::vec3((obb.max.x + obb.min.x) / 2.0f, (obb.max.y + obb.min.y) / 2.0f,
                   (obb.max.z + obb.min.z) / 2.0f);
 
-    obb.halfExtents = glm::vec3(rangeX / 2.0f, rangeY / 2.0f, rangeZ / 2.0f);
-
     obb.currentCenter = initialCenter;
-    obb.initialCenter = initialCenter;
+    // obb.initialCenter = initialCenter; -> why was this included, bug fix?
+
+    obb.halfExtents = glm::vec3(rangeX / 2.0f, rangeY / 2.0f, rangeZ / 2.0f);
 
     obb.initialCorners.resize(8);
     obb.initialCorners[0] = glm::vec3(-obb.halfExtents.x, -obb.halfExtents.y, -obb.halfExtents.z);
@@ -96,24 +96,24 @@ CollisionResult OBB::collideWithPlane(const OBBData& obb, const PlaneData& plane
     return result;
 }
 
-CollisionResult OBB::collideWithAABB(const OBBData& obb, const AABBData& aabbData) {
-    CollisionResult result;
+// CollisionResult OBB::collideWithAABB(const OBBData& obb, const AABBData& aabbData) {
+//     CollisionResult result;
 
-    if (std::abs(aabbData.currentCenter.x - obb.currentCenter.x) >
-        (aabbData.halfExtents.x + obb.halfExtents.x))
-        return result;
+//     if (std::abs(aabbData.currentCenter.x - obb.currentCenter.x) >
+//         (aabbData.halfExtents.x + obb.halfExtents.x))
+//         return result;
 
-    if (std::abs(aabbData.currentCenter.y - obb.currentCenter.y) >
-        (aabbData.halfExtents.y + obb.halfExtents.y))
-        return result;
+//     if (std::abs(aabbData.currentCenter.y - obb.currentCenter.y) >
+//         (aabbData.halfExtents.y + obb.halfExtents.y))
+//         return result;
 
-    if (std::abs(aabbData.currentCenter.z - obb.currentCenter.z) >
-        (aabbData.halfExtents.z + obb.halfExtents.z))
-        return result;
+//     if (std::abs(aabbData.currentCenter.z - obb.currentCenter.z) >
+//         (aabbData.halfExtents.z + obb.halfExtents.z))
+//         return result;
 
-    result.collided = true;
-    return result;
-}
+//     result.collided = true;
+//     return result;
+// }
 
 CollisionResult OBB::collideWithTriangle(const OBBData& obb, const TriangleData& tri) {
     CollisionResult result;
@@ -368,6 +368,12 @@ void OBB::populateContactManifoldWithSphere(const OBBData& obb, const SphereData
 
 glm::vec3 OBB::calculateContactNormal(const OBBData& obb, const glm::vec3& intersectionPoint) {
     return glm::vec3(0.0f);
+}
+
+float OBB::getExtentAlongDirection(const OBBData& obb, const glm::vec3& direction) {
+    float min, max;
+    BoxGeometry::projectOBBOntoAxis(obb, direction, min, max);
+    return (max - min) * 0.5f;
 }
 
 std::vector<int> OBB::getFurthestVertices(const OBBData& obb, const glm::vec3& point) {

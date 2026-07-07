@@ -33,6 +33,7 @@ class Model {
           std::vector<Texture*> textures);
     ~Model();
     void render(ShaderProgram* shader, int firstFreeTextureId);
+    void destructMesh();
     void useTriangleStrips(bool value);
     void calculatRenderData();
     void loadModel();

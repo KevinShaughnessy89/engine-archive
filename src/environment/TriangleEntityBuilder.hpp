@@ -7,6 +7,7 @@
 class TriangleEntityBuilder {
    public:
     TriangleEntityBuilder() = default;
+    static uint32_t nextTriangleID = 0;
 
     std::array<glm::vec3, 3> vertices;
     std::array<unsigned int, 3> indices;
@@ -21,10 +22,10 @@ class TriangleEntityBuilder {
         indices[2] = indexC;
     }
 
-    entt::entity buildEntity(entt::registry& reg) const {
-        entt::entity e = reg.create();
-        ShapeData& shapeData = reg.emplace<ShapeData>(e);
-        TriangleData triangleData = ColliderFactory::addTriangle(reg, e);
+    uint32_t buildEntity(entt::registry& reg) const {
+        uint32_t triangleID = nextTriangleID++;
+        TriangleData triangleData = TriangleData();
+        triangleData.triangleIndex = triangleID;
         triangleData.vertices[0] = vertices[0];
         triangleData.vertices[1] = vertices[1];
         triangleData.vertices[2] = vertices[2];
@@ -32,7 +33,6 @@ class TriangleEntityBuilder {
         triangleData.indices[1] = indices[1];
         triangleData.indices[2] = indices[2];
         Triangle::defineBoundingVolume(triangleData);
-        shapeData.data = triangleData;
-        return e;
+        return triangleID;
     }
 };

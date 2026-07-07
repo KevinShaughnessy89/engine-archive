@@ -65,12 +65,36 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
             continue;
         }
 
-        if (!std::holds_alternative<SphereData>(dynamicShape.data)) continue;
+        // Triangle shapes are only ever the static terrain side of a collision, never the
+        // dynamic collider processed here.
+        if (std::holds_alternative<TriangleData>(dynamicShape.data)) continue;
 
-        constexpr bool logTerrainContacts = true;
+        glm::vec3 currentCenter =
+            std::visit([](const auto& data) { return data.currentCenter; }, dynamicShape.data);
+        float footprintX =
+            std::visit(ExtentAlongDirectionVisitor{glm::vec3(1.0f, 0.0f, 0.0f)}, dynamicShape.data);
+        float footprintZ =
+            std::visit(ExtentAlongDirectionVisitor{glm::vec3(0.0f, 0.0f, 1.0f)}, dynamicShape.data);
 
-        std::vector<entt::entity> staticCandidates =
-            terrain->collisionGrid.getAdjacentObjects(dynamicEntity);
+        glm::ivec2 minChunk = ChunkManager::worldToChunkIndex(
+            currentCenter - glm::vec3(footprintX, 0.0f, footprintZ));
+        glm::ivec2 maxChunk = ChunkManager::worldToChunkIndex(
+            currentCenter + glm::vec3(footprintX, 0.0f, footprintZ));
+
+        std::vector<entt::entity> staticCandidates;
+        for (int cx = minChunk.x; cx <= maxChunk.x; ++cx) {
+            for (int cz = minChunk.y; cz <= maxChunk.y; ++cz) {
+                auto it = Chunks.chunkGrid.find(glm::ivec2(cx, cz));
+                if (it == Chunks.chunkGrid.end()) continue;
+
+                std::vector<entt::entity> local =
+                    it->second->collisionGrid.getAdjacentObjects(dynamicEntity);
+                staticCandidates.insert(staticCandidates.end(), local.begin(), local.end());
+            }
+        }
+        std::sort(staticCandidates.begin(), staticCandidates.end());
+        staticCandidates.erase(std::unique(staticCandidates.begin(), staticCandidates.end()),
+                               staticCandidates.end());
 
         bool touchingTerrain = false;
         for (auto staticEntity : staticCandidates) {
@@ -84,53 +108,32 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
             }
         }
 
-        SphereData& sphereData = std::get<SphereData>(dynamicShape.data);
-
         constexpr float normalSampleSpacing =
             static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
 
-        glm::vec3 normal = heightMapGenerator.getNormalAt(
-            sphereData.currentCenter.x, sphereData.currentCenter.z, normalSampleSpacing);
+        glm::vec3 normal =
+            heightMapGenerator.getNormalAt(currentCenter.x, currentCenter.z, normalSampleSpacing);
 
-        float height =
-            heightMapGenerator.getHeightAt(sphereData.currentCenter.x, sphereData.currentCenter.z);
+        float height = heightMapGenerator.getHeightAt(currentCenter.x, currentCenter.z);
 
-        glm::vec3 terrainPoint(sphereData.currentCenter.x, height, sphereData.currentCenter.z);
+        glm::vec3 terrainPoint(currentCenter.x, height, currentCenter.z);
 
-        glm::vec3 contactPosition = sphereData.currentCenter - normal * sphereData.radius;
+        float extentAlongNormal =
+            std::visit(ExtentAlongDirectionVisitor{normal}, dynamicShape.data);
 
-        glm::vec3 distanceToCenter = sphereData.currentCenter - terrainPoint;
+        glm::vec3 contactPosition = currentCenter - normal * extentAlongNormal;
+
+        glm::vec3 distanceToCenter = currentCenter - terrainPoint;
 
         float normalDistance = glm::dot(distanceToCenter, normal);
 
-        float penetrationDepth = sphereData.radius - normalDistance;
+        float penetrationDepth = extentAlongNormal - normalDistance;
 
         if (touchingTerrain) {
             glm::vec3 velBefore = Registry.get<Velocity>(dynamicEntity).linear;
 
             contactResolver.resolveHeightMapCollision(contactPosition, normal, penetrationDepth,
                                                       duration, dynamicEntity);
-
-            if (logTerrainContacts) {
-                const auto& velAfter = Registry.get<Velocity>(dynamicEntity);
-                std::cout << "[terrain] e=" << static_cast<uint32_t>(dynamicEntity)
-                          << " pen=" << penetrationDepth << " n.y=" << normal.y
-                          << " vPre=" << glm::to_string(velBefore)
-                          << " vPost=" << glm::to_string(velAfter.linear)
-                          << " |w|=" << glm::length(velAfter.angular)
-                          << " candidates=" << staticCandidates.size() << "\n";
-            }
-        } else if (logTerrainContacts && penetrationDepth > 0.0f &&
-                   penetrationDepth < 2.0f * sphereData.radius) {
-            // The analytic surface says the sphere is inside the terrain, but no candidate
-            // triangle intersects it. This is the exact moment a ball starts falling
-            // through: either the collision grid returned the wrong/empty cell (chunk
-            // seam?) or the triangle test disagrees with the height map here.
-            std::cout << "[terrain] GATE MISS e=" << static_cast<uint32_t>(dynamicEntity)
-                      << " pen=" << penetrationDepth
-                      << " center=" << glm::to_string(sphereData.currentCenter)
-                      << " pos=" << glm::to_string(position.current)
-                      << " candidates=" << staticCandidates.size() << "\n";
         }
     }
 }

@@ -309,14 +309,15 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
     auto& orient = Registry.get<Orientation>(object);
     auto& shapeData = Registry.get<ShapeData>(object);
 
-    const float epsilon = 0.2f;
+    const float epsilon = 0.8f;
     const float frictionCoeff = 0.3f;
     const float beta = 0.25f;
     const float percent = 0.4f;
     const float slop = 0.01f;
     const float maxLinearCorrection = 100.0f;
 
-    SphereData& sphereData = std::get<SphereData>(shapeData.data);
+    glm::vec3 currentCenter =
+        std::visit([](const auto& data) { return data.currentCenter; }, shapeData.data);
 
     float accumulatedImpulse = 0.f;
 
@@ -327,7 +328,7 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
         std::cout << "duration: " << duration << "\n";
         std::cout << "Contact position: " << glm::to_string(position) << "\n";
         std::cout << "Contact normal: " << glm::to_string(normal) << "\n";
-        std::cout << "Object position: " << glm::to_string(sphereData.currentCenter) << "\n";
+        std::cout << "Object position: " << glm::to_string(currentCenter) << "\n";
         std::cout << "Object linear velocity: " << glm::to_string(vel.linear) << "\n";
         std::cout << "Object angular velocity: " << glm::to_string(vel.angular) << "\n";
     }
@@ -338,14 +339,24 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
         std::cout << "Baumgarte stabilization term: " << baumgarte << "\n";
     }
 
+    // Restitution target is fixed from the pre-solve approach velocity. If this were
+    // recomputed from the live velocity every iteration (as -(1+epsilon)*normalVelocity),
+    // later iterations would see the bounce velocity from iteration 0 as if it were a
+    // fresh incoming approach, and solve it back toward zero - killing the bounce
+    // regardless of epsilon.
+    glm::vec3 rInitial = position - currentCenter;
+    glm::vec3 initialVelocityAtContact = vel.linear + glm::cross(vel.angular, rInitial);
+    float initialNormalVelocity = glm::dot(initialVelocityAtContact, normal);
+    float restitutionBias =
+        (initialNormalVelocity < 0.0f) ? -epsilon * initialNormalVelocity : 0.0f;
+
     int N_ITERATIONS = 4;
     for (int i = 0; i < N_ITERATIONS; i++) {
         if (loggingEnabled) {
             std::cout << "\n--- Iteration " << i << " ---\n";
         }
 
-        glm::vec3 r =
-            position - sphereData.currentCenter;  // Vector from center of mass to contact point
+        glm::vec3 r = position - currentCenter;  // Vector from center of mass to contact point
         glm::vec3 velocityAtContact = vel.linear + glm::cross(vel.angular, r);
         float normalVelocity = glm::dot(velocityAtContact, normal);
 
@@ -370,7 +381,7 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
             continue;
         }
 
-        float dLambda = (-(1.0f + epsilon) * normalVelocity + baumgarte) / impulseDenominator;
+        float dLambda = (-normalVelocity + restitutionBias + baumgarte) / impulseDenominator;
 
         float newImpulse = std::max(accumulatedImpulse + dLambda, 0.0f);
         dLambda = newImpulse - accumulatedImpulse;

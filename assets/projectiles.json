@@ -17,7 +17,7 @@
     },
     {
         "UID": "box",
-        "filepath": "..assets/models/box.obj",
+        "filepath": "../assets/models/box.obj",
         "inverseMass": 0.2,
         "velocity": 30.0,
         "acceleration": 5.0,

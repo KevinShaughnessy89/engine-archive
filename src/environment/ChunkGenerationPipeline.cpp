@@ -7,6 +7,8 @@
 #include "TerrainMeshGeneratorStructs.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "environment/EnvironmentManager.hpp"
+#include "rendering/InstancedModel.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
@@ -104,6 +106,9 @@ void ChunkGenerationPipeline::runPostProcessing() {
     Texture* terrainAlbedo = Textures.getTextureAs("terrain_albedo", "terrain_albedo");
 
     chunkModel.textures = {detailNormal, terrainAlbedo, normalMap, tangentMap, bitangentMap};
+
+    terrainAssetFactory.generateTreePlacements();
+    Environment.treeModel->updateBufferData(std::move(terrainAssetFactory.trees));
 }
 
 // void createChunkEntity(StaticTriangleSource* chunk) {

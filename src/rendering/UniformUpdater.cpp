@@ -11,6 +11,7 @@
 #include "environment/EnvironmentState.hpp"
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/InstancedModel.hpp"
 #include "rendering/ShadowState.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/sky/SunHelper.hpp"
@@ -50,7 +51,7 @@ void UniformUpdater::updateUniforms(const ChunkRenderable& renderable) {
     glm::vec3 sunColour;
     SunHelper::updateSunPosition(sunPosition, sunColour);
 
-    updateUniform(UniformData("sunPosition", sunPosition), shader);
+    updateUniform(UniformData("sunPosition", glm::vec3(0.7f, 0.09f, 0.4f)), shader);
 
     updateUniform(UniformData("lightSpaceMatrix", ShadowState::lightSpaceMatrix), shader);
     glActiveTexture(GL_TEXTURE0 + ShadowState::shadowMapTextureUnit);
@@ -79,28 +80,6 @@ void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity e
             // " << sunPosition.z << ")" << std::endl;
             updateUniform(UniformData("sunColour", sunState.colour), shader);
             updateUniform(UniformData("intensity", 1.0f), shader);
-
-            break;
-        }
-        case RenderLayer::Terrain: {
-            glm::mat4 modelMatrix = calculateModelMatrix(entity);
-            updateUniform(UniformData("model", modelMatrix), shader);
-
-            updateUniform(UniformData("globalMinHeight", EnvironmentState::globalMinHeight),
-                          shader);
-            updateUniform(UniformData("globalMaxHeight", EnvironmentState::globalMaxHeight),
-                          shader);
-            updateUniform(UniformData("worldMin", EnvironmentState::worldMin), shader);
-            updateUniform(UniformData("worldMax", EnvironmentState::worldMax), shader);
-
-            CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-            updateUniform(UniformData("viewPos", cameraState.cameraPosition), shader);
-
-            glm::vec3 sunPosition;
-            glm::vec3 sunColour;
-            SunHelper::updateSunPosition(sunPosition, sunColour);
-
-            updateUniform(UniformData("sunPosition", sunPosition), shader);
 
             break;
         }
@@ -146,6 +125,15 @@ void UniformUpdater::updateUniforms(const InstancedRenderable& renderable, entt:
             CameraState& cameraState = Registry.get<CameraState>(cameraEntity);
 
             updateUniform(UniformData("viewPos", cameraState.cameraPosition), shader);
+            break;
+        }
+        default:
+            break;
+    }
+
+    for (const auto& mesh : renderable.model->instancedMeshes) {
+        for (const auto& texture : mesh.textures) {
+            updateTextureUniform(TextureUniformData(texture->uniform, texture->textureID), shader);
         }
     }
 }

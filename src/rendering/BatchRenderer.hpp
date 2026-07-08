@@ -27,6 +27,7 @@
 
 #include "Model.hpp"
 #include "RenderLayer.hpp"
+#include "ShaderType.hpp"
 #include "UniformData.hpp"
 #include "UniformUpdater.hpp"
 #include "environment/HeightMapGenerator.hpp"
@@ -36,17 +37,34 @@ struct ChunkVertexCache {
     int numChunks = 0;
 };
 
+// Each RenderLayer is drawn with exactly one shader, bound once per layer. Entities placed in a
+// layer must use that layer's shaderType for uniform binding to land on the right GL program --
+// see ShaderProgram::setXxx, which writes to whatever program is currently bound via glUseProgram
+// rather than the ShaderProgram object its uniform location came from.
+struct RenderLayerConfig {
+    RenderLayer layer;
+    ShaderType shaderType;
+};
+
 class BatchRenderer {
    public:
     BatchRenderer() {}
 
     UniformUpdater uniformUpdater;
     HeightMapGenerator heightMapGenerator;
-    std::vector<RenderLayer> renderOrder = {RenderLayer::Skybox,  RenderLayer::Sun,
-                                            RenderLayer::Terrain, RenderLayer::Objects,
-                                            RenderLayer::Weather, RenderLayer::Projectiles};
+    std::vector<RenderLayerConfig> renderOrder = {
+        {RenderLayer::Skybox, ShaderType::Sky},
+        {RenderLayer::Sun, ShaderType::Sun},
+        {RenderLayer::Terrain, ShaderType::Terrain},
+        {RenderLayer::Objects, ShaderType::Model},
+        {RenderLayer::InstancedObjects, ShaderType::InstancedModel},
+        {RenderLayer::Weather, ShaderType::Particle},
+        {RenderLayer::Projectiles, ShaderType::Model},
+    };
 
     void renderBatches(double currentTime);
+
+    ShaderProgram* useShader(ShaderType shaderType);
 
     void init();
     void updateFramebufferWindowSize();
@@ -71,15 +89,14 @@ class BatchRenderer {
     GLuint shadowMapFBO;
     GLuint shadowMapTexture;
     int shadowMapSize = 2048;
-    float shadowOrthoHalfExtent = 200.0f;
     float shadowNearPlane = 1.0f;
     float shadowFarPlane = 600.0f;
-    float shadowDistance = 300.0f;
 
     void setWindowHeight(int height) { this->windowHeight = height; };
     void setWindowWidth(int width) { this->windowWidth = width; };
 
     std::array<glm::vec4, 6> getFrustrumPlanes();
+    std::array<glm::vec3, 8> getFrustumCornersWorldSpace();
     bool shouldFrustrumCull(const glm::vec3& min, const glm::vec3& max);
     bool shouldOccludeCull(const glm::vec3& targetPoint);
     bool aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min, const glm::vec3& max);

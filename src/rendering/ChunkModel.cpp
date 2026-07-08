@@ -82,10 +82,10 @@ void ChunkModel::unloadChunk(int slot) {
     freeSlots.push_back(slot);
 }
 
-void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId) {
+void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling) {
     bool anyVisible = false;
     for (auto& s : slots) {
-        if (s.active && s.shouldRender) {
+        if (s.active && (ignoreCulling || s.shouldRender)) {
             anyVisible = true;
             break;
         }
@@ -98,7 +98,7 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId) {
 
     glBindVertexArray(sharedVAO);
     for (auto& s : slots) {
-        if (!s.active || !s.shouldRender) continue;
+        if (!s.active || (!ignoreCulling && !s.shouldRender)) continue;
         glDrawElementsBaseVertex(GL_TRIANGLES, s.indexCount, GL_UNSIGNED_INT, nullptr,
                                  s.baseVertex);
     }

@@ -111,6 +111,10 @@ void InstancedMesh::render(ShaderProgram* shader, int firstFreeTextureId) {
         setupMesh();
     }
 
+    for (unsigned int i = firstFreeTextureId; i < textures.size(); i++) {
+        textures[i]->bindTexture(shader, i);
+    }
+
     glBindVertexArray(VAO);
     glBindBuffer(GL_ARRAY_BUFFER, instancedVBO);
     glBufferSubData(GL_ARRAY_BUFFER, 0, instancedBufferData.size() * sizeof(InstancedMeshVertex),

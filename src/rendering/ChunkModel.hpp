@@ -20,8 +20,9 @@ class ChunkModel {
     int loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec3& aabbMin,
                   const glm::vec3& aabbMax);
     void unloadChunk(int slot);
-    void render(ShaderProgram* shader,
-                GLuint firstFreeTextureId);  // issues one draw call per visible chunk
+    // issues one draw call per visible chunk; ignoreCulling draws every active slot regardless of
+    // shouldRender, for passes (e.g. the shadow map) whose visibility isn't the main camera's
+    void render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling = false);
     std::vector<ChunkSlot> slots;            // indexed by slot number
     std::vector<Texture*> textures;
 

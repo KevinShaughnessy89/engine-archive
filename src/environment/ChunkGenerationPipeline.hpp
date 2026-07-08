@@ -6,6 +6,7 @@
 #include "TerrainConfig.hpp"
 #include "common/PairHash.hpp"
 #include "environment/CollisionShapeGrid.hpp"
+#include "environment/TerrainAssetFactory.hpp"
 #include "environment/TerrainSerializer.hpp"
 #include "rendering/ChunkModel.hpp"
 
@@ -30,6 +31,7 @@ class ChunkGenerationPipeline {
     ~ChunkGenerationPipeline();
 
     TerrainSerializer terrainSerializer;
+    TerrainAssetFactory terrainAssetFactory;
 
     void init();
     void addChunkCreationTask(const ChunkTask& task);

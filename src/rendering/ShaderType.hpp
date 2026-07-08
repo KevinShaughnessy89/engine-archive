@@ -12,7 +12,8 @@ enum class ShaderType {
     Combine,
     Sun,
     NormalMap,
-    ShadowDepth
+    ShadowDepth,
+    InstancedModel
 };
 
 inline ShaderType shaderTypeFromString(const std::string& typeStr) {
@@ -26,6 +27,7 @@ inline ShaderType shaderTypeFromString(const std::string& typeStr) {
     if (typeStr == "sun") return ShaderType::Sun;
     if (typeStr == "normalMap") return ShaderType::NormalMap;
     if (typeStr == "shadowDepth") return ShaderType::ShadowDepth;
+    if (typeStr == "instancedModel") return ShaderType::InstancedModel;
 
     std::cout << "Cannot find shader " << typeStr << std::endl;
     return ShaderType::Model;

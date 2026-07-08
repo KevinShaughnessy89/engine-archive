@@ -1,22 +1,16 @@
 #pragma once
 
-#include "core/PrecompiledHeader.hpp"
-#include "entt-main/src/entt/entity/fwd.hpp"
 #include "rendering/sky/Skybox.hpp"
 #include "rendering/sky/SunModel.hpp"
 
-class ShaderProgram;
-class Camera;
 class ParticleSystem;
-class ChunkManager;
-class Mesh;
-class CollisionManager;
-struct MeshVertex;
+class InstancedModel;
 
 class EnvironmentManager {
    public:
     std::unique_ptr<SunModel> sunModel;
     std::unique_ptr<Skybox> skybox;
+    std::unique_ptr<InstancedModel> treeModel;
     EnvironmentManager();
     ~EnvironmentManager();
     void init();

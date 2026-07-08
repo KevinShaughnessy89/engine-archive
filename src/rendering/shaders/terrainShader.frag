@@ -20,12 +20,6 @@ uniform vec3 sunPosition;
 uniform vec2 worldMin;
 uniform vec2 worldMax;
 
-// World units per texture repeat. Fixed physical sizes rather than a repeat COUNT spread across
-// the streamed-world bounding box (worldMin/worldMax), whose size changes as more chunks load —
-// a fixed count there means density silently drifts the farther you explore.
-const float albedoWorldTileSize = 100.0;
-const float detailWorldTileSize = 200.0;
-
 vec3 lightDir = normalize(sunPosition);
 
 const float ambientStrengthDay = 1.0;
@@ -33,6 +27,7 @@ const float ambientStrengthNight = .65;
 const vec3 lightColor = vec3(1.0, 0.9, 0.7);
 
 vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords) {
+
     // Derivatives of the pre-rotation coordinate — smooth, no per-tile discontinuity.
     vec2 dTileCoordsX = dFdx(tileCoords);
     vec2 dTileCoordsY = dFdy(tileCoords);
@@ -63,30 +58,10 @@ vec3 getSampleForTile(vec2 currentTileID, vec2 tileCoords) {
     vec3 sample1 = textureGrad(normalDetail, rotatedUV, dRotUVx, dRotUVy).rgb * 2.0 - 1.0;
     sample1.xy = invRotMatrix * sample1.xy;
 
-    vec2 hashInput2 = (currentTileID + vec2(17.0, 31.0)) * 0.1;
-    float hash3 = fract(sin(dot(hashInput2, vec2(12.9898, 78.233))) * 43758.5453);
-    float hash4 = fract(sin(dot(hashInput2, vec2(93.9898, 47.233))) * 28571.1234);
-
-    float randomRotation2 = hash3 * 6.28318530718;
-    vec2 randomOffset2 = vec2(hash4, fract(hash3 * 7.123)) * 0.5;
-
-    float cosR2 = cos(randomRotation2);
-    float sinR2 = sin(randomRotation2);
-    mat2 rotMatrix2 = mat2(cosR2, -sinR2, sinR2, cosR2);
-
-    vec2 rotatedUV2 = fract(rotMatrix2 * tileCoords * 2.0 + randomOffset2);
-    vec2 tileJitter2 = vec2(hash3 * 0.03, hash4 * 0.03);
-    rotatedUV2 += tileJitter2;
-
-    vec2 dRotUV2x = rotMatrix2 * dTileCoordsX * 2.0;
-    vec2 dRotUV2y = rotMatrix2 * dTileCoordsY * 2.0;
-
-    mat2 invRotMatrix2 = mat2(cosR2, sinR2, -sinR2, cosR2);
-    vec3 sample2 = textureGrad(normalDetail, rotatedUV2, dRotUV2x, dRotUV2y).rgb * 2.0 - 1.0;
-    sample2.xy = invRotMatrix2 * sample2.xy;
-
-    return normalize(mix(sample1, sample2, 0.5));
+    return normalize(sample1);
 }
+
+float detailWorldTileSize = 20.0;
 
 vec3 getDetailSample(vec2 worldPos) {
     vec2 tileCoords = worldPos / detailWorldTileSize;
@@ -106,10 +81,10 @@ vec3 getBlendedNormal(vec3 geometryNormal, vec3 detailNormal) {
     return normalize(mix(geometryNormal, detailNormal, 0.5));
 }
 
- float albedoNearTileSize = 4.0; // e.g. 4.0 - crisp close-up detail
- float albedoFarTileSize = 40.0;  // e.g. 40.0 - loose tiling, less periodicity visible
- float blendNearDist = 20.0;     // e.g. 20.0
- float blendFarDist = 100.0;       // e.g. 100.0
+ float albedoNearTileSize = 20.0; // e.g. 4.0 - crisp close-up detail
+ float albedoFarTileSize = 200.0;  // e.g. 40.0 - loose tiling, less periodicity visible
+ float blendNearDist = 10.0;     // e.g. 20.0
+ float blendFarDist = 20.0;       // e.g. 100.0
 
 vec3 getAlbedoColor(vec2 worldPos, float distToCamera) {
     vec3 nearAlbedo = texture(terrain_albedo, worldPos / albedoNearTileSize).rgb;
@@ -140,18 +115,23 @@ vec3 getDiffuseLighting(vec3 normal) {
     return lightColor * diff;
 }
 
-float calculateShadow(vec3 fragPosWorld) {
+float calculateShadow(vec3 fragPosWorld, vec3 normal) {
     vec4 fragPosLightSpace = lightSpaceMatrix * vec4(fragPosWorld, 1.0);
-    vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;  // perspective divide
-    projCoords = projCoords * 0.5 + 0.5;  // NDC [-1,1] -> texture coords [0,1]
+    vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
+    projCoords = projCoords * 0.5 + 0.5;
 
-    if (projCoords.z > 1.0) return 1.0;
-
-    float closestDepth = texture(shadowMap, projCoords.xy).r;
     float currentDepth = projCoords.z;
+    float bias = max(0.05 * (1.0 - dot(normal, lightDir)), 0.005);
 
-    float bias = 0.005;  // tune to avoid shadow acne
-    return currentDepth - bias > closestDepth ? 0.5 : 1.0;  // 0.5 = in shadow, 1.0 = lit
+    float shadow = 0.0;
+    vec2 texelSize = 1.0 / textureSize(shadowMap, 0);
+    for (int x = -1; x <= 1; ++x) {
+        for (int y = -1; y <= 1; ++y) {
+            float pcfDepth = texture(shadowMap, projCoords.xy + vec2(x, y) * texelSize).r;
+            shadow += (currentDepth - bias > pcfDepth) ? 0.5 : 1.0;
+        }
+    }
+    return shadow / 9.0; // averaged over the 3x3 neighborhood
 }
 
 vec3 getDaylightInfusedColor(vec3 baseColor, vec3 diffuse, vec3 specular) {
@@ -166,8 +146,6 @@ vec3 getDaylightInfusedColor(vec3 baseColor, vec3 diffuse, vec3 specular) {
 }
 
 void main() {
-    lightDir.y = lightDir.y + 20.0;
-
     vec2 worldUV = (FragPos.xz - worldMin) / (worldMax - worldMin);
 
     // Macro normal + full TBN basis, all sampled directly from the compute-generated maps
@@ -192,7 +170,7 @@ void main() {
 
     // Ambient represents indirect/sky light and shouldn't be shadowed, so the factor is applied
     // to diffuse/specular only, before getDaylightInfusedColor mixes in ambientStrengthDay.
-    float shadow = calculateShadow(FragPos);
+    float shadow = calculateShadow(FragPos, N);
     diffuse  *= shadow;
     specular *= shadow;
 

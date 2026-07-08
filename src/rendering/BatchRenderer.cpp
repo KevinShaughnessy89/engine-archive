@@ -3,6 +3,7 @@
 #include <glm/ext/vector_float3.hpp>
 #include <glm/gtc/matrix_access.hpp>
 
+#include "CameraConstants.hpp"
 #include "CameraController.hpp"
 #include "TextureState.hpp"
 #include "components/rendering/CameraState.hpp"
@@ -12,6 +13,7 @@
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "environment/EnvironmentState.hpp"
 #include "rendering/ChunkModel.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedModel.hpp"
@@ -111,6 +113,12 @@ void printVariant(const std::string& name, const UniformValue& value) {
     std::cout << std::endl;
 }
 
+ShaderProgram* BatchRenderer::useShader(ShaderType shaderType) {
+    ShaderProgram* shader = Display.getShaderProgramFromType(shaderType);
+    shader->use();
+    return shader;
+}
+
 void BatchRenderer::renderBatches(double currentTime) {
     renderShadowPass();
 
@@ -124,6 +132,7 @@ void BatchRenderer::renderBatches(double currentTime) {
 
     std::unordered_map<RenderLayer, std::vector<entt::entity>> batches;
     std::unordered_map<RenderLayer, std::vector<entt::entity>> instancedBatches;
+    std::unordered_map<RenderLayer, std::vector<entt::entity>> chunkBatches;
 
     auto view1 = Registry.view<Renderable>();
     auto view2 = Registry.view<InstancedRenderable>();
@@ -155,47 +164,28 @@ void BatchRenderer::renderBatches(double currentTime) {
             // slot.shouldRender = !(shouldFrustrumCull(slot.aabbMin, slot.aabbMax) ||
             //                       shouldOccludeCull(slot.aabbMax));
         }
-        batches[t.layer].push_back(chunkEntity);
+        chunkBatches[t.layer].push_back(chunkEntity);
     }
 
     for (const auto currentLayer : renderOrder) {
-        auto& renderableEntities = batches[currentLayer];
+        auto& renderableEntities = batches[currentLayer.layer];
+        auto& instancedRenderableEntities = instancedBatches[currentLayer.layer];
 
-        if (renderableEntities.size() == 0) continue;
-
-        ShaderProgram* shader = nullptr;
-
-        auto renderable = Registry.try_get<Renderable>(renderableEntities[0]);
-        auto chunkRenderable = Registry.try_get<ChunkRenderable>(renderableEntities[0]);
-        auto instancedRenderable = Registry.try_get<InstancedRenderable>(renderableEntities[0]);
-
-        bool hasRenderables = renderable != nullptr;
-        bool hasChunkRenderables = chunkRenderable != nullptr;
-        bool hasInstancedRenderables = instancedRenderable != nullptr;
-
-        if (hasRenderables) {
-            shader = Display.getShaderProgramFromID(renderable->shaderID);
-        } else if (hasChunkRenderables) {
-            shader = Display.getShaderProgramFromID(chunkRenderable->shaderID);
-        } else if (hasInstancedRenderables) {
-            shader = Display.getShaderProgramFromID(instancedRenderable->shaderID);
-        }
-
-        shader->use();
+        ShaderProgram* shader = useShader(currentLayer.shaderType);
 
         // GLOBAL UNIFORMS
         uniformUpdater.updateGlobalUniforms(shader);
 
         // MODELS
         for (auto entity : renderableEntities) {
-            if (!hasRenderables) continue;
+            if (!Registry.all_of<Renderable>(entity)) continue;
             auto renderableData = Registry.get<Renderable>(entity);
             if (!renderableData.shouldRender) continue;
             TextureState::firstFreeTextureID = 0;
 
             uniformUpdater.updateUniforms(renderableData, entity);
 
-            switch (currentLayer) {
+            switch (currentLayer.layer) {
                 case RenderLayer::Skybox:
                     glDepthFunc(GL_LEQUAL);
                     glDisable(GL_CULL_FACE);
@@ -212,7 +202,7 @@ void BatchRenderer::renderBatches(double currentTime) {
                     glEnable(GL_CULL_FACE);
                     glDepthMask(GL_TRUE);
                     break;
-
+                case RenderLayer::Terrain:
                 default:
                     renderableData.model->render(shader, TextureState::firstFreeTextureID);
                     break;
@@ -221,13 +211,15 @@ void BatchRenderer::renderBatches(double currentTime) {
 
         // INSTANCED MODELS
 
-        auto& instancedRenderableEntitiees = instancedBatches[currentLayer];
+        auto& instancedRenderableEntitiees = instancedBatches[currentLayer.layer];
 
         for (auto renderableEntity : instancedRenderableEntitiees) {
-            if (!hasInstancedRenderables) continue;
+            if (!Registry.all_of<InstancedRenderable>(renderableEntity)) continue;
+
             auto& renderData = Registry.get<InstancedRenderable>(renderableEntity);
-            uniformUpdater.updateUniforms(renderData, renderableEntity);
             if (renderData.shouldRender) {
+                uniformUpdater.updateUniforms(renderData, renderableEntity);
+
                 switch (renderData.layer) {
                     case RenderLayer::Weather: {
                         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -243,13 +235,15 @@ void BatchRenderer::renderBatches(double currentTime) {
             }
         }
 
-        // CHUNK
-        if (!hasChunkRenderables) continue;
-        TextureState::firstFreeTextureID = 0;
+        if (currentLayer.layer == RenderLayer::Terrain) {
+            for (auto chunkEntity : chunkBatches[currentLayer.layer]) {
+                if (!Registry.all_of<ChunkRenderable>(chunkEntity)) continue;
 
-        uniformUpdater.updateUniforms(*chunkRenderable);
-
-        chunkRenderable->model->render(shader, TextureState::firstFreeTextureID);
+                auto& renderData = Registry.get<ChunkRenderable>(chunkEntity);
+                uniformUpdater.updateUniforms(renderData);
+                renderData.model->render(shader, TextureState::firstFreeTextureID);
+            }
+        }
     }
 
     // render
@@ -440,7 +434,7 @@ bool BatchRenderer::shouldFrustrumCull(const glm::vec3& min, const glm::vec3& ma
 }
 
 std::array<glm::vec4, 6> BatchRenderer::getFrustrumPlanes() {
-    auto& cam = Registry.get<CameraState>(Registry.view<CameraState>().front());
+    CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
 
     glm::mat4 viewMatrix = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
                                          CameraConstants::WORLD_UP_AXIS);
@@ -461,6 +455,38 @@ std::array<glm::vec4, 6> BatchRenderer::getFrustrumPlanes() {
         p /= len;
     }
     return planes;
+}
+
+std::array<glm::vec3, 8> BatchRenderer::getFrustumCornersWorldSpace() {
+    CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
+
+    glm::mat4 viewMatrix = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
+                                         CameraConstants::WORLD_UP_AXIS);
+
+    // Build corners from the projection's near/far tangent extents and rotate them into world
+    // space via inverse(view) alone, rather than inverting the full view-projection matrix.
+    // With nearPlane=0.1/farPlane=1000 the projection matrix is poorly conditioned (10000:1
+    // depth ratio), so inverting view-projection every frame recovered corners that jittered by
+    // a fraction of a unit from float rounding, moving the frustum's bounding radius depending on
+    // camera orientation even though the frustum's shape (and true radius) never changes under a
+    // pure rotation. inverse(view) is a rigid transform (condition number 1), so this is exact.
+    glm::mat4 invView = glm::inverse(viewMatrix);
+
+    float tanHalfFovY = std::tan(glm::radians(Display.perspectiveFOV) * 0.5f);
+    float nearY = tanHalfFovY * Display.nearPlane;
+    float nearX = nearY * Display.aspect;
+    float farY = tanHalfFovY * Display.farPlane;
+    float farX = farY * Display.aspect;
+
+    std::array<glm::vec3, 8> corners = {
+        glm::vec3(-nearX, -nearY, -Display.nearPlane), glm::vec3(-nearX, nearY, -Display.nearPlane),
+        glm::vec3(nearX, -nearY, -Display.nearPlane),  glm::vec3(nearX, nearY, -Display.nearPlane),
+        glm::vec3(-farX, -farY, -Display.farPlane),    glm::vec3(-farX, farY, -Display.farPlane),
+        glm::vec3(farX, -farY, -Display.farPlane),     glm::vec3(farX, farY, -Display.farPlane),
+    };
+
+    for (auto& c : corners) c = glm::vec3(invView * glm::vec4(c, 1.0f));
+    return corners;
 }
 
 bool BatchRenderer::aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min,
@@ -526,21 +552,65 @@ void BatchRenderer::initializeShadowMap() {
 }
 
 glm::mat4 BatchRenderer::computeLightSpaceMatrix() {
-    glm::vec3 sunPosition;
+    std::array<glm::vec3, 8> corners = getFrustumCornersWorldSpace();
+
+    glm::vec3 center(0.f);
+    for (auto c : corners) center += c;
+    center /= 8;
+
+    float radius = 0;
+    for (auto c : corners) radius = std::max(radius, glm::length(c - center));
+
+    float shadowOrthoHalfExtent = radius;
+
+    float worldUnitsPerTexel = (2 * shadowOrthoHalfExtent) / shadowMapSize;
+
+    glm::vec3 sunPosition = glm::vec3(0.7f, 0.09f, 0.4f);
     glm::vec3 sunColour;
-    SunHelper::updateSunPosition(sunPosition, sunColour);
+    // SunHelper::updateSunPosition(sunPosition, sunColour);
     glm::vec3 lightDir = glm::normalize(sunPosition);
 
     CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
-    glm::vec3 sceneCenter = cam.cameraPosition;
 
-    glm::vec3 eye = sceneCenter + lightDir * shadowDistance;
-    glm::mat4 lightView = glm::lookAt(eye, sceneCenter, CameraConstants::WORLD_UP_AXIS);
+    glm::vec3 sceneCenter = center;
+
+    // Push the light eye back by (at least) the frustum's bounding-sphere radius, not a fixed
+    // constant -- radius grows with farPlane/FOV and regularly exceeds a fixed push-back
+    // distance, which put the eye inside the bounding sphere. Depending on which absolute
+    // direction the camera faced relative to the fixed sun direction, that clipped either the
+    // near or far corners of the frustum out of the shadow map (looked like shadows vanishing
+    // when panning one way but not the other).
+    float lightDistance = radius + 10.0f;
+
+    glm::vec3 eye = lightDir * lightDistance;
+
+    // use a fixed-space reference matrix for lightView
+    glm::mat4 lightView = glm::lookAt(eye, glm::vec3(0.f), CameraConstants::WORLD_UP_AXIS);
+
+    glm::vec4 lightSpaceSceneCenter = lightView * glm::vec4(sceneCenter, 1.f);
+
+    lightSpaceSceneCenter.x =
+        std::floor(lightSpaceSceneCenter.x / worldUnitsPerTexel) * worldUnitsPerTexel;
+    lightSpaceSceneCenter.y =
+        std::floor(lightSpaceSceneCenter.y / worldUnitsPerTexel) * worldUnitsPerTexel;
+
+    glm::vec4 snappedToGridSceneCenter = glm::inverse(lightView) * lightSpaceSceneCenter;
+
+    glm::mat4 lightViewSnapped =
+        glm::lookAt(glm::vec3(snappedToGridSceneCenter) + lightDir * lightDistance,
+                    glm::vec3(snappedToGridSceneCenter), CameraConstants::WORLD_UP_AXIS);
+
+    // eye sits `lightDistance` from center, and every corner is within `radius` of center, so
+    // the closest/farthest a corner can be from eye is lightDistance -/+ radius -- symmetric
+    // regardless of camera facing direction.
+    float shadowNearPlaneDynamic = std::max(0.1f, lightDistance - radius);
+    float shadowFarPlaneDynamic = lightDistance + radius + 10.0f;  // margin for safety
+
     glm::mat4 lightProjection =
         glm::ortho(-shadowOrthoHalfExtent, shadowOrthoHalfExtent, -shadowOrthoHalfExtent,
-                   shadowOrthoHalfExtent, shadowNearPlane, shadowFarPlane);
+                   shadowOrthoHalfExtent, shadowNearPlaneDynamic, shadowFarPlaneDynamic);
 
-    return lightProjection * lightView;
+    return lightProjection * lightViewSnapped;
 }
 
 void BatchRenderer::renderShadowPass() {
@@ -559,7 +629,7 @@ void BatchRenderer::renderShadowPass() {
     for (auto entity : chunkView) {
         auto& renderable = chunkView.get<ChunkRenderable>(entity);
         shadowShader->setMat4("model", glm::mat4(1.0f));
-        renderable.model->render(shadowShader, 0);
+        renderable.model->render(shadowShader, 0, /*ignoreCulling=*/true);
     }
 
     auto renderableView = Registry.view<Renderable>();

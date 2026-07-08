@@ -49,6 +49,8 @@ void DisplayManager::loadShaders() {
     sunShader = new ShaderProgram(Config::sunVertexPath, Config::sunFragmentPath);
     shadowDepthShader =
         new ShaderProgram(Config::shadowDepthVertexPath, Config::shadowDepthFragmentPath);
+    instancedModelShader =
+        new ShaderProgram(Config::instancedModelVertexPath, Config::instancedModelFragmentPath);
     normalMapShader = new ComputeShader(Config::computeShaderPath);
 }
 
@@ -136,6 +138,7 @@ ShaderProgram* DisplayManager::getShaderProgramFromID(GLuint id) {
     if (skyShader && id == skyShader->ID) return skyShader;
     if (particleShader && id == particleShader->ID) return particleShader;
     if (sunShader && id == sunShader->ID) return sunShader;
+    if (instancedModelShader && id == instancedModelShader->ID) return instancedModelShader;
 
     return nullptr;
 }
@@ -157,6 +160,38 @@ GLuint DisplayManager::getParticleShaderID() {
 };
 GLuint DisplayManager::getSunShaderID() {
     return sunShader->ID;
+};
+GLuint DisplayManager::getInstancedModelShaderID() {
+    return instancedModelShader->ID;
+};
+
+ShaderProgram* DisplayManager::getShaderProgramFromType(ShaderType shaderType) {
+    switch (shaderType) {
+        case ShaderType::Model:
+            return modelShader;
+        case ShaderType::Light:
+            return lightShader;
+        case ShaderType::Terrain:
+            return terrainShader;
+        case ShaderType::Sky:
+            return skyShader;
+        case ShaderType::Particle:
+            return particleShader;
+        case ShaderType::Blur:
+            return blurShader;
+        case ShaderType::Combine:
+            return combineShader;
+        case ShaderType::Sun:
+            return sunShader;
+        case ShaderType::NormalMap:
+            return nullptr;
+        case ShaderType::ShadowDepth:
+            return shadowDepthShader;
+        case ShaderType::InstancedModel:
+            return instancedModelShader;
+    }
+
+    return nullptr;
 };
 
 GLuint DisplayManager::getShaderIdFromShaderType(ShaderType shaderType) {
@@ -181,6 +216,8 @@ GLuint DisplayManager::getShaderIdFromShaderType(ShaderType shaderType) {
             return normalMapShader->ID;
         case ShaderType::ShadowDepth:
             return shadowDepthShader->ID;
+        case ShaderType::InstancedModel:
+            return instancedModelShader->ID;
     }
 
     return 0;

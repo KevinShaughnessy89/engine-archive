@@ -254,8 +254,21 @@ std::vector<Texture*> Model::loadMaterialTextures(aiMaterial* mat, aiTextureType
     std::vector<Texture*> textures;
     for (unsigned int i = 0; i < mat->GetTextureCount(type); i++) {
         aiString str;
+        std::string textureUniform;
         mat->GetTexture(type, i, &str);
+        if (type == aiTextureType_DIFFUSE) {
+            textureUniform = "texture_diffuse";
+        } else if (type == aiTextureType_SPECULAR) {
+            textureUniform = "texture_specular";
+        } else if (type == aiTextureType_HEIGHT) {
+            textureUniform = "texture_height";
+        } else if (type == aiTextureType_AMBIENT) {
+            textureUniform = "texture_ambient";
+        } else if (type == aiTextureType_NORMALS) {
+            textureUniform = "texture_normal";
+        }
         Texture* texture = Textures.getTexture(str.C_Str());
+        texture->setUniform(textureUniform);
         std::cout << "Loading texture: " << str.C_Str() << std::endl;
         textures.push_back(texture);
     }

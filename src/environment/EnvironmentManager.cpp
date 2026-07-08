@@ -1,14 +1,17 @@
 #include "EnvironmentManager.hpp"
 
-#include "ChunkManager.hpp"
+#include <memory>
+
 #include "components/environment/SkyState.hpp"
+#include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "components/rendering/SunState.hpp"
+#include "core/Config.hpp"
 #include "core/Core.hpp"
-#include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ParticleSystem.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/InstancedModel.hpp"
 #include "rendering/sky/Skybox.hpp"
 #include "rendering/sky/SunModel.hpp"
 
@@ -26,6 +29,13 @@ void EnvironmentManager::init() {
 
     this->skybox = std::make_unique<Skybox>();
     this->sunModel = std::make_unique<SunModel>();
+
+    auto treeEntity = Registry.create();
+    treeModel =
+        std::make_unique<InstancedModel>(Config::ProjectRootDir + "assets/terrain/Tree.obj");
+    auto& treeRenderable = Registry.emplace<InstancedRenderable>(
+        treeEntity, treeModel.get(), Display.getInstancedModelShaderID(),
+        RenderLayer::InstancedObjects, true);
 
     auto& sunRenderable = Registry.emplace<Renderable>(
         sunEntity, sunModel->getModel(), Display.getSunShaderID(), RenderLayer::Sun, true);

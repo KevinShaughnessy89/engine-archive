@@ -5,6 +5,7 @@ enum class RenderLayer : uint8_t {
     Sun,
     Terrain,
     Objects,
+    InstancedObjects,
     Weather,
     Projectiles,
 };

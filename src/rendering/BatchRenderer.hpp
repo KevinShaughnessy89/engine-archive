@@ -25,12 +25,15 @@
  * 4. Call renderBatches() to render all batches efficiently
  */
 
+#include "InstancedMeshVertex.hpp"
 #include "Model.hpp"
 #include "RenderLayer.hpp"
 #include "ShaderType.hpp"
 #include "UniformData.hpp"
 #include "UniformUpdater.hpp"
 #include "environment/HeightMapGenerator.hpp"
+
+struct InstancedRenderable;
 
 struct ChunkVertexCache {
     std::vector<glm::vec3> vertices;
@@ -65,6 +68,13 @@ class BatchRenderer {
     void renderBatches(double currentTime);
 
     ShaderProgram* useShader(ShaderType shaderType);
+
+    // Frustum-culls renderable.model->allInstances against frustumPlanes, filling
+    // visibleInstances with only the instances that survive. visibleInstances is an out-param
+    // (not a return value) so callers can reuse the same vector's storage across entities/frames.
+    void cullInstances(InstancedRenderable& renderable,
+                       const std::array<glm::vec4, 6>& frustumPlanes,
+                       std::vector<InstancedMeshVertex>& visibleInstances);
 
     void init();
     void updateFramebufferWindowSize();

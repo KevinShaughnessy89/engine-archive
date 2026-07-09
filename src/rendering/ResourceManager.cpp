@@ -247,22 +247,21 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(
 void ResourceManager::buildObjects() {
     for (const auto& object : ObjectRegistry) {
         if (object.filepath.compare("null") != 0) {
-            std::unique_ptr<Model> model = std::make_unique<Model>(object.filepath);
+            Model& model = ModelRegistry.createModel(object.filepath);
 
             for (const std::string& textureName : object.textures) {
                 Texture* texture = Textures.getTextureAs(textureName, textureName);
-                for (Mesh* mesh : model->meshes) {
+                for (Mesh* mesh : model.meshes) {
                     mesh->textures.push_back(texture);
                 }
             }
 
             GLuint shaderId = Display.getShaderIdFromShaderType(object.shaderType);
-            Model* rawModelPtr = model.get();
 
             entt::entity e = Registry.create();
-            Registry.emplace<Renderable>(e, rawModelPtr, shaderId, RenderLayer::Objects, true);
+            Registry.emplace<Renderable>(e, &model, shaderId, RenderLayer::Objects, true);
 
-            addModel(shaderId, std::move(model));
+            addModel(shaderId, &model);
         }
     }
 }
@@ -316,6 +315,6 @@ void ResourceManager::getAssetRegistryInfo() {
     }
 }
 
-void ResourceManager::addModel(GLuint shaderKey, std::unique_ptr<Model> model) {
-    modelRegistry[shaderKey] = std::move(model);
+void ResourceManager::addModel(GLuint shaderKey, Model* model) {
+    modelRegistry[shaderKey] = model;
 }

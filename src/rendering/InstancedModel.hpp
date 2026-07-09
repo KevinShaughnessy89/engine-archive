@@ -6,7 +6,6 @@
 class InstancedModel : public Model {
    public:
     InstancedModel();
-    InstancedModel(std::string path);
     InstancedModel(std::vector<MeshVertex>&& vertices);
     InstancedModel(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices);
     InstancedModel(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices,
@@ -17,12 +16,11 @@ class InstancedModel : public Model {
     void updateBufferData(std::vector<InstancedMeshVertex>&& bufferData);
     void render(ShaderProgram* shader, int firstFreeTextureID);
 
-   private:
-    void loadModel();
-    void processNode(aiNode* node, const aiScene* scene);
-    void processMesh(aiMesh* mesh, const aiScene* scene);
-    void createMesh(std::vector<MeshVertex>& vertices, std::vector<unsigned int>& indices,
-                    std::vector<Texture*>& textures);
-    std::vector<Texture*> loadMaterialTextures(aiMaterial* mat, aiTextureType type,
-                                               std::string typeName);
+    // Full, unculled set of instance placements (e.g. every tree in the world). BatchRenderer
+    // frustum-culls this each frame and pushes only the visible subset into instancedMeshes via
+    // updateVisibleInstances(), rather than submitting every instance to the GPU every frame.
+    std::vector<InstancedMeshVertex> allInstances;
+    void setInstances(std::vector<InstancedMeshVertex>&& instances);
+    void updateVisibleInstances(const std::vector<InstancedMeshVertex>& visibleInstances);
+    void addTexture(std::string name, std::string uniform);
 };

@@ -102,13 +102,33 @@ void ChunkGenerationPipeline::runPostProcessing() {
     Texture* tangentMap = new Texture2D(generatedTextures[1], "generatedTangentMap", "2D", "");
     Texture* bitangentMap = new Texture2D(generatedTextures[2], "generatedBitangentMap", "2D", "");
 
-    Texture* detailNormal = Textures.getTextureAs("normalDetail", "normalDetail");
-    Texture* terrainAlbedo = Textures.getTextureAs("terrain_albedo", "terrain_albedo");
+    Texture* detailNormal = Textures.getTexture("normal_detail");
+    detailNormal->setUniform("normalDetail");
+    Texture* terrainAlbedo = Textures.getTexture("terrain_albedo");
+    terrainAlbedo->setUniform("terrain_albedo");
 
-    chunkModel.textures = {detailNormal, terrainAlbedo, normalMap, tangentMap, bitangentMap};
+    Texture* rockyDetailNormal = Textures.getTexture("normal_rocky_detail");
+    rockyDetailNormal->setUniform("rockyNormalDetail");
 
-    terrainAssetFactory.generateTreePlacements();
-    Environment.treeModel->updateBufferData(std::move(terrainAssetFactory.trees));
+    Texture* rockyAlbedo = Textures.getTexture("rocky_albedo");
+    rockyAlbedo->setUniform("rocky_albedo");
+
+    chunkModel.textures = {normalMap,     tangentMap,        bitangentMap, detailNormal,
+                           terrainAlbedo, rockyDetailNormal, rockyAlbedo};
+
+    // terrainAssetFactory.generateTreePlacements();
+
+    // for (auto& treeData : terrainAssetFactory.trees) {
+    //     if (treeData.type == TreeType::Pine) {
+    //         Environment.treeModel1->allInstances.insert(Environment.treeModel1->allInstances.end(),
+    //                                                     treeData.trees.begin(),
+    //                                                     treeData.trees.end());
+    //     } else if (treeData.type == TreeType::Birch) {
+    //         Environment.treeModel2->allInstances.insert(Environment.treeModel2->allInstances.end(),
+    //                                                     treeData.trees.begin(),
+    //                                                     treeData.trees.end());
+    //     }
+    // }
 }
 
 // void createChunkEntity(StaticTriangleSource* chunk) {
@@ -164,12 +184,6 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& g
     TerrainMeshData meshData = terrainSerializer.deserialize(gridCoords);
 
     updateWorldBounds(meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
-
-    Texture* detailNormal = Textures.getTextureAs("normalDetail", "normalDetail");
-    detailNormal->setUniform("normalDetail");
-    Texture* terrainAlbedo = Textures.getTextureAs("terrain_albedo", "terrain_albedo");
-    terrainAlbedo->setUniform("terrain_albedo");
-    meshData.textures = {detailNormal, terrainAlbedo};
 
     return meshData;
 }

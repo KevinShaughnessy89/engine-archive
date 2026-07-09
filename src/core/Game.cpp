@@ -31,9 +31,11 @@
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
+#include "rendering/ModelLoader.hpp"
 #include "rendering/ResourceManager.hpp"
 #include "rendering/ShapeUpdater.hpp"
 #include "rendering/TextureManager.hpp"
+
 
 GameState Game::state = GameState::MAIN_MENU;
 
@@ -246,9 +248,8 @@ bool Game::init() {
 
     // ASSET MANAGEMENT
 
-    Resource.buildObjects();  // sequence automatically
+    ModelRegistry.loadScene(Config::ProjectRootDir + "/" + Config::ModelsPath);
     Resource.buildProjectiles();
-    Resource.buildLightSources();
     Resource.setCameraValues();
 
     Modules.startInitialization();

@@ -144,6 +144,6 @@ class ResourceManager {
     std::unordered_set<LightAsset> LightSourceRegistry;
     // std::unordered_set<EnemyAsset> EnemyRegistry;
 
-    std::unordered_map<GLuint, std::unique_ptr<Model>> modelRegistry;
-    void addModel(GLuint shaderKey, std::unique_ptr<Model> model);
+    std::unordered_map<GLuint, Model*> modelRegistry;
+    void addModel(GLuint shaderKey, Model* model);
 };

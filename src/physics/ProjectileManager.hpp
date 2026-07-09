@@ -14,8 +14,9 @@ class ProjectileManager : public MouseObserver, public KeyObserver {
    private:
     std::vector<ProjectileAsset> projectileTemplates;  // Templates for creating new projectiles
     std::vector<entt::entity> projectileEntityRegistry;
-    // Owns the Models that projectile Renderables point at, keyed by owning entity.
-    std::vector<std::pair<entt::entity, std::unique_ptr<Model>>> projectileModels;
+    // Models are owned by the ModelLoader registry; this just tracks which entity each
+    // projectile's Renderable points at.
+    std::vector<std::pair<entt::entity, Model*>> projectileModels;
     std::unordered_map<int, std::function<void()>> keyBindings;
 
     void onKeyEvent(int key, int scancode, int action, int mods) override;
@@ -27,8 +28,6 @@ class ProjectileManager : public MouseObserver, public KeyObserver {
 
    public:
     ProjectileManager();
-    // Out-of-line so unique_ptr<Model> can destroy against the complete type
-    // without this header including Model.hpp.
     ~ProjectileManager();
 
     std::vector<std::string> availableProjectileTypes = {"box", "sphere"};

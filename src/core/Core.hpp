@@ -22,6 +22,7 @@ class EnemyManager;
 class WorldObjects;
 class CommandBuffer;
 class TriangleManager;
+class ModelLoader;
 
 class Core {
    public:
@@ -50,6 +51,7 @@ class Core {
     static EnemyManager& Enemies();
     static CommandBuffer& Commands();
     static TriangleManager& Triangles();
+    static ModelLoader& Models();
     static entt::registry& Registry();
 };
 
@@ -71,4 +73,5 @@ extern ModuleManager& Modules;
 extern EnemyManager& Enemies;
 extern CommandBuffer& Commands;
 extern TriangleManager& Triangles;
+extern ModelLoader& ModelRegistry;
 extern entt::registry& Registry;

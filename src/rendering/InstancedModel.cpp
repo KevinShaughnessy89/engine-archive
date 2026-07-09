@@ -8,12 +8,6 @@
 InstancedModel::InstancedModel() : Model() {
 }
 
-InstancedModel::InstancedModel(std::string path) : Model() {
-    modelPath = path;
-    loadModel();
-    calculateGeometricData();
-}
-
 InstancedModel::InstancedModel(std::vector<MeshVertex>&& vertices) {
     instancedMeshes.emplace_back(std::move(vertices));
 }
@@ -51,149 +45,22 @@ void InstancedModel::updateBufferData(std::vector<InstancedMeshVertex>&& bufferD
     }
 }
 
-void InstancedModel::loadModel() {
-    // read file via ASSIMP
-    Assimp::Importer importer;
-    const aiScene* scene =
-        importer.ReadFile(modelPath.c_str(), aiProcess_Triangulate | aiProcess_GenSmoothNormals |
-                                                 aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
-    // check for errors
-    if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)  // if is Not Zero
-    {
-        std::cout << "ERROR::ASSIMP:: " << importer.GetErrorString() << std::endl;
-        std::cout << "Using fallback model..." << std::endl;
-        generateFallbackModel();
-        return;
-    }
-    // retrieve the directory path of the filepath
-    this->directory = modelPath.substr(0, modelPath.find_last_of('/'));
-
-    // process ASSIMP's root node recursively
-    processNode(scene->mRootNode, scene);
+void InstancedModel::setInstances(std::vector<InstancedMeshVertex>&& instances) {
+    allInstances = std::move(instances);
 }
 
-void InstancedModel::processNode(aiNode* node, const aiScene* scene) {
-    // process each mesh located at the current node
-    for (unsigned int i = 0; i < node->mNumMeshes; i++) {
-        aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-        processMesh(mesh, scene);
-    }
-    // after we've processed all of the meshes (if any) we then recursively process each of the
-    // children nodes
-    for (unsigned int i = 0; i < node->mNumChildren; i++) {
-        processNode(node->mChildren[i], scene);
+void InstancedModel::updateVisibleInstances(
+    const std::vector<InstancedMeshVertex>& visibleInstances) {
+    for (auto& mesh : instancedMeshes) {
+        mesh.instancedBufferData = visibleInstances;
     }
 }
 
-void InstancedModel::processMesh(aiMesh* mesh, const aiScene* scene) {
-    // data to fill
-    std::vector<MeshVertex> vertices;
-    std::vector<unsigned int> indices;
-    std::vector<Texture*> textures;
-
-    // walk through each of the mesh's vertices
-    for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
-        MeshVertex vertex;
-        glm::vec3 vector;
-
-        // positions
-        vector.x = mesh->mVertices[i].x;
-        vector.y = mesh->mVertices[i].y;
-        vector.z = mesh->mVertices[i].z;
-
-        // Get OBB values (min/max on each axis)
-        if (min[0] == std::numeric_limits<float>::infinity()) {
-            min[0] = max[0] = vector.x;
-            min[1] = max[1] = vector.y;
-            min[2] = max[2] = vector.z;
-        } else {
-            // Update min/max for subsequent vertices
-            min[0] = std::min(min[0], vector.x);
-            max[0] = std::max(max[0], vector.x);
-            min[1] = std::min(min[1], vector.y);
-            max[1] = std::max(max[1], vector.y);
-            min[2] = std::min(min[2], vector.z);
-            max[2] = std::max(max[2], vector.z);
-        }
-
-        vertex.position = glm::vec4(vector, 1.0);
-        // normals
-        if (mesh->HasNormals()) {
-            vector.x = mesh->mNormals[i].x;
-            vector.y = mesh->mNormals[i].y;
-            vector.z = mesh->mNormals[i].z;
-            vertex.normal = vector;
-        }
-        // texture coordinates
-        if (mesh->mTextureCoords[0])  // does the mesh contain texture coordinates?
-        {
-            glm::vec2 vec;
-            vec.x = mesh->mTextureCoords[0][i].x;
-            vec.y = mesh->mTextureCoords[0][i].y;
-            vertex.texCoords = vec;
-            // tangent
-            vector.x = mesh->mTangents[i].x;
-            vector.y = mesh->mTangents[i].y;
-            vector.z = mesh->mTangents[i].z;
-            vertex.tangent = vector;
-            // bitangent
-            vector.x = mesh->mBitangents[i].x;
-            vector.y = mesh->mBitangents[i].y;
-            vector.z = mesh->mBitangents[i].z;
-            vertex.bitangent = vector;
-        } else
-            vertex.texCoords = glm::vec2(0.0f, 0.0f);
-
-        vertices.push_back(vertex);
+void InstancedModel::addTexture(std::string name, std::string uniform) {
+    Texture* texture = Textures.getTexture(name);
+    texture->setUniform(uniform);
+    for (auto& mesh : instancedMeshes) {
+        mesh.textures.push_back(texture);
     }
-    // now walk through each of the mesh's faces and retrieve the corresponding vertex indices.
-    for (unsigned int i = 0; i < mesh->mNumFaces; i++) {
-        aiFace face = mesh->mFaces[i];
-        for (unsigned int j = 0; j < face.mNumIndices; j++) indices.push_back(face.mIndices[j]);
-    }
-    // process materials
-    aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
-
-    // 1. diffuse maps
-    std::vector<Texture*> diffuseMaps =
-        loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse");
-    textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
-    // 2. specular maps
-    std::vector<Texture*> specularMaps =
-        loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular");
-    textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
-    // 3. normal maps
-    std::vector<Texture*> normalMaps =
-        loadMaterialTextures(material, aiTextureType_HEIGHT, "texture_normal");
-    textures.insert(textures.end(), normalMaps.begin(), normalMaps.end());
-    // 4. height maps
-    std::vector<Texture*> heightMaps =
-        loadMaterialTextures(material, aiTextureType_AMBIENT, "texture_height");
-    textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
-
-    createMesh(vertices, indices, textures);
 }
 
-void InstancedModel::createMesh(std::vector<MeshVertex>& vertices,
-                                std::vector<unsigned int>& indices,
-                                std::vector<Texture*>& textures) {
-    if (std::any_of(textures.begin(), textures.end(), [](Texture* t) { return t == nullptr; })) {
-        std::cout << "Warning: texture is null or textures vector is empty." << std::endl;
-        return;
-    }
-
-    instancedMeshes.emplace_back(std::move(vertices), std::move(indices), std::move(textures));
-}
-
-std::vector<Texture*> InstancedModel::loadMaterialTextures(aiMaterial* mat, aiTextureType type,
-                                                            std::string typeName) {
-    std::vector<Texture*> textures;
-    for (unsigned int i = 0; i < mat->GetTextureCount(type); i++) {
-        aiString str;
-        mat->GetTexture(type, i, &str);
-        Texture* texture = Textures.getTexture(str.C_Str());
-        std::cout << "Loading texture: " << str.C_Str() << std::endl;
-        textures.push_back(texture);
-    }
-    return textures;
-}

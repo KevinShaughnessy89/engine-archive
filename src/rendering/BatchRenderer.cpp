@@ -119,6 +119,37 @@ ShaderProgram* BatchRenderer::useShader(ShaderType shaderType) {
     return shader;
 }
 
+void BatchRenderer::cullInstances(InstancedRenderable& renderable,
+                                  const std::array<glm::vec4, 6>& frustumPlanes,
+                                  std::vector<InstancedMeshVertex>& visibleInstances) {
+    visibleInstances.clear();
+
+    // A bounding sphere centered on the instance's own placement point is rotation-invariant
+    // (instancedModelShader.vert only yaws the mesh around that point), so one radius computed
+    // from the model's local-space AABB covers every instance regardless of its rotation.
+    glm::vec3 localMin = renderable.model->getMinCoordinates();
+    glm::vec3 localMax = renderable.model->getMaxCoordinates();
+    glm::vec3 localExtent(std::max(std::abs(localMin.x), std::abs(localMax.x)),
+                          std::max(std::abs(localMin.y), std::abs(localMax.y)),
+                          std::max(std::abs(localMin.z), std::abs(localMax.z)));
+    float localRadius = glm::length(localExtent);
+
+    for (const auto& instance : renderable.model->allInstances) {
+        float worldRadius = localRadius * instance.size.x;
+
+        bool outside = false;
+        for (const auto& plane : frustumPlanes) {
+            float distance = glm::dot(glm::vec3(plane), instance.position) + plane.w;
+            if (distance < -worldRadius) {
+                outside = true;
+                break;
+            }
+        }
+
+        if (!outside) visibleInstances.push_back(instance);
+    }
+}
+
 void BatchRenderer::renderBatches(double currentTime) {
     renderShadowPass();
 
@@ -133,6 +164,12 @@ void BatchRenderer::renderBatches(double currentTime) {
     std::unordered_map<RenderLayer, std::vector<entt::entity>> batches;
     std::unordered_map<RenderLayer, std::vector<entt::entity>> instancedBatches;
     std::unordered_map<RenderLayer, std::vector<entt::entity>> chunkBatches;
+
+    // Computed once and reused for every instance below -- shouldFrustrumCull() recomputes this
+    // internally per call, which is fine for the handful of per-entity Renderable/chunk checks
+    // below but would mean redoing the same view/projection work per tree instance.
+    std::array<glm::vec4, 6> frustumPlanes = getFrustrumPlanes();
+    std::vector<InstancedMeshVertex> visibleInstances;
 
     auto view1 = Registry.view<Renderable>();
     auto view2 = Registry.view<InstancedRenderable>();
@@ -218,6 +255,14 @@ void BatchRenderer::renderBatches(double currentTime) {
 
             auto& renderData = Registry.get<InstancedRenderable>(renderableEntity);
             if (renderData.shouldRender) {
+                // Models with a full placement list (currently just trees) get frustum-culled
+                // per instance before upload; models fed directly every frame (weather particles,
+                // which never populate allInstances) render whatever their buffer already holds.
+                if (!renderData.model->allInstances.empty()) {
+                    cullInstances(renderData, frustumPlanes, visibleInstances);
+                    renderData.model->updateVisibleInstances(visibleInstances);
+                }
+
                 uniformUpdater.updateUniforms(renderData, renderableEntity);
 
                 switch (renderData.layer) {

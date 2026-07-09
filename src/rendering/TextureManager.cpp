@@ -35,8 +35,8 @@ void TextureManager::loadSingleTextureData(const std::string& texturePath, const
 }
 
 bool TextureManager::hasValidTextureExtension(const std::filesystem::path& path) {
-    static const std::vector<std::string> validExtensions = {".jpg", ".jpeg", ".png", ".bmp",
-                                                             ".tga"};
+    static const std::vector<std::string> validExtensions = {".jpg", ".jpeg", ".png",
+                                                             ".bmp", ".tga",  ".exr"};
     auto ext = path.extension().string();
 
     // convert extension to lowercase for case-insensitive compare
@@ -121,7 +121,6 @@ void TextureManager::loadTextures() {
             texture2D.clear();
         }
     }
-
     textures.emplace("skyboxTexture", new TextureCube(skyboxTextures, "skyboxTexture", "cube"));
 }
 
@@ -189,7 +188,7 @@ Texture* TextureManager::getTexture(const std::string& name) {
         std::cout << "Warning: texture pointer is null for: " << textureName << std::endl;
         return nullptr;
     } else {
-        std::cout << "Warning: texture " << textureName << "not found." << std::endl;
+        std::cout << "Warning: texture " << textureName << " not found." << std::endl;
     }
     return nullptr;
 }

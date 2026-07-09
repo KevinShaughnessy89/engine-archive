@@ -59,7 +59,7 @@ void ProjectileManager::fireProjectile() {
 void ProjectileManager::createProjectile(const ProjectileSpawnCommand& command) {
     entt::entity e = Registry.create();
 
-    auto model = std::make_unique<Model>(command.modelFilepath);
+    Model& model = ModelRegistry.createModel(command.modelFilepath);
 
     Registry.emplace<JustCreated>(e);
     Registry.emplace<ShapeData>(e);
@@ -67,7 +67,7 @@ void ProjectileManager::createProjectile(const ProjectileSpawnCommand& command) 
     Registry.emplace<Velocity>(e, command.velocity, glm::vec3(0.0f));
     Registry.emplace<Acceleration>(e, command.acceleration);
     Registry.emplace<InverseMass>(e, command.inverseMass);
-    Registry.emplace<Renderable>(e, model.get(), Display.getModelShaderID(),
+    Registry.emplace<Renderable>(e, &model, Display.getModelShaderID(),
                                  RenderLayer::Projectiles, true);
     Registry.emplace<Force>(e, command.force);
     Registry.emplace<Sleep>(e, Sleep{});
@@ -81,19 +81,19 @@ void ProjectileManager::createProjectile(const ProjectileSpawnCommand& command) 
     switch (command.boundingVolume) {
         case CollisionType::Sphere: {
             SphereData& data = ColliderFactory::addSphere(Registry, e);
-            Sphere::defineRadialLength(data, model->calculateGeometricData());
+            Sphere::defineRadialLength(data, model.calculateGeometricData());
             Sphere::defineCenterPosition(data, command.position);
             break;
         }
         case CollisionType::OBB: {
             OBBData& data = ColliderFactory::addOBB(Registry, e);
-            OBB::defineBoundingVolume(data, model->calculateGeometricData());
+            OBB::defineBoundingVolume(data, model.calculateGeometricData());
             break;
         }
     }
 
     projectileEntityRegistry.push_back(e);
-    projectileModels.emplace_back(e, std::move(model));
+    projectileModels.emplace_back(e, &model);
 }
 
 void ProjectileManager::switchProjectileType() {

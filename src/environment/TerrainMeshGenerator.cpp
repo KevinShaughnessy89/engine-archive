@@ -38,13 +38,6 @@ TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::v
 
     generateHeightMap(meshData, minX, minZ, maxX, maxZ);
 
-    Texture* detailNormal = Textures.getTextureAs("normalDetail", "normalDetail");
-    detailNormal->setUniform("normalDetail");
-    Texture* terrainAlbedo = Textures.getTextureAs("terrain_albedo", "terrain_albedo");
-    terrainAlbedo->setUniform("terrain_albedo");
-
-    meshData.textures = {detailNormal, terrainAlbedo};
-
     meshData.meshVertices.reserve(vertices.size());
 
     for (size_t i = 0; i < vertices.size(); i++) {

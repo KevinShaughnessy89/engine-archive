@@ -10,7 +10,7 @@ class ShaderProgram;
 class Model {
    public:
     // model data
-    size_t modelID;
+    std::string name;
     std::vector<Mesh*> meshes;
     std::string directory;
     std::string modelPath;
@@ -25,7 +25,6 @@ class Model {
 
     Model(Model& other);
 
-    Model(std::string path);
     Model(std::vector<MeshVertex> vertices);
     Model(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices);
     Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, Texture* texture);
@@ -36,7 +35,6 @@ class Model {
     void destructMesh();
     void useTriangleStrips(bool value);
     void calculatRenderData();
-    void loadModel();
     void generateFallbackModel();
     std::vector<MeshVertex> getMeshVertices() {
         std::vector<MeshVertex> results;
@@ -59,14 +57,10 @@ class Model {
     void setMesh(Mesh* mesh) { meshes.push_back(std::move(mesh)); }
 
    private:
-    void processNode(aiNode* node, const aiScene* scene);
-    void processMesh(aiMesh* mesh, const aiScene* scene);
     void createMesh(std::vector<MeshVertex>& vertices, std::vector<unsigned int>& indices,
                     std::vector<Texture*>& textures);
     unsigned int TextureFromFile(const char* path, const std::string& directory,
                                  bool gamma = false);
-    std::vector<Texture*> loadMaterialTextures(aiMaterial* mat, aiTextureType type,
-                                               std::string typeName);
     glm::vec3 calculateCentroid(const std::vector<Mesh*>& meshes);
     glm::mat3 calculatePrincipalAxes(const std::vector<Mesh*>& meshes);
 };

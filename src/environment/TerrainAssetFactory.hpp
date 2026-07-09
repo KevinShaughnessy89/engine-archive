@@ -3,6 +3,7 @@
 #include <random>
 
 #include "EnvironmentState.hpp"
+#include "TreePlacementData.hpp"
 #include "environment/HeightMapGenerator.hpp"
 #include "environment/TerrainConfig.hpp"
 #include "rendering/InstancedMeshVertex.hpp"
@@ -10,7 +11,7 @@
 class TerrainAssetFactory {
    public:
     HeightMapGenerator heightMapGenerator = HeightMapGenerator(TerrainConfig::seed);
-    std::vector<InstancedMeshVertex> trees;
+    std::vector<TreePlacementData> trees;
 
     void generateTreePlacements() {
         std::mt19937 rng(TerrainConfig::seed);
@@ -29,14 +30,16 @@ class TerrainAssetFactory {
                 float height = heightMapGenerator.getHeightAt(x, z);
 
                 if (glm::dot(normal, glm::vec3(0.f, 1.f, 0.f)) < maxSlope) {
-                    // std::cout << "skipped due to slope" << std::endl;
-
                     continue;
                 }
 
-                // instancedModelShader.vert reads only size.x as the instance scale; the other
-                // InstancedMeshVertex fields default to zero, which would scale trees to nothing.
-                trees.push_back(InstancedMeshVertex{glm::vec3(x, height, z), glm::vec3(1.0f)});
+                TreeType type = (unit(rng) < 0.7f) ? TreeType::Pine : TreeType::Birch;
+
+                TreePlacementData treeData;
+                treeData.type = type;  // Example, you can randomize this if needed
+                treeData.trees.push_back(
+                    InstancedMeshVertex{glm::vec3(x, height, z), glm::vec3(1.0f)});
+                trees.push_back(treeData);
             }
         }
 

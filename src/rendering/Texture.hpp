@@ -3,7 +3,7 @@
 #include <iostream>
 
 #include "core/PrecompiledHeader.hpp"
-
+#include "tinyexr-release/tinyexr.h"
 
 class ShaderProgram;
 
@@ -15,7 +15,6 @@ struct TextureData {
     int nrChannels = 0;
     unsigned char* data = nullptr;
     bool wasCached = false;
-
     TextureData() = default;
 
     TextureData(const std::string& texturePath, const std::string& name, std::string& filename)
@@ -35,13 +34,42 @@ struct TextureData {
           wasCached(wasCached) {}
 
     bool getTextureData(const std::string& texturePath) {
-        data = stbi_load(texturePath.c_str(), &width, &height, &nrChannels, 0);
-        if (!data) {
-            std::cout << "Texture data failed to load at path: " << texturePath << std::endl;
-            return false;
-        }
+        bool isExr = texturePath.substr(texturePath.find_last_of(".") + 1) == "exr";
 
-        return true;
+        if (isExr) {
+            float* out;
+            int width, height;
+            const char* err = nullptr;
+
+            int ret = LoadEXR(&out, &width, &height, texturePath.c_str(), &err);
+            if (ret != TINYEXR_SUCCESS) {
+                std::cerr << "Failed to load EXR texture: " << err << std::endl;
+                return false;
+            }
+
+            this->width = width;
+            this->height = height;
+            this->nrChannels = 4;  // EXR is typically RGBA
+
+            int count = width * height * nrChannels;
+            unsigned char* temp = new unsigned char[count];
+            for (int i = 0; i < count; ++i) {
+                float v = out[i];
+                v = v * 0.5f + 0.5f;  // Normalize to [0, 1]
+                v = std::clamp(v, 0.0f, 1.0f);
+                temp[i] = static_cast<unsigned char>(v * 255.0f + 0.5f);
+            }
+            data = temp;
+            return true;
+        } else {
+            data = stbi_load(texturePath.c_str(), &width, &height, &nrChannels, 0);
+            if (!data) {
+                std::cout << "Texture data failed to load at path: " << texturePath << std::endl;
+                return false;
+            }
+            return true;
+        }
+        return false;
     }
 
     void printSummary(int maxPixels = 10) const {

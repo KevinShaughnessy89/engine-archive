@@ -1,6 +1,8 @@
-#include "core/PrecompiledHeader.hpp"
 #include "Texture.hpp"
 
+#include <tinyexr.h>
+
+#include "core/PrecompiledHeader.hpp"
 #include "rendering/ShaderProgram.hpp"
 
 Texture::Texture(const std::string& name, const std::string& type, const std::string& uniform)
@@ -33,6 +35,7 @@ void TextureNormalMap::loadTexture(const std::vector<TextureData*>& textureData)
     glBindTexture(GL_TEXTURE_2D, textureID);
 
     unsigned char* data = textureData[0]->data;
+
     if (!data) {
         std::cerr << "Failed to load normal map texture" << std::endl;
         return;
@@ -78,12 +81,10 @@ void TextureNormalMap::loadTexture(const std::vector<TextureData*>& textureData)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    // Sharpen LOD to preserve detail in mipmaps
-    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -2.0f);
-
     // Optional: Enable maximum anisotropic filtering for better angle quality
-    GLfloat aniso = 0.0f;
-    glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &aniso);
+    GLfloat anisoSystem = 0.0f;
+    glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisoSystem);
+    GLfloat aniso = std::min(anisoSystem, 4.0f);  // or 8.0f, whatever you want to try
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso);
 }
 
@@ -91,8 +92,7 @@ void TextureNormalMap::bindTexture(ShaderProgram* shader, unsigned int textureUn
     glActiveTexture(GL_TEXTURE0 + textureUnit);
     glBindTexture(GL_TEXTURE_2D, textureID);
 
-    // Build uniform name: e.g., "material.normalMap"
-    std::string finalName = uniform.empty() ? name : (uniform + "." + name);
+    std::string finalName = uniform.empty() ? name : uniform;
     shader->setInt(finalName, textureUnit);
 
     // std::cout << "Binding normal map texture \"" << finalName
@@ -146,7 +146,6 @@ void Texture2D::loadTexture(const std::vector<TextureData*>& textureData) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -2.0f);
 
     // Without this, ground/wall textures viewed at a shallow angle get forced to a much blurrier
     // mip level than needed, since the GPU otherwise picks mips off the worst-case screen-space
@@ -248,30 +247,17 @@ void TextureCube::generateFallbackTexture() {
 void Texture2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
     // Activate the desired texture unit
     glActiveTexture(GL_TEXTURE0 + textureUnit);
-    std::string finalName;
-    // Create the uniform name (without numbering)
-    if (!(uniform.compare("") == 0)) {
-        finalName = uniform + "." + name;
-    } else {
-        finalName = name;
-    }
+    std::string finalName = uniform.empty() ? name : uniform;
     // Set the texture unit in the shader
     shader->setInt(finalName, textureUnit);
-    // std::cout << "Binding texture " << finalName << " to unit " << textureUnit << " with ID: " <<
-    // textureID << std::endl; Bind the texture
+    // Bind the texture
     glBindTexture(GL_TEXTURE_2D, textureID);
 }
 
 void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
     // Activate the desired texture unit
     glActiveTexture(GL_TEXTURE0 + textureUnit);
-    std::string finalName;
-    // Create the uniform name (without numbering)
-    if (!(uniform.compare("") == 0)) {
-        finalName = uniform + "." + name;
-    } else {
-        finalName = name;
-    }
+    std::string finalName = uniform.empty() ? name : uniform;
     // Set the texture unit in the shader
     shader->setInt(finalName, textureUnit);
 

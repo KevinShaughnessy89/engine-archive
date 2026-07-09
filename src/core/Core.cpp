@@ -19,6 +19,7 @@
 #include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
+#include "rendering/ModelLoader.hpp"
 #include "rendering/ResourceManager.hpp"
 #include "rendering/TextureManager.hpp"
 
@@ -40,6 +41,7 @@ ModuleManager& Modules = Core::Modules();
 EnemyManager& Enemies = Core::Enemies();
 CommandBuffer& Commands = Core::Commands();
 TriangleManager& Triangles = Core::Triangles();
+ModelLoader& ModelRegistry = Core::Models();
 entt::registry& Registry = Core::Registry();
 
 TextureManager& Core::Textures() {
@@ -147,6 +149,12 @@ CommandBuffer& Core::Commands() {
 TriangleManager& Core::Triangles() {
     static TriangleManager instance;
     std::cout << "[Core] TriangleManager constructed\n";
+    return instance;
+}
+
+ModelLoader& Core::Models() {
+    static ModelLoader instance;
+    std::cout << "[Core] ModelLoader constructed\n";
     return instance;
 }
 

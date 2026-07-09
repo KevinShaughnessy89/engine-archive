@@ -32,6 +32,7 @@ const std::string Config::CameraPath = "assets/camera.json";
 const std::string Config::EnvironmentPath = "assets/environment.json";
 const std::string Config::ProjectRootDir = "C:/dev/Projects/engine/";
 const std::string Config::EnemyPath = "assets/enemies.json";
+const std::string Config::ModelsPath = "assets/models.json";
 
 const int Config::SCREEN_WIDTH = 640;
 const int Config::SCREEN_HEIGHT = 480;

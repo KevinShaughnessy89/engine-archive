@@ -1,13 +1,14 @@
 # Specify the minimum version of CMake required
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.21)
+cmake_policy(SET CMP0091 NEW)
+
 # Define project name and version
 project("engine" VERSION 0.0.0)
+set(CMAKE_MAP_IMPORTED_CONFIG_RELWITHDEBINFO Release)
 
 string(REGEX REPLACE "/W[0-4]" "/w" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 string(REGEX REPLACE "/W[0-4]" "/w" CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
 add_compile_options(/w /Zi)
-
-add_link_options(/DEBUG)
 
 # Set policies
 cmake_policy(SET CMP0072 NEW)
@@ -18,7 +19,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Set build type
-set(CMAKE_BUILD_TYPE Debug)
+set(CMAKE_BUILD_TYPE ReleaseWithDebugInfo)
+
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 
 # Add source files
 file(GLOB_RECURSE SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
@@ -34,6 +37,8 @@ list(REMOVE_ITEM SOURCES ${TO_REMOVE})
 # Add specific files from the excluded directory if needed
 list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/src/collision/QuickHull/QuickHull.cpp")
 list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/stbi/stbi_define.cpp")
+list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/tinyexr-release/tinyexr_define.cpp")
+list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/tinyexr-release/deps/miniz/miniz.cpp")
 
 # Set paths
 set(IMGUI_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui)
@@ -43,6 +48,7 @@ set(FMOD_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/fmod/api/core/" CACHE PA
 set(FMOD_INCLUDE_DIR "${FMOD_ROOT_DIR}/inc/")
 set(FMOD_LIBRARY_DIR "${FMOD_ROOT_DIR}/lib/x64/")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/")
+set(VCPKG_INSTALLED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/vcpkg_installed" CACHE PATH "Vcpkg installed directory")
 
 # Collect all ImGui .cpp files (excluding demo if you don't want it)
 file(GLOB IMGUI_SOURCES

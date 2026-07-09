@@ -51,7 +51,7 @@ void UniformUpdater::updateUniforms(const ChunkRenderable& renderable) {
     glm::vec3 sunColour;
     SunHelper::updateSunPosition(sunPosition, sunColour);
 
-    updateUniform(UniformData("sunPosition", glm::vec3(0.7f, 0.09f, 0.4f)), shader);
+    updateUniform(UniformData("sunPosition", sunPosition), shader);
 
     updateUniform(UniformData("lightSpaceMatrix", ShadowState::lightSpaceMatrix), shader);
     glActiveTexture(GL_TEXTURE0 + ShadowState::shadowMapTextureUnit);

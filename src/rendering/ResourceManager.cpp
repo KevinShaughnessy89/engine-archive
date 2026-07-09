@@ -11,6 +11,7 @@
 #include "rendering/LightManager.hpp"
 #include "rendering/LightSource.hpp"
 #include "rendering/Model.hpp"
+#include "rendering/ModelLoader.hpp"
 #include "rendering/TextureManager.hpp"
 
 ResourceManager::ResourceManager() {
@@ -247,21 +248,25 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(
 void ResourceManager::buildObjects() {
     for (const auto& object : ObjectRegistry) {
         if (object.filepath.compare("null") != 0) {
-            Model& model = ModelRegistry.createModel(object.filepath);
+            ModelRegistry.create(object.UID, object.filepath, object.shaderType,
+                                 RenderLayer::Objects, ModelType::Single, {});
+
+            if (ModelRegistry.entities[object.UID].empty()) {
+                std::cout << "Warning: failed to load model for object \"" << object.UID
+                          << "\"; skipping." << std::endl;
+                continue;
+            }
+            Model* model = Registry.get<Renderable>(ModelRegistry.entities[object.UID].front()).model;
 
             for (const std::string& textureName : object.textures) {
                 Texture* texture = Textures.getTextureAs(textureName, textureName);
-                for (Mesh* mesh : model.meshes) {
+                for (auto& mesh : model->meshes) {
                     mesh->textures.push_back(texture);
                 }
             }
 
             GLuint shaderId = Display.getShaderIdFromShaderType(object.shaderType);
-
-            entt::entity e = Registry.create();
-            Registry.emplace<Renderable>(e, &model, shaderId, RenderLayer::Objects, true);
-
-            addModel(shaderId, &model);
+            addModel(shaderId, model);
         }
     }
 }

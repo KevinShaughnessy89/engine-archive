@@ -17,12 +17,12 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
 }
 
 Model::Model(std::vector<MeshVertex> vertices) : Model() {
-    meshes.push_back(new Mesh(std::move(vertices)));
+    meshes.push_back(std::make_unique<Mesh>(std::move(vertices)));
     calculateGeometricData();
 }
 
 Model::Model(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices) : Model() {
-    meshes.push_back(new Mesh(std::move(vertices), std::move(indices)));
+    meshes.push_back(std::make_unique<Mesh>(std::move(vertices), std::move(indices)));
 }
 
 Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices, Texture* texture)
@@ -39,8 +39,8 @@ Model::Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices
 
 Model::Model(Model& other) {
     this->modelPath = other.modelPath;
-    for (Mesh* mesh : other.meshes) {
-        this->meshes.push_back(new Mesh(*mesh));
+    for (auto& mesh : other.meshes) {
+        this->meshes.push_back(std::make_unique<Mesh>(*mesh));
     }
     this->min[0] = other.min[0];
     this->min[1] = other.min[1];
@@ -51,22 +51,16 @@ Model::Model(Model& other) {
     calculateGeometricData();
 }
 
-// Destructor to clean up mesh pointers
-Model::~Model() {
-    for (Mesh* mesh : meshes) {
-        delete mesh;
-    }
-    meshes.clear();
-}
+Model::~Model() = default;
 
 void Model::render(ShaderProgram* shader, int firstFreeTextureId) {
-    for (auto* mesh : meshes) {
+    for (auto& mesh : meshes) {
         mesh->render(shader, firstFreeTextureId);
     }
 }
 
 void Model::destructMesh() {
-    for (Mesh* mesh : meshes) {
+    for (auto& mesh : meshes) {
         mesh->cleanUp();
     }
 }
@@ -96,12 +90,10 @@ void Model::createMesh(std::vector<MeshVertex>& vertices, std::vector<unsigned i
         return;
     }
 
-    // Create new mesh on heap and store pointer
-    Mesh* newMesh = new Mesh(std::move(vertices), std::move(indices), std::move(textures));
-    this->meshes.push_back(newMesh);
+    meshes.push_back(std::make_unique<Mesh>(std::move(vertices), std::move(indices), std::move(textures)));
 }
 
-glm::vec3 Model::calculateCentroid(const std::vector<Mesh*>& meshes) {
+glm::vec3 Model::calculateCentroid(const std::vector<std::unique_ptr<Mesh>>& meshes) {
     if (meshes.empty()) {
         return glm::vec3(1.0f);
     }
@@ -129,7 +121,7 @@ glm::vec3 Model::calculateCentroid(const std::vector<Mesh*>& meshes) {
                      static_cast<float>(centroid.z()));
 }
 
-glm::mat3 Model::calculatePrincipalAxes(const std::vector<Mesh*>& meshes) {
+glm::mat3 Model::calculatePrincipalAxes(const std::vector<std::unique_ptr<Mesh>>& meshes) {
     if (meshes.empty()) {
         return glm::mat3(1.0f);
     }
@@ -188,7 +180,7 @@ GeometricData Model::calculateGeometricData() {
     geoData.max = getMaxCoordinates();
     if (meshes.size() > 1) {
         for (int i = 0; i < meshes.size(); ++i) {
-            const auto* mesh = meshes[i];
+            const auto& mesh = meshes[i];
             for (const auto& vertex : mesh->vertices) {
                 geoData.pointCloud.push_back(
                     quickhull::Vector3(vertex.position.x, vertex.position.y, vertex.position.z));
@@ -199,18 +191,18 @@ GeometricData Model::calculateGeometricData() {
 }
 
 void Model::useTriangleStrips(bool value) {
-    for (Mesh* mesh : meshes) {
+    for (auto& mesh : meshes) {
         mesh->setUseTriangleStrips(value);
     }
 }
 
 void Model::generateFallbackModel() {
-    Mesh* newMesh = new Mesh();
+    auto newMesh = std::make_unique<Mesh>();
     newMesh->setCube();
 
     Texture2D* fallbackTexture = new Texture2D();
     fallbackTexture->generateFallbackTexture();
     newMesh->textures.push_back(fallbackTexture);
 
-    this->meshes.push_back(newMesh);
+    meshes.push_back(std::move(newMesh));
 }

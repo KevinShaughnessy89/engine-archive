@@ -12,7 +12,8 @@ class Texture;
 
 class ModelLoader {
    public:
-    ModelLoader() = default;
+    ModelLoader();
+    ~ModelLoader();
 
     void create(const std::string& name, const std::string& path, ShaderType shaderType,
                 RenderLayer renderLayer, ModelType type,
@@ -34,6 +35,5 @@ class ModelLoader {
     void createMesh(Model* model, std::vector<MeshVertex>& vertices,
                     std::vector<unsigned int>& indices, std::vector<Texture*>& textures,
                     ModelType type);
-    std::vector<Texture*> loadMaterialTextures(aiMaterial* mat, aiTextureType type,
-                                               std::string typeName);
+    std::vector<Texture*> loadMaterialTextures(aiMaterial* mat, aiTextureType type);
 };

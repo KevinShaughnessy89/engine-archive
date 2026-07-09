@@ -15,7 +15,9 @@
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
+#include "rendering/ModelLoader.hpp"
 #include "rendering/RenderLayer.hpp"
+
 
 ProjectileManager::ProjectileManager() {
     setDefaultKeyBindings();
@@ -57,9 +59,15 @@ void ProjectileManager::fireProjectile() {
 }
 
 void ProjectileManager::createProjectile(const ProjectileSpawnCommand& command) {
-    entt::entity e = Registry.create();
+    std::string modelName = command.boundingVolume == CollisionType::Sphere ? "sphere" : "box";
+    if (ModelRegistry.entities[modelName].empty()) {
+        std::cout << "Warning: no \"" << modelName << "\" model loaded; skipping projectile spawn."
+                  << std::endl;
+        return;
+    }
+    Model* model = Registry.get<Renderable>(ModelRegistry.entities[modelName].front()).model;
 
-    Model& model = ModelRegistry.createModel(command.modelFilepath);
+    entt::entity e = Registry.create();
 
     Registry.emplace<JustCreated>(e);
     Registry.emplace<ShapeData>(e);
@@ -67,8 +75,8 @@ void ProjectileManager::createProjectile(const ProjectileSpawnCommand& command) 
     Registry.emplace<Velocity>(e, command.velocity, glm::vec3(0.0f));
     Registry.emplace<Acceleration>(e, command.acceleration);
     Registry.emplace<InverseMass>(e, command.inverseMass);
-    Registry.emplace<Renderable>(e, &model, Display.getModelShaderID(),
-                                 RenderLayer::Projectiles, true);
+    Registry.emplace<Renderable>(e, model, Display.getModelShaderID(), RenderLayer::Projectiles,
+                                 true);
     Registry.emplace<Force>(e, command.force);
     Registry.emplace<Sleep>(e, Sleep{});
     Registry.emplace<Torque>(e, glm::vec3(0.0f), glm::vec3(0.0f));
@@ -81,19 +89,19 @@ void ProjectileManager::createProjectile(const ProjectileSpawnCommand& command) 
     switch (command.boundingVolume) {
         case CollisionType::Sphere: {
             SphereData& data = ColliderFactory::addSphere(Registry, e);
-            Sphere::defineRadialLength(data, model.calculateGeometricData());
+            Sphere::defineRadialLength(data, model->calculateGeometricData());
             Sphere::defineCenterPosition(data, command.position);
             break;
         }
         case CollisionType::OBB: {
             OBBData& data = ColliderFactory::addOBB(Registry, e);
-            OBB::defineBoundingVolume(data, model.calculateGeometricData());
+            OBB::defineBoundingVolume(data, model->calculateGeometricData());
             break;
         }
     }
 
     projectileEntityRegistry.push_back(e);
-    projectileModels.emplace_back(e, &model);
+    projectileModels.emplace_back(e, model);
 }
 
 void ProjectileManager::switchProjectileType() {

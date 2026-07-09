@@ -5,10 +5,11 @@
 
 #include "TerrainMeshGenerator.hpp"
 #include "TerrainMeshGeneratorStructs.hpp"
+#include "components/rendering/InstancedRenderable.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "environment/EnvironmentManager.hpp"
 #include "rendering/InstancedModel.hpp"
+#include "rendering/ModelLoader.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
@@ -116,19 +117,27 @@ void ChunkGenerationPipeline::runPostProcessing() {
     chunkModel.textures = {normalMap,     tangentMap,        bitangentMap, detailNormal,
                            terrainAlbedo, rockyDetailNormal, rockyAlbedo};
 
-    // terrainAssetFactory.generateTreePlacements();
+    terrainAssetFactory.generateTreePlacements();
 
-    // for (auto& treeData : terrainAssetFactory.trees) {
-    //     if (treeData.type == TreeType::Pine) {
-    //         Environment.treeModel1->allInstances.insert(Environment.treeModel1->allInstances.end(),
-    //                                                     treeData.trees.begin(),
-    //                                                     treeData.trees.end());
-    //     } else if (treeData.type == TreeType::Birch) {
-    //         Environment.treeModel2->allInstances.insert(Environment.treeModel2->allInstances.end(),
-    //                                                     treeData.trees.begin(),
-    //                                                     treeData.trees.end());
-    //     }
-    // }
+    InstancedModel* pineModel = nullptr;
+    if (!ModelRegistry.entities["trees"].empty()) {
+        pineModel = Registry.get<InstancedRenderable>(ModelRegistry.entities["trees"].front()).model;
+    }
+    InstancedModel* birchModel = nullptr;
+    if (!ModelRegistry.entities["tree_7"].empty()) {
+        birchModel =
+            Registry.get<InstancedRenderable>(ModelRegistry.entities["tree_7"].front()).model;
+    }
+
+    for (auto& treeData : terrainAssetFactory.trees) {
+        if (treeData.type == TreeType::Pine && pineModel) {
+            pineModel->allInstances.insert(pineModel->allInstances.end(), treeData.trees.begin(),
+                                           treeData.trees.end());
+        } else if (treeData.type == TreeType::Birch && birchModel) {
+            birchModel->allInstances.insert(birchModel->allInstances.end(), treeData.trees.begin(),
+                                            treeData.trees.end());
+        }
+    }
 }
 
 // void createChunkEntity(StaticTriangleSource* chunk) {

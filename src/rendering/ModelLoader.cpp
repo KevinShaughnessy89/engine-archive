@@ -14,6 +14,9 @@
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
+ModelLoader::ModelLoader() = default;
+ModelLoader::~ModelLoader() = default;
+
 void PrintNode(const aiNode* node, int depth = 0) {
     std::string indent(depth * 2, ' ');
     std::cout << indent << node->mName.C_Str() << " (meshes: " << node->mNumMeshes << ")\n";
@@ -44,10 +47,16 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
 
             for (auto& mesh : modelPtr->meshes) {
                 for (auto& texture : mesh->textures) {
+                    bool matched = false;
                     for (const auto& uniform : uniforms) {
                         if (uniform.first == texture->name) {
                             texture->setUniform(uniform.second);
+                            matched = true;
                         }
+                    }
+                    if (!matched) {
+                        std::cout << "Warning: No matching uniform found for texture "
+                                  << texture->name << " in model " << name << std::endl;
                     }
                 }
             }
@@ -76,8 +85,8 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
             }
 
             auto e = Registry.create();
-            Registry.emplace<InstancedRenderable>(e, instancedModelPtr.get(), shaderId,
-                                                  renderLayer, true);
+            Registry.emplace<InstancedRenderable>(e, instancedModelPtr.get(), shaderId, renderLayer,
+                                                  true);
             entities[name].push_back(e);
 
             instancedModels.push_back(std::move(instancedModelPtr));
@@ -212,20 +221,16 @@ void ModelLoader::processMesh(Model* model, aiMesh* mesh, const aiScene* scene, 
     aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
 
     // 1. diffuse maps
-    std::vector<Texture*> diffuseMaps =
-        loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse");
+    std::vector<Texture*> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE);
     textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
     // 2. specular maps
-    std::vector<Texture*> specularMaps =
-        loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular");
+    std::vector<Texture*> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR);
     textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
     // 3. normal maps
-    std::vector<Texture*> normalMaps =
-        loadMaterialTextures(material, aiTextureType_HEIGHT, "texture_normal");
+    std::vector<Texture*> normalMaps = loadMaterialTextures(material, aiTextureType_HEIGHT);
     textures.insert(textures.end(), normalMaps.begin(), normalMaps.end());
     // 4. height maps
-    std::vector<Texture*> heightMaps =
-        loadMaterialTextures(material, aiTextureType_AMBIENT, "texture_height");
+    std::vector<Texture*> heightMaps = loadMaterialTextures(material, aiTextureType_AMBIENT);
     textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
 
     createMesh(model, vertices, indices, textures, type);
@@ -242,37 +247,22 @@ void ModelLoader::createMesh(Model* model, std::vector<MeshVertex>& vertices,
     if (type == ModelType::Instanced) {
         auto* instancedModel = static_cast<InstancedModel*>(model);
         instancedModel->instancedMeshes.emplace_back(std::move(vertices), std::move(indices),
-                                                      std::move(textures));
+                                                     std::move(textures));
         return;
     }
 
-    // Create new mesh on heap and store pointer
-    Mesh* newMesh = new Mesh(std::move(vertices), std::move(indices), std::move(textures));
-    model->meshes.push_back(newMesh);
+    model->meshes.push_back(
+        std::make_unique<Mesh>(std::move(vertices), std::move(indices), std::move(textures)));
 }
 
 // checks all material textures of a given type and loads the textures if they're not loaded yet.
 // the required info is returned as a Texture struct.
-std::vector<Texture*> ModelLoader::loadMaterialTextures(aiMaterial* mat, aiTextureType type,
-                                                        std::string typeName) {
+std::vector<Texture*> ModelLoader::loadMaterialTextures(aiMaterial* mat, aiTextureType type) {
     std::vector<Texture*> textures;
     for (unsigned int i = 0; i < mat->GetTextureCount(type); i++) {
         aiString str;
-        std::string textureUniform;
         mat->GetTexture(type, i, &str);
-        if (type == aiTextureType_DIFFUSE) {
-            textureUniform = "texture_diffuse";
-        } else if (type == aiTextureType_SPECULAR) {
-            textureUniform = "texture_specular";
-        } else if (type == aiTextureType_HEIGHT) {
-            textureUniform = "texture_height";
-        } else if (type == aiTextureType_AMBIENT) {
-            textureUniform = "texture_ambient";
-        } else if (type == aiTextureType_NORMALS) {
-            textureUniform = "texture_normal";
-        }
         Texture* texture = Textures.getTexture(str.C_Str());
-        texture->setUniform(textureUniform);
         std::cout << "Loading texture: " << str.C_Str() << std::endl;
         textures.push_back(texture);
     }

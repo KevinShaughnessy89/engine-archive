@@ -11,7 +11,7 @@ class Model {
    public:
     // model data
     std::string name;
-    std::vector<Mesh*> meshes;
+    std::vector<std::unique_ptr<Mesh>> meshes;
     std::string directory;
     std::string modelPath;
 
@@ -54,13 +54,13 @@ class Model {
     glm::vec3 getMaxCoordinates();
     glm::vec3 getMinCoordinates();
     static size_t getNextID();
-    void setMesh(Mesh* mesh) { meshes.push_back(std::move(mesh)); }
+    void setMesh(std::unique_ptr<Mesh> mesh) { meshes.push_back(std::move(mesh)); }
 
    private:
     void createMesh(std::vector<MeshVertex>& vertices, std::vector<unsigned int>& indices,
                     std::vector<Texture*>& textures);
     unsigned int TextureFromFile(const char* path, const std::string& directory,
                                  bool gamma = false);
-    glm::vec3 calculateCentroid(const std::vector<Mesh*>& meshes);
-    glm::mat3 calculatePrincipalAxes(const std::vector<Mesh*>& meshes);
+    glm::vec3 calculateCentroid(const std::vector<std::unique_ptr<Mesh>>& meshes);
+    glm::mat3 calculatePrincipalAxes(const std::vector<std::unique_ptr<Mesh>>& meshes);
 };

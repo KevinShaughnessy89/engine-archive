@@ -247,6 +247,7 @@ bool Game::init() {
 
     // ASSET MANAGEMENT
 
+    ModelRegistry.loadScene(Config::ProjectRootDir + "/" + Config::ModelsPath);
     Resource.buildProjectiles();
     Resource.setCameraValues();
 

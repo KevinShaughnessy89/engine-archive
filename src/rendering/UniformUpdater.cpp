@@ -40,7 +40,7 @@ void UniformUpdater::updateUniforms(const ChunkRenderable& renderable) {
     updateUniform(UniformData("model", modelMatrix), shader);
 
     updateUniform(UniformData("globalMinHeight", EnvironmentState::globalMinHeight), shader);
-    updateUniform(UniformData("globalMaxHeight", EnvironmentState::globalMaxHeight), shader);
+    updateUniform(UniformData("globalMaxHei ght", EnvironmentState::globalMaxHeight), shader);
     updateUniform(UniformData("worldMin", EnvironmentState::worldMin), shader);
     updateUniform(UniformData("worldMax", EnvironmentState::worldMax), shader);
 

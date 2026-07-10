@@ -37,60 +37,66 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
 
     GLuint shaderId = Display.getShaderIdFromShaderType(shaderType);
 
-    for (unsigned int i = 0; i < scene->mRootNode->mNumChildren; i++) {
-        if (type == ModelType::Single) {
-            auto modelPtr = std::make_unique<Model>();
-            modelPtr->modelPath = path;
-            modelPtr->directory =
-                modelPtr->modelPath.substr(0, modelPtr->modelPath.find_last_of('/'));
+    // A single named scene entry always maps to exactly one entity/model, even when the
+    // source file's root node has multiple immediate children (e.g. a separate node per
+    // OBJ "o"/"g" group) -- all of them are merged into the same model's mesh list.
+    if (type == ModelType::Single) {
+        auto modelPtr = std::make_unique<Model>();
+        modelPtr->modelPath = path;
+        modelPtr->directory = modelPtr->modelPath.substr(0, modelPtr->modelPath.find_last_of('/'));
+
+        for (unsigned int i = 0; i < scene->mRootNode->mNumChildren; i++) {
             processNode(modelPtr.get(), scene->mRootNode->mChildren[i], scene, type);
+        }
 
-            for (auto& mesh : modelPtr->meshes) {
-                for (auto& texture : mesh->textures) {
-                    bool matched = false;
-                    for (const auto& uniform : uniforms) {
-                        if (uniform.first == texture->name) {
-                            texture->setUniform(uniform.second);
-                            matched = true;
-                        }
-                    }
-                    if (!matched) {
-                        std::cout << "Warning: No matching uniform found for texture "
-                                  << texture->name << " in model " << name << std::endl;
+        for (auto& mesh : modelPtr->meshes) {
+            for (auto& texture : mesh->textures) {
+                bool matched = false;
+                for (const auto& uniform : uniforms) {
+                    if (uniform.first == texture->name) {
+                        texture->setUniform(uniform.second);
+                        matched = true;
                     }
                 }
+                if (!matched) {
+                    std::cout << "Warning: No matching uniform found for texture "
+                              << texture->name << " in model " << name << std::endl;
+                }
             }
-
-            auto e = Registry.create();
-            Registry.emplace<Renderable>(e, modelPtr.get(), shaderId, renderLayer, true);
-            entities[name].push_back(e);
-
-            models.push_back(std::move(modelPtr));
         }
-        if (type == ModelType::Instanced) {
-            auto instancedModelPtr = std::make_unique<InstancedModel>();
-            instancedModelPtr->modelPath = path;
-            instancedModelPtr->directory = instancedModelPtr->modelPath.substr(
-                0, instancedModelPtr->modelPath.find_last_of('/'));
+
+        auto e = Registry.create();
+        Registry.emplace<Renderable>(e, modelPtr.get(), shaderId, renderLayer, true);
+        entities[name].push_back(e);
+
+        models.push_back(std::move(modelPtr));
+    }
+    if (type == ModelType::Instanced) {
+        auto instancedModelPtr = std::make_unique<InstancedModel>();
+        instancedModelPtr->modelPath = path;
+        instancedModelPtr->directory =
+            instancedModelPtr->modelPath.substr(0, instancedModelPtr->modelPath.find_last_of('/'));
+
+        for (unsigned int i = 0; i < scene->mRootNode->mNumChildren; i++) {
             processNode(instancedModelPtr.get(), scene->mRootNode->mChildren[i], scene, type);
+        }
 
-            for (auto& mesh : instancedModelPtr->instancedMeshes) {
-                for (auto& texture : mesh.textures) {
-                    for (const auto& uniform : uniforms) {
-                        if (uniform.first == texture->name) {
-                            texture->setUniform(uniform.second);
-                        }
+        for (auto& mesh : instancedModelPtr->instancedMeshes) {
+            for (auto& texture : mesh.textures) {
+                for (const auto& uniform : uniforms) {
+                    if (uniform.first == texture->name) {
+                        texture->setUniform(uniform.second);
                     }
                 }
             }
-
-            auto e = Registry.create();
-            Registry.emplace<InstancedRenderable>(e, instancedModelPtr.get(), shaderId, renderLayer,
-                                                  true);
-            entities[name].push_back(e);
-
-            instancedModels.push_back(std::move(instancedModelPtr));
         }
+
+        auto e = Registry.create();
+        Registry.emplace<InstancedRenderable>(e, instancedModelPtr.get(), shaderId, renderLayer,
+                                              true);
+        entities[name].push_back(e);
+
+        instancedModels.push_back(std::move(instancedModelPtr));
     }
 }
 

@@ -36,7 +36,6 @@
 #include "rendering/ShapeUpdater.hpp"
 #include "rendering/TextureManager.hpp"
 
-
 GameState Game::state = GameState::MAIN_MENU;
 
 Game::Game() {
@@ -248,7 +247,6 @@ bool Game::init() {
 
     // ASSET MANAGEMENT
 
-    ModelRegistry.loadScene(Config::ProjectRootDir + "/" + Config::ModelsPath);
     Resource.buildProjectiles();
     Resource.setCameraValues();
 
@@ -281,6 +279,8 @@ bool Game::init() {
     Display.setRendererWindowHeight(framebufferHeight);
     Display.setRendererWindowWidth(framebufferWidth);
     Display.init();
+
+    ModelRegistry.loadScene(Config::ProjectRootDir + "/" + Config::ModelsPath);
 
     prewarmComponentStorage();
 

@@ -36,7 +36,7 @@ class TerrainAssetFactory {
                 TreeType type = (unit(rng) < 0.7f) ? TreeType::Pine : TreeType::Birch;
 
                 TreePlacementData treeData;
-                treeData.type = type;  // Example, you can randomize this if needed
+                treeData.type = type;
                 treeData.trees.push_back(
                     InstancedMeshVertex{glm::vec3(x, height, z), glm::vec3(1.0f)});
                 trees.push_back(treeData);

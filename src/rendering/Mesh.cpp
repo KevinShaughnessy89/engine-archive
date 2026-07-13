@@ -211,8 +211,8 @@ void Mesh::render(ShaderProgram* shader, int firstFreeTextureId) {
 
     if (meshSetup) {
         // bind appropriate textures
-        for (unsigned int i = firstFreeTextureId; i < textures.size(); i++) {
-            textures[i]->bindTexture(shader, i);
+        for (unsigned int i = 0; i < textures.size(); i++) {
+            textures[i]->bindTexture(shader, firstFreeTextureId + i);
         }
 
         glBindVertexArray(VAO);

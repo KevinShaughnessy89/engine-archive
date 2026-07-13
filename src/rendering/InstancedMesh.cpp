@@ -62,7 +62,7 @@ void InstancedMesh::setupMesh() {
 
     // position coords
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
                           (void*)offsetof(MeshVertex, position));
 
     // texture coordinates
@@ -89,7 +89,7 @@ void InstancedMesh::setupMesh() {
 
     // color (instanced)
     glEnableVertexAttribArray(4);
-    glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, sizeof(InstancedMeshVertex),
+    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(InstancedMeshVertex),
                           (void*)offsetof(InstancedMeshVertex, color));
     glVertexAttribDivisor(4, 1);
 
@@ -111,8 +111,8 @@ void InstancedMesh::render(ShaderProgram* shader, int firstFreeTextureId) {
         setupMesh();
     }
 
-    for (unsigned int i = firstFreeTextureId; i < textures.size(); i++) {
-        textures[i]->bindTexture(shader, i);
+    for (unsigned int i = 0; i < textures.size(); i++) {
+        textures[i]->bindTexture(shader, firstFreeTextureId + i);
     }
 
     glBindVertexArray(VAO);

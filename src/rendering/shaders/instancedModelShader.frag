@@ -6,5 +6,7 @@ in vec2 TexCoords;
 uniform sampler2D textureDiffuse;
 
 void main() {
-    FragColor = texture(textureDiffuse, TexCoords);
+    vec4 tex = texture(textureDiffuse, TexCoords);
+    if (tex.a < 0.5) discard;
+    FragColor = tex;
 }

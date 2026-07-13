@@ -18,10 +18,10 @@
     {
         "UID": "box",
         "filepath": "../assets/models/box.obj",
-        "inverseMass": 0.2,
-        "velocity": 30.0,
-        "acceleration": 5.0,
-        "force": 15.0,
+        "inverseMass": 0.1,
+        "velocity": 10.0,
+        "acceleration": 0.0,
+        "force": 5.0,
         "staticFlag": 0,
         "position": [
             2.0,

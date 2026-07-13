@@ -92,8 +92,8 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
     }
     if (!anyVisible) return;
 
-    for (unsigned int i = firstFreeTextureId; i < textures.size(); i++) {
-        textures[i]->bindTexture(shader, i);
+    for (unsigned int i = 0; i < textures.size(); i++) {
+        textures[i]->bindTexture(shader, firstFreeTextureId + i);
     }
 
     glBindVertexArray(sharedVAO);

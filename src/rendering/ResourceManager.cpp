@@ -249,7 +249,7 @@ void ResourceManager::buildObjects() {
     for (const auto& object : ObjectRegistry) {
         if (object.filepath.compare("null") != 0) {
             ModelRegistry.create(object.UID, object.filepath, object.shaderType,
-                                 RenderLayer::Objects, ModelType::Single, {});
+                                 RenderLayer::Objects, ModelType::Single, {}, {});
 
             if (ModelRegistry.entities[object.UID].empty()) {
                 std::cout << "Warning: failed to load model for object \"" << object.UID

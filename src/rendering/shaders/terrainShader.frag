@@ -33,7 +33,7 @@ vec3 getSpecularReflection(vec3 normal, vec3 viewDir, float grassWeight) {
     vec3 reflectDir = reflect(-lightDir, normal);
     float specAngle = max(dot(reflectDir, viewDir), 0.0);
     float specularFactor = pow(specAngle, 32.0);
-    float specularStrength = 0.02;
+    float specularStrength = 0.4;
     return lightColor * specularFactor * specularStrength;
 }
 

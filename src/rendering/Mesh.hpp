@@ -80,6 +80,7 @@ class Mesh {
     std::vector<unsigned int> indices;
     std::vector<VertexAttribute> attributes;
     std::vector<Texture*> textures;
+    std::string material;
     bool meshSetup = false;
     bool useTriangleStrips = false;
 

@@ -309,8 +309,8 @@ void ContactResolver::resolveHeightMapCollision(glm::vec3 position, const glm::v
     auto& orient = Registry.get<Orientation>(object);
     auto& shapeData = Registry.get<ShapeData>(object);
 
-    const float epsilon = 0.8f;
-    const float frictionCoeff = 0.3f;
+    const float epsilon = 0.1f;
+    const float frictionCoeff = 0.8;
     const float beta = 0.25f;
     const float percent = 0.4f;
     const float slop = 0.01f;

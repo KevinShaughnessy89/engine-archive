@@ -19,5 +19,4 @@ class UniformUpdater {
 
     void updateUniform(const UniformData& uniform, ShaderProgram* shader);
     void updateGlobalUniforms(ShaderProgram* shader);
-    void updateTextureUniform(const TextureUniformData uniform, ShaderProgram* shader);
 };

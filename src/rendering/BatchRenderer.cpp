@@ -255,6 +255,8 @@ void BatchRenderer::renderBatches(double currentTime) {
 
             auto& renderData = Registry.get<InstancedRenderable>(renderableEntity);
             if (renderData.shouldRender) {
+                TextureState::firstFreeTextureID = 0;
+
                 // Models with a full placement list (currently just trees) get frustum-culled
                 // per instance before upload; models fed directly every frame (weather particles,
                 // which never populate allInstances) render whatever their buffer already holds.

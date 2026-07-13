@@ -119,15 +119,8 @@ void ChunkGenerationPipeline::runPostProcessing() {
 
     terrainAssetFactory.generateTreePlacements();
 
-    InstancedModel* pineModel = nullptr;
-    if (!ModelRegistry.entities["trees"].empty()) {
-        pineModel = Registry.get<InstancedRenderable>(ModelRegistry.entities["trees"].front()).model;
-    }
-    InstancedModel* birchModel = nullptr;
-    if (!ModelRegistry.entities["tree_7"].empty()) {
-        birchModel =
-            Registry.get<InstancedRenderable>(ModelRegistry.entities["tree_7"].front()).model;
-    }
+    InstancedModel* pineModel = ModelRegistry.getInstancedModel("trees", 0);
+    InstancedModel* birchModel = ModelRegistry.getInstancedModel("trees", 1);
 
     for (auto& treeData : terrainAssetFactory.trees) {
         if (treeData.type == TreeType::Pine && pineModel) {

@@ -28,8 +28,6 @@ void EnvironmentManager::init() {
         weatherEntity, particleSystem->getModel(), Display.getParticleShaderID(),
         RenderLayer::Weather, true);
 
-    ModelRegistry.loadScene(Config::ProjectRootDir + "/" + Config::ModelsPath);
-
     if (!ModelRegistry.entities["sun"].empty()) {
         Registry.emplace<SunState>(ModelRegistry.entities["sun"].front());
     }

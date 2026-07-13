@@ -5,7 +5,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/TextureManager.hpp"
 
-InstancedModel::InstancedModel() : Model() {
+InstancedModel::InstancedModel() {
 }
 
 InstancedModel::InstancedModel(std::vector<MeshVertex>&& vertices) {
@@ -33,6 +33,14 @@ void InstancedModel::render(ShaderProgram* shader, int firstFreeTextureID) {
     for (auto& mesh : instancedMeshes) {
         mesh.render(shader, firstFreeTextureID);
     }
+}
+
+glm::vec3 InstancedModel::getMaxCoordinates() {
+    return glm::vec3(max[0], max[1], max[2]);
+}
+
+glm::vec3 InstancedModel::getMinCoordinates() {
+    return glm::vec3(min[0], min[1], min[2]);
 }
 
 void InstancedModel::updateBufferData(std::vector<InstancedMeshVertex>&& bufferData) {

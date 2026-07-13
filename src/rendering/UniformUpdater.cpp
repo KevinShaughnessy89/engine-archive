@@ -2,7 +2,6 @@
 
 #include "CameraConstants.hpp"
 #include "ShaderProgram.hpp"
-#include "TextureState.hpp"
 #include "components/environment/SkyState.hpp"
 #include "components/physics/PhysicsComponents.hpp"
 #include "components/rendering/CameraState.hpp"
@@ -68,6 +67,7 @@ void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity e
             CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
             updateUniform(UniformData("viewPos", cameraState.cameraPosition), shader);
 
+            if (!Registry.all_of<SunState>(entity)) return;
             SunState& sunState = Registry.get<SunState>(entity);
             if (sunState.position.y < -SunHelper::radius) return;
 
@@ -93,12 +93,6 @@ void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity e
             glm::mat4 modelMatrix = calculateModelMatrix(entity);
             updateUniform(UniformData("model", modelMatrix), shader);
             break;
-        }
-    }
-
-    for (const auto& mesh : renderable.model->meshes) {
-        for (const auto& texture : mesh->textures) {
-            updateTextureUniform(TextureUniformData(texture->uniform, texture->textureID), shader);
         }
     }
 }
@@ -130,12 +124,6 @@ void UniformUpdater::updateUniforms(const InstancedRenderable& renderable, entt:
         default:
             break;
     }
-
-    for (const auto& mesh : renderable.model->instancedMeshes) {
-        for (const auto& texture : mesh.textures) {
-            updateTextureUniform(TextureUniformData(texture->uniform, texture->textureID), shader);
-        }
-    }
 }
 
 void UniformUpdater::updateUniform(const UniformData& uniform, ShaderProgram* shader) {
@@ -164,19 +152,3 @@ void UniformUpdater::updateUniform(const UniformData& uniform, ShaderProgram* sh
     }
 }
 
-void UniformUpdater::updateTextureUniform(const TextureUniformData uniform, ShaderProgram* shader) {
-    // std::cout << "Updating texture uniform: " << uniform.name << std::endl;
-    // std::cout << "Texture ID: " << this->textureId << std::endl;
-    // std::cout << "Texture value: " << uniform.value << std::endl;
-    // std::cout << "Shader ID: " << shader->ID << std::endl;
-
-    glActiveTexture(GL_TEXTURE0 + TextureState::firstFreeTextureID);
-    glBindTexture(GL_TEXTURE_2D, uniform.value);
-    shader->setInt(uniform.name, TextureState::firstFreeTextureID);
-    TextureState::firstFreeTextureID++;
-
-    GLenum err = glGetError();
-    if (err != GL_NO_ERROR) {
-        std::cout << "OpenGL Error: " << err << std::endl;
-    }
-}

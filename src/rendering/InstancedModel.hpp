@@ -1,9 +1,10 @@
 #pragma once
 #include "InstancedMesh.hpp"
-#include "Model.hpp"
-#include "core/PrecompiledHeader.hpp"
 
-class InstancedModel : public Model {
+class Texture;
+class ShaderProgram;
+
+class InstancedModel {
    public:
     InstancedModel();
     InstancedModel(std::vector<MeshVertex>&& vertices);
@@ -12,9 +13,22 @@ class InstancedModel : public Model {
                    Texture* texture);
     InstancedModel(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indices,
                    std::vector<Texture*>&& textures);
+
+    std::string name;
+    std::string directory;
+    std::string modelPath;
+
+    float min[3] = {std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(),
+                    std::numeric_limits<float>::infinity()};
+    float max[3] = {-std::numeric_limits<float>::infinity(),
+                    -std::numeric_limits<float>::infinity(),
+                    -std::numeric_limits<float>::infinity()};
+
     std::vector<InstancedMesh> instancedMeshes;
     void updateBufferData(std::vector<InstancedMeshVertex>&& bufferData);
     void render(ShaderProgram* shader, int firstFreeTextureID);
+    glm::vec3 getMaxCoordinates();
+    glm::vec3 getMinCoordinates();
 
     // Full, unculled set of instance placements (e.g. every tree in the world). BatchRenderer
     // frustum-culls this each frame and pushes only the visible subset into instancedMeshes via

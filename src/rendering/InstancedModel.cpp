@@ -43,6 +43,29 @@ glm::vec3 InstancedModel::getMinCoordinates() {
     return glm::vec3(min[0], min[1], min[2]);
 }
 
+GeometricData InstancedModel::calculateGeometricData() {
+    GeometricData geoData;
+    geoData.min = getMinCoordinates();
+    geoData.max = getMaxCoordinates();
+    return geoData;
+}
+
+GeometricData InstancedModel::calculateGeometricDataForMaterial(const std::string& material) {
+    GeometricData geoData;
+    geoData.min = glm::vec3(std::numeric_limits<float>::infinity());
+    geoData.max = glm::vec3(-std::numeric_limits<float>::infinity());
+
+    for (const auto& mesh : instancedMeshes) {
+        if (mesh.material != material) continue;
+        for (const auto& vertex : mesh.vertices) {
+            geoData.min = glm::min(geoData.min, glm::vec3(vertex.position));
+            geoData.max = glm::max(geoData.max, glm::vec3(vertex.position));
+        }
+    }
+
+    return geoData;
+}
+
 void InstancedModel::updateBufferData(std::vector<InstancedMeshVertex>&& bufferData) {
     for (size_t i = 0; i < instancedMeshes.size(); i++) {
         if (i + 1 == instancedMeshes.size()) {
@@ -71,4 +94,3 @@ void InstancedModel::addTexture(std::string name, std::string uniform) {
         mesh.textures.push_back(texture);
     }
 }
-

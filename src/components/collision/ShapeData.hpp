@@ -74,11 +74,23 @@ struct ConvexHullData {
     glm::vec3 max{0.0f};
 };
 
+struct CapsuleData {
+    glm::vec3 initialCenter{0.0f};
+    glm::vec3 currentCenter{0.0f};
+    glm::vec3 previousCenter{0.0f};
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
+    float radius = 0.0f;
+    float height = 0.0f;
+    glm::vec3 axis{0.0f, 1.0f, 0.0f};
+};
+
 struct ShapeData {
-    std::variant<TriangleData, SphereData, OBBData> data;
+    std::variant<TriangleData, SphereData, OBBData, CapsuleData> data;
     // Matches the variant's default alternative (TriangleData).
     CollisionType type = CollisionType::Triangle;
     entt::entity owner = entt::null;
+    bool isStatic = false;
 };
 
 struct GeometricData {

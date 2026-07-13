@@ -1,5 +1,6 @@
 #pragma once
 
+#include "components/collision/ShapeData.hpp"
 #include "rendering/CameraMode.hpp"
 
 struct CameraState {
@@ -40,9 +41,18 @@ struct CameraState {
     // Existing members
     double deltaTime = 0.0f;
     bool isValid = false;
-    float cameraSpeed = 10.f;
+    float cameraSpeed = 1.f;
 
-    CameraState() = default;
+    float sphereRadius = 1.f;
+
+    SphereData cameraSphere;
+
+    CameraState() {
+        cameraSphere.radius = sphereRadius;
+        cameraSphere.currentCenter = cameraPosition;
+        cameraSphere.initialCenter = cameraPosition;
+        cameraSphere.previousCenter = cameraPosition;
+    }
 
     CameraState(glm::vec3 cameraPosition, glm::vec3 cameraLookAt, glm::vec3 cameraForward,
                 double deltaTime, bool isGrounded)

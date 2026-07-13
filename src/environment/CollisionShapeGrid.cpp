@@ -80,8 +80,12 @@ void CollisionShapeGrid::insertObject(entt::entity object) {
 
     std::visit(
         [&](auto& data) {
+            glm::vec3 halfExtent = (data.max - data.min) * 0.5f;
+            glm::vec3 worldMin = data.currentCenter - halfExtent;
+            glm::vec3 worldMax = data.currentCenter + halfExtent;
+
             int minGridX, minGridZ, maxGridX, maxGridZ;
-            getCellRange(data.min, data.max, minGridX, minGridZ, maxGridX, maxGridZ);
+            getCellRange(worldMin, worldMax, minGridX, minGridZ, maxGridX, maxGridZ);
 
             for (int x = minGridX; x <= maxGridX; ++x) {
                 for (int z = minGridZ; z <= maxGridZ; ++z) {
@@ -110,9 +114,8 @@ void CollisionShapeGrid::insertObject(uint32_t triangleId) {
 // cell vector they read from.
 static void computeCenterCellRange(const glm::vec2& gridMin, const glm::vec2& gridMax,
                                    int numCellsX, int numCellsZ, const glm::vec3& currentCenter,
-                                   float extentX, float extentZ, int& centerGridX,
-                                   int& centerGridZ, int& gridsToTraverseX,
-                                   int& gridsToTraverseZ) {
+                                   float extentX, float extentZ, int& centerGridX, int& centerGridZ,
+                                   int& gridsToTraverseX, int& gridsToTraverseZ) {
     float normalizedX = (currentCenter.x - gridMin.x) / (gridMax.x - gridMin.x);
     float normalizedZ = (currentCenter.z - gridMin.y) / (gridMax.y - gridMin.y);
 
@@ -141,7 +144,7 @@ std::vector<entt::entity> CollisionShapeGrid::getAdjacentObjects(entt::entity ob
 
     int centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ;
     computeCenterCellRange(gridMin, gridMax, numCellsX, numCellsZ, currentCenter, extentX, extentZ,
-                          centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ);
+                           centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ);
 
     for (int dx = -gridsToTraverseX; dx <= gridsToTraverseX; ++dx) {
         for (int dz = -gridsToTraverseZ; dz <= gridsToTraverseZ; ++dz) {
@@ -176,7 +179,7 @@ std::vector<uint32_t> CollisionShapeGrid::getAdjacentObjects(uint32_t triangleId
 
     int centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ;
     computeCenterCellRange(gridMin, gridMax, numCellsX, numCellsZ, currentCenter, extentX, extentZ,
-                          centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ);
+                           centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ);
 
     for (int dx = -gridsToTraverseX; dx <= gridsToTraverseX; ++dx) {
         for (int dz = -gridsToTraverseZ; dz <= gridsToTraverseZ; ++dz) {
@@ -214,7 +217,7 @@ std::vector<uint32_t> CollisionShapeGrid::getAdjacentTriangles(entt::entity obje
 
     int centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ;
     computeCenterCellRange(gridMin, gridMax, numCellsX, numCellsZ, currentCenter, extentX, extentZ,
-                          centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ);
+                           centerGridX, centerGridZ, gridsToTraverseX, gridsToTraverseZ);
 
     for (int dx = -gridsToTraverseX; dx <= gridsToTraverseX; ++dx) {
         for (int dz = -gridsToTraverseZ; dz <= gridsToTraverseZ; ++dz) {
@@ -314,7 +317,7 @@ std::vector<entt::entity> CollisionShapeGrid::getObjectsInArea(const glm::vec2& 
 
     int minGridX, minGridZ, maxGridX, maxGridZ;
     getCellRange(glm::vec3(lookMin.x, 0.0f, lookMin.y), glm::vec3(lookMax.x, 0.0f, lookMax.y),
-                minGridX, minGridZ, maxGridX, maxGridZ);
+                 minGridX, minGridZ, maxGridX, maxGridZ);
 
     for (int x = minGridX; x <= maxGridX; ++x) {
         for (int y = minGridZ; y <= maxGridZ; ++y) {
@@ -333,13 +336,13 @@ std::vector<entt::entity> CollisionShapeGrid::getObjectsInArea(const glm::vec2& 
 }
 
 std::vector<uint32_t> CollisionShapeGrid::getTrianglesInArea(const glm::vec2& lookMin,
-                                                              const glm::vec2& lookMax) {
+                                                             const glm::vec2& lookMax) {
     std::vector<uint32_t> result;
     std::unordered_set<uint32_t> uniqueTriangles;
 
     int minGridX, minGridZ, maxGridX, maxGridZ;
     getCellRange(glm::vec3(lookMin.x, 0.0f, lookMin.y), glm::vec3(lookMax.x, 0.0f, lookMax.y),
-                minGridX, minGridZ, maxGridX, maxGridZ);
+                 minGridX, minGridZ, maxGridX, maxGridZ);
 
     for (int x = minGridX; x <= maxGridX; ++x) {
         for (int y = minGridZ; y <= maxGridZ; ++y) {

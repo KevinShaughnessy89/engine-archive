@@ -115,13 +115,20 @@ void ModelLoader::loadScene(const std::string& path) {
         std::unordered_map<std::string, MaterialTextureOverride> materialTextureOverrides;
         if (entry.HasMember("materials") && entry["materials"].IsArray()) {
             for (const auto& matEntry : entry["materials"].GetArray()) {
-                if (matEntry.HasMember("material") && matEntry.HasMember("texture") &&
-                    matEntry.HasMember("uniform")) {
-                    materialTextureOverrides[matEntry["material"].GetString()] =
-                        MaterialTextureOverride{matEntry["material"].GetString(),
-                                                matEntry["texture"].GetString(),
-                                                matEntry["uniform"].GetString()};
+                if (!matEntry.HasMember("material") || !matEntry.HasMember("textures") ||
+                    !matEntry["textures"].IsArray()) {
+                    continue;
                 }
+
+                MaterialTextureOverride override;
+                override.material = matEntry["material"].GetString();
+                for (const auto& texEntry : matEntry["textures"].GetArray()) {
+                    if (texEntry.HasMember("texture") && texEntry.HasMember("uniform")) {
+                        override.textures.push_back(MaterialTextureEntry{
+                            texEntry["texture"].GetString(), texEntry["uniform"].GetString()});
+                    }
+                }
+                materialTextureOverrides[override.material] = std::move(override);
             }
         }
 
@@ -234,12 +241,14 @@ void ModelLoader::processMesh(
     material->Get(AI_MATKEY_NAME, name);
     std::string materialName = name.C_Str();
 
-    auto it = materialData.find(materialName);
+    auto materialIt = materialData.find(materialName);
 
-    if (it != materialData.end()) {
-        Texture* tex = Textures.getTexture(it->second.texture);
-        tex->setUniform(it->second.uniform);
-        textures.push_back(tex);
+    if (materialIt != materialData.end()) {
+        for (const auto& texEntry : materialIt->second.textures) {
+            Texture* tex = Textures.getTexture(texEntry.texture);
+            tex->setUniform(texEntry.uniform);
+            textures.push_back(tex);
+        }
     } else {
         std::cerr << "Invalid material " << materialName << " passed to " << model->name << "\n";
     }
@@ -251,8 +260,12 @@ void ModelLoader::createMesh(Model* model, std::vector<MeshVertex>& vertices,
                              std::vector<unsigned int>& indices, std::vector<Texture*>& textures,
                              std::string material) {
     if (std::any_of(textures.begin(), textures.end(), [](Texture* t) { return t == nullptr; })) {
-        std::cout << "Warning: texture is null or textures vector is empty." << std::endl;
+        std::cout << "Warning: a texture for material \"" << material << "\" is null." << std::endl;
         return;
+    }
+    if (textures.empty()) {
+        std::cout << "Warning: no textures resolved for material \"" << material << "\"."
+                  << std::endl;
     }
 
     auto mesh =
@@ -265,8 +278,12 @@ void ModelLoader::createMesh(InstancedModel* model, std::vector<MeshVertex>& ver
                              std::vector<unsigned int>& indices, std::vector<Texture*>& textures,
                              std::string material) {
     if (std::any_of(textures.begin(), textures.end(), [](Texture* t) { return t == nullptr; })) {
-        std::cout << "Warning: texture is null or textures vector is empty." << std::endl;
+        std::cout << "Warning: a texture for material \"" << material << "\" is null." << std::endl;
         return;
+    }
+    if (textures.empty()) {
+        std::cout << "Warning: no textures resolved for material \"" << material << "\"."
+                  << std::endl;
     }
 
     auto mesh = InstancedMesh(std::move(vertices), std::move(indices), std::move(textures));

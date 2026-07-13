@@ -13,10 +13,14 @@ struct InstancedRenderable;
 class InstancedModel;
 class Texture;
 
-struct MaterialTextureOverride {
-    std::string material;
+struct MaterialTextureEntry {
     std::string texture;
     std::string uniform;
+};
+
+struct MaterialTextureOverride {
+    std::string material;
+    std::vector<MaterialTextureEntry> textures;
 };
 
 class ModelLoader {

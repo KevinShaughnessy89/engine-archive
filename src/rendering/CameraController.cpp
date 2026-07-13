@@ -69,8 +69,16 @@ void CameraController::Update(double deltaTime) {
 
             CandidateSet candidates = Collision.getCandidates(state.cameraTarget);
 
+            std::vector<uint32_t> combinedCandidates;
+            for (auto entity : candidates.dynamicCandidates) {
+                combinedCandidates.push_back(static_cast<uint32_t>(entity));
+            }
+            combinedCandidates.insert(combinedCandidates.end(),
+                                      candidates.triangleCandidates.begin(),
+                                      candidates.triangleCandidates.end());
+
             ResolvedConstraint resolvedConstraint = KinematicResolver::resolveCollisionConstraint(
-                state.cameraTarget, candidates.triangleCandidates, state, deltaTime);
+                state.cameraTarget, combinedCandidates, state, deltaTime);
 
             state.isGrounded = resolvedConstraint.isGrounded;
             glm::vec3 diff = resolvedConstraint.position - state.cameraPosition;
@@ -94,6 +102,7 @@ void CameraController::Update(double deltaTime) {
 
         state.cameraLookAt = state.cameraPosition + state.cameraForward;
         state.cameraVelocity = (state.cameraPosition - state.previousPosition) / float(deltaTime);
+        state.cameraSphere.currentCenter = state.cameraPosition;
         if (state.previousPosition != state.cameraPosition)
             state.previousPosition = state.cameraPosition;
         state.deltaCameraPOS = glm::vec3(0.0f);

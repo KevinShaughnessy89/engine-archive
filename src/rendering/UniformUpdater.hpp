@@ -7,13 +7,15 @@
 #include "entt-main/src/entt/entity/fwd.hpp"
 
 class ShaderProgram;
+class InstancedMesh;
 
 class UniformUpdater {
    public:
     int firstFreeTextureID = 0;
 
     void updateUniforms(const Renderable& renderable, entt::entity entity);
-    void updateUniforms(const InstancedRenderable& renderable, entt::entity entity);
+    void updateUniforms(const InstancedRenderable& renderable, entt::entity entity,
+                        InstancedMesh& mesh);
     void updateUniforms(const ChunkRenderable& renderable);
     glm::mat4 calculateModelMatrix(entt::entity entity);
 

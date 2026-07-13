@@ -24,7 +24,9 @@ Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indic
       VBO(0),
       EBO(0),
       meshSetup(false) {
-    if (std::any_of(textures.begin(), textures.end(), [](Texture* t) { return t == nullptr; })) {
+    hasNormalMap = hasNormalMapTexture(this->textures);
+    if (std::any_of(this->textures.begin(), this->textures.end(),
+                    [](Texture* t) { return t == nullptr; })) {
         std::cout << "Warning: texture is null or textures vector is empty." << std::endl;
     } else {
         setupMesh();
@@ -40,7 +42,13 @@ Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indic
       EBO(0),
       meshSetup(false) {
     this->textures.push_back(texture);
+    hasNormalMap = hasNormalMapTexture(this->textures);
     setupMesh();
+}
+
+bool Mesh::hasNormalMapTexture(const std::vector<Texture*>& textures) {
+    return std::any_of(textures.begin(), textures.end(),
+                       [](Texture* t) { return t && t->uniform == "textureNormal"; });
 }
 
 Mesh::Mesh(std::vector<MeshVertex>&& vertices)

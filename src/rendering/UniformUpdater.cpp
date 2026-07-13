@@ -51,6 +51,7 @@ void UniformUpdater::updateUniforms(const ChunkRenderable& renderable) {
     SunHelper::updateSunPosition(sunPosition, sunColour);
 
     updateUniform(UniformData("sunPosition", sunPosition), shader);
+    updateUniform(UniformData("lightColor", sunColour), shader);
 
     updateUniform(UniformData("lightSpaceMatrix", ShadowState::lightSpaceMatrix), shader);
     glActiveTexture(GL_TEXTURE0 + ShadowState::shadowMapTextureUnit);
@@ -97,6 +98,39 @@ void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity e
     }
 }
 
+void UniformUpdater::updateUniforms(const InstancedRenderable& renderable, entt::entity entity,
+                                    InstancedMesh& mesh) {
+    auto& currentLayer = renderable.layer;
+    ShaderProgram* shader = Display.getShaderProgramFromID(renderable.shaderID);
+
+    switch (currentLayer) {
+        case RenderLayer::InstancedObjects: {
+            CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+            updateUniform(UniformData("viewPos", cameraState.cameraPosition), shader);
+
+            // std::cout << "sunPosition: (" << sunPosition.x << ", " << sunPosition.y << ",
+            // " << sunPosition.z << ")" << std::endl;
+            glm::vec3 sunPosition;
+            glm::vec3 sunColour;
+            SunHelper::updateSunPosition(sunPosition, sunColour);
+
+            updateUniform(UniformData("lightPos", sunPosition), shader);
+            updateUniform(UniformData("lightColor", sunColour), shader);
+
+            if (mesh.hasNormalMap) {
+                updateUniform(UniformData("useNormalMap", 1), shader);
+            } else {
+                updateUniform(UniformData("useNormalMap", 0), shader);
+            }
+
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+}
+
 void UniformUpdater::updateGlobalUniforms(ShaderProgram* shader) {
     auto& cam = Registry.get<CameraState>(Registry.view<CameraState>().front());
 
@@ -105,25 +139,6 @@ void UniformUpdater::updateGlobalUniforms(ShaderProgram* shader) {
                                                     CameraConstants::WORLD_UP_AXIS)),
                   shader);
     updateUniform(UniformData("projection", Display.getPerspectiveMatrix()), shader);
-}
-
-void UniformUpdater::updateUniforms(const InstancedRenderable& renderable, entt::entity entity) {
-    auto& currentLayer = renderable.layer;
-    ShaderProgram* shader = Display.getShaderProgramFromID(renderable.shaderID);
-
-    switch (currentLayer) {
-        case RenderLayer::Weather: {
-            auto view = Registry.view<CameraState>();
-
-            entt::entity cameraEntity = *view.begin();
-            CameraState& cameraState = Registry.get<CameraState>(cameraEntity);
-
-            updateUniform(UniformData("viewPos", cameraState.cameraPosition), shader);
-            break;
-        }
-        default:
-            break;
-    }
 }
 
 void UniformUpdater::updateUniform(const UniformData& uniform, ShaderProgram* shader) {
@@ -151,4 +166,3 @@ void UniformUpdater::updateUniform(const UniformData& uniform, ShaderProgram* sh
         shader->setMat4(uniform.name, std::get<glm::mat4>(uniform.value));
     }
 }
-

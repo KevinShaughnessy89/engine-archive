@@ -8,4 +8,5 @@ enum class CollisionType {
     TerrainTriangle,
     Plane,
     Triangle,
+    Capsule
 };

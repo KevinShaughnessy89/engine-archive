@@ -22,6 +22,7 @@ InstancedMesh::InstancedMesh(std::vector<MeshVertex>&& vertices,
     this->vertices = std::move(vertices);
     this->indices = std::move(indices);
     this->textures = std::move(textures);
+    hasNormalMap = hasNormalMapTexture(this->textures);
     setupMesh();
 }
 
@@ -30,6 +31,7 @@ InstancedMesh::InstancedMesh(std::vector<MeshVertex>&& vertices,
     this->vertices = std::move(vertices);
     this->indices = std::move(indices);
     this->textures.push_back(texture);
+    hasNormalMap = hasNormalMapTexture(this->textures);
     setupMesh();
 }
 
@@ -64,6 +66,18 @@ void InstancedMesh::setupMesh() {
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
                           (void*)offsetof(MeshVertex, position));
+
+    glEnableVertexAttribArray(7);
+    glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
+                          (void*)offsetof(MeshVertex, normal));
+
+    glEnableVertexAttribArray(8);
+    glVertexAttribPointer(8, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
+                          (void*)offsetof(MeshVertex, tangent));
+
+    glEnableVertexAttribArray(9);
+    glVertexAttribPointer(9, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
+                          (void*)offsetof(MeshVertex, bitangent));
 
     // texture coordinates
     glEnableVertexAttribArray(1);

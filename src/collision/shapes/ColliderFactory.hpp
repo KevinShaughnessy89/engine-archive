@@ -23,6 +23,14 @@ class ColliderFactory {
         return std::get<SphereData>(shapeData.data);
     }
 
+    static CapsuleData& addCapsule(entt::registry& reg, entt::entity& e) {
+        ShapeData& shapeData = reg.get<ShapeData>(e);
+        shapeData.type = CollisionType::Capsule;
+        shapeData.owner = e;
+        shapeData.data = CapsuleData{};
+        return std::get<CapsuleData>(shapeData.data);
+    }
+
     static TriangleData& addTriangle(entt::registry& reg, entt::entity& e) {
         ShapeData& shapeData = reg.get<ShapeData>(e);
         shapeData.type = CollisionType::Triangle;

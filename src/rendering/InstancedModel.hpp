@@ -3,6 +3,7 @@
 
 class Texture;
 class ShaderProgram;
+struct GeometricData;
 
 class InstancedModel {
    public:
@@ -29,6 +30,8 @@ class InstancedModel {
     void render(ShaderProgram* shader, int firstFreeTextureID);
     glm::vec3 getMaxCoordinates();
     glm::vec3 getMinCoordinates();
+    GeometricData calculateGeometricData();
+    GeometricData calculateGeometricDataForMaterial(const std::string& material);
 
     // Full, unculled set of instance placements (e.g. every tree in the world). BatchRenderer
     // frustum-culls this each frame and pushes only the visible subset into instancedMeshes via

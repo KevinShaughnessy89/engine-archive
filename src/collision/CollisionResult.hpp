@@ -11,9 +11,7 @@ struct CollisionResult {
     CollisionResult() = default;
     CollisionResult(bool collided, const glm::vec3& intersectionPoint, const glm::vec3& normal,
                     float penetrationDepth)
-        : collided(collided),
-          contactPoint(intersectionPoint, normal, penetrationDepth) {}
+        : collided(collided), contactPoint(intersectionPoint, normal, penetrationDepth) {}
     CollisionResult(const CollisionResult& other)
-        : collided(other.collided),
-          contactPoint(other.contactPoint) {}
+        : collided(other.collided), contactPoint(other.contactPoint) {}
 };

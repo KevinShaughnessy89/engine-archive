@@ -265,18 +265,22 @@ void BatchRenderer::renderBatches(double currentTime) {
                     renderData.model->updateVisibleInstances(visibleInstances);
                 }
 
-                uniformUpdater.updateUniforms(renderData, renderableEntity);
-
                 switch (renderData.layer) {
                     case RenderLayer::Weather: {
                         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-                        renderData.model->render(shader, TextureState::firstFreeTextureID);
+                        for (auto& mesh : renderData.model->instancedMeshes) {
+                            uniformUpdater.updateUniforms(renderData, renderableEntity, mesh);
+                            mesh.render(shader, TextureState::firstFreeTextureID);
+                        }
                         glDisable(GL_BLEND);
                         glDisable(GL_PROGRAM_POINT_SIZE);
                         break;
                     }
                     default: {
-                        renderData.model->render(shader, TextureState::firstFreeTextureID);
+                        for (auto& mesh : renderData.model->instancedMeshes) {
+                            uniformUpdater.updateUniforms(renderData, renderableEntity, mesh);
+                            mesh.render(shader, TextureState::firstFreeTextureID);
+                        }
                     }
                 }
             }

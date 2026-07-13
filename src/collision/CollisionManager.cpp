@@ -21,13 +21,10 @@ CandidateSet CollisionManager::getCandidates(const glm::vec3& position) {
     CandidateSet candidates;
 
     candidates.triangleCandidates = Chunks.getTerrainAt(position)->getAdjacentTriangles(position);
+    candidates.dynamicCandidates = Chunks.getTerrainAt(position)->getAdjacentObjects(position);
 
-    auto view = Registry.view<Velocity, ShapeData>();
-
-    for (auto& candidate : view) {
-        if (Registry.all_of<JustCreated>(candidate)) continue;
-        candidates.dynamicCandidates.push_back(candidate);
-    }
+    std::cout << "Returning " << candidates.dynamicCandidates.size() << " dynamic candidates and "
+              << candidates.triangleCandidates.size() << " triangle candidates." << std::endl;
 
     return candidates;
 }

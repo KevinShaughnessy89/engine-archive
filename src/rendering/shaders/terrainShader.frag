@@ -25,7 +25,7 @@ vec3 lightDir = normalize(sunPosition);
 
 const float groundAmbientDay = 0.65;
 const float ambientStrengthNight = 0.0;
-const vec3 lightColor = vec3(1.0, 0.9, 0.7);
+uniform vec3 lightColor;
 
 float tileScale = 100.0;
 

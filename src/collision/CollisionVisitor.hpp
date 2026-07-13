@@ -2,6 +2,7 @@
 
 #include "collision/CollisionResult.hpp"
 #include "collision/ContactManifold.hpp"
+#include "collision/shapes/Capsule.hpp"
 #include "collision/shapes/OBB.hpp"
 #include "collision/shapes/Sphere.hpp"
 #include "collision/shapes/Triangle.hpp"
@@ -39,6 +40,27 @@ struct CollisionVisitor {
     CollisionResult operator()(const OBBData& a, const OBBData& b) const {
         return OBB::collideWithOBB(a, b);
     }
+    CollisionResult operator()(const CapsuleData& a, const SphereData& b) const {
+        return Capsule::intersectWithSphere(a, b);
+    }
+    CollisionResult operator()(const SphereData& a, const CapsuleData& b) const {
+        return Capsule::intersectWithSphere(b, a);
+    }
+    CollisionResult operator()(const CapsuleData& a, const OBBData& b) const {
+        return Capsule::intersectWithOBB(a, b);
+    }
+    CollisionResult operator()(const OBBData& a, const CapsuleData& b) const {
+        return Capsule::intersectWithOBB(b, a);
+    }
+    CollisionResult operator()(const CapsuleData& a, const TriangleData& b) const {
+        return CollisionResult();  // Placeholder for capsule-triangle intersection
+    }
+    CollisionResult operator()(const TriangleData& a, const CapsuleData& b) const {
+        return CollisionResult();  // Placeholder for triangle-capsule intersection
+    }
+    CollisionResult operator()(const CapsuleData& a, const CapsuleData& b) const {
+        return CollisionResult();  // Placeholder for capsule-capsule intersection
+    }
 };
 
 struct ManifoldVisitor {
@@ -72,6 +94,27 @@ struct ManifoldVisitor {
     void operator()(const OBBData& a, const OBBData& b) const {
         OBB::populateContactManifoldWithOBB(a, b, manifold, result);
     }
+    void operator()(const CapsuleData& a, const SphereData& b) const {
+        Capsule::populateContactManifoldWithSphere(a, b, manifold, result);
+    }
+    void operator()(const SphereData& a, const CapsuleData& b) const {
+        Capsule::populateContactManifoldWithSphere(b, a, manifold, result);
+    }
+    void operator()(const CapsuleData& a, const OBBData& b) const {
+        Capsule::populateContactManifoldWithOBB(a, b, manifold, result);
+    }
+    void operator()(const OBBData& a, const CapsuleData& b) const {
+        Capsule::populateContactManifoldWithOBB(b, a, manifold, result);
+    }
+    void operator()(const CapsuleData& a, const TriangleData& b) const {
+        // Placeholder for capsule-triangle contact manifold population
+    }
+    void operator()(const TriangleData& a, const CapsuleData& b) const {
+        // Placeholder for triangle-capsule contact manifold population
+    }
+    void operator()(const CapsuleData& a, const CapsuleData& b) const {
+        // Placeholder for capsule-capsule contact manifold population
+    }
 };
 
 // Half-width of whichever shape is held, measured along `direction` (see
@@ -79,7 +122,12 @@ struct ManifoldVisitor {
 struct ExtentAlongDirectionVisitor {
     glm::vec3 direction;
 
-    float operator()(const SphereData& s) const { return Sphere::getExtentAlongDirection(s, direction); }
+    float operator()(const SphereData& s) const {
+        return Sphere::getExtentAlongDirection(s, direction);
+    }
+    float operator()(const CapsuleData& c) const {
+        return Capsule::getExtentAlongDirection(c, direction);
+    }
     float operator()(const OBBData& o) const { return OBB::getExtentAlongDirection(o, direction); }
     float operator()(const TriangleData& t) const {
         return Triangle::getExtentAlongDirection(t, direction);

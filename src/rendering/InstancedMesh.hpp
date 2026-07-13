@@ -28,6 +28,7 @@ class InstancedMesh : public Mesh {
     GLuint instancedVAO = 0;
     int maxInstances = 100000;
     std::string material;
+    bool hasNormalMap = false;
 
     std::vector<MeshVertex> instancedVertices;
     std::vector<InstancedMeshVertex> instancedBufferData;

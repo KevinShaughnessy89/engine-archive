@@ -28,7 +28,9 @@ class ShapeUpdater {
             auto& shapeData = view.get<ShapeData>(entity);
             const auto& position = view.get<Position>(entity);
             const auto& orientation = view.get<Orientation>(entity);
-
+            if (shapeData.isStatic) {
+                continue;
+            }
             std::visit(
                 [&position, &orientation](auto& shape) {
                     using T = std::decay_t<decltype(shape)>;

@@ -143,12 +143,21 @@ class SunHelper {
         sunPosition.z = b * sin(theta);
 
         // sunPosition = glm::vec3(20.f, 100.f, 20.f);
-        float elevation = sunPosition.y / h;
-        if (elevation < 0.2f) {
+        float elevation = sunPosition.y / h;  // -1 (midnight) .. 1 (noon)
+
+        const glm::vec3 nightColour = glm::vec3(0.15f, 0.15f, 0.3f);
+        const glm::vec3 sunsetColour = glm::vec3(1.0f, 0.4f, 0.1f);
+        const glm::vec3 dayColour = glm::vec3(1.0f, 0.9f, 0.7f);
+
+        if (elevation < 0.0f) {
+            // Below the horizon: fade from night up to sunset colour as the sun approaches it.
+            float factor = glm::clamp(1.0f + elevation / 0.2f, 0.0f, 1.0f);
+            colour = glm::mix(nightColour, sunsetColour, factor);
+        } else if (elevation < 0.2f) {
             float factor = elevation / 0.2f;
-            colour = glm::mix(glm::vec3(1.0f, 0.4f, 0.1f), glm::vec3(1.0f, 0.9f, 0.7f), factor);
+            colour = glm::mix(sunsetColour, dayColour, factor);
         } else {
-            colour = glm::vec3(1.0f, 0.9f, 0.7f);
+            colour = dayColour;
         }
     }
 

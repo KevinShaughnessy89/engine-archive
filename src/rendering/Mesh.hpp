@@ -22,6 +22,7 @@ class Mesh {
         this->indices = other.indices;
         this->textures = other.textures;
         this->meshSetup = other.meshSetup;
+        this->hasNormalMap = other.hasNormalMap;
     }
     Mesh& operator=(const Mesh&) = delete;
     Mesh(Mesh&& other) noexcept
@@ -31,7 +32,8 @@ class Mesh {
           vertices(std::move(other.vertices)),
           indices(std::move(other.indices)),
           textures(std::move(other.textures)),
-          meshSetup(other.meshSetup) {
+          meshSetup(other.meshSetup),
+          hasNormalMap(other.hasNormalMap) {
         other.VAO = 0;
         other.VBO = 0;
         other.EBO = 0;
@@ -49,6 +51,7 @@ class Mesh {
             indices = std::move(other.indices);
             textures = std::move(other.textures);
             meshSetup = other.meshSetup;
+            hasNormalMap = other.hasNormalMap;
 
             // Reset other so it won't delete our resources
             other.VAO = 0;
@@ -69,6 +72,7 @@ class Mesh {
     void setCube();
     void render(ShaderProgram* shader, int firstFreeTextureId = 0);
     void setUseTriangleStrips(bool value) { this->useTriangleStrips = value; }
+    static bool hasNormalMapTexture(const std::vector<Texture*>& textures);
     std::vector<glm::vec4> getPositions();
     std::vector<glm::vec3> getNormals();
     std::vector<glm::vec2> getTexCoords();
@@ -83,6 +87,7 @@ class Mesh {
     std::string material;
     bool meshSetup = false;
     bool useTriangleStrips = false;
+    bool hasNormalMap = false;
 
     void cleanUp();
 };

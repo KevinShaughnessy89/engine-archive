@@ -5,11 +5,8 @@
 
 #include "TerrainMeshGenerator.hpp"
 #include "TerrainMeshGeneratorStructs.hpp"
-#include "components/rendering/InstancedRenderable.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "rendering/InstancedModel.hpp"
-#include "rendering/ModelLoader.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
@@ -117,27 +114,8 @@ void ChunkGenerationPipeline::runPostProcessing() {
     chunkModel.textures = {normalMap,     tangentMap,        bitangentMap, detailNormal,
                            terrainAlbedo, rockyDetailNormal, rockyAlbedo};
 
-    terrainAssetFactory.generateTreePlacements();
-
-    InstancedModel* pineModel = ModelRegistry.getInstancedModel("trees", 0);
-    InstancedModel* birchModel = ModelRegistry.getInstancedModel("trees", 1);
-
-    for (auto& treeData : terrainAssetFactory.trees) {
-        if (treeData.type == TreeType::Pine && pineModel) {
-            pineModel->allInstances.insert(pineModel->allInstances.end(), treeData.trees.begin(),
-                                           treeData.trees.end());
-        } else if (treeData.type == TreeType::Birch && birchModel) {
-            birchModel->allInstances.insert(birchModel->allInstances.end(), treeData.trees.begin(),
-                                            treeData.trees.end());
-        }
-    }
+    terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
 }
-
-// void createChunkEntity(StaticTriangleSource* chunk) {
-//     entt::entity e = Registry.create();
-//     Registry.emplace<Renderable>(e, chunk->getModel(), Display.getTerrainShaderID(),
-//                                  RenderLayer::Terrain, true);
-// }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
     currentChunkIteration = 0;
@@ -191,8 +169,16 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& g
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
-    return chunkCollisionGrid.find(gridCoords) != chunkCollisionGrid.end() ||
-           processingChunks.contains(gridCoords);
+    for (const auto& slot : chunkModel.slots) {
+        if ((slot.active && slot.aabbMin.x <= gridCoords.x * TerrainConfig::gridSize &&
+             slot.aabbMax.x >= gridCoords.x * TerrainConfig::gridSize &&
+             slot.aabbMin.z <= gridCoords.y * TerrainConfig::gridSize &&
+             slot.aabbMax.z >= gridCoords.y * TerrainConfig::gridSize) ||
+            (processingChunks.find(gridCoords) != processingChunks.end())) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void ChunkGenerationPipeline::updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX,

@@ -1,14 +1,16 @@
 #pragma once
 
+#include "rendering/UniformName.hpp"
+
 using UniformValue =
     std::variant<int, float, glm::vec2, glm::vec3, glm::vec4, glm::mat3, glm::mat4>;
 
 struct UniformData {
-    std::string name;
+    UniformName name;
     UniformValue value;
     bool isDirty;
-    UniformData(std::string name, UniformValue value) : name(name), value(value) {}
-    UniformData() : name("null"), value(0) {}
+    UniformData(UniformName name, UniformValue value) : name(name), value(value) {}
+    UniformData() : name(UniformName::Model), value(0) {}
 };
 
 struct TextureUniformData {

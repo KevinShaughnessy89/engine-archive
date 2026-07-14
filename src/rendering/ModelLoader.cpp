@@ -34,7 +34,7 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
         return;
     }
 
-    PrintScene(scene, true);
+    // PrintScene(scene, true);
 
     GLuint shaderId = Display.getShaderIdFromShaderType(shaderType);
 
@@ -359,9 +359,22 @@ InstancedModel* ModelLoader::getInstancedModel(const std::string& name, int inde
               "\n");
 }
 
+entt::entity ModelLoader::getEntity(const std::string& name, int index) {
+    if (index < 0 || index >= entities[name].size()) {
+        throw("ERROR: entity index out of bounds for key " + name + "\n");
+    }
+    entt::entity e = entities[name][index];
+
+    if (Registry.valid(e))
+        return e;
+    else
+        throw("ERROR: no entity at key " + name + " index " + std::to_string(index) + "\n");
+}
+
 // Assimp's aiMetadata entries are variant-typed; this switches on the stored type
 // and prints accordingly. Needed because mMetaData->Get<T> requires knowing T up front,
 // but here we're iterating blind.
+
 void ModelLoader::PrintMetadataEntry(const aiMetadata* meta, unsigned i) {
     const std::string key = meta->mKeys[i].C_Str();
     const aiMetadataEntry& entry = meta->mValues[i];

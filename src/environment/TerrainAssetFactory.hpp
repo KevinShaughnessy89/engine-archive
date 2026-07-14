@@ -29,8 +29,8 @@ class TerrainAssetFactory {
 
         // Bark mesh bounding box includes branches, not just the trunk, so it's useless for
         // sizing a collision capsule - hand-tuned to roughly match trunk thickness instead.
-        float pineTrunkRadius = 0.2f;
-        float birchTrunkRadius = 0.15f;
+        float pineTrunkRadius = 0.5f;
+        float birchTrunkRadius = 0.5f;
 
         InstancedModel* pineModel = ModelRegistry.getInstancedModel("trees", 0);
         InstancedModel* birchModel = ModelRegistry.getInstancedModel("trees", 1);

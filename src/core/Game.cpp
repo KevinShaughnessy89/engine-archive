@@ -273,7 +273,6 @@ bool Game::init() {
 
     // Main context GL calls
     Textures.loadTextures();  // Environment.init() depends on textures being done
-    Environment.init();
     Projectiles.init();
 
     Display.setRendererWindowHeight(framebufferHeight);
@@ -283,6 +282,10 @@ bool Game::init() {
     ModelRegistry.loadScene(Config::ProjectRootDir + "/" + Config::ModelsPath);
 
     prewarmComponentStorage();
+
+    // Environment.init() also depends on ModelRegistry.loadScene() having run, since it
+    // attaches SunState/SkyState to the "sun"/"skybox" entities looked up there.
+    Environment.init();
 
     return true;
 }

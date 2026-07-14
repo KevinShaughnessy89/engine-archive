@@ -1,10 +1,10 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
 
 #include <chrono>
 #include <numbers>
 
-
+#include "components/rendering/SunState.hpp"
+#include "entt-main/src/entt/entt.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 using TimePoint = Clock::time_point;
@@ -15,9 +15,20 @@ class SunHelper {
     static float intensity;
     static float distance;
 
+    static void updateSunState(SunState& sunState) {
+        updateSunPosition(sunState.position, sunState.elevation);
+        calculateSunOrientation(sunState.elevation, sunState.direction);
+        calculateSunColor(sunState.sunColor, sunState.elevation);
+        calculateSkyColors(sunState.topColor, sunState.horizonColor, sunState.bottomColor,
+                           sunState.skyColorAverage, sunState.position);
+        calculateAmbientStrength(sunState.ambientStrength, sunState.elevation);
+        sunState.intensity = intensity;
+        sunState.time = calculateTimeOfDay();
+    }
+
     static float calculateTimeOfDay() {
         static TimePoint lastTime = Clock::now();
-        static double currentTime = 0;
+        static double currentTime = 100;
         static float dayDuration = 200.0f;
 
         auto now = Clock::now();
@@ -32,15 +43,15 @@ class SunHelper {
         return fmod(currentTime / dayDuration, 1.0f);
     }
 
-    static void calculateSunOrientation(float& elevation, float& azimuth, glm::vec3& sunDirection) {
+    static void calculateSunOrientation(float& elevation, glm::vec3& sunDirection) {
         float timeOfDay = calculateTimeOfDay();
 
         float sunAngle = timeOfDay * 2.0f * 3.14159f - 3.14159f / 2.0f;
 
-        elevation = sin(sunAngle);
-        azimuth = cos(sunAngle);
+        float heightComponent = sin(sunAngle);
+        float horizontalComponent = cos(sunAngle);
 
-        sunDirection = glm::vec3(azimuth * 0.80f, elevation, azimuth * 0.3f);
+        sunDirection = glm::vec3(heightComponent * 0.80f, elevation, horizontalComponent * 0.3f);
     }
 
     static void calculateSunColor(glm::vec3& color, float elevation) {
@@ -63,10 +74,18 @@ class SunHelper {
         }
     }
 
+    static void calculateAmbientStrength(float& ambientStrength, float elevation) {
+        float dayAmbient = 0.5f;
+        float nightAmbient = 0.35f;
+
+        ambientStrength =
+            glm::mix(nightAmbient, dayAmbient, glm::smoothstep(0.1f, 1.0f, elevation));
+    }
+
     static void calculateSkyColors(glm::vec3& top, glm::vec3& horizon, glm::vec3& bottom,
-                                   glm::vec3& sunPosition) {
-        sunPosition = glm::normalize(sunPosition);
-        float sunAngle = glm::degrees(asin(sunPosition.y));
+                                   glm::vec3& average, const glm::vec3& sunPosition) {
+        glm::vec3 direction = glm::normalize(sunPosition);
+        float sunAngle = glm::degrees(asin(direction.y));
 
         if (sunAngle < -5.f) {
             // Deep night
@@ -123,16 +142,18 @@ class SunHelper {
             bottom = glm::mix(fireBottom, morningBottom, t);
         } else {
             // Bright clear day
-            top = glm::vec3(0.4f, 0.75f, 1.0f);      // Deep blue
-            horizon = glm::vec3(0.9f, 0.95f, 1.0f);  // Pale blue-white
-            bottom = glm::vec3(0.7f, 0.9f, 1.0f);    // Slight haze
+            top = glm::vec3(0.15f, 0.45f, 0.9f);      // Deep, saturated blue
+            horizon = glm::vec3(0.55f, 0.75f, 0.95f);  // Blue-tinted (was near-white)
+            bottom = glm::vec3(0.4f, 0.65f, 0.9f);     // Blue haze (was near-white)
         }
+
+        average = (top + horizon + bottom) / 3.0f;
     }
 
-    static void updateSunPosition(glm::vec3& sunPosition, glm::vec3& colour) {
-        float timeOfDay = calculateTimeOfDay();  // 0.0 â†’ 1.0 (midnight â†’ next midnight)
+    static void updateSunPosition(glm::vec3& sunPosition, float& elevation) {
+        float timeOfDay = calculateTimeOfDay();
 
-        float theta = timeOfDay * 2.0f * std::numbers::pi_v<float>;  // Full rotation over day
+        float theta = timeOfDay * 2.0f * std::numbers::pi_v<float> - 3.14159f / 2;
 
         float a = distance;         // horizontal range (east-west)
         float b = distance * 0.8f;  // depth range (north-south), optional for tilt
@@ -142,23 +163,7 @@ class SunHelper {
         sunPosition.y = h * sin(theta);  // highest at noon
         sunPosition.z = b * sin(theta);
 
-        // sunPosition = glm::vec3(20.f, 100.f, 20.f);
-        float elevation = sunPosition.y / h;  // -1 (midnight) .. 1 (noon)
-
-        const glm::vec3 nightColour = glm::vec3(0.15f, 0.15f, 0.3f);
-        const glm::vec3 sunsetColour = glm::vec3(1.0f, 0.4f, 0.1f);
-        const glm::vec3 dayColour = glm::vec3(1.0f, 0.9f, 0.7f);
-
-        if (elevation < 0.0f) {
-            // Below the horizon: fade from night up to sunset colour as the sun approaches it.
-            float factor = glm::clamp(1.0f + elevation / 0.2f, 0.0f, 1.0f);
-            colour = glm::mix(nightColour, sunsetColour, factor);
-        } else if (elevation < 0.2f) {
-            float factor = elevation / 0.2f;
-            colour = glm::mix(sunsetColour, dayColour, factor);
-        } else {
-            colour = dayColour;
-        }
+        elevation = sunPosition.y / distance;  // Normalize elevation for color calculations
     }
 
     static glm::mat4 calculateModelMatrix(const glm::vec3& sunPosition) {
@@ -172,4 +177,4 @@ class SunHelper {
 
 inline float SunHelper::intensity = 10.0f;
 inline float SunHelper::distance = 1000.f;
-inline float SunHelper::radius = 10.f;
+inline float SunHelper::radius = 50.f;

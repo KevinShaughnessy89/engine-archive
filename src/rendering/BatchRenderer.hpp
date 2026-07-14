@@ -56,13 +56,13 @@ class BatchRenderer {
     UniformUpdater uniformUpdater;
     HeightMapGenerator heightMapGenerator;
     std::vector<RenderLayerConfig> renderOrder = {
-        {RenderLayer::Skybox, ShaderType::Sky},
         {RenderLayer::Sun, ShaderType::Sun},
         {RenderLayer::Terrain, ShaderType::Terrain},
         {RenderLayer::Objects, ShaderType::Model},
         {RenderLayer::InstancedObjects, ShaderType::InstancedModel},
         {RenderLayer::Weather, ShaderType::Particle},
         {RenderLayer::Projectiles, ShaderType::Model},
+        {RenderLayer::Skybox, ShaderType::Sky},
     };
 
     void renderBatches(double currentTime);

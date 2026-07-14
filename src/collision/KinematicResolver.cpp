@@ -62,7 +62,6 @@ ResolvedConstraint KinematicResolver::resolveCollisionConstraint(
             } else if (std::holds_alternative<SphereData>(shapeData.data)) {
                 // TODO: Ray vs Sphere grounding not yet implemented.
             } else if (std::holds_alternative<CapsuleData>(shapeData.data)) {
-                std::cout << "Testing capsule vs sphere grounding..." << std::endl;
                 const auto& capsuleData = std::get<CapsuleData>(shapeData.data);
                 SphereData querySphere = state.cameraSphere;
                 querySphere.currentCenter = position;

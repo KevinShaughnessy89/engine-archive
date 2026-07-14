@@ -23,9 +23,6 @@ CandidateSet CollisionManager::getCandidates(const glm::vec3& position) {
     candidates.triangleCandidates = Chunks.getTerrainAt(position)->getAdjacentTriangles(position);
     candidates.dynamicCandidates = Chunks.getTerrainAt(position)->getAdjacentObjects(position);
 
-    std::cout << "Returning " << candidates.dynamicCandidates.size() << " dynamic candidates and "
-              << candidates.triangleCandidates.size() << " triangle candidates." << std::endl;
-
     return candidates;
 }
 

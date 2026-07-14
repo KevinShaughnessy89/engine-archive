@@ -16,8 +16,9 @@ uniform mat4 projection;
 
 out vec2 TexCoords;
 out vec3 Normal;
+out vec3 Tangent;
+out vec3 Bitangent;
 out vec3 FragPos;
-out mat3 TBN;
 
 mat3 rotationY(float angle) {
     float c = cos(angle);
@@ -27,18 +28,14 @@ mat3 rotationY(float angle) {
 }
 
 void main() {
-
     mat3 rot = rotationY(rotation);
-    vec3 scaled = position * size;
     vec3 worldPosition = rot * (position * size) + instancePosition;
 
-    vec3 T = normalize(rot * tangent);
-    vec3 B = normalize(rot * bitangent);
-    vec3 N = normalize(rot * normal);
-    TBN = mat3(T, B, N);
+    Tangent = normalize(rot * tangent);
+    Bitangent = normalize(rot * bitangent);
+    Normal = normalize(rot * normal);
 
     TexCoords = inTexCoords;
     FragPos = worldPosition;
-    Normal = normal;
     gl_Position = projection * view * vec4(worldPosition, 1.0);
 }

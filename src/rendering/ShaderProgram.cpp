@@ -133,6 +133,29 @@ void ShaderProgram::setMat4(const std::string& name, const glm::mat4& mat) {
     glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, &mat[0][0]);
 }
 
+// ------------------------------------------------------------------------
+void ShaderProgram::setInt(const char* name, int value) {
+    glUniform1i(glGetUniformLocation(ID, name), value);
+}
+void ShaderProgram::setFloat(const char* name, float value) {
+    glUniform1f(glGetUniformLocation(ID, name), value);
+}
+void ShaderProgram::setVec2(const char* name, const glm::vec2& value) {
+    glUniform2fv(glGetUniformLocation(ID, name), 1, &value[0]);
+}
+void ShaderProgram::setVec3(const char* name, const glm::vec3& value) {
+    glUniform3fv(glGetUniformLocation(ID, name), 1, &value[0]);
+}
+void ShaderProgram::setVec4(const char* name, const glm::vec4& value) {
+    glUniform4fv(glGetUniformLocation(ID, name), 1, &value[0]);
+}
+void ShaderProgram::setMat3(const char* name, const glm::mat3& mat) {
+    glUniformMatrix3fv(glGetUniformLocation(ID, name), 1, GL_FALSE, &mat[0][0]);
+}
+void ShaderProgram::setMat4(const char* name, const glm::mat4& mat) {
+    glUniformMatrix4fv(glGetUniformLocation(ID, name), 1, GL_FALSE, &mat[0][0]);
+}
+
 void ShaderProgram::checkCompileErrors(GLuint shader, std::string type) {
     GLint success;
     GLchar infoLog[1024];

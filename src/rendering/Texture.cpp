@@ -84,7 +84,7 @@ void TextureNormalMap::loadTexture(const std::vector<TextureData*>& textureData)
     // Optional: Enable maximum anisotropic filtering for better angle quality
     GLfloat anisoSystem = 0.0f;
     glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisoSystem);
-    GLfloat aniso = std::min(anisoSystem, 4.0f);  // or 8.0f, whatever you want to try
+    GLfloat aniso = std::min(anisoSystem, 4.0f);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso);
 }
 
@@ -110,22 +110,26 @@ void Texture2D::loadTexture(const std::vector<TextureData*>& textureData) {
     unsigned char* data = textureData[0]->data;
     if (data) {
         GLenum format = 0;
+        GLenum internalFormat = 0;
         switch (textureData[0]->nrChannels) {
             case 1:
                 format = GL_RED;
+                internalFormat = GL_R8;
                 break;
             case 3:
                 format = GL_RGB;
+                internalFormat = GL_SRGB8;
                 break;
             case 4:
                 format = GL_RGBA;
+                internalFormat = GL_SRGB8_ALPHA8;
                 break;
             default:
                 std::cerr << "Unsupported nrChannels: " << textureData[0]->nrChannels << std::endl;
                 return;
         }
-        glTexImage2D(GL_TEXTURE_2D, 0, format, textureData[0]->width, textureData[0]->height, 0,
-                     format, GL_UNSIGNED_BYTE, textureData[0]->data);
+        glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, textureData[0]->width,
+                     textureData[0]->height, 0, format, GL_UNSIGNED_BYTE, textureData[0]->data);
         glGenerateMipmap(GL_TEXTURE_2D);
 
         if (textureData[0]->wasCached) {

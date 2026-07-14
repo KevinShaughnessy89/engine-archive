@@ -157,6 +157,7 @@ void BatchRenderer::renderBatches(double currentTime) {
     glViewport(0, 0, windowWidth, windowHeight);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_FRAMEBUFFER_SRGB);
 
     GLuint attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDrawBuffers(2, attachments);  // Enable MRT for this draw call
@@ -176,12 +177,20 @@ void BatchRenderer::renderBatches(double currentTime) {
     auto view3 = Registry.view<ChunkRenderable>();
 
     for (auto entity : view1) {
-        auto t = view1.get<Renderable>(entity);
-        if (shouldFrustrumCull(t.model->getMinCoordinates(), t.model->getMaxCoordinates()) ||
-            shouldOccludeCull(t.model->getMaxCoordinates()))
-            t.shouldRender = false;
-        else
+        auto& t = view1.get<Renderable>(entity);
+        // Sun/Skybox are positioned via a dynamic transform in UniformUpdater rather than the
+        // model's own static geometry, so their local-space AABB (computed once at load, centered
+        // near the mesh's own origin) doesn't reflect where they actually render -- same reason
+        // renderShadowPass() already skips them. Cull-testing that stale local box against the
+        // frustum was rejecting the sun almost anytime the camera wasn't near world-origin.
+        if (t.layer == RenderLayer::Sun || t.layer == RenderLayer::Skybox) {
             t.shouldRender = true;
+        } else if (shouldFrustrumCull(t.model->getMinCoordinates(), t.model->getMaxCoordinates()) ||
+                   shouldOccludeCull(t.model->getMaxCoordinates())) {
+            t.shouldRender = false;
+        } else {
+            t.shouldRender = true;
+        }
         batches[t.layer].push_back(entity);
     }
 
@@ -225,9 +234,11 @@ void BatchRenderer::renderBatches(double currentTime) {
             switch (currentLayer.layer) {
                 case RenderLayer::Skybox:
                     glDepthFunc(GL_LEQUAL);
+                    glDepthMask(GL_FALSE);
                     glDisable(GL_CULL_FACE);
                     renderableData.model->render(shader, TextureState::firstFreeTextureID);
                     glEnable(GL_CULL_FACE);
+                    glDepthMask(GL_TRUE);
                     glDepthFunc(GL_LESS);
                     break;
 
@@ -235,7 +246,14 @@ void BatchRenderer::renderBatches(double currentTime) {
                     glDepthMask(GL_FALSE);
                     glEnable(GL_DEPTH_TEST);
                     glDisable(GL_CULL_FACE);
+                    // The sun's orbit (SunHelper::distance/h) can exceed farPlane (e.g. ~1131
+                    // units at zenith vs. a 1000-unit far plane), which the hardware would
+                    // otherwise clip entirely -- most noticeable when the sun sits dead-center
+                    // in view (highest in the sky). Clamp instead of clip so it still draws,
+                    // pinned at max depth, without touching the global far plane tuning.
+                    glEnable(GL_DEPTH_CLAMP);
                     renderableData.model->render(shader, TextureState::firstFreeTextureID);
+                    glDisable(GL_DEPTH_CLAMP);
                     glEnable(GL_CULL_FACE);
                     glDepthMask(GL_TRUE);
                     break;
@@ -302,6 +320,7 @@ void BatchRenderer::renderBatches(double currentTime) {
     // glDisable(GL_BLEND);
     renderWithBlur();
     // glEnable(GL_BLEND);
+    glDisable(GL_FRAMEBUFFER_SRGB);
 }
 
 void BatchRenderer::initializeQuad() {

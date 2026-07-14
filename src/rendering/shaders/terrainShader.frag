@@ -20,12 +20,10 @@ uniform float globalMaxHeight;
 uniform vec3 sunPosition;
 uniform vec2 worldMin;
 uniform vec2 worldMax;
+uniform vec3 lightColor;
+uniform float ambientStrength;
 
 vec3 lightDir = normalize(sunPosition);
-
-const float groundAmbientDay = 0.65;
-const float ambientStrengthNight = 0.0;
-uniform vec3 lightColor;
 
 float tileScale = 100.0;
 
@@ -33,7 +31,7 @@ vec3 getSpecularReflection(vec3 normal, vec3 viewDir, float grassWeight) {
     vec3 reflectDir = reflect(-lightDir, normal);
     float specAngle = max(dot(reflectDir, viewDir), 0.0);
     float specularFactor = pow(specAngle, 32.0);
-    float specularStrength = 0.4;
+    float specularStrength = 0.03;
     return lightColor * specularFactor * specularStrength;
 }
 
@@ -59,15 +57,15 @@ float calculateShadow(vec3 fragPosWorld, vec3 normal) {
             shadow += (currentDepth - bias > pcfDepth) ? 0.5 : 1.0;
         }
     }
-    return shadow / 9.0; // averaged over the 3x3 neighborhood
+    return shadow / 9.0;  // averaged over the 3x3 neighborhood
 }
 
 vec3 getAlbedoColor(vec2 worldUV) {
     vec2 tiledUV = worldUV * tileScale;
     float mipLevel = textureQueryLod(terrain_albedo, tiledUV).x;
 
-    vec3 albedoNear = texture(terrain_albedo, tiledUV).rgb;   
-    vec3 albedoFar  = texture(terrain_albedo, worldUV * 8.0).rgb;     // coarse tiling, same texture
+    vec3 albedoNear = texture(terrain_albedo, tiledUV).rgb;
+    vec3 albedoFar = texture(terrain_albedo, worldUV * 8.0).rgb;  // coarse tiling, same texture
 
     float maxMip = float(textureQueryLevels(terrain_albedo) - 1);
 
@@ -94,17 +92,17 @@ void main() {
 
     vec3 baseColor = getAlbedoColor(worldUV);
 
-    vec3 viewDir  = normalize(ViewPos - FragPos);
-    vec3 diffuse  = getDiffuseLighting(N);
+    vec3 viewDir = normalize(ViewPos - FragPos);
+    vec3 diffuse = getDiffuseLighting(N);
     vec3 specular = getSpecularReflection(N, viewDir, 0.0);
 
     // Ambient represents indirect/sky light and shouldn't be shadowed, so the factor is applied
     // to diffuse/specular only, before getDaylightInfusedColor mixes in ambientStrengthDay.
     float shadow = calculateShadow(FragPos, geometryNormal);
-    diffuse  *= shadow;
+    diffuse *= shadow;
     specular *= shadow;
 
-    vec3 result = baseColor * (groundAmbientDay + diffuse) + specular;
+    vec3 result = baseColor * (ambientStrength + diffuse) + specular;
 
     FragColor = vec4(result, 1.0);
     BrightColor = vec4(0.0);

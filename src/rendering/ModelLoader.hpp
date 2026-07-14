@@ -37,6 +37,7 @@ class ModelLoader {
     InstancedModel* getInstancedModel(const std::string& name, int index = 0);
     Renderable& getRenderable(const std::string& name, int index = 0);
     InstancedRenderable& getInstancedRenderable(const std::string& name, int index = 0);
+    entt::entity getEntity(const std::string& name, int index = 0);
     void PrintScene(const aiScene* scene, bool detailed = true);
     void PrintNode(const aiNode* node, int depth = 0, bool detailed = true);
     void PrintMeshSummary(const aiScene* scene, bool detailed = true);

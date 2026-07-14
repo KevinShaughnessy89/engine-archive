@@ -23,6 +23,16 @@ class ShaderProgram {
     void setMat3(const std::string& name, const glm::mat3& mat);
     void setMat4(const std::string& name, const glm::mat4& mat);
 
+    // const char* overloads: avoid constructing a temporary std::string on the hot uniform-update
+    // path, where names come from static string literals (e.g. via UniformName::toCString).
+    void setInt(const char* name, int value);
+    void setFloat(const char* name, float value);
+    void setVec2(const char* name, const glm::vec2& value);
+    void setVec3(const char* name, const glm::vec3& value);
+    void setVec4(const char* name, const glm::vec4& value);
+    void setMat3(const char* name, const glm::mat3& mat);
+    void setMat4(const char* name, const glm::mat4& mat);
+
    private:
     void checkCompileErrors(GLuint shader, std::string type);
 };

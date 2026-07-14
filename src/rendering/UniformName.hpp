@@ -1,0 +1,40 @@
+#pragma once
+
+// Fixed set of uniform names used by UniformUpdater. Kept as an enum (int) rather than
+// std::string so per-uniform bookkeeping (UniformData) doesn't heap-allocate a string every
+// frame; toCString() maps back to the literal GLSL name only at the point of the actual GL call.
+enum class UniformName : int {
+    Model,
+    GlobalMinHeight,
+    GlobalMaxHeight,
+    WorldMin,
+    WorldMax,
+    ViewPos,
+    SunPosition,
+    LightColor,
+    AmbientStrength,
+    LightSpaceMatrix,
+    SunColor,
+    Intensity,
+    LightPos,
+    UseNormalMap,
+    View,
+    Projection,
+    ShadowMap,
+    SunTopColor,
+    SunHorizonColor,
+    SunBottomColor,
+    SkyColorAverage,
+    Count
+};
+
+inline constexpr const char* UniformNameStrings[static_cast<int>(UniformName::Count)] = {
+    "model",          "globalMinHeight", "globalMaxHeight", "worldMin",        "worldMax",
+    "viewPos",        "sunPosition",     "lightColor",      "ambientStrength", "lightSpaceMatrix",
+    "sunColor",       "intensity",       "lightPos",        "useNormalMap",    "view",
+    "projection",     "shadowMap",       "topColor",        "horizonColor",    "bottomColor",
+    "skyColorAverage"};
+
+inline constexpr const char* toCString(UniformName name) {
+    return UniformNameStrings[static_cast<int>(name)];
+}

@@ -1,7 +1,6 @@
 #pragma once
 #include "PerlinNoise.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "environment/BiomeMapGenerator.hpp"
 
 class HeightMapGenerator {
    public:
@@ -9,16 +8,11 @@ class HeightMapGenerator {
     HeightMapGenerator(uint32_t seed);
     HeightMapGenerator() = default;
     PerlinNoise perlinNoise;
-    BiomeMapGenerator biomeMapGenerator;
     int HEIGHTMAP_RESOLUTION = 1024;
     float scale;
     float minHeight, maxHeight;
-    BiomeType getBiomeTypeAt(int worldX, int worldZ);
-    float clampHeightChange(float noiseValue, float previousHeight, BiomeType biome,
-                            const BiomeSettings& settings);
-    std::vector<std::vector<float>> generateHeightMap(int gridSize, int minX, int minZ);
     float generateOctaveNoise(float x, float z, int octaves, float baseFrequency, float persistence,
-                              float lacunarity);
+                              float lacunarity, float amplitude);
     void laplacianSmooth(std::vector<std::vector<float>>& heightMap, int iterations, float lambda);
     void applyBlurFilter();
     float bilerpHeightAt(const std::vector<std::vector<float>>& heightMap, float x, float z,

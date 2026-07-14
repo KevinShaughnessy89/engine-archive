@@ -1,58 +1,12 @@
 #include "HeightMapGenerator.hpp"
 
-#include "BiomeMapGenerator.hpp"
+#include "Biomes.hpp"
 #include "EnvironmentState.hpp"
 
 HeightMapGenerator::HeightMapGenerator(uint32_t seed) {
     float maxHeight = -std::numeric_limits<float>::max();
     float minHeight = std::numeric_limits<float>::max();
     perlinNoise.setSeed(seed);
-    biomeMapGenerator.generateBiomeMap();
-}
-
-float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeight, BiomeType biome,
-                                            const BiomeSettings& settings) {
-    float maxSlope = 10.0f;  // default fallback
-
-    switch (biome) {
-        case BiomeType::MOUNTAINS_LOW:
-            maxSlope = settings.maxMountainSlope * 0.5f;
-            break;
-        case BiomeType::MOUNTAINS_MED:
-            maxSlope = settings.maxMountainSlope * 0.75f;
-            break;
-        case BiomeType::MOUNTAINS_HIGH:
-            maxSlope = settings.maxMountainSlope;
-            break;
-
-        case BiomeType::HILLS_LOW:
-            maxSlope = settings.maxHillSlope * 0.5f;
-            break;
-        case BiomeType::HILLS_MED:
-            maxSlope = settings.maxHillSlope * 0.75f;
-            break;
-        case BiomeType::HILLS_HIGH:
-            maxSlope = settings.maxHillSlope;
-            break;
-
-        case BiomeType::PLAINS_LOW:
-        case BiomeType::PLAINS_MED:
-        case BiomeType::PLAINS_HIGH:
-            maxSlope = settings.maxPlainsSlope;
-            break;
-
-        case BiomeType::DESERT_LOW:
-        case BiomeType::DESERT_MED:
-        case BiomeType::DESERT_HIGH:
-            maxSlope = settings.maxDesertSlope;
-            break;
-
-        default:
-            break;
-    }
-
-    float delta = noiseValue - previousHeight;
-    return previousHeight + std::clamp(delta, -maxSlope, maxSlope);
 }
 
 /**
@@ -84,47 +38,6 @@ float HeightMapGenerator::clampHeightChange(float noiseValue, float previousHeig
  * Together, these parameters shape the terrain's *scale*, *roughness*, and *detail level*.
  */
 
-std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSize, int minX,
-                                                                      int minZ) {
-    // Log the chunk being generated
-    // LOG("Generate chunk - minX: " << minX << " minZ: " << minZ << std::endl);
-
-    std::vector<std::vector<float>> heightMap;
-    heightMap.resize(gridSize + 1, std::vector<float>(gridSize + 1, 0.0f));
-
-    for (int localX = 0; localX <= gridSize; ++localX) {
-        for (int localZ = 0; localZ <= gridSize; ++localZ) {
-            int worldX = minX + localX;
-            int worldZ = minZ + localZ;
-            // LOG("WorldX: " << worldX << " WorldZ: " << worldZ << std::endl);
-
-            BiomeType biome = biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
-            BiomeSettings settings = biomeMapGenerator.biomeSettings[biome];
-
-            // LOG("BiomeType : " << static_cast<int>(biome) << std::endl);
-
-            float noiseValue =
-                generateOctaveNoise(worldX, worldZ, settings.octaves, settings.baseFrequency,
-                                    settings.persistence, settings.lacunarity) *
-                settings.heightScale;
-
-            heightMap[localX][localZ] = noiseValue;
-
-            // Log the generated height for this position
-            // LOG("Height at (" << localX << "," << localZ << ") = " << noiseValue << std::endl);
-
-            if (heightMap[localX][localZ] > EnvironmentState::globalMaxHeight) {
-                EnvironmentState::globalMaxHeight = heightMap[localX][localZ];
-            }
-            if (heightMap[localX][localZ] < EnvironmentState::globalMinHeight) {
-                EnvironmentState::globalMinHeight = heightMap[localX][localZ];
-            }
-        }
-    }
-    // laplacianSmooth(heightMap, 25, 0.50f);
-
-    return heightMap;
-}
 /*
  * float frequency = baseFrequency;
  *   - Sets the initial noise frequency (scale) for the first octave.
@@ -136,18 +49,55 @@ std::vector<std::vector<float>> HeightMapGenerator::generateHeightMap(int gridSi
  */
 
 float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
-    BiomeSettings settings = biomeMapGenerator.biomeSettings[BiomeType::PLAINS_LOW];
+    float x1 = generateOctaveNoise(worldX, worldZ, 1, 0.002f, 1.0f, 1.0f, 1.0f);
+    float x2 = generateOctaveNoise(worldX, worldZ, 1, 0.001f, 1.0f, 1.0f, 1.0f);
 
-    return generateOctaveNoise(worldX, worldZ, settings.octaves, settings.baseFrequency,
-                               settings.persistence, settings.lacunarity) *
-           settings.heightScale;
+    std::vector<float> weights(biomes.size());
+    float totalWeight = 0.0f;
+    for (int i = 0; i < biomes.size(); i++) {
+        float distance =
+            glm::distance(glm::vec2(x1, x2), glm::vec2(biomes[i].targetX, biomes[i].targetZ));
+        weights[i] = std::exp(-distance * distance * 6.0f);
+        totalWeight += weights[i];
+    }
+
+    for (auto& weight : weights) weight /= totalWeight;  // normalize
+
+    float finalMacroAmplitude = 0.0f;
+    float finalMacroFrequency = 0.0f;
+    float finalDetailAmplitude = 0.0f;
+    float finalMicroFrequency = 0.0f;
+    float finalLacunarity = 0.0f;
+    float finalPersistence = 0.0f;
+    float finalOctaves = 0.0f;
+    for (int i = 0; i < biomes.size(); i++) {
+        finalMacroAmplitude += weights[i] * biomes[i].macroAmplitude;
+        finalMacroFrequency += weights[i] * biomes[i].macroFrequency;
+        finalDetailAmplitude += weights[i] * biomes[i].detailAmplitude;
+        finalMicroFrequency += weights[i] * biomes[i].microFrequency;
+        finalLacunarity += weights[i] * biomes[i].lacunarity;
+        finalPersistence += weights[i] * biomes[i].persistence;
+        finalOctaves += weights[i] * biomes[i].octaves;
+    }
+
+    float macroShape = generateOctaveNoise(worldX, worldZ, 1, finalMacroFrequency, 1.0f, 1.0f, 1.0f);
+    float microDetail = generateOctaveNoise(worldX, worldZ, int(finalOctaves), finalMicroFrequency,
+                                            finalPersistence, finalLacunarity, 1.0f);
+
+    float h = macroShape * finalMacroAmplitude + microDetail * finalDetailAmplitude;
+
+    // std::cout << "worldX=" << worldX << " worldZ=" << worldZ << " finalFreq=" << finalFrequency
+    //           << " finalOctaves=" << finalOctaves << " rawNoiseResult=" << h
+    //           << " finalAmplitude=" << finalAmplitude << "\n";
+
+    return h;
 }
 
 float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, float baseFrequency,
-                                              float persistence, float lacunarity) {
+                                              float persistence, float lacunarity,
+                                              float amplitude) {
     float total = 0.0f;
     float frequency = baseFrequency;
-    float amplitude = 100.0f;
     float maxValue = 0.0f;  // Used for normalizing result to [-1, 1]
 
     for (int i = 0; i < octaves; i++) {
@@ -223,10 +173,6 @@ glm::vec3 HeightMapGenerator::getNormalAt(float worldX, float worldZ, float epsi
     float dhdz = (hU - hD) / (2.0f * epsilon);
 
     return glm::normalize(glm::vec3(-dhdx, 1.0f, -dhdz));
-}
-
-BiomeType HeightMapGenerator::getBiomeTypeAt(int worldX, int worldZ) {
-    return biomeMapGenerator.getBiomeTypeAt(worldX, worldZ);
 }
 
 void HeightMapGenerator::laplacianSmooth(std::vector<std::vector<float>>& heightMap, int iterations,

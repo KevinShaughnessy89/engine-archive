@@ -4,6 +4,7 @@
 #include "components/rendering/ChunkRenderable.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 
 uint32_t ChunkManager::hash(uint32_t x) {
@@ -16,7 +17,7 @@ uint32_t ChunkManager::hash(uint32_t x) {
 }
 
 void ChunkManager::init() {
-    chunkModel.initialize(256);
+    chunkModel.initialize((TerrainConfig::lookUpRadius + 1) * (TerrainConfig::lookUpRadius + 1));
 
     auto e = Registry.create();
     Registry.emplace<ChunkRenderable>(e, &chunkModel, Display.getTerrainShaderID(),
@@ -34,44 +35,70 @@ void ChunkManager::init() {
 
 void ChunkManager::update() {
     lookAhead();
+    destructGrids();
 
     genPipeline.runIfNeeded();
 }
 
 void ChunkManager::lookAhead() {
-    auto view = Registry.view<CameraState>();
-    CameraState& cameraState = Registry.get<CameraState>(view.front());
+    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
 
     glm::vec3 cameraPosition = cameraState.cameraPosition;
     glm::ivec2 initialGridCoords = worldToChunkIndex(cameraPosition);
 
     for (int x = initialGridCoords.x - TerrainConfig::lookUpRadius;
-         x <= initialGridCoords.x + TerrainConfig::lookUpRadius; x++) {
+         x < initialGridCoords.x + TerrainConfig::lookUpRadius; x++) {
         for (int z = initialGridCoords.y - TerrainConfig::lookUpRadius;
-             z <= initialGridCoords.y + TerrainConfig::lookUpRadius; z++) {
+             z < initialGridCoords.y + TerrainConfig::lookUpRadius; z++) {
             glm::ivec2 currentGrid = glm::ivec2(x, z);
 
-            bool existingChunk = genPipeline.chunkExists(currentGrid);
-
-            if (existingChunk) {
+            if (loadedChunks.find(currentGrid) != loadedChunks.end() ||
+                genPipeline.processingChunks.find(currentGrid) !=
+                    genPipeline.processingChunks.end()) {
                 continue;
-            }
-
-            float chunkMinX = x * TerrainConfig::gridSize;
-            float chunkMinZ = z * TerrainConfig::gridSize;
-            float chunkMaxX = chunkMinX + TerrainConfig::gridSize;
-            float chunkMaxZ = chunkMinZ + TerrainConfig::gridSize;
-
-            float closestX = std::clamp(cameraPosition.x, chunkMinX, chunkMaxX);
-            float closestZ = std::clamp(cameraPosition.z, chunkMinZ, chunkMaxZ);
-            float distance = glm::distance(glm::vec2(cameraPosition.x, cameraPosition.z),
-                                           glm::vec2(closestX, closestZ));
-
-            if (distance <= TerrainConfig::lookUpRadius * TerrainConfig::gridSize) {  //
-                genPipeline.addChunkCreationTask(
-                    ChunkTask(currentGrid, glm::vec2(closestX, closestZ)));
+            } else {
+                genPipeline.addChunkCreationTask(ChunkTask(currentGrid));
             }
         }
+    }
+}
+
+void ChunkManager::destructGrids() {
+    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+
+    glm::vec3 cameraPosition = cameraState.cameraPosition;
+    glm::ivec2 initialGridCoords = worldToChunkIndex(cameraPosition);
+
+    bool didRun = false;
+    for (size_t i = 0; i < chunkModel.maxLoadedChunks; i++) {
+        auto& slot = chunkModel.slots[i];
+        if (!slot.active) continue;
+
+        if (slot.aabbMin.x <
+                (initialGridCoords.x - TerrainConfig::lookUpRadius) * TerrainConfig::gridSize ||
+            slot.aabbMin.z <
+                (initialGridCoords.y - TerrainConfig::lookUpRadius) * TerrainConfig::gridSize ||
+            slot.aabbMax.x >
+                (initialGridCoords.x + TerrainConfig::lookUpRadius) * TerrainConfig::gridSize ||
+            slot.aabbMax.z >
+                (initialGridCoords.y + TerrainConfig::lookUpRadius) * TerrainConfig::gridSize) {
+            didRun = true;
+            chunkModel.unloadChunk(static_cast<int>(i));
+            chunkCollisionGrid.erase(
+                worldToChunkIndex(glm::vec3(slot.aabbMin.x, 0, slot.aabbMin.z)));
+            loadedChunks.erase(worldToChunkIndex(glm::vec3(slot.aabbMin.x, 0, slot.aabbMin.z)));
+        }
+    }
+
+    if (didRun) {
+        EnvironmentState::worldMin.x =
+            (initialGridCoords.x - TerrainConfig::lookUpRadius) * TerrainConfig::gridSize;
+        EnvironmentState::worldMin.y =
+            (initialGridCoords.y - TerrainConfig::lookUpRadius) * TerrainConfig::gridSize;
+        EnvironmentState::worldMax.x =
+            (initialGridCoords.x + TerrainConfig::lookUpRadius) * TerrainConfig::gridSize;
+        EnvironmentState::worldMax.y =
+            (initialGridCoords.y + TerrainConfig::lookUpRadius) * TerrainConfig::gridSize;
     }
 }
 

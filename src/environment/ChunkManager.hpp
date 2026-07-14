@@ -19,6 +19,7 @@ class ChunkManager {
     void update();
     void init();
     void lookAhead();
+    void destructGrids();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
 
     uint32_t hash(uint32_t x);
@@ -61,6 +62,8 @@ class ChunkManager {
 
     std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>, PairHash_1>
         chunkCollisionGrid;
+    std::unordered_set<glm::ivec2, PairHash_1> loadedChunks;
     std::vector<glm::vec3> chunkVertices;
-    ChunkGenerationPipeline genPipeline = ChunkGenerationPipeline(chunkCollisionGrid, chunkModel);
+    ChunkGenerationPipeline genPipeline =
+        ChunkGenerationPipeline(chunkCollisionGrid, loadedChunks, chunkModel);
 };

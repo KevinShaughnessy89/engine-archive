@@ -23,15 +23,15 @@ class ChunkModel {
     // issues one draw call per visible chunk; ignoreCulling draws every active slot regardless of
     // shouldRender, for passes (e.g. the shadow map) whose visibility isn't the main camera's
     void render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling = false);
-    std::vector<ChunkSlot> slots;            // indexed by slot number
+    std::vector<ChunkSlot> slots;  // indexed by slot number
     std::vector<Texture*> textures;
+    size_t maxLoadedChunks;
 
    private:
     GLuint sharedVAO, sharedVBO, sharedEBO;
     GLuint indirectBuffer;
 
     size_t verticesPerChunk;
-    size_t maxLoadedChunks;
     size_t sharedIndexCount;
 
     std::vector<int> freeSlots;

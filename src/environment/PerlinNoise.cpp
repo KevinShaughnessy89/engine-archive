@@ -71,10 +71,10 @@ float PerlinNoise::perlin2D(float x, float z) {
     int BA = perm[B];
     int BB = perm[B + 1];
 
-    float gAA = grad(perm[AA], xf, zf);
-    float gBA = grad(perm[BA], xf - 1, zf);
-    float gAB = grad(perm[AB], xf, zf - 1);
-    float gBB = grad(perm[BB], xf - 1, zf - 1);
+    float gAA = grad(AA, xf, zf);
+    float gBA = grad(BA, xf - 1, zf);
+    float gAB = grad(AB, xf, zf - 1);
+    float gBB = grad(BB, xf - 1, zf - 1);
 
     float lerpX1 = lerp(gAA, gBA, u);
     float lerpX2 = lerp(gAB, gBB, u);

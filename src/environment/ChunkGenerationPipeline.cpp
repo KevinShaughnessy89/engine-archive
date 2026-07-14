@@ -13,8 +13,10 @@
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>, PairHash_1>&
         chunkCollisionGrid,
-    ChunkModel& chunkModel, int maxChunksPerIteration)
+    std::unordered_set<glm::ivec2, PairHash_1>& loadedChunks, ChunkModel& chunkModel,
+    int maxChunksPerIteration)
     : chunkCollisionGrid(chunkCollisionGrid),
+      loadedChunks(loadedChunks),
       chunkModel(chunkModel),
       terrainSerializer(terrainSerializer),
       terrainMeshGenerator(terrainMeshGenerator),
@@ -58,6 +60,8 @@ void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
     chunkModel.loadChunk(vertices, glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
                          glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ));
 
+    loadedChunks.insert(meshData.gridCoords);
+
     chunkCollisionGrid[meshData.gridCoords] =
         std::make_unique<CollisionShapeGrid>(glm::vec2(meshData.minX, meshData.minZ),
                                              glm::vec2(meshData.maxX, meshData.maxZ), triangles);
@@ -69,13 +73,13 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-        if (isLoading && terrainSerializer.fileExists(task.gridCoords)) {
-            attributeGenerationFutures.emplace_back(std::async(
-                std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
-        } else {
-            attributeGenerationFutures.emplace_back(std::async(
-                std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
-        }
+        // if (isLoading && terrainSerializer.fileExists(task.gridCoords)) {
+        //     attributeGenerationFutures.emplace_back(std::async(
+        //         std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
+        // } else {
+        attributeGenerationFutures.emplace_back(std::async(
+            std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
+        // }
 
         currentChunkIteration++;
     }
@@ -126,9 +130,9 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             meshData = it->get();
             createChunk(meshData);
-            if (!terrainSerializer.fileExists(meshData.gridCoords)) {
-                terrainSerializer.serialize(meshData);
-            }
+            // if (!terrainSerializer.fileExists(meshData.gridCoords)) {
+            //     terrainSerializer.serialize(meshData);
+            // }
             it = attributeGenerationFutures.erase(it);
             processingChunks.erase(meshData.gridCoords);
 

@@ -74,7 +74,7 @@ can block on a specific module via `Modules.getReadyFuture("Name").wait()` (see 
 `chunkGrid: unordered_map<glm::ivec2, unique_ptr<StaticTriangleSource>>` and delegates actual generation to
 `ChunkGenerationPipeline`. The pipeline queues `ChunkTask`s (`creationTaskQueue` / `attributeGenerationQueue`),
 dispatches mesh/height/biome generation asynchronously (`std::future<TerrainMeshData>` per chunk, produced by
-`TerrainMeshGenerator` + `HeightMapGenerator` + `BiomeMapGenerator` + `PerlinNoise`), and either builds terrain
+`TerrainMeshGenerator` + `HeightMapGenerator` + `PerlinNoise`), and either builds terrain
 fresh or loads it from disk via `TerrainSerializer`, which (de)serializes chunks using a flatbuffers schema
 (`TerrainSerializationSchema.fbs`, with the generated header checked in alongside it). `ChunkBuilder` is the
 current chunk-assembly abstraction (it replaced an earlier `Chunk` class to cut down on indirection — see git

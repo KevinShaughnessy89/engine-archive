@@ -95,6 +95,8 @@ void main() {
     vec3 viewDir = normalize(ViewPos - FragPos);
     vec3 diffuse = getDiffuseLighting(N);
     vec3 specular = getSpecularReflection(N, viewDir, 0.0);
+    float fresnel = pow(1.0 - max(dot(viewDir, N), 0.0), 5.0);
+    vec3 rimLight = lightColor * fresnel * 0.05;
 
     // Ambient represents indirect/sky light and shouldn't be shadowed, so the factor is applied
     // to diffuse/specular only, before getDaylightInfusedColor mixes in ambientStrengthDay.
@@ -102,7 +104,7 @@ void main() {
     diffuse *= shadow;
     specular *= shadow;
 
-    vec3 result = baseColor * (ambientStrength + diffuse) + specular;
+    vec3 result = baseColor * (ambientStrength + diffuse) + specular + rimLight;
 
     FragColor = vec4(result, 1.0);
     BrightColor = vec4(0.0);

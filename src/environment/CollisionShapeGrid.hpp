@@ -26,9 +26,12 @@ class CollisionShapeGrid {
 
     CollisionShapeGrid(glm::vec2 gridMin, glm::vec2 gridMax, std::vector<entt::entity> objects);
     CollisionShapeGrid(glm::vec2 gridMin, glm::vec2 gridMax, std::vector<uint32_t> triangles);
+    // Builds an empty grid sized for numShapes objects to be inserted later via insertObject(),
+    // reserving each cell's capacity up front instead of growing it one push_back at a time.
+    CollisionShapeGrid(glm::vec2 gridMin, glm::vec2 gridMax, int numShapes);
 
     void insertObject(entt::entity object);
-    void insertObject(uint32_t triangleId);
+    int insertObject(uint32_t triangleId);
 
     std::vector<entt::entity> getObjectsInArea(const glm::vec2& gridMin, const glm::vec2& gridMax);
     std::vector<uint32_t> getTrianglesInArea(const glm::vec2& gridMin, const glm::vec2& gridMax);

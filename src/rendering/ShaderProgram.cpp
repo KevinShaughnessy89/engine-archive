@@ -1,5 +1,7 @@
-#include "core/PrecompiledHeader.hpp"
 #include "ShaderProgram.hpp"
+
+#include "core/PrecompiledHeader.hpp"
+
 
 ShaderProgram::ShaderProgram(std::string vertexPath, std::string fragmentPath,
                              std::string geometryPath) {

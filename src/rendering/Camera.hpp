@@ -27,7 +27,7 @@ class CameraKeyBinder : public KeyObserver, public MouseObserver {
     void setYaw(float radians);
     void setPitch(float radians);
     glm::vec3 getMovementVector(const glm::vec3& freeVector, const glm::vec3& fixedVector);
-    void toggleFreelook(double deltaTime);
+    void toggleFreelook();
     glm::vec3 lastValidMovementDirection;
     bool firstMouse;
     void setMaxYawRate(float value) { CameraConstants::maxYawRate = glm::radians(value); }

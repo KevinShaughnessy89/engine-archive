@@ -10,7 +10,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 
-void CameraKeyBinder::toggleFreelook(double deltaTime) {
+void CameraKeyBinder::toggleFreelook() {
     auto& state = CameraController::getCameraState(CameraController::activeCamera);
     state.modeChangedFlag = true;
 
@@ -33,12 +33,12 @@ void CameraKeyBinder::setCameraKeyBindings() {
     insertCallbackFunction(GLFW_KEY_A, &CameraKeyBinder::moveLeft);
     insertCallbackFunction(GLFW_KEY_S, &CameraKeyBinder::moveBackward);
     insertCallbackFunction(GLFW_KEY_D, &CameraKeyBinder::moveRight);
-    insertCallbackFunction(GLFW_KEY_F, &CameraKeyBinder::toggleFreelook);
 }
 
 void CameraKeyBinder::onKeyEvent(int key, int scancode, int action, int mods) {
-    // cameraKeyBindings[key]();
-    // Update();
+    if (key == GLFW_KEY_F && action == GLFW_PRESS) {
+        toggleFreelook();
+    }
 }
 
 void CameraKeyBinder::onContinuousInput(double deltaTime, const KeyHandling& keyHandler) {

@@ -1,15 +1,19 @@
 #pragma once
+#include <chrono>
 #include <deque>
 #include <future>
+#include <limits>
 #include <unordered_set>
 #include <vector>
 
 #include "TerrainConfig.hpp"
+#include "TriangleEntityBuilder.hpp"
 #include "common/PairHash.hpp"
 #include "environment/CollisionShapeGrid.hpp"
+#include "environment/GridHelper.hpp"
 #include "environment/TerrainAssetFactory.hpp"
-#include "environment/TerrainSerializer.hpp"
 #include "rendering/ChunkModel.hpp"
+
 
 class TerrainMeshGenerator;
 struct TerrainMeshData;
@@ -22,6 +26,22 @@ struct ChunkTask {
     ChunkTask(glm::ivec2 gridCoords) : gridCoords(gridCoords) {}
 };
 
+struct TriangleTask {
+    glm::ivec2 gridCoords = glm::ivec2(0);
+    std::vector<TriangleEntityBuilder> triangles;
+    std::vector<uint32_t> triangleIDs;
+    uint32_t chunkSlot = std::numeric_limits<uint32_t>::max();
+    int completedTriangles = 0;
+    int totalTriangles = 0;
+    bool isGenerated = false;
+
+    TriangleTask() = default;
+    TriangleTask(glm::ivec2 gridCoords, std::vector<TriangleEntityBuilder> triangleData)
+        : gridCoords(gridCoords),
+          triangles(triangleData),
+          totalTriangles(static_cast<int>(triangles.size())) {}
+};
+
 class ChunkGenerationPipeline {
    public:
     ChunkGenerationPipeline(std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>,
@@ -30,20 +50,20 @@ class ChunkGenerationPipeline {
                             ChunkModel& chunkModel, int maxChunksPerIteration = 10);
     ~ChunkGenerationPipeline();
 
-    TerrainSerializer terrainSerializer;
     TerrainAssetFactory terrainAssetFactory;
 
     void init();
     void addChunkCreationTask(const ChunkTask& task);
     void createChunk(TerrainMeshData& meshData);
     void processAttributeGenerationQueue();
+    void completeTriangleTasks(glm::ivec2 gridCoords, TriangleTask& task,
+                               std::chrono::steady_clock::time_point deadline);
     void completeAttributeGenerationQueue();
     void runIfNeeded();
     bool chunkExists(const glm::ivec2& gridCoords) const;
     void updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX, float chunkMaxZ);
 
     TerrainMeshData loadChunkAtPosition(const glm::ivec2& gridCoords);
-    TerrainMeshData loadChunkFromBinary(const glm::ivec2& gridCoords);
 
     void runPostProcessing();
 
@@ -53,6 +73,7 @@ class ChunkGenerationPipeline {
 
     std::vector<std::future<TerrainMeshData>> attributeGenerationFutures;
     std::unordered_set<glm::ivec2, PairHash_1> processingChunks;
+    std::unordered_map<glm::ivec2, TriangleTask, PairHash_1> triangleGenerationTasks;
     std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>, PairHash_1>&
         chunkCollisionGrid;
     std::unordered_set<glm::ivec2, PairHash_1>& loadedChunks;

@@ -57,7 +57,7 @@ float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
     for (int i = 0; i < biomes.size(); i++) {
         float distance =
             glm::distance(glm::vec2(x1, x2), glm::vec2(biomes[i].targetX, biomes[i].targetZ));
-        weights[i] = std::exp(-distance * distance * 6.0f);
+        weights[i] = std::exp(-distance * distance * 2.5f);
         totalWeight += weights[i];
     }
 

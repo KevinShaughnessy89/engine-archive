@@ -12,7 +12,9 @@ struct TerrainMeshData {
     int minX, minZ, maxX, maxZ;
     glm::ivec2 gridCoords;
     uint32_t currentSeed;
-    std::vector<MeshVertex> meshVertices;
+    std::vector<glm::vec3> meshVertices_lod0;
+    std::vector<glm::vec3> meshVertices_lod1;
+    std::vector<glm::vec3> meshVertices_lod2;
     std::vector<unsigned int> indices;
     std::vector<std::vector<float>> heightMap2D;
     std::vector<float> normalHeightMap;

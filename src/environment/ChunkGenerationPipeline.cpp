@@ -1,12 +1,18 @@
 #include "ChunkGenerationPipeline.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <glm/ext/vector_int2.hpp>
+#include <iostream>
 #include <memory>
 
 #include "TerrainMeshGenerator.hpp"
 #include "TerrainMeshGeneratorStructs.hpp"
+#include "components/rendering/CameraState.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "environment/GridHelper.hpp"
+#include "rendering/CameraController.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
@@ -18,7 +24,6 @@ ChunkGenerationPipeline::ChunkGenerationPipeline(
     : chunkCollisionGrid(chunkCollisionGrid),
       loadedChunks(loadedChunks),
       chunkModel(chunkModel),
-      terrainSerializer(terrainSerializer),
       terrainMeshGenerator(terrainMeshGenerator),
       isLoading(false),
       totalChunksLoaded(0),
@@ -33,8 +38,55 @@ ChunkGenerationPipeline::~ChunkGenerationPipeline() = default;
 void ChunkGenerationPipeline::runIfNeeded() {
     if (attributeGenerationQueue.empty() && attributeGenerationFutures.empty()) return;
 
+    using clock = std::chrono::steady_clock;
+    auto toMs = [](clock::duration d) {
+        return std::chrono::duration<double, std::milli>(d).count();
+    };
+
+    auto stepStart = clock::now();
+
     processAttributeGenerationQueue();
+
+    auto afterProcessQueue = clock::now();
+
     completeAttributeGenerationQueue();
+
+    auto afterCompleteQueue = clock::now();
+
+    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+    glm::ivec2 gridCoords = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
+
+    auto afterCameraLookup = clock::now();
+
+    // Don't throttle triangle generation during the initial load - only once the world is fully
+    // loaded and streaming is happening behind gameplay do we need to stay off the main thread's
+    // budget.
+    auto triangleBudgetDeadline =
+        isLoaded ? afterCameraLookup + std::chrono::microseconds(2500) : clock::time_point::max();
+
+    for (auto it = triangleGenerationTasks.begin();
+         it != triangleGenerationTasks.end() && clock::now() < triangleBudgetDeadline;) {
+        TriangleTask& task = it->second;
+        glm::ivec2 gridCoord = task.gridCoords;
+        completeTriangleTasks(gridCoord, task, triangleBudgetDeadline);
+        if (task.isGenerated) {
+            auto triangleIDs = std::move(task.triangleIDs);
+            it = triangleGenerationTasks.erase(it);
+            for (auto& triangle : triangleIDs) {
+                chunkCollisionGrid[gridCoord]->insertObject(triangle);
+            }
+        } else
+            it++;
+    }
+
+    auto afterTriangleTasks = clock::now();
+
+    // std::cout << "[PROFILE] runIfNeeded "
+    //           << "processQueue=" << toMs(afterProcessQueue - stepStart) << "ms "
+    //           << "completeQueue=" << toMs(afterCompleteQueue - afterProcessQueue) << "ms "
+    //           << "cameraLookup=" << toMs(afterCameraLookup - afterCompleteQueue) << "ms "
+    //           << "triangleTasks=" << toMs(afterTriangleTasks - afterCameraLookup) << "ms "
+    //           << "total=" << toMs(afterTriangleTasks - stepStart) << "ms" << std::endl;
 }
 
 void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
@@ -46,25 +98,73 @@ void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
     }
 }
 
+void ChunkGenerationPipeline::completeTriangleTasks(
+    glm::ivec2 gridCoords, TriangleTask& task, std::chrono::steady_clock::time_point deadline) {
+    if (task.chunkSlot == std::numeric_limits<uint32_t>::max()) {
+        task.chunkSlot = Triangles.allocateChunk(gridCoords);
+    }
+
+    for (int i = task.completedTriangles; i < task.totalTriangles; i++) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            return;
+        }
+        auto triangleID = task.triangles[i].buildEntity(Triangles, size_t(task.chunkSlot));
+        task.triangleIDs.push_back(triangleID);
+        task.completedTriangles++;
+    }
+
+    task.isGenerated = true;
+}
+
 void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
-    std::vector<uint32_t> triangles;
-    for (const auto& triangle : meshData.triangles) {
-        triangles.push_back(triangle.buildEntity(Triangles));
+    using clock = std::chrono::steady_clock;
+    auto toMs = [](clock::duration d) {
+        return std::chrono::duration<double, std::milli>(d).count();
+    };
+
+    auto stepStart = clock::now();
+
+    triangleGenerationTasks[meshData.gridCoords] =
+        TriangleTask(meshData.gridCoords, meshData.triangles);
+
+    auto afterTriangles = clock::now();
+
+    for (int lod = 0; lod < 3; lod++) {
+        if (lod == 0) {
+            chunkModel.loadChunk(meshData.meshVertices_lod0,
+                                 glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
+                                 glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ), lod);
+        }
+        if (lod == 1) {
+            chunkModel.loadChunk(meshData.meshVertices_lod1,
+                                 glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
+                                 glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ), lod);
+        }
+        if (lod == 2) {
+            chunkModel.loadChunk(meshData.meshVertices_lod2,
+                                 glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
+                                 glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ), lod);
+        }
     }
 
-    std::vector<glm::vec3> vertices;
-    for (const auto& vertex : meshData.meshVertices) {
-        vertices.push_back(vertex.position);
-    }
-
-    chunkModel.loadChunk(vertices, glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
-                         glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ));
+    auto afterLoadChunk = clock::now();
 
     loadedChunks.insert(meshData.gridCoords);
 
-    chunkCollisionGrid[meshData.gridCoords] =
-        std::make_unique<CollisionShapeGrid>(glm::vec2(meshData.minX, meshData.minZ),
-                                             glm::vec2(meshData.maxX, meshData.maxZ), triangles);
+    chunkCollisionGrid[meshData.gridCoords] = std::make_unique<CollisionShapeGrid>(
+        glm::vec2(meshData.minX, meshData.minZ), glm::vec2(meshData.maxX, meshData.maxZ),
+        static_cast<int>(meshData.triangles.size()));
+
+    auto afterCollisionGrid = clock::now();
+
+    // std::cout << "[PROFILE] createChunk (" << meshData.gridCoords.x << ", " <<
+    // meshData.gridCoords.y
+    //           << ") "
+    //           << "buildTriangles=" << toMs(afterTriangles - stepStart) << "ms "
+    //           << "extractVertices=" << toMs(afterVertices - afterTriangles) << "ms "
+    //           << "loadChunk=" << toMs(afterLoadChunk - afterVertices) << "ms "
+    //           << "collisionGrid=" << toMs(afterCollisionGrid - afterLoadChunk) << "ms "
+    //           << "total=" << toMs(afterCollisionGrid - stepStart) << "ms" << std::endl;
 }
 
 void ChunkGenerationPipeline::processAttributeGenerationQueue() {
@@ -73,13 +173,8 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-        // if (isLoading && terrainSerializer.fileExists(task.gridCoords)) {
-        //     attributeGenerationFutures.emplace_back(std::async(
-        //         std::launch::async, [this, task] { return loadChunkFromBinary(task.gridCoords); }));
-        // } else {
         attributeGenerationFutures.emplace_back(std::async(
             std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
-        // }
 
         currentChunkIteration++;
     }
@@ -118,7 +213,7 @@ void ChunkGenerationPipeline::runPostProcessing() {
     chunkModel.textures = {normalMap,     tangentMap,        bitangentMap, detailNormal,
                            terrainAlbedo, rockyDetailNormal, rockyAlbedo};
 
-    terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
+    // terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
@@ -130,9 +225,6 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             meshData = it->get();
             createChunk(meshData);
-            // if (!terrainSerializer.fileExists(meshData.gridCoords)) {
-            //     terrainSerializer.serialize(meshData);
-            // }
             it = attributeGenerationFutures.erase(it);
             processingChunks.erase(meshData.gridCoords);
 
@@ -162,14 +254,6 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& g
 
     return terrainMeshGenerator->generateMeshData(TerrainConfig::gridSize, minX, maxX, minZ, maxZ,
                                                   gridCoords);
-}
-
-TerrainMeshData ChunkGenerationPipeline::loadChunkFromBinary(const glm::ivec2& gridCoords) {
-    TerrainMeshData meshData = terrainSerializer.deserialize(gridCoords);
-
-    updateWorldBounds(meshData.minX, meshData.minZ, meshData.maxX, meshData.maxZ);
-
-    return meshData;
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {

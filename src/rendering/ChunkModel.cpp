@@ -1,42 +1,104 @@
 #include "ChunkModel.hpp"
 
+#include <chrono>
+#include <iostream>
+
+#include "components/rendering/CameraState.hpp"
+#include "core/Core.hpp"
+#include "entt-main/src/entt/entt.hpp"
 #include "environment/TerrainConfig.hpp"
+#include "rendering/CameraController.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/Texture.hpp"
 
+namespace {
+// Each chunk keeps all 3 LOD tiers permanently resident as separate slots (see
+// ChunkModel::initialize's maxLoadedChunks comment); the correct tier to draw is picked here by
+// distance rather than by mutating a slot's .lod, since a slot's .lod/baseVertex pairing is fixed
+// to whichever shared buffer its vertex data was actually uploaded into at load time.
+int desiredLodForDistance(float distance) {
+    float lookUpRadiusWorld = 2 * TerrainConfig::lookUpRadius * TerrainConfig::gridSize;
+    if (distance > lookUpRadiusWorld * 0.5f) return 2;
+    if (distance > lookUpRadiusWorld * 0.25f) return 1;
+    return 0;
+}
+}  // namespace
+
 void ChunkModel::initialize(int maxLoaded) {
-    maxLoadedChunks = maxLoaded;
-    verticesPerChunk = (TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1);
+    maxLoadedChunks = maxLoaded * 3;  // multiply by 3 to account for LODs
+    verticesPerChunk_lod0 = (TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1);
+    verticesPerChunk_lod1 =
+        ((TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1) / 2);
+    verticesPerChunk_lod2 =
+        ((TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1) / 4);
 
     slots.resize(maxLoadedChunks);
     freeSlots.resize(maxLoadedChunks);
     for (int i = 0; i < maxLoadedChunks; i++) freeSlots[i] = i;
 
-    glGenBuffers(1, &sharedVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO);
-    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk * sizeof(glm::vec3), nullptr,
-                 GL_DYNAMIC_DRAW);
+    glGenBuffers(1, &sharedVBO_lod0);
+    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod0);
+    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk_lod0 * sizeof(glm::vec3),
+                 nullptr, GL_DYNAMIC_DRAW);
+
+    glGenBuffers(1, &sharedVBO_lod1);
+    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod1);
+    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk_lod1 * sizeof(glm::vec3),
+                 nullptr, GL_DYNAMIC_DRAW);
+
+    glGenBuffers(1, &sharedVBO_lod2);
+    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod2);
+    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk_lod2 * sizeof(glm::vec3),
+                 nullptr, GL_DYNAMIC_DRAW);
 
     // Every chunk shares the same grid topology, so the index buffer is built once here
     // rather than per-chunk; loadChunk() only ever uploads vertex positions.
-    glGenBuffers(1, &sharedEBO);
+    glGenBuffers(1, &sharedEBO_lod0);
+    glGenBuffers(1, &sharedEBO_lod1);
+    glGenBuffers(1, &sharedEBO_lod2);
 
-    glGenVertexArrays(1, &sharedVAO);
-    glBindVertexArray(sharedVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO);
+    glGenVertexArrays(1, &sharedVAO_lod0);
+    glBindVertexArray(sharedVAO_lod0);
+    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod0);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO_lod0);
+
+    glGenVertexArrays(1, &sharedVAO_lod1);
+    glBindVertexArray(sharedVAO_lod1);
+    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod1);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO_lod1);
+
+    glGenVertexArrays(1, &sharedVAO_lod2);
+    glBindVertexArray(sharedVAO_lod2);
+    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod2);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO_lod2);
 
     buildSharedIndices();
 }
 
-void ChunkModel::buildSharedIndices() {
-    std::vector<GLuint> indices;
-    int rowWidth = TerrainConfig::triangleCount + 1;
+void ChunkModel::setLod(ChunkSlot& slot, int lod) {
+    slot.lod = lod;
+    if (lod == 0) {
+        slot.indexCount = sharedIndexCount_lod0;  // Use the index count for LOD 0
+    } else if (lod == 1) {
+        slot.indexCount = sharedIndexCount_lod1;  // Use the index count for LOD 1
+    } else if (lod == 2) {
+        slot.indexCount = sharedIndexCount_lod2;  // Use the index count for LOD 2
+    }
+}
 
-    for (int z = 0; z < TerrainConfig::triangleCount; z++) {
-        for (int x = 0; x < TerrainConfig::triangleCount; x++) {
+std::vector<GLuint> ChunkModel::generateIndicesForLod(int indexCount) {
+    std::vector<GLuint> indices;
+    int rowWidth = indexCount + 1;
+    indices.reserve(indexCount * indexCount * 6);
+
+    for (int z = 0; z < indexCount; z++) {
+        for (int x = 0; x < indexCount; x++) {
             GLuint topLeft = z * rowWidth + x;
             GLuint topRight = topLeft + 1;
             GLuint bottomLeft = (z + 1) * rowWidth + x;
@@ -51,27 +113,63 @@ void ChunkModel::buildSharedIndices() {
             indices.push_back(bottomRight);
         }
     }
+    return indices;
+}
 
-    sharedIndexCount = indices.size();
+void ChunkModel::buildSharedIndices() {
+    std::vector<GLuint> indices_lod0 = generateIndicesForLod(TerrainConfig::triangleCount);
+    sharedIndexCount_lod0 = indices_lod0.size();
+    std::vector<GLuint> indices_lod1 = generateIndicesForLod(TerrainConfig::triangleCount / 2);
+    sharedIndexCount_lod1 = indices_lod1.size();
+    std::vector<GLuint> indices_lod2 = generateIndicesForLod(TerrainConfig::triangleCount / 4);
+    sharedIndexCount_lod2 = indices_lod2.size();
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(GLuint), indices.data(),
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO_lod0);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices_lod0.size() * sizeof(GLuint), indices_lod0.data(),
+                 GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO_lod1);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices_lod1.size() * sizeof(GLuint), indices_lod1.data(),
+                 GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO_lod2);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices_lod2.size() * sizeof(GLuint), indices_lod2.data(),
                  GL_STATIC_DRAW);
 }
 
 int ChunkModel::loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec3& aabbMin,
-                          const glm::vec3& aabbMax) {
+                          const glm::vec3& aabbMax, int lod) {
     int slot = freeSlots.back();
     freeSlots.pop_back();
 
     slots[slot].active = true;
     slots[slot].aabbMin = aabbMin;
     slots[slot].aabbMax = aabbMax;
-    slots[slot].baseVertex = slot * verticesPerChunk;
-    slots[slot].indexCount = sharedIndexCount;
+    slots[slot].lod = lod;
+    slots[slot].baseVertex = slot * (lod == 0   ? verticesPerChunk_lod0
+                                     : lod == 1 ? verticesPerChunk_lod1
+                                                : verticesPerChunk_lod2);
+    slots[slot].indexCount = (lod == 0)   ? sharedIndexCount_lod0
+                             : (lod == 1) ? sharedIndexCount_lod1
+                                          : sharedIndexCount_lod2;
 
-    glBindBuffer(GL_ARRAY_BUFFER, sharedVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, slot * verticesPerChunk * sizeof(glm::vec3),
+    if (lod == 0) {
+        glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod0);
+    } else if (lod == 1) {
+        glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod1);
+    } else if (lod == 2) {
+        glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod2);
+    }
+
+    int numVertices;
+    if (lod == 0) {
+        numVertices = verticesPerChunk_lod0;
+    } else if (lod == 1) {
+        numVertices = verticesPerChunk_lod1;
+    } else if (lod == 2) {
+        numVertices = verticesPerChunk_lod2;
+    }
+    glBufferSubData(GL_ARRAY_BUFFER, slot * numVertices * sizeof(glm::vec3),
                     vertices.size() * sizeof(glm::vec3), vertices.data());
 
     return slot;
@@ -85,7 +183,7 @@ void ChunkModel::unloadChunk(int slot) {
 void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling) {
     bool anyVisible = false;
     for (auto& s : slots) {
-        if (s.active && (ignoreCulling || s.shouldRender)) {
+        if (s.active && ((ignoreCulling || s.shouldRender))) {
             anyVisible = true;
             break;
         }
@@ -96,10 +194,32 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
         textures[i]->bindTexture(shader, firstFreeTextureId + i);
     }
 
-    glBindVertexArray(sharedVAO);
-    for (auto& s : slots) {
-        if (!s.active || (!ignoreCulling && !s.shouldRender)) continue;
-        glDrawElementsBaseVertex(GL_TRIANGLES, s.indexCount, GL_UNSIGNED_INT, nullptr,
-                                 s.baseVertex);
+    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+    glm::vec3 cameraPosition = cameraState.cameraPosition;
+
+    int drawnPerLod[3] = {0, 0, 0};
+
+    for (int Lod = 0; Lod <= 2; Lod++) {
+        if (Lod == 0) {
+            glBindVertexArray(sharedVAO_lod0);
+        } else if (Lod == 1) {
+            glBindVertexArray(sharedVAO_lod1);
+        } else if (Lod == 2) {
+            glBindVertexArray(sharedVAO_lod2);
+        }
+
+        for (auto& s : slots) {
+            if (!s.active || (!ignoreCulling && !s.shouldRender) || s.lod != Lod) continue;
+
+            float distance = glm::distance(cameraPosition, glm::vec3(s.aabbMin.x, 0, s.aabbMin.z));
+            if (desiredLodForDistance(distance) != Lod) continue;
+
+            drawnPerLod[Lod]++;
+            glDrawElementsBaseVertex(GL_TRIANGLES, s.indexCount, GL_UNSIGNED_INT, nullptr,
+                                     s.baseVertex);
+        }
     }
+
+    std::cout << "[LOD] ignoreCulling=" << ignoreCulling << " lod0=" << drawnPerLod[0]
+              << " lod1=" << drawnPerLod[1] << " lod2=" << drawnPerLod[2] << std::endl;
 }

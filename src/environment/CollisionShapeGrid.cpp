@@ -1,6 +1,8 @@
 #include "CollisionShapeGrid.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <iostream>
 
 #include "collision/CollisionVisitor.hpp"
 #include "collision/shapes/Triangle.hpp"
@@ -27,8 +29,26 @@ CollisionShapeGrid::CollisionShapeGrid(glm::vec2 gridMin, glm::vec2 gridMax,
     : gridMin(gridMin), gridMax(gridMax) {
     initCells();
 
+    long long totalPushbacks = 0;
     for (auto triangleId : triangles) {
-        insertObject(triangleId);
+        totalPushbacks += insertObject(triangleId);
+    }
+
+    std::cout << "[PROFILE] CollisionShapeGrid insertObjects pushbacks: " << totalPushbacks
+              << std::endl;
+}
+
+CollisionShapeGrid::CollisionShapeGrid(glm::vec2 gridMin, glm::vec2 gridMax, int numShapes)
+    : gridMin(gridMin), gridMax(gridMax) {
+    initCells();
+
+    int cellCount = numCellsX * numCellsZ;
+    int reservePerCell = cellCount > 0 ? (numShapes / cellCount) + 1 : numShapes;
+
+    for (auto& row : grid) {
+        for (auto& cell : row) {
+            cell.objects.reserve(reservePerCell);
+        }
     }
 }
 
@@ -77,7 +97,6 @@ void CollisionShapeGrid::getCellRange(const glm::vec3& min, const glm::vec3& max
 
 void CollisionShapeGrid::insertObject(entt::entity object) {
     ShapeData& shapeData = Registry.get<ShapeData>(object);
-
     std::visit(
         [&](auto& data) {
             glm::vec3 halfExtent = (data.max - data.min) * 0.5f;
@@ -96,17 +115,20 @@ void CollisionShapeGrid::insertObject(entt::entity object) {
         shapeData.data);
 }
 
-void CollisionShapeGrid::insertObject(uint32_t triangleId) {
+int CollisionShapeGrid::insertObject(uint32_t triangleId) {
     const TriangleData& triangleData = Triangles.get(triangleId);
 
     int minGridX, minGridZ, maxGridX, maxGridZ;
     getCellRange(triangleData.min, triangleData.max, minGridX, minGridZ, maxGridX, maxGridZ);
 
+    int pushbacks = 0;
     for (int x = minGridX; x <= maxGridX; ++x) {
         for (int z = minGridZ; z <= maxGridZ; ++z) {
             grid[x][z].triangles.push_back(triangleId);
+            pushbacks++;
         }
     }
+    return pushbacks;
 }
 
 // Shared by every "adjacent to a center point with some extent" query below - the

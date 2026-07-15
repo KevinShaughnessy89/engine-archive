@@ -1,7 +1,7 @@
 #pragma once
 #include "ChunkGenerationPipeline.hpp"
+#include "GridHelper.hpp"
 #include "TerrainConfig.hpp"
-#include "TerrainSerializer.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "environment/TerrainMeshGeneratorStructs.hpp"
 
@@ -18,7 +18,7 @@ class ChunkManager {
     uint32_t currentSeed;
     void update();
     void init();
-    void lookAhead();
+    void lookAhead(int lookUpRadius);
     void destructGrids();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
 
@@ -53,8 +53,6 @@ class ChunkManager {
 
     CollisionShapeGrid* getTerrainAt(const glm::vec3& worldPosition);
 
-    static glm::ivec2 worldToChunkIndex(glm::vec3 worldCoordinates);
-    static glm::vec2 chunkIndexToWorldOrigin(int chunkX, int chunkZ);
     std::vector<glm::vec3>& getChunkVertices() { return chunkVertices; }
 
     ChunkModel chunkModel;

@@ -2,8 +2,6 @@
 #ifndef _SHADERPROGRAM
 #define _SHADERPROGRAM
 
-
-
 class ShaderProgram {
    public:
     GLuint ID;

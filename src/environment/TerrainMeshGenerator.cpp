@@ -21,73 +21,25 @@ TerrainMeshGenerator::TerrainMeshGenerator() {
     heightMapGenerator = new HeightMapGenerator(currentSeed);
 }
 
-TerrainMeshData TerrainMeshGenerator::calculateMeshData(const std::vector<glm::vec3>& vertices,
-                                                        int minX, int minZ, int maxX, int maxZ,
-                                                        glm::ivec2 gridCoords) {
+TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, int maxX, int minZ,
+                                                       int maxZ, glm::ivec2 gridCoords) {
+    std::vector<std::vector<glm::vec3>> vertices = generateVertices(minX, maxX, minZ, maxZ);
+
     TerrainMeshData meshData;
-
-    meshData.gridCoords = gridCoords;
-
     meshData.minX = minX;
-    meshData.minZ = minZ;
     meshData.maxX = maxX;
-    meshData.maxZ = maxZ;
 
-    std::vector<unsigned int> stripIndices = generateStripIndices();
-    std::vector<unsigned int> quadIndices = generateQuadIndices();
+    meshData.minZ = minZ;
+    meshData.maxZ = maxZ;
+    meshData.gridCoords = gridCoords;
 
     generateHeightMap(meshData, minX, minZ, maxX, maxZ);
 
-    meshData.meshVertices.reserve(vertices.size());
+    meshData.meshVertices_lod0 = vertices[0];
+    meshData.meshVertices_lod1 = vertices[1];
+    meshData.meshVertices_lod2 = vertices[2];
 
-    for (size_t i = 0; i < vertices.size(); i++) {
-        meshData.meshVertices.emplace_back(glm::vec4(vertices[i], 1.0f), glm::vec3(0.f),
-                                           glm::vec3(0.f), glm::vec3(0.f), glm::vec3(0.f));
-    }
-
-    meshData.indices = TerrainConfig::useTriangleStrips ? stripIndices : quadIndices;
-
-    meshData.triangles = generateTerrainTriangles(vertices);
-
-    return meshData;
-}
-
-std::unique_ptr<Model> TerrainMeshGenerator::createModelFromMeshData(TerrainMeshData& meshData) {
-    std::vector<GLuint> textures = generateHeightMapTextures(
-        meshData.normalHeightMap, meshData.minHeight, meshData.maxHeight, meshData.minX,
-        meshData.minZ, meshData.maxX, meshData.maxZ, TerrainConfig::triangleCount);
-
-    Texture* normalMap =
-        new Texture2D(textures[0], "generatedNormalMap", "2D", "generatedNormalMap");
-    Texture* tangentMap =
-        new Texture2D(textures[1], "generatedTangentMap", "2D", "generatedTangentMap");
-    Texture* bitangentMap =
-        new Texture2D(textures[2], "generatedBitangentMap", "2D", "generatedBitangentMap");
-
-    meshData.textures.push_back(normalMap);
-    meshData.textures.push_back(tangentMap);
-    meshData.textures.push_back(bitangentMap);
-
-    std::unique_ptr<Model> terrainModel =
-        std::make_unique<Model>(meshData.meshVertices, meshData.indices, meshData.textures);
-
-    terrainModel->min[0] = meshData.minX;
-    terrainModel->min[1] = meshData.minHeight;
-    terrainModel->min[2] = meshData.minZ;
-    terrainModel->max[0] = meshData.maxX;
-    terrainModel->max[1] = meshData.maxHeight;
-    terrainModel->max[2] = meshData.maxZ;
-
-    terrainModel->useTriangleStrips(TerrainConfig::useTriangleStrips);
-
-    return std::move(terrainModel);
-}
-
-TerrainMeshData TerrainMeshGenerator::generateMeshData(int gridSize, int minX, int maxX, int minZ,
-                                                       int maxZ, glm::ivec2 gridCoords) {
-    std::vector<glm::vec3> vertices = generateVertices(minX, maxX, minZ, maxZ);
-
-    TerrainMeshData meshData = calculateMeshData(vertices, minX, minZ, maxX, maxZ, gridCoords);
+    meshData.triangles = generateTerrainTriangles(vertices[0]);
 
     return meshData;
 }
@@ -308,9 +260,9 @@ std::vector<TriangleEntityBuilder> TerrainMeshGenerator::generateTerrainTriangle
     return triangles;
 }
 
-std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(int minX, int maxX, int minZ,
-                                                              int maxZ) {
-    std::vector<glm::vec3> vertices;
+std::vector<std::vector<glm::vec3>> TerrainMeshGenerator::generateVertices(int minX, int maxX,
+                                                                           int minZ, int maxZ) {
+    std::vector<std::vector<glm::vec3>> vertices(3);
 
     auto smallNoise = [](float x, float z, float amplitude, float frequency) {
         return amplitude * sinf(x * frequency) * cosf(z * frequency);
@@ -326,7 +278,15 @@ std::vector<glm::vec3> TerrainMeshGenerator::generateVertices(int minX, int maxX
                            smallNoise(x + minX, z + minZ, 0.00002f, 5.0f);
 
             glm::vec3 vertex = glm::vec3(posX, height, posZ);
-            vertices.emplace_back(vertex);
+            if (x % 1 == 0 && z % 1 == 0) {
+                vertices[0].emplace_back(vertex);
+            }
+            if (x % 2 == 0 && z % 2 == 0) {
+                vertices[1].emplace_back(vertex);
+            }
+            if (x % 4 == 0 && z % 4 == 0) {
+                vertices[2].emplace_back(vertex);
+            }
         }
     }
 

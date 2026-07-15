@@ -14,6 +14,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
+#include "environment/GridHelper.hpp"
 #include "environment/TerrainConfig.hpp"
 #include "environment/TriangleManager.hpp"
 
@@ -72,9 +73,9 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
         float footprintZ =
             std::visit(ExtentAlongDirectionVisitor{glm::vec3(0.0f, 0.0f, 1.0f)}, dynamicShape.data);
 
-        glm::ivec2 minChunk = ChunkManager::worldToChunkIndex(
+        glm::ivec2 minChunk = GridHelper::worldToChunkIndex(
             currentCenter - glm::vec3(footprintX, 0.0f, footprintZ));
-        glm::ivec2 maxChunk = ChunkManager::worldToChunkIndex(
+        glm::ivec2 maxChunk = GridHelper::worldToChunkIndex(
             currentCenter + glm::vec3(footprintX, 0.0f, footprintZ));
 
         std::vector<uint32_t> triangleCandidates;

@@ -27,18 +27,57 @@ vec3 lightDir = normalize(sunPosition);
 
 float tileScale = 100.0;
 
-vec3 getSpecularReflection(vec3 normal, vec3 viewDir, float grassWeight) {
-    vec3 reflectDir = reflect(-lightDir, normal);
-    float specAngle = max(dot(reflectDir, viewDir), 0.0);
-    float specularFactor = pow(specAngle, 32.0);
-    float specularStrength = 0.03;
-    return lightColor * specularFactor * specularStrength;
+const float roughness = 0.5;  // example value, adjust as needed
+const float metalness = 0.0;  // example value, adjust as needed
+
+// PBR
+float D_GGX(vec3 N, vec3 H, float roughness) {
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float NdotH = max(dot(N, H), 0.0);
+    float NdotH2 = NdotH * NdotH;
+    float denom = NdotH2 * (a2 - 1.0) + 1.0;
+    return a2 / (3.14159265359 * denom * denom);
 }
 
-vec3 getDiffuseLighting(vec3 normal) {
-    float diffuseStrength = 0.80;
-    float diff = max(dot(normalize(lightDir), normal), 0.0);
-    return lightColor * diff * diffuseStrength;
+float G_SchlickGGX(float NdotV, float roughness) {
+    float r = (roughness + 1.0);
+    float k = (r * r) / 8.0;
+    return NdotV / (NdotV * (1.0 - k) + k);
+}
+
+float G_Smith(vec3 N, vec3 V, vec3 L, float roughness) {
+    float NdotV = max(dot(N, V), 0.0);
+    float NdotL = max(dot(N, L), 0.0);
+    float ggx2 = G_SchlickGGX(NdotV, roughness);
+    float ggx1 = G_SchlickGGX(NdotL, roughness);
+    return ggx1 * ggx2;
+}
+
+vec3 F_Schlick(float cosTheta, vec3 F0) {
+    return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
+}
+
+vec3 getPBRLighting(vec3 normal, vec3 viewDir, vec3 albedo) {
+    vec3 H = normalize(viewDir + lightDir);
+
+    float NdotL = max(dot(normal, lightDir), 0.0);
+    float NdotV = max(dot(normal, viewDir), 0.0);
+
+    float D = D_GGX(normal, H, roughness);
+    float G = G_Smith(normal, viewDir, lightDir, roughness);
+
+    vec3 F0 =
+        mix(vec3(0.04), albedo,
+            metalness);  // 0.04 ≈ typical dielectric reflectance; metals use their albedo as F0
+    vec3 F = F_Schlick(max(dot(H, viewDir), 0.0), F0);
+
+    vec3 specular = (D * G * F) / (4.0 * NdotV * NdotL + 0.0001);
+
+    vec3 kD = (vec3(1.0) - F) * (1.0 - metalness);
+    vec3 diffuse = kD * albedo / 3.14159265;
+
+    return (diffuse + specular) * lightColor * NdotL;
 }
 
 float calculateShadow(vec3 fragPosWorld, vec3 normal) {
@@ -93,18 +132,16 @@ void main() {
     vec3 baseColor = getAlbedoColor(worldUV);
 
     vec3 viewDir = normalize(ViewPos - FragPos);
-    vec3 diffuse = getDiffuseLighting(N);
-    vec3 specular = getSpecularReflection(N, viewDir, 0.0);
+    vec3 Lo = getPBRLighting(N, viewDir, baseColor);
     float fresnel = pow(1.0 - max(dot(viewDir, N), 0.0), 5.0);
     vec3 rimLight = lightColor * fresnel * 0.05;
 
     // Ambient represents indirect/sky light and shouldn't be shadowed, so the factor is applied
     // to diffuse/specular only, before getDaylightInfusedColor mixes in ambientStrengthDay.
     float shadow = calculateShadow(FragPos, geometryNormal);
-    diffuse *= shadow;
-    specular *= shadow;
+    Lo *= shadow;
 
-    vec3 result = baseColor * (ambientStrength + diffuse) + specular + rimLight;
+    vec3 result = baseColor * ambientStrength + Lo + rimLight;
 
     FragColor = vec4(result, 1.0);
     BrightColor = vec4(0.0);

@@ -36,7 +36,7 @@ class TerrainMeshGenerator {
 
     void generateSeed();
 
-    std::vector<glm::vec3> generateVertices(int minX, int maxX, int minZ, int maxZ);
+    std::vector<std::vector<glm::vec3>> generateVertices(int minX, int maxX, int minZ, int maxZ);
 
     std::vector<unsigned int> generateStripIndices();
     std::vector<unsigned int> generateQuadIndices();

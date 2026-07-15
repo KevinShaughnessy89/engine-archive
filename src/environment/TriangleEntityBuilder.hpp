@@ -20,7 +20,7 @@ class TriangleEntityBuilder {
         indices[2] = indexC;
     }
 
-    uint32_t buildEntity(TriangleManager& triangleManager) const {
+    uint32_t buildEntity(TriangleManager& triangleManager, size_t chunkSlot) const {
         TriangleData triangleData = TriangleData();
         triangleData.vertices[0] = vertices[0];
         triangleData.vertices[1] = vertices[1];
@@ -29,6 +29,6 @@ class TriangleEntityBuilder {
         triangleData.indices[1] = indices[1];
         triangleData.indices[2] = indices[2];
         Triangle::defineBoundingVolume(triangleData);
-        return triangleManager.create(std::move(triangleData));
+        return triangleManager.create(chunkSlot, std::move(triangleData));
     }
 };

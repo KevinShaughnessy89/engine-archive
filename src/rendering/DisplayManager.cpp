@@ -12,7 +12,9 @@
 DisplayManager::DisplayManager() {
     orthographicMatrix = glm::ortho(0.0f, (float)Config::SCREEN_WIDTH, 0.0f,
                                     (float)Config::SCREEN_HEIGHT, -1.0f, 1.0f);
-    perspectiveMatrix = glm::perspective(glm::radians(perspectiveFOV), aspect, nearPlane, farPlane);
+    DisplayState::perspectiveMatrix =
+        glm::perspective(glm::radians(DisplayState::perspectiveFOV), DisplayState::aspect,
+                         DisplayState::nearPlane, DisplayState::farPlane);
 }
 
 DisplayManager::~DisplayManager() {
@@ -28,14 +30,16 @@ void DisplayManager::init() {
 void DisplayManager::updateProjectionMatrices(int screenWidth, int screenHeight) {
     orthographicMatrix =
         glm::ortho(0.0f, (float)screenWidth, 0.0f, (float)screenHeight, -1.0f, 1.0f);
-    perspectiveMatrix = glm::perspective(glm::radians(perspectiveFOV), aspect, nearPlane, farPlane);
+    DisplayState::perspectiveMatrix =
+        glm::perspective(glm::radians(DisplayState::perspectiveFOV), DisplayState::aspect,
+                         DisplayState::nearPlane, DisplayState::farPlane);
 }
 
 void DisplayManager::setAspectValues(float frameBufferWidth, float frameBufferHeight) {
-    this->screenWidth = frameBufferWidth;
-    this->screenHeight = frameBufferHeight;
-    this->aspect = frameBufferWidth / frameBufferHeight;
-    updateProjectionMatrices(screenWidth, screenHeight);
+    DisplayState::screenWidth = frameBufferWidth;
+    DisplayState::screenHeight = frameBufferHeight;
+    DisplayState::aspect = frameBufferWidth / frameBufferHeight;
+    updateProjectionMatrices(DisplayState::screenWidth, DisplayState::screenHeight);
 }
 
 void DisplayManager::loadShaders() {
@@ -49,6 +53,8 @@ void DisplayManager::loadShaders() {
     sunShader = new ShaderProgram(Config::sunVertexPath, Config::sunFragmentPath);
     shadowDepthShader =
         new ShaderProgram(Config::shadowDepthVertexPath, Config::shadowDepthFragmentPath);
+    instancedShadowDepthShader = new ShaderProgram(Config::instancedShadowDepthVertexPath,
+                                                   Config::shadowDepthFragmentPath);
     instancedModelShader =
         new ShaderProgram(Config::instancedModelVertexPath, Config::instancedModelFragmentPath);
     normalMapShader = new ComputeShader(Config::computeShaderPath);
@@ -124,7 +130,7 @@ void DisplayManager::setOrthographicProjection() {
 }
 
 void DisplayManager::setPerspectiveProjection() {
-    modelShader->setMat4("projection", this->perspectiveMatrix);
+    modelShader->setMat4("projection", DisplayState::perspectiveMatrix);
 }
 
 void DisplayManager::render(double currentTime) {
@@ -187,6 +193,8 @@ ShaderProgram* DisplayManager::getShaderProgramFromType(ShaderType shaderType) {
             return nullptr;
         case ShaderType::ShadowDepth:
             return shadowDepthShader;
+        case ShaderType::InstancedShadowDepth:
+            return instancedShadowDepthShader;
         case ShaderType::InstancedModel:
             return instancedModelShader;
     }
@@ -216,6 +224,8 @@ GLuint DisplayManager::getShaderIdFromShaderType(ShaderType shaderType) {
             return normalMapShader->ID;
         case ShaderType::ShadowDepth:
             return shadowDepthShader->ID;
+        case ShaderType::InstancedShadowDepth:
+            return instancedShadowDepthShader->ID;
         case ShaderType::InstancedModel:
             return instancedModelShader->ID;
     }

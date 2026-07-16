@@ -9,7 +9,7 @@ layout(location = 4) in vec3 bitangent;
 out vec3 FragPos;
 out vec2 TexCoords;
 out vec3 ViewPos;
-
+out float ViewSpaceDepth;
 
 uniform mat4 model;
 uniform mat4 view;
@@ -22,6 +22,6 @@ void main() {
     gl_Position = projection * view * model * position;
 
     TexCoords = texCoords;
-
+    ViewSpaceDepth = -(view * position).z;
     ViewPos = viewPos;
 }

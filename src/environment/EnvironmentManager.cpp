@@ -29,10 +29,10 @@ void EnvironmentManager::init() {
         RenderLayer::Weather, true);
 
     if (!ModelRegistry.entities["sun"].empty()) {
-        Registry.emplace<SunState>(ModelRegistry.entities["sun"].front());
+        Registry.emplace<SunState>(ModelRegistry.getEntity("sun"));
     }
     if (!ModelRegistry.entities["skybox"].empty()) {
-        Registry.emplace<SkyState>(ModelRegistry.entities["skybox"].front());
+        Registry.emplace<SkyState>(ModelRegistry.getEntity("skybox"));
     }
 }
 

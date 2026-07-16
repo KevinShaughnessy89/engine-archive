@@ -5,8 +5,11 @@
 class ShaderProgram {
    public:
     GLuint ID;
+    std::unordered_map<std::string, GLint> uniformLocationCache;
     ShaderProgram() {}
     ShaderProgram(std::string vertexPath, std::string fragmentPath, std::string geometryPath = "");
+    GLint getUniformLocation(const char* name);
+    void cacheActiveUniforms();
     void use();
     void setBool(const std::string& name, bool value);
     void setInt(const std::string& name, int value);

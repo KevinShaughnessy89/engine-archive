@@ -1,5 +1,6 @@
 #include "BatchRenderer.hpp"
 
+#include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/gtc/matrix_access.hpp>
 
@@ -15,17 +16,18 @@
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/EnvironmentState.hpp"
 #include "rendering/ChunkModel.hpp"
+#include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/DisplayState.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/Model.hpp"
+#include "rendering/ModelLoader.hpp"
 #include "rendering/ShaderProgram.hpp"
-#include "rendering/ShadowState.hpp"
-#include "rendering/sky/SunHelper.hpp"
 
 void BatchRenderer::init() {
     initializeFramebuffer();
     initializeQuad();
-    initializeShadowMap();
+    shadowMapGenerator.init();
 }
 
 void BatchRenderer::updateFramebufferWindowSize() {
@@ -150,13 +152,96 @@ void BatchRenderer::cullInstances(InstancedRenderable& renderable,
     }
 }
 
+void BatchRenderer::applyState(RenderLayer layer, const GLStateFlags& required) {
+    // DebugState::layerStates always has an entry per layer (eagerly seeded from
+    // GLStateFlags::forLayer() at startup), so unless a checkbox in the debug panel's Rendering
+    // tab has been touched for this specific layer, `effective` ends up identical to `required`.
+    GLStateFlags effective = required;
+    const DebugState::LayerDebugState& debug = DebugState::layerStates[layer];
+    effective.wireframe = debug.wireframe;
+    effective.depthTest = debug.depthTest;
+    effective.depthMask = debug.depthMask;
+    effective.cullFace = debug.cullFace;
+    effective.blend = debug.blend;
+    effective.depthClamp = debug.depthClamp;
+
+    GLStateFlags& current = GLState::current;
+
+    if (effective.depthTest != current.depthTest) {
+        if (effective.depthTest) {
+            glEnable(GL_DEPTH_TEST);
+        } else {
+            glDisable(GL_DEPTH_TEST);
+        }
+        current.depthTest = effective.depthTest;
+    }
+    if (effective.depthFunc != current.depthFunc) {
+        glDepthFunc(effective.depthFunc);
+        current.depthFunc = effective.depthFunc;
+    }
+    if (effective.depthMask != current.depthMask) {
+        glDepthMask(effective.depthMask ? GL_TRUE : GL_FALSE);
+        current.depthMask = effective.depthMask;
+    }
+    if (effective.cullFace != current.cullFace) {
+        if (effective.cullFace) {
+            glEnable(GL_CULL_FACE);
+        } else {
+            glDisable(GL_CULL_FACE);
+        }
+        current.cullFace = effective.cullFace;
+    }
+    if (effective.depthClamp != current.depthClamp) {
+        if (effective.depthClamp) {
+            glEnable(GL_DEPTH_CLAMP);
+        } else {
+            glDisable(GL_DEPTH_CLAMP);
+        }
+        current.depthClamp = effective.depthClamp;
+    }
+    if (effective.blend != current.blend) {
+        if (effective.blend) {
+            glEnable(GL_BLEND);
+        } else {
+            glDisable(GL_BLEND);
+        }
+        current.blend = effective.blend;
+    }
+    if (effective.blend && (effective.blendSrcFactor != current.blendSrcFactor ||
+                            effective.blendDstFactor != current.blendDstFactor)) {
+        glBlendFunc(effective.blendSrcFactor, effective.blendDstFactor);
+        current.blendSrcFactor = effective.blendSrcFactor;
+        current.blendDstFactor = effective.blendDstFactor;
+    }
+    if (effective.wireframe != current.wireframe) {
+        glPolygonMode(GL_FRONT_AND_BACK, effective.wireframe ? GL_LINE : GL_FILL);
+        current.wireframe = effective.wireframe;
+    }
+}
+
 void BatchRenderer::renderBatches(double currentTime) {
-    renderShadowPass();
+    shadowMapGenerator.renderShadowPass(uniformUpdater);
+
+    // applyState() only changes GL state that differs from GLState::current -- it never restores
+    // anything after the last entity of a frame, unlike the old handleGLEnable/handleGLDisable
+    // brackets. Skybox (last in renderOrder) leaves depthMask=false, and glClear() silently skips
+    // the depth buffer whenever GL_DEPTH_WRITEMASK is false, so without this the depth buffer
+    // stops clearing from the second frame on -- terrain then depth-tests against stale data from
+    // the previous camera angle. renderShadowPass() also raw-toggles GL_CULL_FACE (ending
+    // enabled) without updating GLState::current, so that bookkeeping needs resyncing too.
+    glDepthMask(GL_TRUE);
+    GLState::current.depthMask = true;
+    GLState::current.cullFace = true;
 
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
     glViewport(0, 0, windowWidth, windowHeight);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
+    // Same desync risk as depthMask/cullFace above: this raw call always forces depth testing on,
+    // but without this, GLState::current.depthTest could still read stale from last frame -- if a
+    // later layer's required state also happens to be false, applyState would wrongly skip
+    // re-disabling it, leaving depth testing silently on where it shouldn't be.
+    GLState::current.depthTest = true;
     glEnable(GL_FRAMEBUFFER_SRGB);
 
     GLuint attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
@@ -164,7 +249,9 @@ void BatchRenderer::renderBatches(double currentTime) {
 
     std::unordered_map<RenderLayer, std::vector<entt::entity>> batches;
     std::unordered_map<RenderLayer, std::vector<entt::entity>> instancedBatches;
-    std::unordered_map<RenderLayer, std::vector<entt::entity>> chunkBatches;
+
+    // Repopulated from scratch every frame -- see DebugState::layerRenderStats.
+    DebugState::layerRenderStats.clear();
 
     // Computed once and reused for every instance below -- shouldFrustrumCull() recomputes this
     // internally per call, which is fine for the handful of per-entity Renderable/chunk checks
@@ -179,10 +266,7 @@ void BatchRenderer::renderBatches(double currentTime) {
     for (auto entity : view1) {
         auto& t = view1.get<Renderable>(entity);
         // Sun/Skybox are positioned via a dynamic transform in UniformUpdater rather than the
-        // model's own static geometry, so their local-space AABB (computed once at load, centered
-        // near the mesh's own origin) doesn't reflect where they actually render -- same reason
-        // renderShadowPass() already skips them. Cull-testing that stale local box against the
-        // frustum was rejecting the sun almost anytime the camera wasn't near world-origin.
+        // model's own static geometry
         if (t.layer == RenderLayer::Sun || t.layer == RenderLayer::Skybox) {
             t.shouldRender = true;
         } else if (shouldFrustrumCull(t.model->getMinCoordinates(), t.model->getMaxCoordinates()) ||
@@ -191,6 +275,9 @@ void BatchRenderer::renderBatches(double currentTime) {
         } else {
             t.shouldRender = true;
         }
+        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
+        stats.submitted++;
+        if (t.shouldRender) stats.rendered++;
         batches[t.layer].push_back(entity);
     }
 
@@ -201,16 +288,14 @@ void BatchRenderer::renderBatches(double currentTime) {
 
     for (auto chunkEntity : view3) {
         auto& t = view3.get<ChunkRenderable>(chunkEntity);
+        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
         for (auto& slot : t.model->slots) {
             if (!slot.active) continue;
-            // shouldOccludeCull() disabled: a single straight-line height sample to
-            // slot.aabbMax is unreliable at low camera height (grazing-angle false positives
-            // cull nearby terrain). Revisit with a proper occlusion technique later.
             slot.shouldRender = !shouldFrustrumCull(slot.aabbMin, slot.aabbMax);
-            // slot.shouldRender = !(shouldFrustrumCull(slot.aabbMin, slot.aabbMax) ||
-            //                       shouldOccludeCull(slot.aabbMax));
+            stats.submitted++;
+            if (slot.shouldRender) stats.rendered++;
         }
-        chunkBatches[t.layer].push_back(chunkEntity);
+        batches[t.layer].push_back(chunkEntity);
     }
 
     for (const auto currentLayer : renderOrder) {
@@ -219,107 +304,54 @@ void BatchRenderer::renderBatches(double currentTime) {
 
         ShaderProgram* shader = useShader(currentLayer.shaderType);
 
-        // GLOBAL UNIFORMS
-        uniformUpdater.updateGlobalUniforms(shader);
-
-        // MODELS
         for (auto entity : renderableEntities) {
-            if (!Registry.all_of<Renderable>(entity)) continue;
-            auto renderableData = Registry.get<Renderable>(entity);
-            if (!renderableData.shouldRender) continue;
+            auto [renderable, chunkRenderable] =
+                Registry.try_get<Renderable, ChunkRenderable>(entity);
+            if (renderable && !renderable->shouldRender) continue;
+
             TextureState::firstFreeTextureID = 0;
+            uniformUpdater.updateUniforms(shader, entity);
+            applyState(currentLayer.layer,
+                       renderable ? renderable->glStateFlags : chunkRenderable->glStateFlags);
 
-            uniformUpdater.updateUniforms(renderableData, entity);
-
-            switch (currentLayer.layer) {
-                case RenderLayer::Skybox:
-                    glDepthFunc(GL_LEQUAL);
-                    glDepthMask(GL_FALSE);
-                    glDisable(GL_CULL_FACE);
-                    renderableData.model->render(shader, TextureState::firstFreeTextureID);
-                    glEnable(GL_CULL_FACE);
-                    glDepthMask(GL_TRUE);
-                    glDepthFunc(GL_LESS);
-                    break;
-
-                case RenderLayer::Sun:
-                    glDepthMask(GL_FALSE);
-                    glEnable(GL_DEPTH_TEST);
-                    glDisable(GL_CULL_FACE);
-                    // The sun's orbit (SunHelper::distance/h) can exceed farPlane (e.g. ~1131
-                    // units at zenith vs. a 1000-unit far plane), which the hardware would
-                    // otherwise clip entirely -- most noticeable when the sun sits dead-center
-                    // in view (highest in the sky). Clamp instead of clip so it still draws,
-                    // pinned at max depth, without touching the global far plane tuning.
-                    glEnable(GL_DEPTH_CLAMP);
-                    renderableData.model->render(shader, TextureState::firstFreeTextureID);
-                    glDisable(GL_DEPTH_CLAMP);
-                    glEnable(GL_CULL_FACE);
-                    glDepthMask(GL_TRUE);
-                    break;
-                case RenderLayer::Terrain:
-                default:
-                    renderableData.model->render(shader, TextureState::firstFreeTextureID);
-                    break;
+            if (renderable) {
+                renderable->model->render(shader, TextureState::firstFreeTextureID);
+            } else {
+                chunkRenderable->model->render(shader, TextureState::firstFreeTextureID);
             }
         }
 
         // INSTANCED MODELS
 
-        auto& instancedRenderableEntitiees = instancedBatches[currentLayer.layer];
-
-        for (auto renderableEntity : instancedRenderableEntitiees) {
+        for (auto renderableEntity : instancedRenderableEntities) {
             if (!Registry.all_of<InstancedRenderable>(renderableEntity)) continue;
 
             auto& renderData = Registry.get<InstancedRenderable>(renderableEntity);
             if (renderData.shouldRender) {
                 TextureState::firstFreeTextureID = 0;
 
-                // Models with a full placement list (currently just trees) get frustum-culled
-                // per instance before upload; models fed directly every frame (weather particles,
-                // which never populate allInstances) render whatever their buffer already holds.
                 if (!renderData.model->allInstances.empty()) {
                     cullInstances(renderData, frustumPlanes, visibleInstances);
                     renderData.model->updateVisibleInstances(visibleInstances);
+
+                    DebugState::LayerRenderStats& stats =
+                        DebugState::layerRenderStats[currentLayer.layer];
+                    stats.submitted += (int)renderData.model->allInstances.size();
+                    stats.rendered += (int)visibleInstances.size();
                 }
 
-                switch (renderData.layer) {
-                    case RenderLayer::Weather: {
-                        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-                        for (auto& mesh : renderData.model->instancedMeshes) {
-                            uniformUpdater.updateUniforms(renderData, renderableEntity, mesh);
-                            mesh.render(shader, TextureState::firstFreeTextureID);
-                        }
-                        glDisable(GL_BLEND);
-                        glDisable(GL_PROGRAM_POINT_SIZE);
-                        break;
-                    }
-                    default: {
-                        for (auto& mesh : renderData.model->instancedMeshes) {
-                            uniformUpdater.updateUniforms(renderData, renderableEntity, mesh);
-                            mesh.render(shader, TextureState::firstFreeTextureID);
-                        }
-                    }
+                uniformUpdater.updateUniforms(shader, renderableEntity);
+
+                applyState(currentLayer.layer, renderData.glStateFlags);
+                for (auto& mesh : renderData.model->instancedMeshes) {
+                    uniformUpdater.updateNormalMapUniform(shader, mesh);
+                    mesh.render(shader, TextureState::firstFreeTextureID);
                 }
-            }
-        }
-
-        if (currentLayer.layer == RenderLayer::Terrain) {
-            for (auto chunkEntity : chunkBatches[currentLayer.layer]) {
-                if (!Registry.all_of<ChunkRenderable>(chunkEntity)) continue;
-
-                auto& renderData = Registry.get<ChunkRenderable>(chunkEntity);
-                uniformUpdater.updateUniforms(renderData);
-                renderData.model->render(shader, TextureState::firstFreeTextureID);
             }
         }
     }
 
-    // render
-
-    // glDisable(GL_BLEND);
     renderWithBlur();
-    // glEnable(GL_BLEND);
     glDisable(GL_FRAMEBUFFER_SRGB);
 }
 
@@ -477,7 +509,17 @@ void BatchRenderer::blur() {
 void BatchRenderer::combine() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, windowWidth, windowHeight);
+    // Skybox (last thing drawn before this) leaves depthMask=false and depthFunc=GL_LEQUAL on
+    // GLState::current, which combine() never diffs against via applyState(). depthMask=false
+    // means the depth clear below would silently no-op, and the full-screen quad would then be
+    // depth-tested against whatever's left in the default framebuffer's depth buffer -- normally
+    // harmless leftover data, but a real window resize (e.g. alt-enter fullscreen) makes the
+    // driver reallocate that depth buffer with fresh contents, which can fail GL_LEQUAL and
+    // discard the quad entirely, leaving the screen showing just the clear color. The quad
+    // doesn't need depth testing at all, so clear properly and disable it outright.
+    glDepthMask(GL_TRUE);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
 
     ShaderProgram* combineShader = Display.getCombineShader();
     combineShader->use();
@@ -509,7 +551,7 @@ std::array<glm::vec4, 6> BatchRenderer::getFrustrumPlanes() {
     glm::mat4 viewMatrix = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
                                          CameraConstants::WORLD_UP_AXIS);
 
-    glm::mat4 vp = Display.getPerspectiveMatrix() * viewMatrix;
+    glm::mat4 vp = DisplayState::perspectiveMatrix * viewMatrix;
 
     std::array<glm::vec4, 6> planes;
 
@@ -542,17 +584,21 @@ std::array<glm::vec3, 8> BatchRenderer::getFrustumCornersWorldSpace() {
     // pure rotation. inverse(view) is a rigid transform (condition number 1), so this is exact.
     glm::mat4 invView = glm::inverse(viewMatrix);
 
-    float tanHalfFovY = std::tan(glm::radians(Display.perspectiveFOV) * 0.5f);
-    float nearY = tanHalfFovY * Display.nearPlane;
-    float nearX = nearY * Display.aspect;
-    float farY = tanHalfFovY * Display.farPlane;
-    float farX = farY * Display.aspect;
+    float tanHalfFovY = std::tan(glm::radians(DisplayState::perspectiveFOV) * 0.5f);
+    float nearY = tanHalfFovY * DisplayState::nearPlane;
+    float nearX = nearY * DisplayState::aspect;
+    float farY = tanHalfFovY * DisplayState::farPlane;
+    float farX = farY * DisplayState::aspect;
 
     std::array<glm::vec3, 8> corners = {
-        glm::vec3(-nearX, -nearY, -Display.nearPlane), glm::vec3(-nearX, nearY, -Display.nearPlane),
-        glm::vec3(nearX, -nearY, -Display.nearPlane),  glm::vec3(nearX, nearY, -Display.nearPlane),
-        glm::vec3(-farX, -farY, -Display.farPlane),    glm::vec3(-farX, farY, -Display.farPlane),
-        glm::vec3(farX, -farY, -Display.farPlane),     glm::vec3(farX, farY, -Display.farPlane),
+        glm::vec3(-nearX, -nearY, -DisplayState::nearPlane),
+        glm::vec3(-nearX, nearY, -DisplayState::nearPlane),
+        glm::vec3(nearX, -nearY, -DisplayState::nearPlane),
+        glm::vec3(nearX, nearY, -DisplayState::nearPlane),
+        glm::vec3(-farX, -farY, -DisplayState::farPlane),
+        glm::vec3(-farX, farY, -DisplayState::farPlane),
+        glm::vec3(farX, -farY, -DisplayState::farPlane),
+        glm::vec3(farX, farY, -DisplayState::farPlane),
     };
 
     for (auto& c : corners) c = glm::vec3(invView * glm::vec4(c, 1.0f));
@@ -589,129 +635,3 @@ bool BatchRenderer::shouldOccludeCull(const glm::vec3& targetPoint) {
     return false;
 }
 
-void BatchRenderer::initializeShadowMap() {
-    glGenFramebuffers(1, &shadowMapFBO);
-
-    glGenTextures(1, &shadowMapTexture);
-    glBindTexture(GL_TEXTURE_2D, shadowMapTexture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, shadowMapSize, shadowMapSize, 0,
-                 GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
-
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-    // Outside the shadow map's covered area reads as max depth, i.e. "not in shadow", rather
-    // than wrapping/repeating whatever happens to be at the opposite edge.
-    float borderColor[] = {1.0f, 1.0f, 1.0f, 1.0f};
-    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
-
-    glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowMapTexture, 0);
-    glDrawBuffer(GL_NONE);
-    glReadBuffer(GL_NONE);
-
-    GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-    if (status != GL_FRAMEBUFFER_COMPLETE) {
-        std::cout << "Shadow map framebuffer incomplete: " << std::hex << status << std::endl;
-    }
-
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-    ShadowState::shadowMapTexture = shadowMapTexture;
-}
-
-glm::mat4 BatchRenderer::computeLightSpaceMatrix() {
-    std::array<glm::vec3, 8> corners = getFrustumCornersWorldSpace();
-
-    glm::vec3 center(0.f);
-    for (auto c : corners) center += c;
-    center /= 8;
-
-    float radius = 0;
-    for (auto c : corners) radius = std::max(radius, glm::length(c - center));
-
-    float shadowOrthoHalfExtent = radius;
-
-    float worldUnitsPerTexel = (2 * shadowOrthoHalfExtent) / shadowMapSize;
-
-    glm::vec3 sunPosition = glm::vec3(0.7f, 0.09f, 0.4f);
-    glm::vec3 sunColour;
-    // SunHelper::updateSunPosition(sunPosition, sunColour);
-    glm::vec3 lightDir = glm::normalize(sunPosition);
-
-    CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
-
-    glm::vec3 sceneCenter = center;
-
-    // Push the light eye back by (at least) the frustum's bounding-sphere radius, not a fixed
-    // constant -- radius grows with farPlane/FOV and regularly exceeds a fixed push-back
-    // distance, which put the eye inside the bounding sphere. Depending on which absolute
-    // direction the camera faced relative to the fixed sun direction, that clipped either the
-    // near or far corners of the frustum out of the shadow map (looked like shadows vanishing
-    // when panning one way but not the other).
-    float lightDistance = radius + 10.0f;
-
-    glm::vec3 eye = lightDir * lightDistance;
-
-    // use a fixed-space reference matrix for lightView
-    glm::mat4 lightView = glm::lookAt(eye, glm::vec3(0.f), CameraConstants::WORLD_UP_AXIS);
-
-    glm::vec4 lightSpaceSceneCenter = lightView * glm::vec4(sceneCenter, 1.f);
-
-    lightSpaceSceneCenter.x =
-        std::floor(lightSpaceSceneCenter.x / worldUnitsPerTexel) * worldUnitsPerTexel;
-    lightSpaceSceneCenter.y =
-        std::floor(lightSpaceSceneCenter.y / worldUnitsPerTexel) * worldUnitsPerTexel;
-
-    glm::vec4 snappedToGridSceneCenter = glm::inverse(lightView) * lightSpaceSceneCenter;
-
-    glm::mat4 lightViewSnapped =
-        glm::lookAt(glm::vec3(snappedToGridSceneCenter) + lightDir * lightDistance,
-                    glm::vec3(snappedToGridSceneCenter), CameraConstants::WORLD_UP_AXIS);
-
-    // eye sits `lightDistance` from center, and every corner is within `radius` of center, so
-    // the closest/farthest a corner can be from eye is lightDistance -/+ radius -- symmetric
-    // regardless of camera facing direction.
-    float shadowNearPlaneDynamic = std::max(0.1f, lightDistance - radius);
-    float shadowFarPlaneDynamic = lightDistance + radius + 10.0f;  // margin for safety
-
-    glm::mat4 lightProjection =
-        glm::ortho(-shadowOrthoHalfExtent, shadowOrthoHalfExtent, -shadowOrthoHalfExtent,
-                   shadowOrthoHalfExtent, shadowNearPlaneDynamic, shadowFarPlaneDynamic);
-
-    return lightProjection * lightViewSnapped;
-}
-
-void BatchRenderer::renderShadowPass() {
-    ShadowState::lightSpaceMatrix = computeLightSpaceMatrix();
-
-    ShaderProgram* shadowShader = Display.getShadowDepthShader();
-
-    glViewport(0, 0, shadowMapSize, shadowMapSize);
-    glBindFramebuffer(GL_FRAMEBUFFER, shadowMapFBO);
-    glClear(GL_DEPTH_BUFFER_BIT);
-
-    shadowShader->use();
-    shadowShader->setMat4("lightSpaceMatrix", ShadowState::lightSpaceMatrix);
-
-    auto chunkView = Registry.view<ChunkRenderable>();
-    for (auto entity : chunkView) {
-        auto& renderable = chunkView.get<ChunkRenderable>(entity);
-        shadowShader->setMat4("model", glm::mat4(1.0f));
-        renderable.model->render(shadowShader, 0, /*ignoreCulling=*/true);
-    }
-
-    auto renderableView = Registry.view<Renderable>();
-    for (auto entity : renderableView) {
-        auto& renderable = renderableView.get<Renderable>(entity);
-        if (renderable.layer == RenderLayer::Skybox || renderable.layer == RenderLayer::Sun)
-            continue;
-
-        shadowShader->setMat4("model", uniformUpdater.calculateModelMatrix(entity));
-        renderable.model->render(shadowShader, 0);
-    }
-
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, windowWidth, windowHeight);
-}

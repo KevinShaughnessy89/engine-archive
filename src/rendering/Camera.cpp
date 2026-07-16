@@ -9,6 +9,7 @@
 #include "core/KeyHandling.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "imgui.h"
 
 void CameraKeyBinder::toggleFreelook() {
     auto& state = CameraController::getCameraState(CameraController::activeCamera);
@@ -66,6 +67,8 @@ void CameraKeyBinder::mouseCursorEvent(double xposIn, double yposIn) {
 
     lastX = xpos;
     lastY = ypos;
+
+    if (ImGui::GetIO().WantCaptureMouse) return;
 
     // float newYaw = yaw + glm::radians(xOffset);
     // std::cout << "xOffset: " << xOffset << " radians: " << glm::radians(xOffset)

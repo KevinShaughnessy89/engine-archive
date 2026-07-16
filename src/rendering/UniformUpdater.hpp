@@ -13,12 +13,10 @@ class UniformUpdater {
    public:
     int firstFreeTextureID = 0;
 
-    void updateUniforms(const Renderable& renderable, entt::entity entity);
-    void updateUniforms(const InstancedRenderable& renderable, entt::entity entity,
-                        InstancedMesh& mesh);
-    void updateUniforms(const ChunkRenderable& renderable);
+    void updateUniforms(ShaderProgram* shader, entt::entity entity);
+    void updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh);
     glm::mat4 calculateModelMatrix(entt::entity entity);
 
     void updateUniform(const UniformData& uniform, ShaderProgram* shader);
-    void updateGlobalUniforms(ShaderProgram* shader);
+    void updateUBO(GLuint ubo, const void* data, size_t size);
 };

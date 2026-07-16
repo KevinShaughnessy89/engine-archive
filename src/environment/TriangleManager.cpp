@@ -1,6 +1,10 @@
 #include "TriangleManager.hpp"
 
 void TriangleManager::initialize(size_t maxLoadedChunks) {
+    // gridToSlot isn't touched by resize() below -- clear it explicitly so a reinitialize() call
+    // (terrain regenerated at a new triangleCount) doesn't leave stale grid-coord -> slot entries
+    // pointing at slots that are about to be handed out again from scratch.
+    gridToSlot.clear();
     chunkTriangles.resize(maxLoadedChunks);
     freeSlots.resize(maxLoadedChunks);
     for (size_t i = 0; i < maxLoadedChunks; i++) freeSlots[i] = i;

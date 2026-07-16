@@ -1,5 +1,5 @@
 #pragma once
-#include "core/PrecompiledHeader.hpp"
+#include "core/SystemKeyBinder.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "rendering/Camera.hpp"
 
@@ -32,6 +32,7 @@ class Core {
     Core& operator=(Core&&) = delete;
 
     CameraKeyBinder cameraKeyBinder;
+    SystemKeyBinder systemKeyBinder;
 
     static TextureManager& Textures();
     static AudioManager& Audio();

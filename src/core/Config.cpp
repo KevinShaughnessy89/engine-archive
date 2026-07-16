@@ -20,6 +20,8 @@ const std::string Config::sunFragmentPath = "src/rendering/shaders/sun.frag";
 const std::string Config::computeShaderPath = "src/rendering/shaders/compute.comp";
 const std::string Config::shadowDepthVertexPath = "src/rendering/shaders/shadowDepth.vert";
 const std::string Config::shadowDepthFragmentPath = "src/rendering/shaders/shadowDepth.frag";
+const std::string Config::instancedShadowDepthVertexPath =
+    "src/rendering/shaders/instancedShadowDepth.vert";
 const std::string Config::instancedModelVertexPath =
     "src/rendering/shaders/instancedModelShader.vert";
 const std::string Config::instancedModelFragmentPath =

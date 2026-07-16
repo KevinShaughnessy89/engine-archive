@@ -12,6 +12,7 @@
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
+#include "imgui.h"
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
@@ -144,6 +145,8 @@ void ProjectileManager::setDefaultKeyBindings() {
 void ProjectileManager::mouseButtonEvent(int button, int action, int mods) {
     // Only trigger on press events, not release
     if (action != GLFW_PRESS) return;
+
+    if (ImGui::GetIO().WantCaptureMouse) return;
 
     auto it = keyBindings.find(button);
     if (it != keyBindings.end()) {

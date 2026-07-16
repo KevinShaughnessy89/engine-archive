@@ -13,6 +13,7 @@ enum class ShaderType {
     Sun,
     NormalMap,
     ShadowDepth,
+    InstancedShadowDepth,
     InstancedModel
 };
 

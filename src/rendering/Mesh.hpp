@@ -70,7 +70,7 @@ class Mesh {
     void setupMesh();
     void setQuad();
     void setCube();
-    void render(ShaderProgram* shader, int firstFreeTextureId = 0);
+    void render(ShaderProgram* shader, int firstFreeTextureId = 0, bool bindTextures = true);
     void setUseTriangleStrips(bool value) { this->useTriangleStrips = value; }
     static bool hasNormalMapTexture(const std::vector<Texture*>& textures);
     std::vector<glm::vec4> getPositions();

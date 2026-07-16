@@ -214,13 +214,17 @@ void Mesh::setupMesh() {
     meshSetup = true;
 }
 
-void Mesh::render(ShaderProgram* shader, int firstFreeTextureId) {
+void Mesh::render(ShaderProgram* shader, int firstFreeTextureId, bool bindTextures) {
     bool toggleDebug = false;
 
     if (meshSetup) {
-        // bind appropriate textures
-        for (unsigned int i = 0; i < textures.size(); i++) {
-            textures[i]->bindTexture(shader, firstFreeTextureId + i);
+        // Depth-only passes (e.g. the shadow map) bind a shader with no sampler uniforms at all,
+        // so binding textures there is both wasted work and a spurious "uniform doesn't exist"
+        // warning from ShaderProgram::getUniformLocation.
+        if (bindTextures) {
+            for (unsigned int i = 0; i < textures.size(); i++) {
+                textures[i]->bindTexture(shader, firstFreeTextureId + i);
+            }
         }
 
         glBindVertexArray(VAO);

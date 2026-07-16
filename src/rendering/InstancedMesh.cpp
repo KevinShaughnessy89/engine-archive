@@ -120,13 +120,15 @@ void InstancedMesh::setupMesh() {
     meshSetup = true;
 }
 
-void InstancedMesh::render(ShaderProgram* shader, int firstFreeTextureId) {
+void InstancedMesh::render(ShaderProgram* shader, int firstFreeTextureId, bool bindTextures) {
     if (!meshSetup) {
         setupMesh();
     }
 
-    for (unsigned int i = 0; i < textures.size(); i++) {
-        textures[i]->bindTexture(shader, firstFreeTextureId + i);
+    if (bindTextures) {
+        for (unsigned int i = 0; i < textures.size(); i++) {
+            textures[i]->bindTexture(shader, firstFreeTextureId + i);
+        }
     }
 
     glBindVertexArray(VAO);

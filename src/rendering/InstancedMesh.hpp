@@ -22,7 +22,7 @@ class InstancedMesh : public Mesh {
                   Texture* texture);
 
     void setupMesh();
-    void render(ShaderProgram* shader, int firstFreeTextureId = 0);
+    void render(ShaderProgram* shader, int firstFreeTextureId = 0, bool bindTextures = true);
 
     GLuint instancedVBO = 0;
     GLuint instancedVAO = 0;

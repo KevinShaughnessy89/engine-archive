@@ -3,11 +3,20 @@
 #include <cstdint>
 
 struct TerrainConfig {
-    inline static constexpr int triangleCount = 128;
+    // Mutable at runtime via the debug panel's Terrain tab (ChunkManager::regenerateTerrain()
+    // rebuilds every GL/collision structure sized off this value when it changes).
+    inline static int triangleCount = 128;
     inline static constexpr bool useTriangleStrips = true;
-    inline static constexpr int gridSize = 256;
+    inline static constexpr int gridSize = 512;
     inline static constexpr int gridResolution = 2;
     inline static int lookUpRadius = 2;
     inline static constexpr uint32_t seed = 1337u;
     inline static constexpr int renderRadius = 16;
+
+    // World-space distances at which ChunkModel::render switches LOD tiers (see
+    // desiredLodForDistance in ChunkModel.cpp). Defaults match the original
+    // 0.25/0.5 * (2 * lookUpRadius * gridSize) fractions; editable live from the debug panel's
+    // Terrain tab, no regeneration needed since only the render-time tier pick reads these.
+    inline static float lod1Distance = 512.0f;
+    inline static float lod2Distance = 1024.0f;
 };

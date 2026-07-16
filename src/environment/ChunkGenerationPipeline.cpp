@@ -155,14 +155,13 @@ void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
         glm::vec2(meshData.minX, meshData.minZ), glm::vec2(meshData.maxX, meshData.maxZ),
         static_cast<int>(meshData.triangles.size()));
 
-    auto afterCollisionGrid = clock::now();
+    // auto afterCollisionGrid = clock::now();
 
     // std::cout << "[PROFILE] createChunk (" << meshData.gridCoords.x << ", " <<
     // meshData.gridCoords.y
     //           << ") "
     //           << "buildTriangles=" << toMs(afterTriangles - stepStart) << "ms "
-    //           << "extractVertices=" << toMs(afterVertices - afterTriangles) << "ms "
-    //           << "loadChunk=" << toMs(afterLoadChunk - afterVertices) << "ms "
+    //           << "loadChunk=" << toMs(afterLoadChunk - afterTriangles) << "ms "
     //           << "collisionGrid=" << toMs(afterCollisionGrid - afterLoadChunk) << "ms "
     //           << "total=" << toMs(afterCollisionGrid - stepStart) << "ms" << std::endl;
 }
@@ -204,16 +203,9 @@ void ChunkGenerationPipeline::runPostProcessing() {
     Texture* terrainAlbedo = Textures.getTexture("terrain_albedo");
     terrainAlbedo->setUniform("terrain_albedo");
 
-    Texture* rockyDetailNormal = Textures.getTexture("normal_rocky_detail");
-    rockyDetailNormal->setUniform("rockyNormalDetail");
+    chunkModel.textures = {normalMap, tangentMap, bitangentMap, detailNormal, terrainAlbedo};
 
-    Texture* rockyAlbedo = Textures.getTexture("rocky_albedo");
-    rockyAlbedo->setUniform("rocky_albedo");
-
-    chunkModel.textures = {normalMap,     tangentMap,        bitangentMap, detailNormal,
-                           terrainAlbedo, rockyDetailNormal, rockyAlbedo};
-
-    // terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
+    terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
@@ -252,8 +244,18 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& g
 
     updateWorldBounds(minX, minZ, maxX, maxZ);
 
-    return terrainMeshGenerator->generateMeshData(TerrainConfig::gridSize, minX, maxX, minZ, maxZ,
-                                                  gridCoords);
+    using clock = std::chrono::steady_clock;
+    auto stepStart = clock::now();
+
+    TerrainMeshData meshData = terrainMeshGenerator->generateMeshData(TerrainConfig::gridSize, minX,
+                                                                      maxX, minZ, maxZ, gridCoords);
+
+    // auto afterGenerate = clock::now();
+    // std::cout << "[PROFILE] vertexGeneration (" << gridCoords.x << ", " << gridCoords.y << ") "
+    //           << std::chrono::duration<double, std::milli>(afterGenerate - stepStart).count()
+    //           << "ms" << std::endl;
+
+    return meshData;
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {

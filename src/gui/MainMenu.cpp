@@ -1,5 +1,6 @@
-#include "core/PrecompiledHeader.hpp"
 #include "MainMenu.hpp"
+
+#include "core/PrecompiledHeader.hpp"
 
 GameState MainMenu::renderMainMenu() {
     ImGui::GetIO().MouseDrawCursor = true;
@@ -88,6 +89,13 @@ void MainMenu::init(GLFWwindow* window) {
 
     ImGuiIO& io = ImGui::GetIO();
     ImGui::StyleColorsDark();
+    io.Fonts->AddFontFromFileTTF("C:/dev/Projects/engine/assets/gui/Inter_18pt-Regular.ttf", 18.0f);
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.WindowRounding = 6.0f;
+    style.FrameRounding = 4.0f;
+    style.WindowBorderSize = 0.0f;
+    style.WindowPadding = ImVec2(12, 12);
+    style.ItemSpacing = ImVec2(8, 6);
 
     this->window = window;
 }

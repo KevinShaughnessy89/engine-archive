@@ -1,20 +1,25 @@
 #version 420 core
 #extension GL_ARB_texture_query_levels : require
 
+layout(std140, binding = 0) uniform CascadeData {
+    mat4 lightSpaceMatrices[4];  // bump alongside ShadowState::shadowCascadeCount
+    vec4 cascadeSplits;
+};
+
 layout(location = 0) out vec4 FragColor;
 layout(location = 1) out vec4 BrightColor;
 
 in vec3 FragPos;
 in vec2 TexCoords;
 in vec3 ViewPos;
+in float ViewSpaceDepth;
 
 uniform sampler2D normalDetail;
 uniform sampler2D terrain_albedo;
 uniform sampler2D generatedNormalMap;
 uniform sampler2D generatedTangentMap;
 uniform sampler2D generatedBitangentMap;
-uniform sampler2D shadowMap;
-uniform mat4 lightSpaceMatrix;
+uniform sampler2DArray shadowMapArray;
 uniform float globalMinHeight;
 uniform float globalMaxHeight;
 uniform vec3 sunPosition;
@@ -25,7 +30,7 @@ uniform float ambientStrength;
 
 vec3 lightDir = normalize(sunPosition);
 
-float tileScale = 100.0;
+float tileScale = 150.0;
 
 const float roughness = 0.5;  // example value, adjust as needed
 const float metalness = 0.0;  // example value, adjust as needed
@@ -81,19 +86,34 @@ vec3 getPBRLighting(vec3 normal, vec3 viewDir, vec3 albedo) {
 }
 
 float calculateShadow(vec3 fragPosWorld, vec3 normal) {
-    vec4 fragPosLightSpace = lightSpaceMatrix * vec4(fragPosWorld, 1.0);
-    vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
+    // cascadeSplits holds each cascade's far-edge view-space depth (cascadeSplits[3] ==
+    // shadowFarPlane); only the first 3 boundaries need checking since anything past
+    // cascadeSplits[2] falls into the last cascade (index 3) by elimination.
+    int cascadeIndex = 0;
+    for (int i = 0; i < 3; ++i) {
+        if (ViewSpaceDepth > cascadeSplits[i]) cascadeIndex = i + 1;
+    }
+
+    vec4 lightSpacePos = lightSpaceMatrices[cascadeIndex] * vec4(fragPosWorld, 1.0);
+
+    vec3 projCoords = lightSpacePos.xyz / lightSpacePos.w;
     projCoords = projCoords * 0.5 + 0.5;
 
-    float currentDepth = projCoords.z;
+    // Outside the ortho box, projCoords.z isn't bounded to [0,1] the way a real sampled depth
+    // is (texture reads always return a value in-range, real data or the 1.0 border) -- without
+    // clamping, currentDepth can exceed every possible pcfDepth, so every out-of-box fragment
+    // would register as "in shadow" instead of inheriting the border's "not in shadow" default.
+    float currentDepth = clamp(projCoords.z, 0.0, 1.0);
     float bias = max(0.05 * (1.0 - dot(normal, lightDir)), 0.005);
 
     float shadow = 0.0;
-    vec2 texelSize = 1.0 / textureSize(shadowMap, 0);
+    vec2 texelSize = 1.0 / vec2(textureSize(shadowMapArray, 0).xy);
     for (int x = -1; x <= 1; ++x) {
         for (int y = -1; y <= 1; ++y) {
-            float pcfDepth = texture(shadowMap, projCoords.xy + vec2(x, y) * texelSize).r;
-            shadow += (currentDepth - bias > pcfDepth) ? 0.5 : 1.0;
+            float pcfDepth =
+                texture(shadowMapArray, vec3(projCoords.xy + vec2(x, y) * texelSize, cascadeIndex))
+                    .r;
+            shadow += (currentDepth - bias > pcfDepth) ? 0.2 : 1.0;
         }
     }
     return shadow / 9.0;  // averaged over the 3x3 neighborhood

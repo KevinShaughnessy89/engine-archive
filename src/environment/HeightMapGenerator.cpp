@@ -57,7 +57,7 @@ float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
     for (int i = 0; i < biomes.size(); i++) {
         float distance =
             glm::distance(glm::vec2(x1, x2), glm::vec2(biomes[i].targetX, biomes[i].targetZ));
-        weights[i] = std::exp(-distance * distance * 2.5f);
+        weights[i] = 1.0 / (1.0 + distance);  // Inverse distance weighting
         totalWeight += weights[i];
     }
 
@@ -80,7 +80,8 @@ float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
         finalOctaves += weights[i] * biomes[i].octaves;
     }
 
-    float macroShape = generateOctaveNoise(worldX, worldZ, 1, finalMacroFrequency, 1.0f, 1.0f, 1.0f);
+    float macroShape =
+        generateOctaveNoise(worldX, worldZ, 1, finalMacroFrequency, 1.0f, 1.0f, 1.0f);
     float microDetail = generateOctaveNoise(worldX, worldZ, int(finalOctaves), finalMicroFrequency,
                                             finalPersistence, finalLacunarity, 1.0f);
 

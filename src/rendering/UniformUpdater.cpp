@@ -10,6 +10,7 @@
 #include "environment/EnvironmentState.hpp"
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/DisplayState.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/ModelLoader.hpp"
 #include "rendering/ShadowState.hpp"
@@ -35,128 +36,120 @@ glm::mat4 UniformUpdater::calculateModelMatrix(entt::entity entity) {
     }
 }
 
-void UniformUpdater::updateUniforms(const ChunkRenderable& renderable) {
-    ShaderProgram* shader = Display.getShaderProgramFromID(renderable.shaderID);
+void UniformUpdater::updateUniforms(ShaderProgram* shader, entt::entity entity) {
+    auto uniforms = shader->uniformLocationCache;
+    auto& cam = Registry.get<CameraState>(CameraController::activeCamera);
+    auto& sunState = Registry.get<SunState>(ModelRegistry.getEntity("sun"));
 
-    glm::mat4 modelMatrix = glm::mat4(1.f);
-    updateUniform(UniformData(UniformName::Model, modelMatrix), shader);
+    auto [renderable, instancedRenderable, chunkRenderable] =
+        Registry.try_get<Renderable, InstancedRenderable, ChunkRenderable>(entity);
 
-    updateUniform(UniformData(UniformName::GlobalMinHeight, EnvironmentState::globalMinHeight),
-                  shader);
-    updateUniform(UniformData(UniformName::GlobalMaxHeight, EnvironmentState::globalMaxHeight),
-                  shader);
-    updateUniform(UniformData(UniformName::WorldMin, EnvironmentState::worldMin), shader);
-    updateUniform(UniformData(UniformName::WorldMax, EnvironmentState::worldMax), shader);
-
-    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-    updateUniform(UniformData(UniformName::ViewPos, cameraState.cameraPosition), shader);
-
-    SunState& sunState = Registry.get<SunState>(ModelRegistry.getEntity("sun"));
-
-    updateUniform(UniformData(UniformName::SunPosition, sunState.position), shader);
-    updateUniform(UniformData(UniformName::LightColor, sunState.sunColor), shader);
-    updateUniform(UniformData(UniformName::AmbientStrength, sunState.ambientStrength), shader);
-
-    updateUniform(UniformData(UniformName::LightSpaceMatrix, ShadowState::lightSpaceMatrix),
-                  shader);
-    glActiveTexture(GL_TEXTURE0 + ShadowState::shadowMapTextureUnit);
-    glBindTexture(GL_TEXTURE_2D, ShadowState::shadowMapTexture);
-    shader->setInt(toCString(UniformName::ShadowMap), ShadowState::shadowMapTextureUnit);
-}
-
-void UniformUpdater::updateUniforms(const Renderable& renderable, entt::entity entity) {
-    auto& currentLayer = renderable.layer;
-    ShaderProgram* shader = Display.getShaderProgramFromID(renderable.shaderID);
-
-    switch (currentLayer) {
-        case RenderLayer::Sun: {
-            CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-            updateUniform(UniformData(UniformName::ViewPos, cameraState.cameraPosition), shader);
-
-            if (!Registry.all_of<SunState>(entity)) return;
-
-            SunState& sunState = Registry.get<SunState>(entity);
-            SunHelper::updateSunState(sunState);  // Update sky once per render cycle
-
-            if (sunState.position.y < -SunHelper::radius) return;
-
-            glm::mat4 model = calculateModelMatrix(entity);
-            updateUniform(UniformData(UniformName::Model, model), shader);
-
-            updateUniform(UniformData(UniformName::SunColor, sunState.sunColor), shader);
-            updateUniform(UniformData(UniformName::Intensity, sunState.intensity), shader);
-
-            break;
+    for (const auto& [name, location] : uniforms) {
+        if (location == -1) {
+            std::cerr << "Warning: uniform '" << name
+                      << "' doesn't exist or is not used in shader program." << std::endl;
+            continue;
         }
-        case RenderLayer::Skybox: {
-            glm::mat4 modelMatrix = calculateModelMatrix(entity);
-            updateUniform(UniformData(UniformName::Model, modelMatrix), shader);
 
-            auto& sunState = Registry.get<SunState>(ModelRegistry.getEntity("sun"));
-
-            updateUniform(UniformData(UniformName::SunTopColor, sunState.topColor), shader);
-            updateUniform(UniformData(UniformName::SunHorizonColor, sunState.horizonColor), shader);
-            updateUniform(UniformData(UniformName::SunBottomColor, sunState.bottomColor), shader);
-            updateUniform(UniformData(UniformName::SunPosition, sunState.position), shader);
-
-            break;
+        if (name == toCString(UniformName::View)) {
+            updateUniform(
+                UniformData(UniformName::View, glm::lookAtRH(cam.cameraPosition,
+                                                             cam.cameraPosition + cam.cameraForward,
+                                                             CameraConstants::WORLD_UP_AXIS)),
+                shader);
         }
-        default: {
-            glm::mat4 modelMatrix = calculateModelMatrix(entity);
-            updateUniform(UniformData(UniformName::Model, modelMatrix), shader);
-            break;
-        }
-    }
-}
-
-void UniformUpdater::updateUniforms(const InstancedRenderable& renderable, entt::entity entity,
-                                    InstancedMesh& mesh) {
-    auto& currentLayer = renderable.layer;
-    ShaderProgram* shader = Display.getShaderProgramFromID(renderable.shaderID);
-
-    switch (currentLayer) {
-        case RenderLayer::InstancedObjects: {
-            CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-            updateUniform(UniformData(UniformName::ViewPos, cameraState.cameraPosition), shader);
-
-            auto sunState = Registry.get<SunState>(ModelRegistry.getEntity("sun"));
-            updateUniform(UniformData(UniformName::LightPos, sunState.position), shader);
-            updateUniform(UniformData(UniformName::SunColor, sunState.sunColor), shader);
-            updateUniform(UniformData(UniformName::SkyColorAverage, sunState.skyColorAverage),
+        if (name == toCString(UniformName::Projection)) {
+            updateUniform(UniformData(UniformName::Projection, DisplayState::perspectiveMatrix),
                           shader);
-
+        }
+        if (name == toCString(UniformName::ViewPos)) {
+            updateUniform(UniformData(UniformName::ViewPos, cam.cameraPosition), shader);
+        }
+        if (name == toCString(UniformName::SunPosition)) {
+            updateUniform(UniformData(UniformName::SunPosition, sunState.position), shader);
+        }
+        if (name == toCString(UniformName::LightPos)) {
+            updateUniform(UniformData(UniformName::LightPos, sunState.position), shader);
+        }
+        if (name == toCString(UniformName::LightColor)) {
+            updateUniform(UniformData(UniformName::LightColor, sunState.sunColor), shader);
+        }
+        if (name == toCString(UniformName::SunColor)) {
+            updateUniform(UniformData(UniformName::SunColor, sunState.sunColor), shader);
+        }
+        if (name == toCString(UniformName::AmbientStrength)) {
             updateUniform(UniformData(UniformName::AmbientStrength, sunState.ambientStrength),
                           shader);
-
-            if (mesh.hasNormalMap) {
-                updateUniform(UniformData(UniformName::UseNormalMap, 1), shader);
-            } else {
-                updateUniform(UniformData(UniformName::UseNormalMap, 0), shader);
-            }
-
-            break;
         }
-        default: {
-            break;
+        if (name == toCString(UniformName::Intensity)) {
+            updateUniform(UniformData(UniformName::Intensity, sunState.intensity), shader);
+        }
+        if (name == toCString(UniformName::SkyColorAverage)) {
+            updateUniform(UniformData(UniformName::SkyColorAverage, sunState.skyColorAverage),
+                          shader);
+        }
+        if (name == toCString(UniformName::SunTopColor)) {
+            updateUniform(UniformData(UniformName::SunTopColor, sunState.topColor), shader);
+        }
+        if (name == toCString(UniformName::SunHorizonColor)) {
+            updateUniform(UniformData(UniformName::SunHorizonColor, sunState.horizonColor), shader);
+        }
+        if (name == toCString(UniformName::SunBottomColor)) {
+            updateUniform(UniformData(UniformName::SunBottomColor, sunState.bottomColor), shader);
+        }
+        if (name == toCString(UniformName::GlobalMinHeight)) {
+            updateUniform(
+                UniformData(UniformName::GlobalMinHeight, EnvironmentState::globalMinHeight),
+                shader);
+        }
+        if (name == toCString(UniformName::GlobalMaxHeight)) {
+            updateUniform(
+                UniformData(UniformName::GlobalMaxHeight, EnvironmentState::globalMaxHeight),
+                shader);
+        }
+        if (name == toCString(UniformName::WorldMin)) {
+            updateUniform(UniformData(UniformName::WorldMin, EnvironmentState::worldMin), shader);
+        }
+        if (name == toCString(UniformName::WorldMax)) {
+            updateUniform(UniformData(UniformName::WorldMax, EnvironmentState::worldMax), shader);
+        }
+        if (name == toCString(UniformName::ShadowMapArray)) {
+            glActiveTexture(GL_TEXTURE0 + ShadowState::shadowMapTextureUnit);
+            glBindTexture(GL_TEXTURE_2D_ARRAY, ShadowState::shadowTextureArray);
+            shader->setInt(toCString(UniformName::ShadowMapArray),
+                           ShadowState::shadowMapTextureUnit);
+
+            updateUBO(ShadowState::cascadeUBO, &ShadowState::cascadeData,
+                      sizeof(ShadowState::cascadeData));
+        }
+        if (name == toCString(UniformName::Model)) {
+            if (renderable) {
+                updateUniform(UniformData(UniformName::Model, calculateModelMatrix(entity)),
+                              shader);
+            } else if (chunkRenderable) {
+                updateUniform(UniformData(UniformName::Model, glm::mat4(1.f)), shader);
+            } else if (instancedRenderable) {
+                // Instances are positioned per-instance via the instance buffer, not a single
+                // model uniform, so there's nothing to set here.
+            }
         }
     }
 }
 
-void UniformUpdater::updateGlobalUniforms(ShaderProgram* shader) {
-    auto& cam = Registry.get<CameraState>(CameraController::activeCamera);
+void UniformUpdater::updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh) {
+    if (!shader->uniformLocationCache.contains(toCString(UniformName::UseNormalMap))) return;
+    updateUniform(UniformData(UniformName::UseNormalMap, mesh.hasNormalMap ? 1 : 0), shader);
+}
 
-    updateUniform(
-        UniformData(UniformName::View,
-                    glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
-                                  CameraConstants::WORLD_UP_AXIS)),
-        shader);
-    updateUniform(UniformData(UniformName::Projection, Display.getPerspectiveMatrix()), shader);
+void UniformUpdater::updateUBO(GLuint ubo, const void* data, size_t size) {
+    glBindBuffer(GL_UNIFORM_BUFFER, ubo);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, size, data);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
 
 void UniformUpdater::updateUniform(const UniformData& uniform, ShaderProgram* shader) {
     // printVariant(uniform.name, uniform.value);
     const char* name = toCString(uniform.name);
-
     if (std::holds_alternative<float>(uniform.value)) {
         shader->setFloat(name, std::get<float>(uniform.value));
     }

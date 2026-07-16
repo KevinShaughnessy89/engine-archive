@@ -25,10 +25,12 @@
  * 4. Call renderBatches() to render all batches efficiently
  */
 
+#include "GLState.hpp"
 #include "InstancedMeshVertex.hpp"
 #include "Model.hpp"
 #include "RenderLayer.hpp"
 #include "ShaderType.hpp"
+#include "ShadowMapGenerator.hpp"
 #include "UniformData.hpp"
 #include "UniformUpdater.hpp"
 #include "environment/HeightMapGenerator.hpp"
@@ -55,6 +57,7 @@ class BatchRenderer {
 
     UniformUpdater uniformUpdater;
     HeightMapGenerator heightMapGenerator;
+    ShadowMapGenerator shadowMapGenerator;
     std::vector<RenderLayerConfig> renderOrder = {
         {RenderLayer::Sun, ShaderType::Sun},
         {RenderLayer::Terrain, ShaderType::Terrain},
@@ -68,6 +71,12 @@ class BatchRenderer {
     void renderBatches(double currentTime);
 
     ShaderProgram* useShader(ShaderType shaderType);
+
+    // Diffs required (with any DebugState::layerStates[layer] overrides substituted in first)
+    // against GLState::current and issues only the GL calls needed to bring actual state in
+    // line, then updates GLState::current to match. Called once per entity in renderBatches()
+    // instead of bracketing each draw with its own enable/disable pair.
+    void applyState(RenderLayer layer, const GLStateFlags& required);
 
     // Frustum-culls renderable.model->allInstances against frustumPlanes, filling
     // visibleInstances with only the instances that survive. visibleInstances is an out-param
@@ -92,15 +101,7 @@ class BatchRenderer {
     GLuint pingpongFBO[2], pingpongTex[2];
     bool horizontal = true;
 
-    // Shadow mapping (single directional shadow map, no cascades yet).
-    void initializeShadowMap();
-    void renderShadowPass();
-    glm::mat4 computeLightSpaceMatrix();
-    GLuint shadowMapFBO;
-    GLuint shadowMapTexture;
-    int shadowMapSize = 2048;
-    float shadowNearPlane = 1.0f;
-    float shadowFarPlane = 600.0f;
+    void setCascadeCount(int count) { shadowMapGenerator.setCascadeCount(count); }
 
     void setWindowHeight(int height) { this->windowHeight = height; };
     void setWindowWidth(int width) { this->windowWidth = width; };

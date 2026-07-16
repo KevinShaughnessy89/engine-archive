@@ -1,6 +1,5 @@
 #include "ChunkModel.hpp"
 
-#include <chrono>
 #include <iostream>
 
 #include "components/rendering/CameraState.hpp"
@@ -17,14 +16,28 @@ namespace {
 // distance rather than by mutating a slot's .lod, since a slot's .lod/baseVertex pairing is fixed
 // to whichever shared buffer its vertex data was actually uploaded into at load time.
 int desiredLodForDistance(float distance) {
-    float lookUpRadiusWorld = 2 * TerrainConfig::lookUpRadius * TerrainConfig::gridSize;
-    if (distance > lookUpRadiusWorld * 0.5f) return 2;
-    if (distance > lookUpRadiusWorld * 0.25f) return 1;
+    if (distance > TerrainConfig::lod2Distance) return 2;
+    if (distance > TerrainConfig::lod1Distance) return 1;
     return 0;
 }
 }  // namespace
 
+void ChunkModel::teardown() {
+    glDeleteBuffers(1, &sharedVBO_lod0);
+    glDeleteBuffers(1, &sharedVBO_lod1);
+    glDeleteBuffers(1, &sharedVBO_lod2);
+    glDeleteBuffers(1, &sharedEBO_lod0);
+    glDeleteBuffers(1, &sharedEBO_lod1);
+    glDeleteBuffers(1, &sharedEBO_lod2);
+    glDeleteVertexArrays(1, &sharedVAO_lod0);
+    glDeleteVertexArrays(1, &sharedVAO_lod1);
+    glDeleteVertexArrays(1, &sharedVAO_lod2);
+}
+
 void ChunkModel::initialize(int maxLoaded) {
+    if (initialized) teardown();
+    initialized = true;
+
     maxLoadedChunks = maxLoaded * 3;  // multiply by 3 to account for LODs
     verticesPerChunk_lod0 = (TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1);
     verticesPerChunk_lod1 =
@@ -180,7 +193,8 @@ void ChunkModel::unloadChunk(int slot) {
     freeSlots.push_back(slot);
 }
 
-void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling) {
+void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling,
+                        bool bindTextures) {
     bool anyVisible = false;
     for (auto& s : slots) {
         if (s.active && ((ignoreCulling || s.shouldRender))) {
@@ -190,14 +204,14 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
     }
     if (!anyVisible) return;
 
-    for (unsigned int i = 0; i < textures.size(); i++) {
-        textures[i]->bindTexture(shader, firstFreeTextureId + i);
+    if (bindTextures) {
+        for (unsigned int i = 0; i < textures.size(); i++) {
+            textures[i]->bindTexture(shader, firstFreeTextureId + i);
+        }
     }
 
     CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
     glm::vec3 cameraPosition = cameraState.cameraPosition;
-
-    int drawnPerLod[3] = {0, 0, 0};
 
     for (int Lod = 0; Lod <= 2; Lod++) {
         if (Lod == 0) {
@@ -214,12 +228,8 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
             float distance = glm::distance(cameraPosition, glm::vec3(s.aabbMin.x, 0, s.aabbMin.z));
             if (desiredLodForDistance(distance) != Lod) continue;
 
-            drawnPerLod[Lod]++;
             glDrawElementsBaseVertex(GL_TRIANGLES, s.indexCount, GL_UNSIGNED_INT, nullptr,
                                      s.baseVertex);
         }
     }
-
-    std::cout << "[LOD] ignoreCulling=" << ignoreCulling << " lod0=" << drawnPerLod[0]
-              << " lod1=" << drawnPerLod[1] << " lod2=" << drawnPerLod[2] << std::endl;
 }

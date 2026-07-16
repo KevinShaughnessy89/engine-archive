@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 #include "core/PrecompiledHeader.hpp"
 
 enum class RenderLayer : uint8_t {
@@ -23,4 +25,30 @@ inline RenderLayer renderLayerFromString(const std::string& typeStr) {
 
     std::cout << "Cannot find render layer " << typeStr << std::endl;
     return RenderLayer::Objects;
+}
+
+inline constexpr std::array<RenderLayer, 7> kAllRenderLayers = {
+    RenderLayer::Skybox,          RenderLayer::Sun,     RenderLayer::Terrain,
+    RenderLayer::Objects,         RenderLayer::InstancedObjects,
+    RenderLayer::Weather,         RenderLayer::Projectiles,
+};
+
+inline const char* renderLayerToString(RenderLayer layer) {
+    switch (layer) {
+        case RenderLayer::Skybox:
+            return "Skybox";
+        case RenderLayer::Sun:
+            return "Sun";
+        case RenderLayer::Terrain:
+            return "Terrain";
+        case RenderLayer::Objects:
+            return "Objects";
+        case RenderLayer::InstancedObjects:
+            return "InstancedObjects";
+        case RenderLayer::Weather:
+            return "Weather";
+        case RenderLayer::Projectiles:
+            return "Projectiles";
+    }
+    return "Unknown";
 }

@@ -22,21 +22,41 @@
 #include "core/SystemUtilities.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
-#include "gui/ImGuiFrameScope.hpp"
 #include "gui/MainMenu.hpp"
 #include "imgui.h"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "rendering/Camera.hpp"
 #include "rendering/CameraController.hpp"
+#include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/ModelLoader.hpp"
 #include "rendering/ResourceManager.hpp"
 #include "rendering/ShapeUpdater.hpp"
 #include "rendering/TextureManager.hpp"
+#include "rendering/sky/SunHelper.hpp"
 
 GameState Game::state = GameState::MAIN_MENU;
+bool Game::showDebugPanel = false;
+FixedRateClock* Game::clock120 = nullptr;
+FixedRateClock* Game::clock240 = nullptr;
+bool Game::paused = false;
+bool Game::stepRequested = false;
+
+void Game::setPaused(bool shouldPause) {
+    if (paused == shouldPause) return;
+    paused = shouldPause;
+    // Same stop()/start() pattern ChunkManager::regenerateTerrain() uses to keep the
+    // physics/collision worker threads from ticking against state the debug panel is inspecting.
+    if (paused) {
+        if (clock120) clock120->stop();
+        if (clock240) clock240->stop();
+    } else {
+        if (clock120) clock120->start();
+        if (clock240) clock240->start();
+    }
+}
 
 Game::Game() {
     systemCore = new Core();
@@ -241,6 +261,7 @@ bool Game::init() {
 
     // EVENT HANDLING
     Input.addKeyObserver(&systemCore->cameraKeyBinder);
+    Input.addKeyObserver(&systemCore->systemKeyBinder);
     Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
     Input.addMouseObserver(&systemCore->cameraKeyBinder);
@@ -254,7 +275,6 @@ bool Game::init() {
 
     // Collision.initOctTree();
     //  m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
-    Light.initUBOs();
     CameraController::init();
     Physics.init();
     // WINDOW AND CALLBACKS
@@ -315,9 +335,6 @@ void Game::prewarmComponentStorage() {
 }
 
 void Game::runMainMenu() {
-    glClear(GL_COLOR_BUFFER_BIT);
-    ImGuiFrameScope imguiFrame;
-
     switch (state) {
         case GameState::MAIN_MENU:
             state = updateMenu();
@@ -326,7 +343,8 @@ void Game::runMainMenu() {
         case GameState::LOADING:
             state = updateLoading();
         case GameState::RUNNING:
-            glClear(GL_COLOR_BUFFER_BIT);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            break;
     }
 }
 
@@ -341,11 +359,19 @@ GameState Game::updateMenu() {
 }
 
 void Game::updateWorldState(double deltaTime, double currentTime) {
+    ImGuiIO& io = ImGui::GetIO();
+
     Input.processContinuousKeyboardInput(deltaTime);
-    CameraController::Update(deltaTime);
+    if (!io.WantCaptureMouse) {
+        CameraController::Update(deltaTime);
+    }
     Chunks.update();
     Environment.update(deltaTime);
     Commands.processEntityCreation();
+
+    if (!DebugState::sunManualOverride) {
+        SunHelper::updateSunState(Registry.get<SunState>(ModelRegistry.getEntity("sun")));
+    }
 
     Global::frameCounter++;
 }
@@ -373,7 +399,10 @@ void Game::updateMainThread(double deltaTime, double currentTime) {
                 clock240->start();
                 clocksStarted = true;
             }
-            updateWorldState(deltaTime, currentTime);
+            if (!paused || stepRequested) {
+                updateWorldState(deltaTime, currentTime);
+                stepRequested = false;
+            }
             Display.render(currentTime);
             Registry.clear<JustCreated>();
             double now = glfwGetTime();
@@ -396,14 +425,29 @@ double updateTime = glfwGetTime();
 void Game::run() {
     float lastFrameTime = 0.0f;
     while (!glfwWindowShouldClose(window)) {
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
         double currentTime = glfwGetTime();
         double deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
+        if (deltaTime > 0.0) {
+            DebugState::currentFPS = static_cast<float>(1.0 / deltaTime);
+        }
         updateMainThread(deltaTime, currentTime);
+        if (showDebugPanel) {
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+            debugPanel.renderDebugPanel();
+        } else {
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        }
+        debugPanel.renderOverlay();
         double now = glfwGetTime();
         double dtUpdate = now - lastUpdateTime;
         lastUpdateTime = now;
         glfwPollEvents();
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         glfwSwapBuffers(window);
         now = glfwGetTime();
         double swapTime = now - lastSwapTime;

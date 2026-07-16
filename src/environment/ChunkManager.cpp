@@ -3,6 +3,7 @@
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/ChunkRenderable.hpp"
 #include "core/Core.hpp"
+#include "core/Game.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/TriangleManager.hpp"
 #include "rendering/CameraController.hpp"
@@ -39,6 +40,45 @@ void ChunkManager::init() {
     // the initial load.
     lookAhead(2 * TerrainConfig::lookUpRadius);
     std::cout << "Completed initial lookAhead" << std::endl;
+}
+
+void ChunkManager::regenerateTerrain() {
+    // chunkCollisionGrid/Triangles are read every tick by the physics/collision FixedRateClock
+    // threads (see CLAUDE.md's architecture notes) -- pause them before tearing that state down
+    // on the main thread so a callback mid-tick can't race the reset. stop() joins the ticker
+    // thread, so nothing is still in flight once this returns.
+    if (Game::clock120) Game::clock120->stop();
+    if (Game::clock240) Game::clock240->stop();
+
+    for (size_t i = 0; i < chunkModel.maxLoadedChunks; i++) {
+        if (chunkModel.slots[i].active) chunkModel.unloadChunk(static_cast<int>(i));
+    }
+    chunkCollisionGrid.clear();
+    loadedChunks.clear();
+    chunkVertices.clear();
+
+    genPipeline.creationTaskQueue.clear();
+    genPipeline.attributeGenerationQueue.clear();
+    // These are still generating on worker threads at the old triangleCount -- wait for them to
+    // land rather than discarding the futures, so nothing tries to write into a std::async'd
+    // TerrainMeshData after ChunkModel's buffers have already been reallocated out from under it.
+    for (auto& future : genPipeline.attributeGenerationFutures) future.wait();
+    genPipeline.attributeGenerationFutures.clear();
+    genPipeline.processingChunks.clear();
+    genPipeline.triangleGenerationTasks.clear();
+    genPipeline.totalChunksLoaded = 0;
+    genPipeline.totalChunksLoading = 0;
+    genPipeline.isLoaded = false;
+    genPipeline.isLoading = true;
+
+    int maxLoadedChunks = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
+    chunkModel.initialize(maxLoadedChunks);
+    Triangles.initialize(maxLoadedChunks);
+
+    lookAhead(2 * TerrainConfig::lookUpRadius);
+
+    if (Game::clock120) Game::clock120->start();
+    if (Game::clock240) Game::clock240->start();
 }
 
 void ChunkManager::update() {

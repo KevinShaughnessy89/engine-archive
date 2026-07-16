@@ -73,10 +73,10 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
         float footprintZ =
             std::visit(ExtentAlongDirectionVisitor{glm::vec3(0.0f, 0.0f, 1.0f)}, dynamicShape.data);
 
-        glm::ivec2 minChunk = GridHelper::worldToChunkIndex(
-            currentCenter - glm::vec3(footprintX, 0.0f, footprintZ));
-        glm::ivec2 maxChunk = GridHelper::worldToChunkIndex(
-            currentCenter + glm::vec3(footprintX, 0.0f, footprintZ));
+        glm::ivec2 minChunk =
+            GridHelper::worldToChunkIndex(currentCenter - glm::vec3(footprintX, 0.0f, footprintZ));
+        glm::ivec2 maxChunk =
+            GridHelper::worldToChunkIndex(currentCenter + glm::vec3(footprintX, 0.0f, footprintZ));
 
         std::vector<uint32_t> triangleCandidates;
         for (int cx = minChunk.x; cx <= maxChunk.x; ++cx) {
@@ -102,7 +102,7 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
             }
         }
 
-        constexpr float normalSampleSpacing =
+        float normalSampleSpacing =
             static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
 
         glm::vec3 normal =

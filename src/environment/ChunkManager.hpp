@@ -18,6 +18,10 @@ class ChunkManager {
     uint32_t currentSeed;
     void update();
     void init();
+    // Tears down and rebuilds every chunk/collision/GL structure sized off
+    // TerrainConfig::triangleCount, then reprimes the world around the camera. Called when
+    // Triangle Count is changed live from the debug panel's Terrain tab.
+    void regenerateTerrain();
     void lookAhead(int lookUpRadius);
     void destructGrids();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;

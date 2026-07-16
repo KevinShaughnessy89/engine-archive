@@ -17,6 +17,8 @@ struct ChunkSlot {
 class ChunkModel {
    public:
     ChunkModel() = default;
+    // Safe to call again after the first time (e.g. when TerrainConfig::triangleCount changes at
+    // runtime) -- frees the previous GL buffers before reallocating at the current sizes.
     void initialize(int maxLoadedChunks);
     int loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec3& aabbMin,
                   const glm::vec3& aabbMax, int lod);
@@ -24,8 +26,11 @@ class ChunkModel {
     std::vector<GLuint> generateIndicesForLod(int lod);
     void setLod(ChunkSlot& slot, int lod);
     // issues one draw call per visible chunk; ignoreCulling draws every active slot regardless of
-    // shouldRender, for passes (e.g. the shadow map) whose visibility isn't the main camera's
-    void render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling = false);
+    // shouldRender, for passes (e.g. the shadow map) whose visibility isn't the main camera's.
+    // bindTextures should be false for depth-only passes, whose shader has no sampler uniforms to
+    // bind against.
+    void render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling = false,
+               bool bindTextures = true);
     std::vector<ChunkSlot> slots;  // indexed by slot number
     std::vector<Texture*> textures;
     size_t maxLoadedChunks;
@@ -42,5 +47,7 @@ class ChunkModel {
 
     std::vector<int> freeSlots;
 
+    bool initialized = false;
+    void teardown();
     void buildSharedIndices();
 };

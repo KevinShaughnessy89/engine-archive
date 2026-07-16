@@ -31,7 +31,7 @@ class Model {
     Model(std::vector<MeshVertex> vertices, std::vector<unsigned int> indices,
           std::vector<Texture*> textures);
     ~Model();
-    void render(ShaderProgram* shader, int firstFreeTextureId);
+    void render(ShaderProgram* shader, int firstFreeTextureId, bool bindTextures = true);
     void destructMesh();
     void useTriangleStrips(bool value);
     void calculatRenderData();

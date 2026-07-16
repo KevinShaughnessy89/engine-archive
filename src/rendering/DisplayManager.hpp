@@ -1,6 +1,7 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/BatchRenderer.hpp"
+#include "rendering/DisplayState.hpp"
 #include "rendering/ShaderType.hpp"
 
 class ShaderProgram;
@@ -34,6 +35,7 @@ class DisplayManager {
     ShaderProgram* getCombineShader() { return combineShader; }
     ShaderProgram* getSunShader() { return sunShader; }
     ShaderProgram* getShadowDepthShader() { return shadowDepthShader; }
+    ShaderProgram* getInstancedShadowDepthShader() { return instancedShadowDepthShader; }
     ShaderProgram* getInstancedModelShader() { return instancedModelShader; }
     ComputeShader* getNormalMapShader() { return normalMapShader; }
     void init();
@@ -44,13 +46,6 @@ class DisplayManager {
     void setDummyInverseTranspose();
     void updateProjectionMatrices(int screenWidth, int screenHeight);
     glm::mat4 getShaderViewMatrix();
-    float nearPlane = 0.1f;  // instead of 0.005
-    float farPlane =
-        1000.0f;  // instead of 10000 -- comfortably beyond world extent, not 18x beyond it
-    float perspectiveFOV = 75.0f;  // wider than 60, addresses your "a little narrow" observation
-    float screenWidth = Config::SCREEN_WIDTH;
-    float screenHeight = Config::SCREEN_HEIGHT;
-    float aspect;
     GLuint getModelShaderID();
     GLuint getLightShaderID();
     GLuint getTerrainShaderID();
@@ -71,9 +66,8 @@ class DisplayManager {
     ShaderProgram* combineShader;
     ShaderProgram* sunShader;
     ShaderProgram* shadowDepthShader;
+    ShaderProgram* instancedShadowDepthShader;
     ShaderProgram* instancedModelShader;
     ComputeShader* normalMapShader;
     glm::mat4 orthographicMatrix;
-    glm::mat4 perspectiveMatrix;
-    glm::mat4 getPerspectiveMatrix() { return perspectiveMatrix; }
 };

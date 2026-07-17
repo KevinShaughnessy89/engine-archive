@@ -20,6 +20,7 @@ uniform sampler2D generatedNormalMap;
 uniform sampler2D generatedTangentMap;
 uniform sampler2D generatedBitangentMap;
 uniform sampler2DArray shadowMapArray;
+uniform samplerCube irradianceMap;
 uniform float globalMinHeight;
 uniform float globalMaxHeight;
 uniform vec3 sunPosition;
@@ -32,8 +33,8 @@ vec3 lightDir = normalize(sunPosition);
 
 float tileScale = 150.0;
 
-const float roughness = 0.5;  // example value, adjust as needed
-const float metalness = 0.0;  // example value, adjust as needed
+const float roughness = 0.7;  // dry ground: high roughness spreads the GGX lobe into a soft sheen
+const float metalness = 0.0;
 
 // PBR
 float D_GGX(vec3 N, vec3 H, float roughness) {
@@ -85,6 +86,8 @@ vec3 getPBRLighting(vec3 normal, vec3 viewDir, vec3 albedo) {
     return (diffuse + specular) * lightColor * NdotL;
 }
 
+// SHADOW
+
 float calculateShadow(vec3 fragPosWorld, vec3 normal) {
     // cascadeSplits holds each cascade's far-edge view-space depth (cascadeSplits[3] ==
     // shadowFarPlane); only the first 3 boundaries need checking since anything past
@@ -118,6 +121,8 @@ float calculateShadow(vec3 fragPosWorld, vec3 normal) {
     }
     return shadow / 9.0;  // averaged over the 3x3 neighborhood
 }
+
+// ALBEDO
 
 vec3 getAlbedoColor(vec2 worldUV) {
     vec2 tiledUV = worldUV * tileScale;
@@ -155,13 +160,13 @@ void main() {
     vec3 Lo = getPBRLighting(N, viewDir, baseColor);
     float fresnel = pow(1.0 - max(dot(viewDir, N), 0.0), 5.0);
     vec3 rimLight = lightColor * fresnel * 0.05;
+    vec3 irradiance = texture(irradianceMap, N).rgb;
+    vec3 diffuseAmbient = irradiance * baseColor * ambientStrength * (1.0 - metalness);
 
-    // Ambient represents indirect/sky light and shouldn't be shadowed, so the factor is applied
-    // to diffuse/specular only, before getDaylightInfusedColor mixes in ambientStrengthDay.
     float shadow = calculateShadow(FragPos, geometryNormal);
     Lo *= shadow;
 
-    vec3 result = baseColor * ambientStrength + Lo + rimLight;
+    vec3 result = Lo + rimLight + diffuseAmbient;
 
     FragColor = vec4(result, 1.0);
     BrightColor = vec4(0.0);

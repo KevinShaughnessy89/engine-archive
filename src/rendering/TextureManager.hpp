@@ -26,6 +26,8 @@ struct TextureFile {
 
 class TextureManager : public Module {
    public:
+    // WARNING - texture storage is not consistently using TextureManager. Only the models.json
+    // objects involve TextureManager
     TextureManager() : Module() {}
     void doInitialization() override;
     void addTextureAsync(std::future<void>&& textureProcess);
@@ -37,6 +39,7 @@ class TextureManager : public Module {
                                std::string& filename);
     void loadTextures();
     void saveTextureData(TextureData& data, const std::string& name, const std::string fullPath);
+    void removeTexture(const std::string& name);
     void loadTextureData(const std::string& filename, const std::string name);
     Texture* getTexture(const std::string& name);
     Texture* getTextureAs(const std::string currentName, const std::string newName);

@@ -57,6 +57,8 @@ void DisplayManager::loadShaders() {
                                                    Config::shadowDepthFragmentPath);
     instancedModelShader =
         new ShaderProgram(Config::instancedModelVertexPath, Config::instancedModelFragmentPath);
+    irradianceShader =
+        new ShaderProgram(Config::irradianceVertexPath, Config::irradianceFragmentPath);
     normalMapShader = new ComputeShader(Config::computeShaderPath);
 }
 

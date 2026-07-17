@@ -9,7 +9,7 @@
 // Each layer's entry starts equal to GLStateFlags::forLayer(that layer) -- the same baseline every
 // Renderable/ChunkRenderable/InstancedRenderable in that layer already computes at construction --
 // so nothing changes until a checkbox is actually flipped in the panel.
-// BatchRenderer::applyState() substitutes these fields onto the entity's own required state,
+// GLState::applyState() substitutes these fields onto the entity's own required state,
 // scoped to the entity's own layer, before diffing against GLState::current.
 namespace DebugState {
 

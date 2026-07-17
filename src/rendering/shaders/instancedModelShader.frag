@@ -9,6 +9,7 @@ in vec3 Bitangent;
 
 uniform sampler2D textureDiffuse;
 uniform sampler2D textureNormal;
+uniform samplerCube irradianceMap;
 uniform bool useNormalMap;
 uniform vec3 lightPos;
 uniform vec3 viewPos;
@@ -94,6 +95,9 @@ void main() {
     vec3 radiance = sunColor;  // your existing light color
     vec3 Lo = (diffuse + specular) * radiance * NdotL;
 
-    vec3 result = albedo * ambientStrength * skyColorAverage + Lo;
+    vec3 irradiance = texture(irradianceMap, norm).rgb;
+    vec3 diffuseAmbient = irradiance * albedo * ambientStrength * (1.0 - metalness);
+
+    vec3 result = diffuseAmbient + Lo;
     FragColor = vec4(result, 1.0);
 }

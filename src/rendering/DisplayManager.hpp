@@ -37,6 +37,7 @@ class DisplayManager {
     ShaderProgram* getShadowDepthShader() { return shadowDepthShader; }
     ShaderProgram* getInstancedShadowDepthShader() { return instancedShadowDepthShader; }
     ShaderProgram* getInstancedModelShader() { return instancedModelShader; }
+    ShaderProgram* getIrradianceShader() { return irradianceShader; }
     ComputeShader* getNormalMapShader() { return normalMapShader; }
     void init();
     void render(double currentTime);
@@ -68,6 +69,7 @@ class DisplayManager {
     ShaderProgram* shadowDepthShader;
     ShaderProgram* instancedShadowDepthShader;
     ShaderProgram* instancedModelShader;
+    ShaderProgram* irradianceShader;
     ComputeShader* normalMapShader;
     glm::mat4 orthographicMatrix;
 };

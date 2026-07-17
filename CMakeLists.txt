@@ -37,6 +37,7 @@ list(REMOVE_ITEM SOURCES ${TO_REMOVE})
 # Add specific files from the excluded directory if needed
 list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/src/collision/QuickHull/QuickHull.cpp")
 list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/stbi/stbi_define.cpp")
+list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/stbi/stbi_write_define.cpp")
 list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/tinyexr-release/tinyexr_define.cpp")
 list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/external/tinyexr-release/deps/miniz/miniz.cpp")
 

@@ -124,6 +124,16 @@ void TextureManager::loadTextures() {
     textures.emplace("skyboxTexture", new TextureCube(skyboxTextures, "skyboxTexture", "cube"));
 }
 
+void TextureManager::removeTexture(const std::string& name) {
+    auto it = textures.find(name);
+    if (it != textures.end()) {
+        delete it->second;   // Free the memory of the Texture object
+        textures.erase(it);  // Remove the entry from the map
+    } else {
+        std::cout << "Warning: texture " << name << " not found for removal." << std::endl;
+    }
+}
+
 void TextureManager::saveTextureData(TextureData& data, const std::string& name,
                                      const std::string fullPath) {
     std::string filename = name + ".cache";

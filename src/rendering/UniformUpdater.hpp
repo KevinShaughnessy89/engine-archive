@@ -14,6 +14,7 @@ class UniformUpdater {
     int firstFreeTextureID = 0;
 
     void updateUniforms(ShaderProgram* shader, entt::entity entity);
+    void updateTextureUniform(ShaderProgram* shader);
     void updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh);
     glm::mat4 calculateModelMatrix(entt::entity entity);
 

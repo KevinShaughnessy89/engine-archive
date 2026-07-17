@@ -21,6 +21,11 @@ TextureCube::TextureCube(const std::vector<TextureData*>& textureData, const std
     loadTexture(textureData);
 }
 
+TextureCube::TextureCube(GLuint texture, const std::string& name, const std::string& type,
+                         const std::string& uniform)
+    : Texture(texture, name, type, uniform) {
+}
+
 TextureNormalMap::TextureNormalMap(const std::vector<TextureData*>& textureData,
                                    const std::string& name, const std::string& type,
                                    const std::string& uniform)

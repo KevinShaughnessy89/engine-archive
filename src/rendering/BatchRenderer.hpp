@@ -1,4 +1,5 @@
 #pragma once
+#include "ImageBasedLighting.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 
@@ -58,6 +59,8 @@ class BatchRenderer {
     UniformUpdater uniformUpdater;
     HeightMapGenerator heightMapGenerator;
     ShadowMapGenerator shadowMapGenerator;
+    ImageBasedLighting imageBasedLighting;
+
     std::vector<RenderLayerConfig> renderOrder = {
         {RenderLayer::Sun, ShaderType::Sun},
         {RenderLayer::Terrain, ShaderType::Terrain},
@@ -71,12 +74,6 @@ class BatchRenderer {
     void renderBatches(double currentTime);
 
     ShaderProgram* useShader(ShaderType shaderType);
-
-    // Diffs required (with any DebugState::layerStates[layer] overrides substituted in first)
-    // against GLState::current and issues only the GL calls needed to bring actual state in
-    // line, then updates GLState::current to match. Called once per entity in renderBatches()
-    // instead of bracketing each draw with its own enable/disable pair.
-    void applyState(RenderLayer layer, const GLStateFlags& required);
 
     // Frustum-culls renderable.model->allInstances against frustumPlanes, filling
     // visibleInstances with only the instances that survive. visibleInstances is an out-param

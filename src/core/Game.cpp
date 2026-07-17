@@ -220,15 +220,18 @@ bool Game::init() {
     std::cout << "Setting OpenGL viewport and state...\n";
     glViewport(0.f, 0.f, Config::SCREEN_WIDTH, Config::SCREEN_HEIGHT);
     glClearColor(0.f, 0.f, 0.f, 1.f);
-    glEnable(GL_BLEND);
     glEnable(GL_PRIMITIVE_RESTART);
-    glEnable(GL_DEPTH_TEST);
-    glDepthFunc(GL_LESS);
     glClearDepth(1.0);
     glPrimitiveRestartIndex(0xFFFF);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_DEBUG_OUTPUT);
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+    // force=true: this is the first time any GLStateFlags-tracked capability is ever touched, so
+    // there's no real prior GL state to diff against -- GLState::current's field defaults describe
+    // the state entities typically want (e.g. cullFace=true), not the real GL context defaults
+    // (cull face starts disabled), so a diff-based applyState() here would wrongly skip calls for
+    // any field that already matches those defaults.
+    GLStateFlags initialState = GLState::current;
+    GLState::applyState(initialState, /*force=*/true);
 
     std::cout << "OpenGL state initialized.\n";
 
@@ -297,7 +300,6 @@ bool Game::init() {
 
     Display.setRendererWindowHeight(framebufferHeight);
     Display.setRendererWindowWidth(framebufferWidth);
-    Display.init();
 
     ModelRegistry.loadScene(Config::ProjectRootDir + "/" + Config::ModelsPath);
 
@@ -306,6 +308,7 @@ bool Game::init() {
     // Environment.init() also depends on ModelRegistry.loadScene() having run, since it
     // attaches SunState/SkyState to the "sun"/"skybox" entities looked up there.
     Environment.init();
+    Display.init();
 
     return true;
 }

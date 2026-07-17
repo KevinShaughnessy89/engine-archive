@@ -27,6 +27,9 @@ extern const std::string shadowDepthFragmentPath;
 extern const std::string instancedShadowDepthVertexPath;
 extern const std::string instancedModelVertexPath;
 extern const std::string instancedModelFragmentPath;
+extern const std::string irradianceVertexPath;
+extern const std::string irradianceFragmentPath;
+extern const std::string imposterBakeFragmentPath;
 
 extern const std::string ObjectPath;
 extern const std::string ProjectilePath;

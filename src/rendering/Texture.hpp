@@ -125,7 +125,7 @@ class Texture2D : public Texture {
     Texture2D(const std::vector<TextureData*>& textureData, const std::string& name,
               const std::string& type, const std::string& uniform = "");
     Texture2D(GLuint texture, const std::string& name, const std::string& type,
-              const std::string& uniform)
+              const std::string& uniform = "")
         : Texture(texture, name, type, uniform) {}
     Texture2D() : Texture() {}
     void loadTexture(const std::vector<TextureData*>& textureData) override;
@@ -137,6 +137,8 @@ class TextureCube : public Texture {
    public:
     TextureCube(const std::vector<TextureData*>& textureData, const std::string& name,
                 const std::string& type, const std::string& uniform = "");
+    TextureCube(GLuint texture, const std::string& name, const std::string& type,
+                const std::string& uniform = "");
     void loadTexture(const std::vector<TextureData*>& textureData) override;
     void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
     void generateFallbackTexture() override;

@@ -13,6 +13,7 @@
 #include "rendering/DisplayState.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/ModelLoader.hpp"
+#include "rendering/SceneState.hpp"
 #include "rendering/ShadowState.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/sky/SunHelper.hpp"
@@ -133,6 +134,18 @@ void UniformUpdater::updateUniforms(ShaderProgram* shader, entt::entity entity) 
                 // model uniform, so there's nothing to set here.
             }
         }
+    }
+}
+
+// Scene-level shared textures (as opposed to per-entity material data owned by a model). These
+// don't vary per entity, so this runs once per shader, right after useShader(), rather than in
+// the per-entity updateUniforms() loop.
+void UniformUpdater::updateTextureUniform(ShaderProgram* shader) {
+    if (shader->uniformLocationCache.contains(toCString(UniformName::IrradianceMap))) {
+        glActiveTexture(GL_TEXTURE0 + SceneState::irradianceMapTextureUnit);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, SceneState::irradianceMap);
+        shader->setInt(toCString(UniformName::IrradianceMap),
+                       SceneState::irradianceMapTextureUnit);
     }
 }
 

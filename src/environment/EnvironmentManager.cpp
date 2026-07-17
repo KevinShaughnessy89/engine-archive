@@ -9,6 +9,7 @@
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "environment/ChunkManager.hpp"
 #include "environment/ParticleSystem.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedModel.hpp"
@@ -34,6 +35,8 @@ void EnvironmentManager::init() {
     if (!ModelRegistry.entities["skybox"].empty()) {
         Registry.emplace<SkyState>(ModelRegistry.getEntity("skybox"));
     }
+
+    Chunks.genPipeline.terrainAssetFactory.bakeTreeImposters();
 }
 
 void EnvironmentManager::update(double deltaTime) {

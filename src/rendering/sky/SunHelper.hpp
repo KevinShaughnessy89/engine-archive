@@ -142,7 +142,7 @@ class SunHelper {
             bottom = glm::mix(fireBottom, morningBottom, t);
         } else {
             // Bright clear day
-            top = glm::vec3(0.15f, 0.45f, 0.9f);      // Deep, saturated blue
+            top = glm::vec3(0.15f, 0.45f, 0.9f);       // Deep, saturated blue
             horizon = glm::vec3(0.55f, 0.75f, 0.95f);  // Blue-tinted (was near-white)
             bottom = glm::vec3(0.4f, 0.65f, 0.9f);     // Blue haze (was near-white)
         }

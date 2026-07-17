@@ -28,6 +28,7 @@ void BatchRenderer::init() {
     initializeFramebuffer();
     initializeQuad();
     shadowMapGenerator.init();
+    imageBasedLighting.init();
 }
 
 void BatchRenderer::updateFramebufferWindowSize() {
@@ -152,73 +153,6 @@ void BatchRenderer::cullInstances(InstancedRenderable& renderable,
     }
 }
 
-void BatchRenderer::applyState(RenderLayer layer, const GLStateFlags& required) {
-    // DebugState::layerStates always has an entry per layer (eagerly seeded from
-    // GLStateFlags::forLayer() at startup), so unless a checkbox in the debug panel's Rendering
-    // tab has been touched for this specific layer, `effective` ends up identical to `required`.
-    GLStateFlags effective = required;
-    const DebugState::LayerDebugState& debug = DebugState::layerStates[layer];
-    effective.wireframe = debug.wireframe;
-    effective.depthTest = debug.depthTest;
-    effective.depthMask = debug.depthMask;
-    effective.cullFace = debug.cullFace;
-    effective.blend = debug.blend;
-    effective.depthClamp = debug.depthClamp;
-
-    GLStateFlags& current = GLState::current;
-
-    if (effective.depthTest != current.depthTest) {
-        if (effective.depthTest) {
-            glEnable(GL_DEPTH_TEST);
-        } else {
-            glDisable(GL_DEPTH_TEST);
-        }
-        current.depthTest = effective.depthTest;
-    }
-    if (effective.depthFunc != current.depthFunc) {
-        glDepthFunc(effective.depthFunc);
-        current.depthFunc = effective.depthFunc;
-    }
-    if (effective.depthMask != current.depthMask) {
-        glDepthMask(effective.depthMask ? GL_TRUE : GL_FALSE);
-        current.depthMask = effective.depthMask;
-    }
-    if (effective.cullFace != current.cullFace) {
-        if (effective.cullFace) {
-            glEnable(GL_CULL_FACE);
-        } else {
-            glDisable(GL_CULL_FACE);
-        }
-        current.cullFace = effective.cullFace;
-    }
-    if (effective.depthClamp != current.depthClamp) {
-        if (effective.depthClamp) {
-            glEnable(GL_DEPTH_CLAMP);
-        } else {
-            glDisable(GL_DEPTH_CLAMP);
-        }
-        current.depthClamp = effective.depthClamp;
-    }
-    if (effective.blend != current.blend) {
-        if (effective.blend) {
-            glEnable(GL_BLEND);
-        } else {
-            glDisable(GL_BLEND);
-        }
-        current.blend = effective.blend;
-    }
-    if (effective.blend && (effective.blendSrcFactor != current.blendSrcFactor ||
-                            effective.blendDstFactor != current.blendDstFactor)) {
-        glBlendFunc(effective.blendSrcFactor, effective.blendDstFactor);
-        current.blendSrcFactor = effective.blendSrcFactor;
-        current.blendDstFactor = effective.blendDstFactor;
-    }
-    if (effective.wireframe != current.wireframe) {
-        glPolygonMode(GL_FRONT_AND_BACK, effective.wireframe ? GL_LINE : GL_FILL);
-        current.wireframe = effective.wireframe;
-    }
-}
-
 void BatchRenderer::renderBatches(double currentTime) {
     shadowMapGenerator.renderShadowPass(uniformUpdater);
 
@@ -227,21 +161,18 @@ void BatchRenderer::renderBatches(double currentTime) {
     // brackets. Skybox (last in renderOrder) leaves depthMask=false, and glClear() silently skips
     // the depth buffer whenever GL_DEPTH_WRITEMASK is false, so without this the depth buffer
     // stops clearing from the second frame on -- terrain then depth-tests against stale data from
-    // the previous camera angle. renderShadowPass() also raw-toggles GL_CULL_FACE (ending
-    // enabled) without updating GLState::current, so that bookkeeping needs resyncing too.
-    glDepthMask(GL_TRUE);
-    GLState::current.depthMask = true;
-    GLState::current.cullFace = true;
+    // the previous camera angle. Going through applyState() (rather than raw gl calls) keeps
+    // GLState::current authoritative, so renderShadowPass()'s own applyState() calls for
+    // GL_CULL_FACE don't need separate resyncing here.
+    GLStateFlags frameStartState = GLState::current;
+    frameStartState.depthMask = true;
+    frameStartState.cullFace = true;
+    frameStartState.depthTest = true;
+    GLState::applyState(frameStartState);
 
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
     glViewport(0, 0, windowWidth, windowHeight);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glEnable(GL_DEPTH_TEST);
-    // Same desync risk as depthMask/cullFace above: this raw call always forces depth testing on,
-    // but without this, GLState::current.depthTest could still read stale from last frame -- if a
-    // later layer's required state also happens to be false, applyState would wrongly skip
-    // re-disabling it, leaving depth testing silently on where it shouldn't be.
-    GLState::current.depthTest = true;
     glEnable(GL_FRAMEBUFFER_SRGB);
 
     GLuint attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
@@ -303,6 +234,7 @@ void BatchRenderer::renderBatches(double currentTime) {
         auto& instancedRenderableEntities = instancedBatches[currentLayer.layer];
 
         ShaderProgram* shader = useShader(currentLayer.shaderType);
+        uniformUpdater.updateTextureUniform(shader);
 
         for (auto entity : renderableEntities) {
             auto [renderable, chunkRenderable] =
@@ -311,7 +243,7 @@ void BatchRenderer::renderBatches(double currentTime) {
 
             TextureState::firstFreeTextureID = 0;
             uniformUpdater.updateUniforms(shader, entity);
-            applyState(currentLayer.layer,
+            GLState::applyState(currentLayer.layer,
                        renderable ? renderable->glStateFlags : chunkRenderable->glStateFlags);
 
             if (renderable) {
@@ -342,7 +274,7 @@ void BatchRenderer::renderBatches(double currentTime) {
 
                 uniformUpdater.updateUniforms(shader, renderableEntity);
 
-                applyState(currentLayer.layer, renderData.glStateFlags);
+                GLState::applyState(currentLayer.layer, renderData.glStateFlags);
                 for (auto& mesh : renderData.model->instancedMeshes) {
                     uniformUpdater.updateNormalMapUniform(shader, mesh);
                     mesh.render(shader, TextureState::firstFreeTextureID);
@@ -510,16 +442,18 @@ void BatchRenderer::combine() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, windowWidth, windowHeight);
     // Skybox (last thing drawn before this) leaves depthMask=false and depthFunc=GL_LEQUAL on
-    // GLState::current, which combine() never diffs against via applyState(). depthMask=false
-    // means the depth clear below would silently no-op, and the full-screen quad would then be
-    // depth-tested against whatever's left in the default framebuffer's depth buffer -- normally
-    // harmless leftover data, but a real window resize (e.g. alt-enter fullscreen) makes the
-    // driver reallocate that depth buffer with fresh contents, which can fail GL_LEQUAL and
-    // discard the quad entirely, leaving the screen showing just the clear color. The quad
-    // doesn't need depth testing at all, so clear properly and disable it outright.
-    glDepthMask(GL_TRUE);
+    // GLState::current. depthMask=false means the depth clear below would silently no-op, and the
+    // full-screen quad would then be depth-tested against whatever's left in the default
+    // framebuffer's depth buffer -- normally harmless leftover data, but a real window resize
+    // (e.g. alt-enter fullscreen) makes the driver reallocate that depth buffer with fresh
+    // contents, which can fail GL_LEQUAL and discard the quad entirely, leaving the screen showing
+    // just the clear color. The quad doesn't need depth testing at all, so clear properly and
+    // disable it outright, via applyState() so GLState::current stays in sync.
+    GLStateFlags combineState = GLState::current;
+    combineState.depthMask = true;
+    combineState.depthTest = false;
+    GLState::applyState(combineState);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glDisable(GL_DEPTH_TEST);
 
     ShaderProgram* combineShader = Display.getCombineShader();
     combineShader->use();
@@ -634,4 +568,3 @@ bool BatchRenderer::shouldOccludeCull(const glm::vec3& targetPoint) {
     }
     return false;
 }
-

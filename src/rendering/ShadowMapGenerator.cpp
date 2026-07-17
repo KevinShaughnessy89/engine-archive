@@ -9,9 +9,12 @@
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "rendering/BatchRenderer.hpp"
+#include "rendering/ChunkModel.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/DisplayState.hpp"
 #include "rendering/GLState.hpp"
+#include "rendering/InstancedModel.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ModelLoader.hpp"
 #include "rendering/ShaderProgram.hpp"
@@ -38,7 +41,9 @@ std::vector<float> computeCascadeSplits(int shadowCascadeCount, float nearPlane,
 
 }  // namespace
 
-void ShadowMapGenerator::init() { initializeShadowMap(); }
+void ShadowMapGenerator::init() {
+    initializeShadowMap();
+}
 
 void ShadowMapGenerator::initializeShadowMap() {
     glGenFramebuffers(1, &ShadowState::shadowMapFBO);
@@ -200,16 +205,16 @@ void ShadowMapGenerator::renderShadowPass(UniformUpdater& uniformUpdater) {
     glBindFramebuffer(GL_FRAMEBUFFER, ShadowState::shadowMapFBO);
     // The previous frame's skybox leaves depthMask=false, and both glClear and the depth-only
     // draws below silently no-op while the write mask is off -- without this the cascade
-    // textures freeze at their frame-1 contents.
-    glDepthMask(GL_TRUE);
-    GLState::current.depthMask = true;
-    // combine() (last thing each frame) raw-disables GL_DEPTH_TEST for its fullscreen quad, and
-    // depth writes only happen while depth testing is enabled -- with it off, this whole pass
-    // rasterizes but stores nothing and the maps stay at their cleared 1.0.
-    glEnable(GL_DEPTH_TEST);
-    GLState::current.depthTest = true;
-    glDisable(GL_CULL_FACE);
-    GLState::current.cullFace = false;
+    // textures freeze at their frame-1 contents. combine() (last thing each frame) also leaves
+    // GL_DEPTH_TEST disabled for its fullscreen quad, and depth writes only happen while depth
+    // testing is enabled -- with it off, this whole pass rasterizes but stores nothing and the
+    // maps stay at their cleared 1.0. Routed through applyState() so GLState::current stays
+    // authoritative rather than being hand-updated alongside each raw gl call.
+    GLStateFlags shadowPassState = GLState::current;
+    shadowPassState.depthMask = true;
+    shadowPassState.depthTest = true;
+    shadowPassState.cullFace = false;
+    GLState::applyState(shadowPassState);
     for (int i = 0; i < ShadowState::shadowCascadeCount; i++) {
         glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
                                   ShadowState::shadowTextureArray, 0, i);
@@ -253,7 +258,8 @@ void ShadowMapGenerator::renderShadowPass(UniformUpdater& uniformUpdater) {
         }
     }
 
-    glEnable(GL_CULL_FACE);
-    GLState::current.cullFace = true;
+    GLStateFlags postShadowPassState = GLState::current;
+    postShadowPassState.cullFace = true;
+    GLState::applyState(postShadowPassState);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }

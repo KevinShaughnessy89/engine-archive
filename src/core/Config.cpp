@@ -26,6 +26,9 @@ const std::string Config::instancedModelVertexPath =
     "src/rendering/shaders/instancedModelShader.vert";
 const std::string Config::instancedModelFragmentPath =
     "src/rendering/shaders/instancedModelShader.frag";
+const std::string Config::irradianceVertexPath = "src/rendering/shaders/skyShader.vert";
+const std::string Config::irradianceFragmentPath = "src/rendering/shaders/convolution.frag";
+const std::string Config::imposterBakeFragmentPath = "src/rendering/shaders/imposterBake.frag";
 
 const std::string Config::ObjectPath = "assets/objects.json";
 const std::string Config::ProjectilePath = "assets/projectiles.json";

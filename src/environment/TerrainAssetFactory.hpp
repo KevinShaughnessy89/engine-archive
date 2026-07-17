@@ -8,6 +8,9 @@
 #include "collision/shapes/ColliderFactory.hpp"
 #include "common/PairHash.hpp"
 #include "components/collision/ShapeData.hpp"
+#include "components/rendering/InstanceLOD.hpp"
+#include "components/rendering/InstancedRenderable.hpp"
+#include "components/rendering/TerrainTreeImposter.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "environment/CollisionShapeGrid.hpp"
@@ -20,6 +23,8 @@
 #include "rendering/InstancedModel.hpp"
 #include "rendering/ModelLoader.hpp"
 #include "rendering/ShaderProgram.hpp"
+#include "rendering/Texture.hpp"
+#include "rendering/TextureManager.hpp"
 #include "rendering/TextureState.hpp"
 #include "stb_image_write.h"
 
@@ -44,8 +49,8 @@ struct ImposterBaker {
         int atlasSize = gridRes * tileSize;
         atlasPixels.resize(atlasSize * atlasSize * 4, 0);
 
-        bakeShader = new ShaderProgram(Config::instancedModelVertexPath,
-                                       Config::imposterBakeFragmentPath);
+        bakeShader =
+            new ShaderProgram(Config::instancedModelVertexPath, Config::imposterBakeFragmentPath);
 
         glGenFramebuffers(1, &captureFBO);
         glBindFramebuffer(GL_FRAMEBUFFER, captureFBO);
@@ -156,6 +161,9 @@ class TerrainAssetFactory {
    public:
     HeightMapGenerator heightMapGenerator = HeightMapGenerator(TerrainConfig::seed);
     ImposterBaker baker;
+    InstancedModel* pineImposterModel = nullptr;
+    InstancedModel* birchImposterModel = nullptr;
+    glm::vec3 imposterCenterOffset[2] = {glm::vec3(0.0f), glm::vec3(0.0f)};
 
     void generateTreePlacements(std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>,
                                                    PairHash_1>& chunkCollisionGrid) {
@@ -190,6 +198,8 @@ class TerrainAssetFactory {
 
                 TreeType type = (unit(rng) < 0.7f) ? TreeType::Pine : TreeType::Birch;
                 InstancedModel* model = (type == TreeType::Pine) ? pineModel : birchModel;
+                InstancedModel* imposterModel =
+                    (type == TreeType::Pine) ? pineImposterModel : birchImposterModel;
                 if (!model) continue;
 
                 auto e = Registry.create();
@@ -218,8 +228,21 @@ class TerrainAssetFactory {
 
                 chunkCollisionGrid[gridCoords]->insertObject(e);
 
-                model->allInstances.push_back(
-                    InstancedMeshVertex{glm::vec3(x, height, z), glm::vec3(1.0f)});
+                // Trees are shifted down to patch a bug where they don't sit on the terrain surface
+                // correctly
+                InstancedMeshVertex placement{glm::vec3(x, height - 0.5f, z), glm::vec3(1.0f),
+                                              glm::vec3(1.0f)};
+                model->allInstances.push_back(placement);
+                if (imposterModel) {
+                    // Offset by the tree model's true center -- instancePosition is the tree's
+                    // base, but the imposter quad/atlas is built around that center, not the base.
+                    const glm::vec3& centerOffset =
+                        imposterCenterOffset[type == TreeType::Pine ? 0 : 1];
+                    InstancedMeshVertex imposterPlacement = placement;
+                    imposterPlacement.position += centerOffset;
+                    imposterModel->allInstances.push_back(imposterPlacement);
+                }
+
                 treeCount++;
             }
         }
@@ -228,34 +251,96 @@ class TerrainAssetFactory {
     }
 
     void bakeTreeImposters() {
-        bakeTreeImposterIfMissing("trees", 0, "tree_imposter_0");
-        bakeTreeImposterIfMissing("trees", 1, "tree_imposter_1");
+        pineImposterModel = createTreeImposter("trees", 0, "tree_imposter_0");
+        birchImposterModel = createTreeImposter("trees", 1, "tree_imposter_1");
     }
 
    private:
-    void bakeTreeImposterIfMissing(const std::string& modelName, int index,
-                                   const std::string& imposterName) {
+    std::vector<std::unique_ptr<InstancedModel>> imposterModels;
+
+    InstancedModel* createTreeImposter(const std::string& modelName, int index,
+                                       const std::string& imposterName) {
         std::string path =
             Config::ProjectRootDir + "/" + AssetFilePath::terrainTextures + imposterName + ".png";
-        if (std::filesystem::exists(path)) return;
 
         InstancedModel* model = ModelRegistry.getInstancedModel(modelName, index);
 
         glm::vec3 min = model->getMinCoordinates();
         glm::vec3 max = model->getMaxCoordinates();
-        glm::vec3 center = (min + max) * 0.5f;
         glm::vec3 extent = max - min;
         float boundingRadius = std::max({extent.x, extent.y, extent.z}) * 0.5f;
+        glm::vec3 center = (min + max) * 0.5f;
 
-        // Bake a single instance placed at the origin so treeCenter/boundingRadius (computed from
-        // the model's own local-space AABB) line up with what gets rendered -- the real
-        // world-placed instances get restored into instancedMeshes[*] every frame by
-        // BatchRenderer::renderBatches()'s own cullInstances()/updateVisibleInstances() call.
-        model->updateVisibleInstances({InstancedMeshVertex{glm::vec3(0.0f), glm::vec3(1.0f)}});
+        if (!std::filesystem::exists(path)) {
+            model->updateVisibleInstances({InstancedMeshVertex{glm::vec3(0.0f), glm::vec3(1.0f)}});
 
-        baker.init();
-        baker.bakeTreeImposter(center, boundingRadius, model);
-        baker.saveAtlas(path);
-        baker.cleanup();
+            baker.init();
+            baker.bakeTreeImposter(center, boundingRadius, model);
+            baker.saveAtlas(path);
+            baker.cleanup();
+        }
+
+        Texture* atlasTexture;
+        if (Texture* existing = Textures.getTexture(imposterName)) {
+            atlasTexture = existing;
+        } else {
+            std::string filename = imposterName + ".png";
+            TextureData atlasData(path, imposterName, filename);
+            atlasTexture = new Texture2D(std::vector<TextureData*>{&atlasData}, imposterName, "2D",
+                                         "treeAtlasTexture");
+        }
+
+        atlasTexture->setUniform("treeAtlasTexture");
+        // Quad stays symmetric around its own origin -- the offset from instancePosition (the
+        // tree's base) to the model's true center (the point captureView() orbits around when
+        // baking) is instead baked into imposterCenterOffset below and applied to instancePosition
+        // itself in generateTreePlacements(), so it holds for X/Z as well as Y.
+        std::vector<MeshVertex> quadVertices = {
+            {{-boundingRadius, boundingRadius, 0.0f, 1.0f},
+             {0, 0, 0},
+             {0, 1},
+             {0, 0, 0},
+             {0, 0, 0}},
+            {{-boundingRadius, -boundingRadius, 0.0f, 1.0f},
+             {0, 0, 0},
+             {0, 0},
+             {0, 0, 0},
+             {0, 0, 0}},
+            {{boundingRadius, -boundingRadius, 0.0f, 1.0f},
+             {0, 0, 0},
+             {1, 0},
+             {0, 0, 0},
+             {0, 0, 0}},
+            {{boundingRadius, boundingRadius, 0.0f, 1.0f}, {0, 0, 0}, {1, 1}, {0, 0, 0}, {0, 0, 0}},
+        };
+        std::vector<unsigned int> quadIndices = {0, 1, 2, 0, 2, 3};
+
+        imposterCenterOffset[index] = center;
+
+        imposterModels.push_back(std::make_unique<InstancedModel>(
+            std::move(quadVertices), std::move(quadIndices), atlasTexture));
+        InstancedModel* imposterModel = imposterModels.back().get();
+
+        // getMinCoordinates()/getMaxCoordinates() are normally filled in per-vertex by
+        // ModelLoader::processMesh() while parsing an assimp scene -- this quad is built directly,
+        // so cullInstances() would otherwise see the +-infinity defaults and never cull it.
+        imposterModel->min[0] = -boundingRadius;
+        imposterModel->max[0] = boundingRadius;
+        imposterModel->min[1] = -boundingRadius;
+        imposterModel->max[1] = boundingRadius;
+        imposterModel->min[2] = 0.0f;
+        imposterModel->max[2] = 0.0f;
+
+        entt::entity treeEntity = ModelRegistry.getEntity(modelName, index);
+        Registry.emplace<InstanceLOD>(treeEntity, TerrainConfig::treeImposterDistanceLOD, false);
+
+        entt::entity imposterEntity = Registry.create();
+        Registry.emplace<InstancedRenderable>(imposterEntity, imposterModel,
+                                              Display.getImposterModelShaderID(),
+                                              RenderLayer::TreeImposters, true);
+        Registry.emplace<TerrainTreeImposter>(imposterEntity, baker.gridRes, index);
+        Registry.emplace<InstanceLOD>(imposterEntity, TerrainConfig::treeImposterDistanceLOD, true);
+
+        return imposterModel;
     }
 };

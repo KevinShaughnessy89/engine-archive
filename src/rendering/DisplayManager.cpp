@@ -57,6 +57,8 @@ void DisplayManager::loadShaders() {
                                                    Config::shadowDepthFragmentPath);
     instancedModelShader =
         new ShaderProgram(Config::instancedModelVertexPath, Config::instancedModelFragmentPath);
+    imposterModelShader =
+        new ShaderProgram(Config::imposterModelVertexPath, Config::imposterModelFragmentPath);
     irradianceShader =
         new ShaderProgram(Config::irradianceVertexPath, Config::irradianceFragmentPath);
     normalMapShader = new ComputeShader(Config::computeShaderPath);
@@ -172,6 +174,9 @@ GLuint DisplayManager::getSunShaderID() {
 GLuint DisplayManager::getInstancedModelShaderID() {
     return instancedModelShader->ID;
 };
+GLuint DisplayManager::getImposterModelShaderID() {
+    return imposterModelShader->ID;
+};
 
 ShaderProgram* DisplayManager::getShaderProgramFromType(ShaderType shaderType) {
     switch (shaderType) {
@@ -199,6 +204,8 @@ ShaderProgram* DisplayManager::getShaderProgramFromType(ShaderType shaderType) {
             return instancedShadowDepthShader;
         case ShaderType::InstancedModel:
             return instancedModelShader;
+        case ShaderType::ImposterModel:
+            return imposterModelShader;
     }
 
     return nullptr;
@@ -230,6 +237,8 @@ GLuint DisplayManager::getShaderIdFromShaderType(ShaderType shaderType) {
             return instancedShadowDepthShader->ID;
         case ShaderType::InstancedModel:
             return instancedModelShader->ID;
+        case ShaderType::ImposterModel:
+            return imposterModelShader->ID;
     }
 
     return 0;

@@ -14,6 +14,7 @@ class Model {
     std::vector<std::unique_ptr<Mesh>> meshes;
     std::string directory;
     std::string modelPath;
+    glm::mat4 transform = glm::mat4(0.f);
 
     float min[3] = {std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(),
                     std::numeric_limits<float>::infinity()};

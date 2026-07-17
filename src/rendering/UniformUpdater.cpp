@@ -6,6 +6,7 @@
 #include "components/physics/PhysicsComponents.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/SunState.hpp"
+#include "components/rendering/TerrainTreeImposter.hpp"
 #include "core/Core.hpp"
 #include "environment/EnvironmentState.hpp"
 #include "rendering/CameraController.hpp"
@@ -44,11 +45,14 @@ void UniformUpdater::updateUniforms(ShaderProgram* shader, entt::entity entity) 
 
     auto [renderable, instancedRenderable, chunkRenderable] =
         Registry.try_get<Renderable, InstancedRenderable, ChunkRenderable>(entity);
+    auto* terrainTreeImposter = Registry.try_get<TerrainTreeImposter>(entity);
 
     for (const auto& [name, location] : uniforms) {
         if (location == -1) {
             std::cerr << "Warning: uniform '" << name
-                      << "' doesn't exist or is not used in shader program." << std::endl;
+                      << "' doesn't exist or is not used in shader program. Did you forget to set "
+                         "an explicit Texture uniform?"
+                      << std::endl;
             continue;
         }
 
@@ -123,6 +127,12 @@ void UniformUpdater::updateUniforms(ShaderProgram* shader, entt::entity entity) 
             updateUBO(ShadowState::cascadeUBO, &ShadowState::cascadeData,
                       sizeof(ShadowState::cascadeData));
         }
+        if (name == toCString(UniformName::GridRes)) {
+            if (terrainTreeImposter) {
+                updateUniform(UniformData(UniformName::GridRes, terrainTreeImposter->gridRes),
+                              shader);
+            }
+        }
         if (name == toCString(UniformName::Model)) {
             if (renderable) {
                 updateUniform(UniformData(UniformName::Model, calculateModelMatrix(entity)),
@@ -137,15 +147,11 @@ void UniformUpdater::updateUniforms(ShaderProgram* shader, entt::entity entity) 
     }
 }
 
-// Scene-level shared textures (as opposed to per-entity material data owned by a model). These
-// don't vary per entity, so this runs once per shader, right after useShader(), rather than in
-// the per-entity updateUniforms() loop.
-void UniformUpdater::updateTextureUniform(ShaderProgram* shader) {
+void UniformUpdater::updateTextureUniform(ShaderProgram* shader, entt::entity entity) {
     if (shader->uniformLocationCache.contains(toCString(UniformName::IrradianceMap))) {
         glActiveTexture(GL_TEXTURE0 + SceneState::irradianceMapTextureUnit);
         glBindTexture(GL_TEXTURE_CUBE_MAP, SceneState::irradianceMap);
-        shader->setInt(toCString(UniformName::IrradianceMap),
-                       SceneState::irradianceMapTextureUnit);
+        shader->setInt(toCString(UniformName::IrradianceMap), SceneState::irradianceMapTextureUnit);
     }
 }
 

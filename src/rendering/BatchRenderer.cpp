@@ -9,6 +9,7 @@
 #include "TextureState.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/ChunkRenderable.hpp"
+#include "components/rendering/InstanceLOD.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/Core.hpp"
@@ -122,8 +123,9 @@ ShaderProgram* BatchRenderer::useShader(ShaderType shaderType) {
     return shader;
 }
 
-void BatchRenderer::cullInstances(InstancedRenderable& renderable,
+void BatchRenderer::cullInstances(InstancedRenderable& renderable, entt::entity entity,
                                   const std::array<glm::vec4, 6>& frustumPlanes,
+                                  const glm::vec3& cameraPosition,
                                   std::vector<InstancedMeshVertex>& visibleInstances) {
     visibleInstances.clear();
 
@@ -137,6 +139,8 @@ void BatchRenderer::cullInstances(InstancedRenderable& renderable,
                           std::max(std::abs(localMin.z), std::abs(localMax.z)));
     float localRadius = glm::length(localExtent);
 
+    InstanceLOD* lod = Registry.try_get<InstanceLOD>(entity);
+
     for (const auto& instance : renderable.model->allInstances) {
         float worldRadius = localRadius * instance.size.x;
 
@@ -148,8 +152,15 @@ void BatchRenderer::cullInstances(InstancedRenderable& renderable,
                 break;
             }
         }
+        if (outside) continue;
 
-        if (!outside) visibleInstances.push_back(instance);
+        if (lod) {
+            bool isFar = glm::distance2(cameraPosition, instance.position) >=
+                         lod->switchDistance * lod->switchDistance;
+            if (isFar != lod->isFarVariant) continue;
+        }
+
+        visibleInstances.push_back(instance);
     }
 }
 
@@ -188,6 +199,8 @@ void BatchRenderer::renderBatches(double currentTime) {
     // internally per call, which is fine for the handful of per-entity Renderable/chunk checks
     // below but would mean redoing the same view/projection work per tree instance.
     std::array<glm::vec4, 6> frustumPlanes = getFrustrumPlanes();
+    glm::vec3 cameraPosition =
+        CameraController::getCameraState(CameraController::activeCamera).cameraPosition;
     std::vector<InstancedMeshVertex> visibleInstances;
 
     auto view1 = Registry.view<Renderable>();
@@ -234,7 +247,6 @@ void BatchRenderer::renderBatches(double currentTime) {
         auto& instancedRenderableEntities = instancedBatches[currentLayer.layer];
 
         ShaderProgram* shader = useShader(currentLayer.shaderType);
-        uniformUpdater.updateTextureUniform(shader);
 
         for (auto entity : renderableEntities) {
             auto [renderable, chunkRenderable] =
@@ -243,8 +255,10 @@ void BatchRenderer::renderBatches(double currentTime) {
 
             TextureState::firstFreeTextureID = 0;
             uniformUpdater.updateUniforms(shader, entity);
-            GLState::applyState(currentLayer.layer,
-                       renderable ? renderable->glStateFlags : chunkRenderable->glStateFlags);
+            uniformUpdater.updateTextureUniform(shader, entity);
+
+            GLState::applyState(currentLayer.layer, renderable ? renderable->glStateFlags
+                                                               : chunkRenderable->glStateFlags);
 
             if (renderable) {
                 renderable->model->render(shader, TextureState::firstFreeTextureID);
@@ -255,15 +269,16 @@ void BatchRenderer::renderBatches(double currentTime) {
 
         // INSTANCED MODELS
 
-        for (auto renderableEntity : instancedRenderableEntities) {
-            if (!Registry.all_of<InstancedRenderable>(renderableEntity)) continue;
+        for (auto entity : instancedRenderableEntities) {
+            if (!Registry.all_of<InstancedRenderable>(entity)) continue;
 
-            auto& renderData = Registry.get<InstancedRenderable>(renderableEntity);
+            auto& renderData = Registry.get<InstancedRenderable>(entity);
             if (renderData.shouldRender) {
                 TextureState::firstFreeTextureID = 0;
 
                 if (!renderData.model->allInstances.empty()) {
-                    cullInstances(renderData, frustumPlanes, visibleInstances);
+                    cullInstances(renderData, entity, frustumPlanes, cameraPosition,
+                                  visibleInstances);
                     renderData.model->updateVisibleInstances(visibleInstances);
 
                     DebugState::LayerRenderStats& stats =
@@ -272,7 +287,8 @@ void BatchRenderer::renderBatches(double currentTime) {
                     stats.rendered += (int)visibleInstances.size();
                 }
 
-                uniformUpdater.updateUniforms(shader, renderableEntity);
+                uniformUpdater.updateUniforms(shader, entity);
+                uniformUpdater.updateTextureUniform(shader, entity);
 
                 GLState::applyState(currentLayer.layer, renderData.glStateFlags);
                 for (auto& mesh : renderData.model->instancedMeshes) {

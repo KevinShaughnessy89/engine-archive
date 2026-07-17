@@ -37,6 +37,7 @@ class DisplayManager {
     ShaderProgram* getShadowDepthShader() { return shadowDepthShader; }
     ShaderProgram* getInstancedShadowDepthShader() { return instancedShadowDepthShader; }
     ShaderProgram* getInstancedModelShader() { return instancedModelShader; }
+    ShaderProgram* getImposterModelShader() { return imposterModelShader; }
     ShaderProgram* getIrradianceShader() { return irradianceShader; }
     ComputeShader* getNormalMapShader() { return normalMapShader; }
     void init();
@@ -54,6 +55,7 @@ class DisplayManager {
     GLuint getParticleShaderID();
     GLuint getSunShaderID();
     GLuint getInstancedModelShaderID();
+    GLuint getImposterModelShaderID();
     ShaderProgram* getShaderProgramFromID(GLuint id);
     GLuint getShaderIdFromShaderType(ShaderType shaderType);
     ShaderProgram* getShaderProgramFromType(ShaderType shaderType);
@@ -69,6 +71,7 @@ class DisplayManager {
     ShaderProgram* shadowDepthShader;
     ShaderProgram* instancedShadowDepthShader;
     ShaderProgram* instancedModelShader;
+    ShaderProgram* imposterModelShader;
     ShaderProgram* irradianceShader;
     ComputeShader* normalMapShader;
     glm::mat4 orthographicMatrix;

@@ -26,14 +26,14 @@ TextureCube::TextureCube(GLuint texture, const std::string& name, const std::str
     : Texture(texture, name, type, uniform) {
 }
 
-TextureNormalMap::TextureNormalMap(const std::vector<TextureData*>& textureData,
-                                   const std::string& name, const std::string& type,
-                                   const std::string& uniform)
+TextureDataMap::TextureDataMap(const std::vector<TextureData*>& textureData,
+                               const std::string& name, const std::string& type,
+                               const std::string& uniform)
     : Texture(name, type, uniform) {
     loadTexture(textureData);
 }
 
-void TextureNormalMap::loadTexture(const std::vector<TextureData*>& textureData) {
+void TextureDataMap::loadTexture(const std::vector<TextureData*>& textureData) {
     assert(textureData.size() == 1);
 
     glGenTextures(1, &textureID);
@@ -93,7 +93,7 @@ void TextureNormalMap::loadTexture(const std::vector<TextureData*>& textureData)
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso);
 }
 
-void TextureNormalMap::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
+void TextureDataMap::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
     glActiveTexture(GL_TEXTURE0 + textureUnit);
     glBindTexture(GL_TEXTURE_2D, textureID);
 

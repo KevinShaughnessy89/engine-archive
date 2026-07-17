@@ -18,6 +18,7 @@ class InstancedModel {
     std::string name;
     std::string directory;
     std::string modelPath;
+    glm::mat4 transform = glm::mat4(0.f);
 
     float min[3] = {std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(),
                     std::numeric_limits<float>::infinity()};

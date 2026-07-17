@@ -144,10 +144,10 @@ class TextureCube : public Texture {
     void generateFallbackTexture() override;
 };
 
-class TextureNormalMap : public Texture {
+class TextureDataMap : public Texture {
    public:
-    TextureNormalMap(const std::vector<TextureData*>& textureData, const std::string& name,
-                     const std::string& type, const std::string& uniform = "");
+    TextureDataMap(const std::vector<TextureData*>& textureData, const std::string& name,
+                   const std::string& type, const std::string& uniform = "");
     void loadTexture(const std::vector<TextureData*>& textureData) override;
     void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
     void generateFallbackTexture() override {}

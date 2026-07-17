@@ -30,6 +30,8 @@ extern const std::string instancedModelFragmentPath;
 extern const std::string irradianceVertexPath;
 extern const std::string irradianceFragmentPath;
 extern const std::string imposterBakeFragmentPath;
+extern const std::string imposterModelVertexPath;
+extern const std::string imposterModelFragmentPath;
 
 extern const std::string ObjectPath;
 extern const std::string ProjectilePath;

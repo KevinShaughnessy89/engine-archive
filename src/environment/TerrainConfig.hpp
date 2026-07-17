@@ -19,4 +19,7 @@ struct TerrainConfig {
     // Terrain tab, no regeneration needed since only the render-time tier pick reads these.
     inline static float lod1Distance = 512.0f;
     inline static float lod2Distance = 1024.0f;
+
+    // World-space distance beyond which a tree switches from real geometry to its billboard imposter.
+    inline static float treeImposterDistanceLOD = 256.0f;
 };

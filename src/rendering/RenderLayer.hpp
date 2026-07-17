@@ -12,6 +12,7 @@ enum class RenderLayer : uint8_t {
     InstancedObjects,
     Weather,
     Projectiles,
+    TreeImposters,
 };
 
 inline RenderLayer renderLayerFromString(const std::string& typeStr) {
@@ -22,15 +23,16 @@ inline RenderLayer renderLayerFromString(const std::string& typeStr) {
     if (typeStr == "InstancedObjects") return RenderLayer::InstancedObjects;
     if (typeStr == "Weather") return RenderLayer::Weather;
     if (typeStr == "Projectiles") return RenderLayer::Projectiles;
+    if (typeStr == "TreeImposters") return RenderLayer::TreeImposters;
 
     std::cout << "Cannot find render layer " << typeStr << std::endl;
     return RenderLayer::Objects;
 }
 
-inline constexpr std::array<RenderLayer, 7> kAllRenderLayers = {
+inline constexpr std::array<RenderLayer, 8> kAllRenderLayers = {
     RenderLayer::Skybox,          RenderLayer::Sun,     RenderLayer::Terrain,
     RenderLayer::Objects,         RenderLayer::InstancedObjects,
-    RenderLayer::Weather,         RenderLayer::Projectiles,
+    RenderLayer::Weather,         RenderLayer::Projectiles, RenderLayer::TreeImposters,
 };
 
 inline const char* renderLayerToString(RenderLayer layer) {
@@ -49,6 +51,8 @@ inline const char* renderLayerToString(RenderLayer layer) {
             return "Weather";
         case RenderLayer::Projectiles:
             return "Projectiles";
+        case RenderLayer::TreeImposters:
+            return "TreeImposters";
     }
     return "Unknown";
 }

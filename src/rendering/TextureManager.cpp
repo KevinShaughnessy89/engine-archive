@@ -108,9 +108,9 @@ void TextureManager::loadTextures() {
     for (const auto& [name, data] : textureData) {
         if (name.substr(0, 7) == "skybox_") {
             skyboxTextures.push_back(data);
-        } else if (name.substr(0, 7) == "normal_") {
+        } else if (name.substr(0, 5) == "data_") {
             texture2D.push_back(data);
-            textures.emplace(name, new TextureNormalMap(texture2D, name, "normal"));
+            textures.emplace(name, new TextureDataMap(texture2D, name, "data"));
             texture2D.clear();
         } else if (name.substr(0, 5) == "cube_") {
             skyboxTextures.push_back(data);

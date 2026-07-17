@@ -188,10 +188,6 @@ GLint ShaderProgram::getUniformLocation(const char* name) {
 
     // If not cached, query OpenGL for the location
     GLint location = glGetUniformLocation(ID, name);
-    if (location == -1) {
-        std::cerr << "Warning: uniform '" << name
-                  << "' doesn't exist or is not used in shader program." << std::endl;
-    }
 
     // Cache the location for future use
     uniformLocationCache[name] = location;

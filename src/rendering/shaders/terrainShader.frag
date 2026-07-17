@@ -15,6 +15,7 @@ in vec3 ViewPos;
 in float ViewSpaceDepth;
 
 uniform sampler2D normalDetail;
+uniform sampler2D roughnessMap;
 uniform sampler2D terrain_albedo;
 uniform sampler2D generatedNormalMap;
 uniform sampler2D generatedTangentMap;
@@ -33,7 +34,7 @@ vec3 lightDir = normalize(sunPosition);
 
 float tileScale = 150.0;
 
-const float roughness = 0.7;  // dry ground: high roughness spreads the GGX lobe into a soft sheen
+float roughness = 0.8;
 const float metalness = 0.0;
 
 // PBR

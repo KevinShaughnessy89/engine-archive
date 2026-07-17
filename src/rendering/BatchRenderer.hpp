@@ -69,17 +69,20 @@ class BatchRenderer {
         {RenderLayer::Weather, ShaderType::Particle},
         {RenderLayer::Projectiles, ShaderType::Model},
         {RenderLayer::Skybox, ShaderType::Sky},
+        {RenderLayer::TreeImposters, ShaderType::ImposterModel},
     };
 
     void renderBatches(double currentTime);
 
     ShaderProgram* useShader(ShaderType shaderType);
 
-    // Frustum-culls renderable.model->allInstances against frustumPlanes, filling
-    // visibleInstances with only the instances that survive. visibleInstances is an out-param
-    // (not a return value) so callers can reuse the same vector's storage across entities/frames.
-    void cullInstances(InstancedRenderable& renderable,
+    // Frustum-culls renderable.model->allInstances against frustumPlanes (plus an InstanceLOD
+    // distance gate on entity, if present), filling visibleInstances with only the instances that
+    // survive. visibleInstances is an out-param (not a return value) so callers can reuse the same
+    // vector's storage across entities/frames.
+    void cullInstances(InstancedRenderable& renderable, entt::entity entity,
                        const std::array<glm::vec4, 6>& frustumPlanes,
+                       const glm::vec3& cameraPosition,
                        std::vector<InstancedMeshVertex>& visibleInstances);
 
     void init();

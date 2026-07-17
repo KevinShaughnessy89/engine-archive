@@ -26,6 +26,8 @@ enum class UniformName : int {
     SunBottomColor,
     SkyColorAverage,
     IrradianceMap,
+    GridRes,
+    TreeImposter,
     Count
 };
 
@@ -34,8 +36,7 @@ inline constexpr const char* UniformNameStrings[static_cast<int>(UniformName::Co
     "viewPos",         "sunPosition",     "lightColor",      "ambientStrength", "lightSpaceMatrix",
     "sunColor",        "intensity",       "lightPos",        "useNormalMap",    "view",
     "projection",      "shadowMapArray",  "topColor",        "horizonColor",    "bottomColor",
-    "skyColorAverage", "irradianceMap",
-};
+    "skyColorAverage", "irradianceMap",   "gridRes",         "treeAtlasTexture"};
 
 inline constexpr const char* toCString(UniformName name) {
     return UniformNameStrings[static_cast<int>(name)];

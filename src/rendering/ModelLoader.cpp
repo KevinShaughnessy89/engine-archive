@@ -151,6 +151,7 @@ void ModelLoader::processNode(
     const std::unordered_map<std::string, MaterialTextureOverride>& materialData) {
     // process each mesh located at the current node
     glm::mat4 transform = glm::transpose(glm::make_mat4(&node->mTransformation.a1));
+    model->transform = transform;
     // Correct matrix for normals/tangents under non-uniform scale:
     glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(transform)));
     for (unsigned int i = 0; i < node->mNumMeshes; i++) {

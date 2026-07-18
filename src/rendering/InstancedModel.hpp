@@ -34,7 +34,7 @@ class InstancedModel {
     GeometricData calculateGeometricData();
     GeometricData calculateGeometricDataForMaterial(const std::string& material);
 
-    // Full, unculled set of instance placements (e.g. every tree in the world). BatchRenderer
+    // Full, unculled set of instance placements (e.g. every tree in the world). Renderer
     // frustum-culls this each frame and pushes only the visible subset into instancedMeshes via
     // updateVisibleInstances(), rather than submitting every instance to the GPU every frame.
     std::vector<InstancedMeshVertex> allInstances;

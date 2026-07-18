@@ -1,10 +1,9 @@
 #include "ChunkGenerationPipeline.hpp"
 
-#include <algorithm>
 #include <chrono>
 #include <glm/ext/vector_int2.hpp>
-#include <iostream>
 #include <memory>
+#include <tracy/Tracy.hpp>
 
 #include "TerrainMeshGenerator.hpp"
 #include "TerrainMeshGeneratorStructs.hpp"
@@ -30,12 +29,14 @@ ChunkGenerationPipeline::ChunkGenerationPipeline(
       totalChunksLoading(0),
       maxChunksPerIteration(maxChunksPerIteration),
       currentChunkIteration(0) {
+    ZoneScoped;
     terrainMeshGenerator = new TerrainMeshGenerator();
 }
 
 ChunkGenerationPipeline::~ChunkGenerationPipeline() = default;
 
 void ChunkGenerationPipeline::runIfNeeded() {
+    ZoneScoped;
     if (attributeGenerationQueue.empty() && attributeGenerationFutures.empty()) return;
 
     using clock = std::chrono::steady_clock;
@@ -90,6 +91,7 @@ void ChunkGenerationPipeline::runIfNeeded() {
 }
 
 void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
+    ZoneScoped;
     attributeGenerationQueue.push_back(task);
     processingChunks.insert(task.gridCoords);
 
@@ -100,6 +102,7 @@ void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
 
 void ChunkGenerationPipeline::completeTriangleTasks(
     glm::ivec2 gridCoords, TriangleTask& task, std::chrono::steady_clock::time_point deadline) {
+    ZoneScoped;
     if (task.chunkSlot == std::numeric_limits<uint32_t>::max()) {
         task.chunkSlot = Triangles.allocateChunk(gridCoords);
     }
@@ -117,6 +120,7 @@ void ChunkGenerationPipeline::completeTriangleTasks(
 }
 
 void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
+    ZoneScoped;
     using clock = std::chrono::steady_clock;
     auto toMs = [](clock::duration d) {
         return std::chrono::duration<double, std::milli>(d).count();
@@ -167,6 +171,7 @@ void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
 }
 
 void ChunkGenerationPipeline::processAttributeGenerationQueue() {
+    ZoneScoped;
     int currentChunkIteration = 0;
     while (!attributeGenerationQueue.empty() && currentChunkIteration < maxChunksPerIteration) {
         ChunkTask task = attributeGenerationQueue.front();
@@ -180,6 +185,7 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
 }
 
 void ChunkGenerationPipeline::runPostProcessing() {
+    ZoneScoped;
     float vertexSpacing =
         static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
     int worldResolution = static_cast<int>(
@@ -216,6 +222,7 @@ void ChunkGenerationPipeline::runPostProcessing() {
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
+    ZoneScoped;
     currentChunkIteration = 0;
 
     for (auto it = attributeGenerationFutures.begin(); it != attributeGenerationFutures.end();) {
@@ -244,6 +251,7 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
 }
 
 TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords) {
+    ZoneScoped;
     int minX = gridCoords.x * TerrainConfig::gridSize;
     int maxX = minX + TerrainConfig::gridSize;
     int minZ = gridCoords.y * TerrainConfig::gridSize;
@@ -266,6 +274,7 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& g
 }
 
 bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
+    ZoneScoped;
     for (const auto& slot : chunkModel.slots) {
         if ((slot.active && slot.aabbMin.x <= gridCoords.x * TerrainConfig::gridSize &&
              slot.aabbMax.x >= gridCoords.x * TerrainConfig::gridSize &&
@@ -280,6 +289,7 @@ bool ChunkGenerationPipeline::chunkExists(const glm::ivec2& gridCoords) const {
 
 void ChunkGenerationPipeline::updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX,
                                                 float chunkMaxZ) {
+    ZoneScoped;
     if (chunkMinX < EnvironmentState::worldMin.x) EnvironmentState::worldMin.x = chunkMinX;
     if (chunkMinZ < EnvironmentState::worldMin.y) EnvironmentState::worldMin.y = chunkMinZ;
 

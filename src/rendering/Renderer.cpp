@@ -1,4 +1,4 @@
-#include "BatchRenderer.hpp"
+#include "Renderer.hpp"
 
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/vector_float3.hpp>
@@ -25,14 +25,14 @@
 #include "rendering/ModelLoader.hpp"
 #include "rendering/ShaderProgram.hpp"
 
-void BatchRenderer::init() {
+void Renderer::init() {
     initializeFramebuffer();
     initializeQuad();
     shadowMapGenerator.init();
     imageBasedLighting.init();
 }
 
-void BatchRenderer::updateFramebufferWindowSize() {
+void Renderer::updateFramebufferWindowSize() {
     glBindTexture(GL_TEXTURE_2D, sceneTex);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowWidth, windowHeight, 0, GL_RGBA, GL_FLOAT,
                  NULL);
@@ -117,13 +117,13 @@ void printVariant(const std::string& name, const UniformValue& value) {
     std::cout << std::endl;
 }
 
-ShaderProgram* BatchRenderer::useShader(ShaderType shaderType) {
+ShaderProgram* Renderer::useShader(ShaderType shaderType) {
     ShaderProgram* shader = Display.getShaderProgramFromType(shaderType);
     shader->use();
     return shader;
 }
 
-void BatchRenderer::cullInstances(InstancedRenderable& renderable, entt::entity entity,
+void Renderer::cullInstances(InstancedRenderable& renderable, entt::entity entity,
                                   const std::array<glm::vec4, 6>& frustumPlanes,
                                   const glm::vec3& cameraPosition,
                                   std::vector<InstancedMeshVertex>& visibleInstances) {
@@ -164,7 +164,7 @@ void BatchRenderer::cullInstances(InstancedRenderable& renderable, entt::entity 
     }
 }
 
-void BatchRenderer::renderBatches(double currentTime) {
+void Renderer::renderBatches(double currentTime) {
     shadowMapGenerator.renderShadowPass(uniformUpdater);
 
     // applyState() only changes GL state that differs from GLState::current -- it never restores
@@ -303,7 +303,7 @@ void BatchRenderer::renderBatches(double currentTime) {
     glDisable(GL_FRAMEBUFFER_SRGB);
 }
 
-void BatchRenderer::initializeQuad() {
+void Renderer::initializeQuad() {
     float quadVertices[] = {
         // positions   // texCoords
         -1.0f, 1.0f, 0.0f, 1.0f, -1.0f, -1.0f, 0.0f, 0.0f, 1.0f, -1.0f, 1.0f, 0.0f,
@@ -328,14 +328,14 @@ void BatchRenderer::initializeQuad() {
     glBindVertexArray(0);  // Unbind
 }
 
-void BatchRenderer::drawQuad() {
+void Renderer::drawQuad() {
     glBindVertexArray(quadVAO);
 
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
 }
 
-void BatchRenderer::initializeFramebuffer() {
+void Renderer::initializeFramebuffer() {
     // Scene framebuffer - just stores the rendered scene
     glGenFramebuffers(1, &sceneFBO);
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFBO);
@@ -425,12 +425,12 @@ void BatchRenderer::initializeFramebuffer() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void BatchRenderer::renderWithBlur() {
+void Renderer::renderWithBlur() {
     blur();
     combine();
 }
 
-void BatchRenderer::blur() {
+void Renderer::blur() {
     ShaderProgram* blurShader = Display.getBlurShader();
 
     blurShader->use();
@@ -454,7 +454,7 @@ void BatchRenderer::blur() {
     }
 }
 
-void BatchRenderer::combine() {
+void Renderer::combine() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, windowWidth, windowHeight);
     // Skybox (last thing drawn before this) leaves depthMask=false and depthFunc=GL_LEQUAL on
@@ -484,7 +484,7 @@ void BatchRenderer::combine() {
 
     drawQuad();
 }
-bool BatchRenderer::shouldFrustrumCull(const glm::vec3& min, const glm::vec3& max) {
+bool Renderer::shouldFrustrumCull(const glm::vec3& min, const glm::vec3& max) {
     auto planes = getFrustrumPlanes();
 
     for (const auto& plane : planes) {
@@ -495,7 +495,7 @@ bool BatchRenderer::shouldFrustrumCull(const glm::vec3& min, const glm::vec3& ma
     return false;
 }
 
-std::array<glm::vec4, 6> BatchRenderer::getFrustrumPlanes() {
+std::array<glm::vec4, 6> Renderer::getFrustrumPlanes() {
     CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
 
     glm::mat4 viewMatrix = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
@@ -519,7 +519,7 @@ std::array<glm::vec4, 6> BatchRenderer::getFrustrumPlanes() {
     return planes;
 }
 
-std::array<glm::vec3, 8> BatchRenderer::getFrustumCornersWorldSpace() {
+std::array<glm::vec3, 8> Renderer::getFrustumCornersWorldSpace() {
     CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
 
     glm::mat4 viewMatrix = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
@@ -555,7 +555,7 @@ std::array<glm::vec3, 8> BatchRenderer::getFrustumCornersWorldSpace() {
     return corners;
 }
 
-bool BatchRenderer::aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min,
+bool Renderer::aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min,
                                      const glm::vec3& max) {
     glm::vec3 positiveVertex = min;
     if (plane.x >= 0) positiveVertex.x = max.x;
@@ -567,7 +567,7 @@ bool BatchRenderer::aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& mi
     return distance < 0;  // fully behind (outside) this plane
 }
 
-bool BatchRenderer::shouldOccludeCull(const glm::vec3& targetPoint) {
+bool Renderer::shouldOccludeCull(const glm::vec3& targetPoint) {
     CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
     glm::vec3 cameraPosition = cam.cameraPosition;
     int numSamples = 8;

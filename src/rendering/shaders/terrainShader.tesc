@@ -3,10 +3,10 @@
 layout(vertices = 3) out;
 
 uniform vec3 viewPos;
-float maxTessLevel = 1024.0;
+float maxTessLevel = 64.0;
 float minTessLevel = 1.0;
 float tessDistanceNear = 1.0;
-float tessDistanceFar = 100.0;
+float tessDistanceFar = 50.0;
 
 float tessLevelFromDistance(vec3 worldPosition) {
     float distance = distance(viewPos, worldPosition);

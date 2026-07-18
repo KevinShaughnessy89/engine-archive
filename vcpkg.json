@@ -7,6 +7,7 @@
         "glfw3",
         "assimp",
         "glew",
+        "tracy",
         "glm",
         "eigen3",
         "mimalloc",

@@ -4,7 +4,7 @@
 #include "core/PrecompiledHeader.hpp"
 
 /*
- * BatchRenderer - A batch rendering system for efficient OpenGL rendering
+ * Renderer - A batch rendering system for efficient OpenGL rendering
  *
  * This system groups rendering operations by shader program to minimize state changes
  * and improve performance. It manages shader batches, each containing:
@@ -52,9 +52,9 @@ struct RenderLayerConfig {
     ShaderType shaderType;
 };
 
-class BatchRenderer {
+class Renderer {
    public:
-    BatchRenderer() {}
+    Renderer() {}
 
     UniformUpdater uniformUpdater;
     HeightMapGenerator heightMapGenerator;

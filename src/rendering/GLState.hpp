@@ -50,7 +50,7 @@ inline GLStateFlags current;
 
 // Diffs required (with any DebugState::layerStates[layer] overrides substituted in first) against
 // GLState::current and issues only the GL calls needed to bring actual state in line, then updates
-// GLState::current to match. Called once per entity in BatchRenderer::renderBatches() instead of
+// GLState::current to match. Called once per entity in Renderer::renderBatches() instead of
 // bracketing each draw with its own enable/disable pair.
 void applyState(RenderLayer layer, const GLStateFlags& required);
 

@@ -1,5 +1,7 @@
 #include "Game.hpp"
 
+#include <tracy/Tracy.hpp>
+
 #include "CommandBuffer.hpp"
 #include "Config.hpp"
 #include "Core.hpp"
@@ -9,7 +11,6 @@
 #include "components/collision/ShapeData.hpp"
 #include "components/environment/SkyState.hpp"
 #include "components/physics/JustCreated.hpp"
-#include "components/physics/PhysicsComponents.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
@@ -36,6 +37,7 @@
 #include "rendering/ShapeUpdater.hpp"
 #include "rendering/TextureManager.hpp"
 #include "rendering/sky/SunHelper.hpp"
+
 
 GameState Game::state = GameState::MAIN_MENU;
 bool Game::showDebugPanel = false;
@@ -455,10 +457,7 @@ void Game::run() {
         now = glfwGetTime();
         double swapTime = now - lastSwapTime;
         lastSwapTime = now;
-
-        //  printf("update time: %f ms\n", dtUpdate * 1000.0);
-        //  printf("render time: %f ms\n", renderTime * 1000.0);
-        //  printf("swap time: %f ms\n", swapTime * 1000.0);
+        FrameMark;
     }
 
     glfwTerminate();

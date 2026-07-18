@@ -9,7 +9,7 @@
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "rendering/BatchRenderer.hpp"
+#include "rendering/Renderer.hpp"
 #include "rendering/ChunkModel.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/DisplayState.hpp"

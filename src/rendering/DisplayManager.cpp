@@ -6,7 +6,7 @@
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "rendering/BatchRenderer.hpp"
+#include "rendering/Renderer.hpp"
 
 
 DisplayManager::DisplayManager() {
@@ -24,7 +24,7 @@ DisplayManager::~DisplayManager() {
 }
 
 void DisplayManager::init() {
-    batchRenderer.init();
+    renderer.init();
 }
 
 void DisplayManager::updateProjectionMatrices(int screenWidth, int screenHeight) {
@@ -140,7 +140,7 @@ void DisplayManager::setPerspectiveProjection() {
 }
 
 void DisplayManager::render(double currentTime) {
-    Display.getBatchRenderer().renderBatches(currentTime);
+    Display.getRenderer().renderBatches(currentTime);
 }
 
 ShaderProgram* DisplayManager::getShaderProgramFromID(GLuint id) {

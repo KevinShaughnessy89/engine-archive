@@ -1,11 +1,11 @@
 #pragma once
 #include "core/PrecompiledHeader.hpp"
-#include "rendering/BatchRenderer.hpp"
+#include "rendering/Renderer.hpp"
 #include "rendering/DisplayState.hpp"
 #include "rendering/ShaderType.hpp"
 
 class ShaderProgram;
-class BatchRenderer;
+class Renderer;
 class Model;
 class ComputeShader;
 
@@ -13,15 +13,15 @@ class DisplayManager {
    public:
     DisplayManager();
     ~DisplayManager();
-    BatchRenderer batchRenderer;
+    Renderer renderer;
     ShaderProgram* getModelShader();
     ShaderProgram* getLightShader();
     ShaderProgram* getTerrainShader();
     ShaderProgram* getSkyShader();
     ShaderProgram* getParticleShader();
-    BatchRenderer& getBatchRenderer() { return batchRenderer; }
-    void setRendererWindowHeight(int height) { batchRenderer.setWindowHeight(height); }
-    void setRendererWindowWidth(int width) { batchRenderer.setWindowWidth(width); }
+    Renderer& getRenderer() { return renderer; }
+    void setRendererWindowHeight(int height) { renderer.setWindowHeight(height); }
+    void setRendererWindowWidth(int width) { renderer.setWindowWidth(width); }
     void loadShaders();
     void useModelShader();
     void useLightShader();

@@ -40,7 +40,7 @@ inline float currentFPS = 0.0f;
 inline bool sunManualOverride = false;
 
 // Per-layer submitted/rendered entity counts, refilled from scratch each frame by
-// BatchRenderer::renderBatches() -- "submitted" is however many entities/slots/instances existed
+// Renderer::renderBatches() -- "submitted" is however many entities/slots/instances existed
 // in that layer this frame, "rendered" is however many survived frustum/occlusion culling and
 // actually issued a draw call. Read by DebugPanel's Render Stats tab; not meant for anything else
 // to depend on since it's cleared and repopulated every frame.

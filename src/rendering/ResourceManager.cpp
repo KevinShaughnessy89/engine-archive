@@ -277,7 +277,7 @@ void ResourceManager::buildProjectiles() {
 }
 
 void ResourceManager::buildLightSources() {
-    //   Display.getBatchRenderer().addGlobalUniforms(
+    //   Display.getRenderer().addGlobalUniforms(
     //     "lights",
     //     std::make_pair(std::string("view"), Camera.getViewMatrix()),
     //     std::make_pair(std::string("projection"), Display.getPerspectiveMatrix())

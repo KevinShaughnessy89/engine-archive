@@ -89,6 +89,7 @@ find_package(glm CONFIG REQUIRED)
 find_package(Eigen3 CONFIG REQUIRED)
 find_package(mimalloc CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(Tracy CONFIG REQUIRED)
 
 find_library(FMOD_LIBRARY
     NAMES fmod_vc fmodL_vc
@@ -127,6 +128,7 @@ target_link_libraries(engine
         GLEW::GLEW
         glm::glm
         Eigen3::Eigen
+        Tracy::TracyClient
         ${FMOD_LIBRARY}
         ${CMAKE_DL_LIBS}
 )

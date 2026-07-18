@@ -1,4 +1,5 @@
-#include "core/PrecompiledHeader.hpp"
+#define TRACY_ENABLE
+
 #include <mimalloc-new-delete.h>
 
 #include <ios>
@@ -6,6 +7,7 @@
 #include "Game.hpp"
 #include "core/Core.hpp"
 #include "core/InputHandler.hpp"
+#include "core/PrecompiledHeader.hpp"
 
 int main(int argc, char** argv) {
     std::cout << ">>> ENTERED MAIN\n" << std::flush;

@@ -409,7 +409,7 @@ void DebugPanel::renderDebugPanel() {
             ImGui::SameLine();
             ImGui::Checkbox("Overlay", &DebugState::showFpsOverlay);
 
-            BatchRenderer& br = Display.getBatchRenderer();
+            Renderer& br = Display.getRenderer();
             ImGui::Text("Renderer window size: %d x %d", br.windowWidth, br.windowHeight);
             ImGui::Text("DisplayState aspect: %.4f (screen %.0f x %.0f)", DisplayState::aspect,
                         DisplayState::screenWidth, DisplayState::screenHeight);
@@ -428,7 +428,7 @@ void DebugPanel::renderDebugPanel() {
         if (ImGui::BeginTabItem("Framebuffers")) {
             ImGui::Spacing();
 
-            BatchRenderer& br = Display.getBatchRenderer();
+            Renderer& br = Display.getRenderer();
 
             debugFramebufferRow(
                 "1. Scene pass color output  (sceneFBO, color attachment 0 / sceneTex)",
@@ -537,7 +537,7 @@ void DebugPanel::renderDebugPanel() {
 
             ImGui::SliderInt("Cascade Count", &pendingCascadeCount, 1, 8);
             if (ImGui::Button("Apply")) {
-                Display.getBatchRenderer().setCascadeCount(pendingCascadeCount);
+                Display.getRenderer().setCascadeCount(pendingCascadeCount);
                 pendingCascadeCount = ShadowState::shadowCascadeCount;
             }
             ImGui::EndTabItem();

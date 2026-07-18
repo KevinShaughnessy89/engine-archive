@@ -18,7 +18,7 @@ inline GLuint shadowMapFBO;
 inline int shadowMapSize = 2048;
 inline float shadowNearPlane = 1.0f;
 inline float shadowFarPlane = 600.0f;
-// Mutable at runtime via the debug panel's Shadow tab (BatchRenderer::setCascadeCount), but capped
+// Mutable at runtime via the debug panel's Shadow tab (Renderer::setCascadeCount), but capped
 // at 4 by CascadeData::lightSpaceMatrices/cascadeSplits' fixed size -- raising the cap requires
 // resizing those (and the matching terrainShader.frag uniform block) too.
 inline int shadowCascadeCount = 4;

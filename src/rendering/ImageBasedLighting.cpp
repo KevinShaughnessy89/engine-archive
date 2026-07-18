@@ -4,7 +4,7 @@
 #include "Texture.hpp"
 #include "components/rendering/SunState.hpp"
 #include "core/Core.hpp"
-#include "rendering/BatchRenderer.hpp"
+#include "rendering/Renderer.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/ModelLoader.hpp"

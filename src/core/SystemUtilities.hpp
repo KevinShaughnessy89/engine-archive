@@ -1,7 +1,7 @@
 #pragma once
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "rendering/BatchRenderer.hpp"
+#include "rendering/Renderer.hpp"
 #include "rendering/DisplayManager.hpp"
 
 
@@ -31,12 +31,12 @@ inline void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 
     if (width == 0 || height == 0) return;
 
-    Display.getBatchRenderer().setWindowWidth(width);
-    Display.getBatchRenderer().setWindowHeight(height);
+    Display.getRenderer().setWindowWidth(width);
+    Display.getRenderer().setWindowHeight(height);
     Display.setAspectValues((float)width, (float)height);
 
     // Resize FBO textures
-    Display.getBatchRenderer().updateFramebufferWindowSize();
+    Display.getRenderer().updateFramebufferWindowSize();
 
     // Update viewport (global state for the context)
     glViewport(0, 0, width, height);

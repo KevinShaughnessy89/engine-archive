@@ -32,9 +32,9 @@ uniform float ambientStrength;
 
 vec3 lightDir = normalize(sunPosition);
 
-float tileScale = 150.0;
+float tileScale = 350.0;
 
-float roughness = 0.8;
+float roughness = texture(roughnessMap, TexCoords* tileScale).r;
 const float metalness = 0.0;
 
 // PBR
@@ -62,7 +62,8 @@ float G_Smith(vec3 N, vec3 V, vec3 L, float roughness) {
 }
 
 vec3 F_Schlick(float cosTheta, vec3 F0) {
-    return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
+    vec3 Fmax = F0 + max(vec3(1.0 - roughness), F0);
+    return F0 + (Fmax - F0) * pow(1.0 - cosTheta, 5.0);
 }
 
 vec3 getPBRLighting(vec3 normal, vec3 viewDir, vec3 albedo) {
@@ -79,7 +80,8 @@ vec3 getPBRLighting(vec3 normal, vec3 viewDir, vec3 albedo) {
             metalness);  // 0.04 ≈ typical dielectric reflectance; metals use their albedo as F0
     vec3 F = F_Schlick(max(dot(H, viewDir), 0.0), F0);
 
-    vec3 specular = (D * G * F) / (4.0 * NdotV * NdotL + 0.0001);
+    vec3 specular = (D * G * F) /
+                    (4.0 * NdotV * NdotL + 0.001);  // add small epsilon to prevent division by zero
 
     vec3 kD = (vec3(1.0) - F) * (1.0 - metalness);
     vec3 diffuse = kD * albedo / 3.14159265;
@@ -108,7 +110,7 @@ float calculateShadow(vec3 fragPosWorld, vec3 normal) {
     // clamping, currentDepth can exceed every possible pcfDepth, so every out-of-box fragment
     // would register as "in shadow" instead of inheriting the border's "not in shadow" default.
     float currentDepth = clamp(projCoords.z, 0.0, 1.0);
-    float bias = max(0.05 * (1.0 - dot(normal, lightDir)), 0.005);
+    float bias = max(0.05 * (1.0 - dot(normal, lightDir)), 0.003);
 
     float shadow = 0.0;
     vec2 texelSize = 1.0 / vec2(textureSize(shadowMapArray, 0).xy);
@@ -151,24 +153,27 @@ void main() {
 
     mat3 TBN = mat3(T, B, geometryNormal);
 
-    vec3 N = normalize(TBN * mapNormal);
+    vec3 N = normalize(TBN * (texture(normalDetail, worldUV * tileScale).rgb * 2.0 - 1.0));
 
     vec3 blendedNormal = mix(N, geometryNormal, 0.5);
 
     vec3 baseColor = getAlbedoColor(worldUV);
 
+    float NdotL = max(dot(blendedNormal, lightDir), 0.0);
+
     vec3 viewDir = normalize(ViewPos - FragPos);
-    vec3 Lo = getPBRLighting(N, viewDir, baseColor);
-    float fresnel = pow(1.0 - max(dot(viewDir, N), 0.0), 5.0);
-    vec3 rimLight = lightColor * fresnel * 0.05;
-    vec3 irradiance = texture(irradianceMap, N).rgb;
+    vec3 Lo = getPBRLighting(blendedNormal, viewDir, baseColor);
+    // float fresnel = pow(1.0 - max(dot(viewDir, blendedNormal), 0.0), 5.0); commenting this out
+    // because it produces a very strong rim light effect that looks bad on terrain vec3 rimLight =
+    // lightColor * fresnel * 0.05 * NdotL;
+    vec3 irradiance = texture(irradianceMap, blendedNormal).rgb;
     vec3 diffuseAmbient = irradiance * baseColor * ambientStrength * (1.0 - metalness);
 
     float shadow = calculateShadow(FragPos, geometryNormal);
     Lo *= shadow;
 
-    vec3 result = Lo + rimLight + diffuseAmbient;
+    vec3 result = Lo + diffuseAmbient;
 
-    FragColor = vec4(result, 1.0);
+    FragColor = vec4(result, 1.0);  // 5 (F_Schlick result, vec3)
     BrightColor = vec4(0.0);
 }

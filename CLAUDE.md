@@ -41,6 +41,14 @@ Formatting: `.clang-format` (Google base style, 4-space indent, 100 col, left-al
 Comments: keep them to a single line — prefer one line over a multi-line block, even when it means
 trimming down the explanation.
 
+## Tooling notes
+
+Inline PowerShell commands (the PowerShell tool) are capped at ~965 bytes — longer commands fail with a
+"malformed syntax" / "Command too long for parsing" error before they ever reach PowerShell. For anything
+beyond a one-liner (e.g. `Add-Type` blocks, window automation, screenshot capture), write the script to a
+`.ps1` file first (Write tool, no length limit there), then invoke it with a short `& "path\to\script.ps1"`
+command.
+
 ## Architecture
 
 **Entry point / main loop.** `src/core/main.cpp` constructs a `Game` (`src/core/Game.hpp/.cpp`) and calls

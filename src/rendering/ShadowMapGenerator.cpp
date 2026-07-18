@@ -114,7 +114,7 @@ void ShadowMapGenerator::computeLightSpaceMatrices() {
 
     CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
     auto splits = computeCascadeSplits(ShadowState::shadowCascadeCount, DisplayState::nearPlane,
-                                       ShadowState::shadowFarPlane, 0.5f);
+                                       ShadowState::shadowFarPlane, 0.3f);
 
     for (int i = 0; i < ShadowState::shadowCascadeCount; i++) {
         glm::vec3 cameraPosition = cam.cameraPosition;

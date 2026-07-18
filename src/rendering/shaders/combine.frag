@@ -4,7 +4,7 @@ in vec2 TexCoords;
 
 uniform sampler2D sceneTex;
 uniform sampler2D bloomBlur;
-float exposure = 1.5;
+float exposure = 0.5;  // example value, adjust as needed
 
 void main() {
     vec3 hdrColor = texture(sceneTex, TexCoords).rgb;

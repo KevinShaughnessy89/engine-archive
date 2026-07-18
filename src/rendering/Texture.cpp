@@ -51,14 +51,20 @@ void TextureDataMap::loadTexture(const std::vector<TextureData*>& textureData) {
     int channels = textureData[0]->nrChannels;
 
     GLenum format = 0;
-    GLenum internalFormat = GL_RGBA8;  // Force linear format
+    GLenum internalFormat;  // Force linear format
 
     switch (channels) {
+        case 1:
+            format = GL_RED;
+            internalFormat = GL_R8;
+            break;
         case 3:
             format = GL_RGB;
+            internalFormat = GL_RGBA8;
             break;
         case 4:
             format = GL_RGBA;
+            internalFormat = GL_RGBA8;
             break;
         default:
             std::cerr << "Unsupported normal map format: " << channels << " channels\n";

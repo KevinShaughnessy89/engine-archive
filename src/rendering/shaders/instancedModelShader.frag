@@ -59,12 +59,11 @@ void main() {
     vec3 T = normalize(Tangent);
     vec3 B = normalize(Bitangent);
     vec3 norm;
-    vec3 H;
+    vec3 H = normalize(viewDir + lightDir);
     if (useNormalMap) {
         if (!gl_FrontFacing) {
             N = -N;
             B = -B;  // flip bitangent too — keeps TBN a proper right-handed basis
-            H = normalize(viewDir + lightDir);
         }
         mat3 TBN = mat3(T, B, N);
         vec3 normalSample = texture(textureNormal, TexCoords).rgb * 2.0 - 1.0;

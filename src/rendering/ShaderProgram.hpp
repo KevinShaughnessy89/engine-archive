@@ -1,4 +1,7 @@
+#include <string>
+
 #include "core/PrecompiledHeader.hpp"
+
 #ifndef _SHADERPROGRAM
 #define _SHADERPROGRAM
 
@@ -7,7 +10,8 @@ class ShaderProgram {
     GLuint ID;
     std::unordered_map<std::string, GLint> uniformLocationCache;
     ShaderProgram() {}
-    ShaderProgram(std::string vertexPath, std::string fragmentPath, std::string geometryPath = "");
+    ShaderProgram(std::string vertexPath, std::string fragmentPath,
+                  std::string tessControlPath = "", std::string tessEvaluationPath = "");
     GLint getUniformLocation(const char* name);
     void cacheActiveUniforms();
     void use();

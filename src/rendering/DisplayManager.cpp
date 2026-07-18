@@ -45,7 +45,9 @@ void DisplayManager::setAspectValues(float frameBufferWidth, float frameBufferHe
 void DisplayManager::loadShaders() {
     modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);
     lightShader = new ShaderProgram(Config::lightVertexPath, Config::lightFragmentPath);
-    terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath);
+    terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath,
+                                      Config::terrainTessControlPath,
+                                      Config::terrainTessEvaluationPath);
     skyShader = new ShaderProgram(Config::skyVertexPath, Config::skyFragmentPath);
     particleShader = new ShaderProgram(Config::particleVertexPath, Config::particleFragmentPath);
     combineShader = new ShaderProgram(Config::combineVertexPath, Config::combineFragmentPath);

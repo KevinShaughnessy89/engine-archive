@@ -9,11 +9,11 @@ layout(std140, binding = 0) uniform CascadeData {
 layout(location = 0) out vec4 FragColor;
 layout(location = 1) out vec4 BrightColor;
 
-in vec3 FragPos;
-in vec2 TexCoords;
-in vec3 ViewPos;
-in float ViewSpaceDepth;
+in vec3 teNormal;
+in vec3 teWorldPos;
+in float teViewSpaceDepth;
 
+uniform vec3 viewPos;
 uniform sampler2D normalDetail;
 uniform sampler2D roughnessMap;
 uniform sampler2D terrain_albedo;
@@ -22,6 +22,7 @@ uniform sampler2D generatedTangentMap;
 uniform sampler2D generatedBitangentMap;
 uniform sampler2DArray shadowMapArray;
 uniform samplerCube irradianceMap;
+uniform sampler2D occlusionMap;
 uniform float globalMinHeight;
 uniform float globalMaxHeight;
 uniform vec3 sunPosition;
@@ -34,7 +35,7 @@ vec3 lightDir = normalize(sunPosition);
 
 float tileScale = 350.0;
 
-float roughness = texture(roughnessMap, TexCoords* tileScale).r;
+float roughness;
 const float metalness = 0.0;
 
 // PBR
@@ -62,7 +63,7 @@ float G_Smith(vec3 N, vec3 V, vec3 L, float roughness) {
 }
 
 vec3 F_Schlick(float cosTheta, vec3 F0) {
-    vec3 Fmax = F0 + max(vec3(1.0 - roughness), F0);
+    vec3 Fmax = max(vec3(1.0 - roughness), F0);  // no "F0 +" prefix
     return F0 + (Fmax - F0) * pow(1.0 - cosTheta, 5.0);
 }
 
@@ -97,7 +98,7 @@ float calculateShadow(vec3 fragPosWorld, vec3 normal) {
     // cascadeSplits[2] falls into the last cascade (index 3) by elimination.
     int cascadeIndex = 0;
     for (int i = 0; i < 3; ++i) {
-        if (ViewSpaceDepth > cascadeSplits[i]) cascadeIndex = i + 1;
+        if (teViewSpaceDepth > cascadeSplits[i]) cascadeIndex = i + 1;
     }
 
     vec4 lightSpacePos = lightSpaceMatrices[cascadeIndex] * vec4(fragPosWorld, 1.0);
@@ -142,14 +143,16 @@ vec3 getAlbedoColor(vec2 worldUV) {
 }
 
 void main() {
-    vec2 worldUV = (FragPos.xz - worldMin) / (worldMax - worldMin);
+    vec2 worldUV = (teWorldPos.xz - worldMin) / (worldMax - worldMin);
+    roughness = texture(roughnessMap, worldUV * tileScale).r;
 
     // Macro normal + full TBN basis, all sampled directly from the compute-generated maps
     // (compute.comp builds N, T, B as an orthonormal set).
     vec3 T = normalize(texture(generatedTangentMap, worldUV).rgb * 2.0 - 1.0);
     vec3 B = normalize(texture(generatedBitangentMap, worldUV).rgb * 2.0 - 1.0);
-    vec3 geometryNormal = normalize(texture(generatedNormalMap, worldUV).rgb * 2.0 - 1.0);
+    vec3 geometryNormal = teNormal;  // already normalized in tesselation shader;
     vec3 mapNormal = texture(normalDetail, worldUV * tileScale).rgb * 2.0 - 1.0;
+    float ao = texture(occlusionMap, worldUV * tileScale).r;
 
     mat3 TBN = mat3(T, B, geometryNormal);
 
@@ -161,15 +164,15 @@ void main() {
 
     float NdotL = max(dot(blendedNormal, lightDir), 0.0);
 
-    vec3 viewDir = normalize(ViewPos - FragPos);
+    vec3 viewDir = normalize(viewPos - teWorldPos);
     vec3 Lo = getPBRLighting(blendedNormal, viewDir, baseColor);
     // float fresnel = pow(1.0 - max(dot(viewDir, blendedNormal), 0.0), 5.0); commenting this out
     // because it produces a very strong rim light effect that looks bad on terrain vec3 rimLight =
     // lightColor * fresnel * 0.05 * NdotL;
     vec3 irradiance = texture(irradianceMap, blendedNormal).rgb;
-    vec3 diffuseAmbient = irradiance * baseColor * ambientStrength * (1.0 - metalness);
+    vec3 diffuseAmbient = irradiance * baseColor * ambientStrength * (1.0 - metalness) * ao;
 
-    float shadow = calculateShadow(FragPos, geometryNormal);
+    float shadow = calculateShadow(teWorldPos, geometryNormal);
     Lo *= shadow;
 
     vec3 result = Lo + diffuseAmbient;

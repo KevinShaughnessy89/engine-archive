@@ -11,6 +11,8 @@ extern const std::string lightVertexPath;
 extern const std::string lightFragmentPath;
 extern const std::string terrainVertexPath;
 extern const std::string terrainFragmentPath;
+extern const std::string terrainTessControlPath;
+extern const std::string terrainTessEvaluationPath;
 extern const std::string skyVertexPath;
 extern const std::string skyFragmentPath;
 extern const std::string particleVertexPath;

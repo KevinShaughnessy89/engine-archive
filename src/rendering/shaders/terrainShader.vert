@@ -6,22 +6,9 @@ layout(location = 2) in vec2 texCoords;
 layout(location = 3) in vec3 tangent;
 layout(location = 4) in vec3 bitangent;
 
-out vec3 FragPos;
-out vec2 TexCoords;
-out vec3 ViewPos;
-out float ViewSpaceDepth;
-
-uniform mat4 model;
-uniform mat4 view;
-uniform mat4 projection;
-uniform vec3 viewPos;
-
 void main() {
-    FragPos = vec3(position);
-
-    gl_Position = projection * view * model * position;
-
-    TexCoords = texCoords;
-    ViewSpaceDepth = -(view * position).z;
-    ViewPos = viewPos;
+    // TCS/TES now own the model/view/projection transform (applied after displacement), so
+    // gl_Position stays in object space here (== world space for terrain, whose model matrix is
+    // always identity) instead of being pre-multiplied like a non-tessellated pipeline would.
+    gl_Position = position;
 }

@@ -91,6 +91,10 @@ void ChunkModel::initialize(int maxLoaded) {
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sharedEBO_lod2);
 
+    glPatchParameteri(GL_PATCH_VERTICES,
+                      3);  // Set here since ChunkModel is the only user of tessellation shaders in
+                           // the engine, and it always uses 3 control points per patch.
+
     buildSharedIndices();
 }
 
@@ -228,7 +232,7 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
             float distance = glm::distance(cameraPosition, glm::vec3(s.aabbMin.x, 0, s.aabbMin.z));
             if (desiredLodForDistance(distance) != Lod) continue;
 
-            glDrawElementsBaseVertex(GL_TRIANGLES, s.indexCount, GL_UNSIGNED_INT, nullptr,
+            glDrawElementsBaseVertex(GL_PATCHES, s.indexCount, GL_UNSIGNED_INT, nullptr,
                                      s.baseVertex);
         }
     }

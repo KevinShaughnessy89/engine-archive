@@ -27,7 +27,6 @@ class SunHelper {
     }
 
     static float calculateTimeOfDay() {
-        return 0.4;
         static TimePoint lastTime = Clock::now();
         static double currentTime = 100.0;
         static float dayDuration = 200.0f;

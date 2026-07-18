@@ -21,6 +21,10 @@ vec2 octEncode(vec3 n) {
     return n.xy / l1norm;  // [-1, 1]
 }
 
+vec3 F_Schlick(float cosTheta, vec3 F0) {
+    return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
+}
+
 void main() {
     vec3 viewDir = normalize(viewPos - InstancePos);
 
@@ -41,11 +45,20 @@ void main() {
     // a GGX highlight on it would just look like a wandering hotspot rather than real geometry.
     vec3 norm = normalize(Normal);
     vec3 lightDir = normalize(sunPosition);
+    vec3 H = normalize(viewDir + lightDir);
     vec3 irradiance = texture(irradianceMap, norm).rgb;
-    vec3 ambient = irradiance * ambientStrength;
     float NdotL = max(dot(norm, lightDir), 0.0);
-    vec3 direct = sunColor * NdotL;
 
     vec3 albedo = texColor.rgb * TintColor;
-    FragColor = vec4(albedo * (ambient + direct), texColor.a);
+
+    // Same Lambertian normalization (kD, /pi) as instancedModelShader.frag's diffuse term, so the
+    // two match in brightness under identical sun/ambient conditions.
+    vec3 F = F_Schlick(max(dot(H, viewDir), 0.0), vec3(0.04));
+    vec3 kD = vec3(1.0) - F;
+    vec3 diffuse = kD * albedo / 3.14159265;
+
+    vec3 ambient = irradiance * albedo * ambientStrength;
+    vec3 direct = diffuse * sunColor * NdotL;
+
+    FragColor = vec4(ambient + direct, texColor.a);
 }

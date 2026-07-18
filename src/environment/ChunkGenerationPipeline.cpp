@@ -204,9 +204,13 @@ void ChunkGenerationPipeline::runPostProcessing() {
     terrainAlbedo->setUniform("terrain_albedo");
     Texture* roughnessMap = Textures.getTexture("data_terrain_roughness");
     roughnessMap->setUniform("roughnessMap");
+    Texture* occlusionMap = Textures.getTexture("data_terrain_ao");
+    occlusionMap->setUniform("occlusionMap");
+    Texture* displacementMap = Textures.getTexture("data_terrain_displacement");
+    displacementMap->setUniform("displacementMap");
 
-    chunkModel.textures = {normalMap,    tangentMap,    bitangentMap,
-                           detailNormal, terrainAlbedo, roughnessMap};
+    chunkModel.textures = {normalMap,     tangentMap,   bitangentMap, detailNormal,
+                           terrainAlbedo, roughnessMap, occlusionMap, displacementMap};
 
     terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
 }

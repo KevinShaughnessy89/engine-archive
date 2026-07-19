@@ -14,12 +14,15 @@
 #include "rendering/DisplayState.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/ModelLoader.hpp"
+#include "rendering/OcclusionMapGenerator.hpp"
 #include "rendering/SceneState.hpp"
 #include "rendering/ShadowState.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/sky/SunHelper.hpp"
 
-glm::mat4 UniformUpdater::calculateModelMatrix(entt::entity entity) {
+namespace UniformUpdater {
+
+glm::mat4 calculateModelMatrix(entt::entity entity) {
     if (Registry.all_of<SunState>(entity)) {
         auto& sunState = Registry.get<SunState>(entity);
         auto model = glm::mat4(1.f);
@@ -38,7 +41,7 @@ glm::mat4 UniformUpdater::calculateModelMatrix(entt::entity entity) {
     }
 }
 
-void UniformUpdater::updateUniforms(ShaderProgram* shader, entt::entity entity) {
+void updateUniforms(ShaderProgram* shader, entt::entity entity) {
     auto uniforms = shader->uniformLocationCache;
     auto& cam = Registry.get<CameraState>(CameraController::activeCamera);
     auto& sunState = Registry.get<SunState>(ModelRegistry.getEntity("sun"));
@@ -69,6 +72,13 @@ void UniformUpdater::updateUniforms(ShaderProgram* shader, entt::entity entity) 
         }
         if (name == toCString(UniformName::ViewPos)) {
             updateUniform(UniformData(UniformName::ViewPos, cam.cameraPosition), shader);
+        }
+        if (name == toCString(UniformName::ScreenWidth)) {
+            updateUniform(UniformData(UniformName::ScreenWidth, DisplayState::screenWidth), shader);
+        }
+        if (name == toCString(UniformName::ScreenHeight)) {
+            updateUniform(UniformData(UniformName::ScreenHeight, DisplayState::screenHeight),
+                          shader);
         }
         if (name == toCString(UniformName::SunPosition)) {
             updateUniform(UniformData(UniformName::SunPosition, sunState.position), shader);
@@ -147,26 +157,32 @@ void UniformUpdater::updateUniforms(ShaderProgram* shader, entt::entity entity) 
     }
 }
 
-void UniformUpdater::updateTextureUniform(ShaderProgram* shader, entt::entity entity) {
+void updateTextureUniform(ShaderProgram* shader, entt::entity entity) {
     if (shader->uniformLocationCache.contains(toCString(UniformName::IrradianceMap))) {
         glActiveTexture(GL_TEXTURE0 + SceneState::irradianceMapTextureUnit);
         glBindTexture(GL_TEXTURE_CUBE_MAP, SceneState::irradianceMap);
         shader->setInt(toCString(UniformName::IrradianceMap), SceneState::irradianceMapTextureUnit);
     }
+    if (shader->uniformLocationCache.contains(toCString(UniformName::SSAOBlurTexture))) {
+        glActiveTexture(GL_TEXTURE0 + OcclusionMapGenerator::ssaoBlurTextureUnit);
+        glBindTexture(GL_TEXTURE_2D, OcclusionMapGenerator::ssaoBlurTexture);
+        shader->setInt(toCString(UniformName::SSAOBlurTexture),
+                       OcclusionMapGenerator::ssaoBlurTextureUnit);
+    }
 }
 
-void UniformUpdater::updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh) {
+void updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh) {
     if (!shader->uniformLocationCache.contains(toCString(UniformName::UseNormalMap))) return;
     updateUniform(UniformData(UniformName::UseNormalMap, mesh.hasNormalMap ? 1 : 0), shader);
 }
 
-void UniformUpdater::updateUBO(GLuint ubo, const void* data, size_t size) {
+void updateUBO(GLuint ubo, const void* data, size_t size) {
     glBindBuffer(GL_UNIFORM_BUFFER, ubo);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, size, data);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
 
-void UniformUpdater::updateUniform(const UniformData& uniform, ShaderProgram* shader) {
+void updateUniform(const UniformData& uniform, ShaderProgram* shader) {
     // printVariant(uniform.name, uniform.value);
     const char* name = toCString(uniform.name);
     if (std::holds_alternative<float>(uniform.value)) {
@@ -191,3 +207,5 @@ void UniformUpdater::updateUniform(const UniformData& uniform, ShaderProgram* sh
         shader->setMat4(name, std::get<glm::mat4>(uniform.value));
     }
 }
+
+}  // namespace UniformUpdater

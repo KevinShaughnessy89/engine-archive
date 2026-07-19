@@ -20,6 +20,7 @@ struct TerrainConfig {
     inline static float lod1Distance = 512.0f;
     inline static float lod2Distance = 1024.0f;
 
-    // World-space distance beyond which a tree switches from real geometry to its billboard imposter.
-    inline static float treeImposterDistanceLOD = 256.0f;
+    // World-space distance beyond which a tree switches from real geometry to its billboard
+    // imposter.
+    inline static float treeImposterDistanceLOD = 64.0f;
 };

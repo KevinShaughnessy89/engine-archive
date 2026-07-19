@@ -14,20 +14,23 @@ in vec3 teWorldPos;
 in float teViewSpaceDepth;
 
 uniform vec3 viewPos;
-uniform sampler2D normalDetail;
-uniform sampler2D roughnessMap;
-uniform sampler2D terrain_albedo;
+uniform sampler2D textureNormal;
+uniform sampler2D textureRoughness;
+uniform sampler2D ssaoBlurTexture;
+uniform sampler2D textureDiffuse;
 uniform sampler2D generatedNormalMap;
 uniform sampler2D generatedTangentMap;
 uniform sampler2D generatedBitangentMap;
 uniform sampler2DArray shadowMapArray;
 uniform samplerCube irradianceMap;
-uniform sampler2D occlusionMap;
+uniform sampler2D textureAO;
 uniform float globalMinHeight;
 uniform float globalMaxHeight;
 uniform vec3 sunPosition;
 uniform vec2 worldMin;
 uniform vec2 worldMax;
+uniform float screenWidth;
+uniform float screenHeight;
 uniform vec3 lightColor;
 uniform float ambientStrength;
 
@@ -130,12 +133,12 @@ float calculateShadow(vec3 fragPosWorld, vec3 normal) {
 
 vec3 getAlbedoColor(vec2 worldUV) {
     vec2 tiledUV = worldUV * tileScale;
-    float mipLevel = textureQueryLod(terrain_albedo, tiledUV).x;
+    float mipLevel = textureQueryLod(textureDiffuse, tiledUV).x;
 
-    vec3 albedoNear = texture(terrain_albedo, tiledUV).rgb;
-    vec3 albedoFar = texture(terrain_albedo, worldUV * 8.0).rgb;  // coarse tiling, same texture
+    vec3 albedoNear = texture(textureDiffuse, tiledUV).rgb;
+    vec3 albedoFar = texture(textureDiffuse, worldUV * 8.0).rgb;  // coarse tiling, same texture
 
-    float maxMip = float(textureQueryLevels(terrain_albedo) - 1);
+    float maxMip = float(textureQueryLevels(textureDiffuse) - 1);
 
     float blendFactor = clamp(mipLevel / maxMip, 0.0, 1.0);
 
@@ -144,19 +147,19 @@ vec3 getAlbedoColor(vec2 worldUV) {
 
 void main() {
     vec2 worldUV = (teWorldPos.xz - worldMin) / (worldMax - worldMin);
-    roughness = texture(roughnessMap, worldUV * tileScale).r;
-
+    roughness = texture(textureRoughness, worldUV * tileScale).r;
+    vec2 screenUV = vec2(gl_FragCoord.xy / vec2(screenWidth, screenHeight));
     // Macro normal + full TBN basis, all sampled directly from the compute-generated maps
     // (compute.comp builds N, T, B as an orthonormal set).
     vec3 T = normalize(texture(generatedTangentMap, worldUV).rgb * 2.0 - 1.0);
     vec3 B = normalize(texture(generatedBitangentMap, worldUV).rgb * 2.0 - 1.0);
     vec3 geometryNormal = teNormal;  // already normalized in tesselation shader;
-    vec3 mapNormal = texture(normalDetail, worldUV * tileScale).rgb * 2.0 - 1.0;
-    float ao = texture(occlusionMap, worldUV * tileScale).r;
+    vec3 mapNormal = texture(textureNormal, worldUV * tileScale).rgb * 2.0 - 1.0;
+    float ao = texture(textureAO, worldUV * tileScale).r;
 
     mat3 TBN = mat3(T, B, geometryNormal);
 
-    vec3 N = normalize(TBN * (texture(normalDetail, worldUV * tileScale).rgb * 2.0 - 1.0));
+    vec3 N = normalize(TBN * (texture(textureNormal, worldUV * tileScale).rgb * 2.0 - 1.0));
 
     vec3 blendedNormal = mix(N, geometryNormal, 0.5);
 
@@ -166,11 +169,12 @@ void main() {
 
     vec3 viewDir = normalize(viewPos - teWorldPos);
     vec3 Lo = getPBRLighting(blendedNormal, viewDir, baseColor);
+    vec3 ssao = texture(ssaoBlurTexture, screenUV).rgb;
     // float fresnel = pow(1.0 - max(dot(viewDir, blendedNormal), 0.0), 5.0); commenting this out
     // because it produces a very strong rim light effect that looks bad on terrain vec3 rimLight =
     // lightColor * fresnel * 0.05 * NdotL;
     vec3 irradiance = texture(irradianceMap, blendedNormal).rgb;
-    vec3 diffuseAmbient = irradiance * baseColor * ambientStrength * (1.0 - metalness) * ao;
+    vec3 diffuseAmbient = irradiance * baseColor * ambientStrength * (1.0 - metalness) * ao * ssao;
 
     float shadow = calculateShadow(teWorldPos, geometryNormal);
     Lo *= shadow;

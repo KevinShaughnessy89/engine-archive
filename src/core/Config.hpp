@@ -34,6 +34,13 @@ extern const std::string irradianceFragmentPath;
 extern const std::string imposterBakeFragmentPath;
 extern const std::string imposterModelVertexPath;
 extern const std::string imposterModelFragmentPath;
+extern const std::string gBufferVertexPath;
+extern const std::string gBufferFragmentPath;
+extern const std::string gBufferInstancedVertexPath;
+extern const std::string ssaoVertexPath;
+extern const std::string ssaoFragmentPath;
+extern const std::string ssaoBlurVertexPath;
+extern const std::string ssaoBlurFragmentPath;
 
 extern const std::string ObjectPath;
 extern const std::string ProjectilePath;

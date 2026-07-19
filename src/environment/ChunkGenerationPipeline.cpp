@@ -205,13 +205,13 @@ void ChunkGenerationPipeline::runPostProcessing() {
     Texture* bitangentMap = new Texture2D(generatedTextures[2], "generatedBitangentMap", "2D", "");
 
     Texture* detailNormal = Textures.getTexture("data_terrain_normal");
-    detailNormal->setUniform("normalDetail");
+    detailNormal->setUniform("textureNormal");
     Texture* terrainAlbedo = Textures.getTexture("terrain_diffuse");
-    terrainAlbedo->setUniform("terrain_albedo");
+    terrainAlbedo->setUniform("textureDiffuse");
     Texture* roughnessMap = Textures.getTexture("data_terrain_roughness");
-    roughnessMap->setUniform("roughnessMap");
+    roughnessMap->setUniform("textureRoughness");
     Texture* occlusionMap = Textures.getTexture("data_terrain_ao");
-    occlusionMap->setUniform("occlusionMap");
+    occlusionMap->setUniform("textureAO");
     Texture* displacementMap = Textures.getTexture("data_terrain_displacement");
     displacementMap->setUniform("displacementMap");
 

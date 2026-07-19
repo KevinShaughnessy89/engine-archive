@@ -47,7 +47,7 @@ bool TextureManager::hasValidTextureExtension(const std::filesystem::path& path)
 
 void TextureManager::createTextureFiles() {
     for (const auto& directory : directories) {
-        for (const auto& entry : std::filesystem::directory_iterator(directory)) {
+        for (const auto& entry : std::filesystem::recursive_directory_iterator(directory)) {
             if (entry.is_regular_file() && hasValidTextureExtension(entry)) {
                 auto it = std::find_if(textureFiles.begin(), textureFiles.end(),
                                        [&entry](const TextureFile& file) {
@@ -184,8 +184,14 @@ Texture* TextureManager::getTextureAs(const std::string currentName, const std::
 }
 
 Texture* TextureManager::getTexture(const std::string& name) {
-    // trim extension if necessary
+    // strip any baked-in relative path, keep just the filename
     std::string textureName = std::string(name);
+    size_t slash = textureName.find_last_of("/\\");
+    if (slash != std::string::npos) {
+        textureName = textureName.substr(slash + 1);
+    }
+
+    // trim extension if necessary
     size_t dot = textureName.find_last_of(".");
     if (dot != std::string::npos) {
         textureName = textureName.substr(0, dot);

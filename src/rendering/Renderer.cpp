@@ -15,7 +15,6 @@
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "environment/EnvironmentState.hpp"
 #include "rendering/ChunkModel.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
@@ -23,12 +22,14 @@
 #include "rendering/InstancedModel.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ModelLoader.hpp"
+#include "rendering/OcclusionMapGenerator.hpp"
 #include "rendering/ShaderProgram.hpp"
 
 void Renderer::init() {
     initializeFramebuffer();
     initializeQuad();
-    shadowMapGenerator.init();
+    ShadowMapGenerator::init();
+    OcclusionMapGenerator::init();
     imageBasedLighting.init();
 }
 
@@ -124,9 +125,9 @@ ShaderProgram* Renderer::useShader(ShaderType shaderType) {
 }
 
 void Renderer::cullInstances(InstancedRenderable& renderable, entt::entity entity,
-                                  const std::array<glm::vec4, 6>& frustumPlanes,
-                                  const glm::vec3& cameraPosition,
-                                  std::vector<InstancedMeshVertex>& visibleInstances) {
+                             const std::array<glm::vec4, 6>& frustumPlanes,
+                             const glm::vec3& cameraPosition,
+                             std::vector<InstancedMeshVertex>& visibleInstances) {
     visibleInstances.clear();
 
     // A bounding sphere centered on the instance's own placement point is rotation-invariant
@@ -164,17 +165,73 @@ void Renderer::cullInstances(InstancedRenderable& renderable, entt::entity entit
     }
 }
 
-void Renderer::renderBatches(double currentTime) {
-    shadowMapGenerator.renderShadowPass(uniformUpdater);
+void Renderer::getBatches(
+    std::unordered_map<RenderLayer, std::vector<entt::entity>>& batches,
+    std::unordered_map<RenderLayer, std::vector<entt::entity>>& instancedBatches, bool shouldCull) {
+    std::array<glm::vec4, 6> frustumPlanes = getFrustrumPlanes();
+    glm::vec3 cameraPosition =
+        CameraController::getCameraState(CameraController::activeCamera).cameraPosition;
+    std::vector<InstancedMeshVertex> visibleInstances;
 
-    // applyState() only changes GL state that differs from GLState::current -- it never restores
-    // anything after the last entity of a frame, unlike the old handleGLEnable/handleGLDisable
-    // brackets. Skybox (last in renderOrder) leaves depthMask=false, and glClear() silently skips
-    // the depth buffer whenever GL_DEPTH_WRITEMASK is false, so without this the depth buffer
-    // stops clearing from the second frame on -- terrain then depth-tests against stale data from
-    // the previous camera angle. Going through applyState() (rather than raw gl calls) keeps
-    // GLState::current authoritative, so renderShadowPass()'s own applyState() calls for
-    // GL_CULL_FACE don't need separate resyncing here.
+    auto view1 = Registry.view<Renderable>();
+    auto view2 = Registry.view<InstancedRenderable>();
+    auto view3 = Registry.view<ChunkRenderable>();
+
+    for (auto entity : view1) {
+        auto& t = view1.get<Renderable>(entity);
+        // Sun/Skybox are positioned via a dynamic transform in UniformUpdater rather than the
+        // model's own static geometry
+        if (t.layer == RenderLayer::Sun || t.layer == RenderLayer::Skybox) {
+            t.shouldRender = true;
+        } else if (shouldCull && (shouldFrustrumCull(t.model->getMinCoordinates(),
+                                                     t.model->getMaxCoordinates()) ||
+                                  shouldOccludeCull(t.model->getMaxCoordinates()))) {
+            t.shouldRender = false;
+        } else {
+            t.shouldRender = true;
+        }
+        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
+        stats.submitted++;
+        if (t.shouldRender) stats.rendered++;
+        batches[t.layer].push_back(entity);
+    }
+
+    for (auto instancedEntity : view2) {
+        auto& renderData = view2.get<InstancedRenderable>(instancedEntity);
+        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[renderData.layer];
+
+        if (shouldCull && !renderData.model->allInstances.empty()) {
+            cullInstances(renderData, instancedEntity, frustumPlanes, cameraPosition,
+                          visibleInstances);
+            renderData.model->updateVisibleInstances(visibleInstances);
+
+        } else {
+            renderData.model->updateVisibleInstances(renderData.model->allInstances);
+        }
+        stats.submitted +=
+            shouldCull ? visibleInstances.size() : renderData.model->allInstances.size();
+        stats.rendered +=
+            shouldCull ? (int)visibleInstances.size() : (int)renderData.model->allInstances.size();
+        instancedBatches[renderData.layer].push_back(instancedEntity);
+    }
+
+    for (auto chunkEntity : view3) {
+        auto& t = view3.get<ChunkRenderable>(chunkEntity);
+        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
+        for (auto& slot : t.model->slots) {
+            if (!slot.active) continue;
+            slot.shouldRender = !shouldFrustrumCull(slot.aabbMin, slot.aabbMax);
+            stats.submitted++;
+            if (slot.shouldRender) stats.rendered++;
+        }
+        batches[t.layer].push_back(chunkEntity);
+    }
+}
+
+void Renderer::renderBatches(double currentTime) {
+    ShadowMapGenerator::renderShadowPass();
+    OcclusionMapGenerator::generateOcclusionMap();
+
     GLStateFlags frameStartState = GLState::current;
     frameStartState.depthMask = true;
     frameStartState.cullFace = true;
@@ -192,55 +249,9 @@ void Renderer::renderBatches(double currentTime) {
     std::unordered_map<RenderLayer, std::vector<entt::entity>> batches;
     std::unordered_map<RenderLayer, std::vector<entt::entity>> instancedBatches;
 
-    // Repopulated from scratch every frame -- see DebugState::layerRenderStats.
     DebugState::layerRenderStats.clear();
 
-    // Computed once and reused for every instance below -- shouldFrustrumCull() recomputes this
-    // internally per call, which is fine for the handful of per-entity Renderable/chunk checks
-    // below but would mean redoing the same view/projection work per tree instance.
-    std::array<glm::vec4, 6> frustumPlanes = getFrustrumPlanes();
-    glm::vec3 cameraPosition =
-        CameraController::getCameraState(CameraController::activeCamera).cameraPosition;
-    std::vector<InstancedMeshVertex> visibleInstances;
-
-    auto view1 = Registry.view<Renderable>();
-    auto view2 = Registry.view<InstancedRenderable>();
-    auto view3 = Registry.view<ChunkRenderable>();
-
-    for (auto entity : view1) {
-        auto& t = view1.get<Renderable>(entity);
-        // Sun/Skybox are positioned via a dynamic transform in UniformUpdater rather than the
-        // model's own static geometry
-        if (t.layer == RenderLayer::Sun || t.layer == RenderLayer::Skybox) {
-            t.shouldRender = true;
-        } else if (shouldFrustrumCull(t.model->getMinCoordinates(), t.model->getMaxCoordinates()) ||
-                   shouldOccludeCull(t.model->getMaxCoordinates())) {
-            t.shouldRender = false;
-        } else {
-            t.shouldRender = true;
-        }
-        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
-        stats.submitted++;
-        if (t.shouldRender) stats.rendered++;
-        batches[t.layer].push_back(entity);
-    }
-
-    for (auto instancedEntity : view2) {
-        auto t = view2.get<InstancedRenderable>(instancedEntity);
-        instancedBatches[t.layer].push_back(instancedEntity);
-    }
-
-    for (auto chunkEntity : view3) {
-        auto& t = view3.get<ChunkRenderable>(chunkEntity);
-        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
-        for (auto& slot : t.model->slots) {
-            if (!slot.active) continue;
-            slot.shouldRender = !shouldFrustrumCull(slot.aabbMin, slot.aabbMax);
-            stats.submitted++;
-            if (slot.shouldRender) stats.rendered++;
-        }
-        batches[t.layer].push_back(chunkEntity);
-    }
+    getBatches(batches, instancedBatches);
 
     for (const auto currentLayer : renderOrder) {
         auto& renderableEntities = batches[currentLayer.layer];
@@ -254,8 +265,8 @@ void Renderer::renderBatches(double currentTime) {
             if (renderable && !renderable->shouldRender) continue;
 
             TextureState::firstFreeTextureID = 0;
-            uniformUpdater.updateUniforms(shader, entity);
-            uniformUpdater.updateTextureUniform(shader, entity);
+            UniformUpdater::updateUniforms(shader, entity);
+            UniformUpdater::updateTextureUniform(shader, entity);
 
             GLState::applyState(currentLayer.layer, renderable ? renderable->glStateFlags
                                                                : chunkRenderable->glStateFlags);
@@ -267,8 +278,6 @@ void Renderer::renderBatches(double currentTime) {
             }
         }
 
-        // INSTANCED MODELS
-
         for (auto entity : instancedRenderableEntities) {
             if (!Registry.all_of<InstancedRenderable>(entity)) continue;
 
@@ -276,23 +285,12 @@ void Renderer::renderBatches(double currentTime) {
             if (renderData.shouldRender) {
                 TextureState::firstFreeTextureID = 0;
 
-                if (!renderData.model->allInstances.empty()) {
-                    cullInstances(renderData, entity, frustumPlanes, cameraPosition,
-                                  visibleInstances);
-                    renderData.model->updateVisibleInstances(visibleInstances);
-
-                    DebugState::LayerRenderStats& stats =
-                        DebugState::layerRenderStats[currentLayer.layer];
-                    stats.submitted += (int)renderData.model->allInstances.size();
-                    stats.rendered += (int)visibleInstances.size();
-                }
-
-                uniformUpdater.updateUniforms(shader, entity);
-                uniformUpdater.updateTextureUniform(shader, entity);
+                UniformUpdater::updateUniforms(shader, entity);
+                UniformUpdater::updateTextureUniform(shader, entity);
 
                 GLState::applyState(currentLayer.layer, renderData.glStateFlags);
                 for (auto& mesh : renderData.model->instancedMeshes) {
-                    uniformUpdater.updateNormalMapUniform(shader, mesh);
+                    UniformUpdater::updateNormalMapUniform(shader, mesh);
                     mesh.render(shader, TextureState::firstFreeTextureID);
                 }
             }
@@ -556,7 +554,7 @@ std::array<glm::vec3, 8> Renderer::getFrustumCornersWorldSpace() {
 }
 
 bool Renderer::aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min,
-                                     const glm::vec3& max) {
+                                const glm::vec3& max) {
     glm::vec3 positiveVertex = min;
     if (plane.x >= 0) positiveVertex.x = max.x;
     if (plane.y >= 0) positiveVertex.y = max.y;

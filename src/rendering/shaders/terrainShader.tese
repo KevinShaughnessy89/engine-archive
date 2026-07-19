@@ -14,8 +14,8 @@ uniform sampler2D generatedNormalMap;
 float displacementScale = 0.2;  // Adjust this value to control the height of the displacement
 float displacementMidLevel =
     0.5;  // The mid-level of the height map (0.5 for a normalized height map)
-// displacementMap is a tiled texture-pack asset (same convention as normalDetail/roughnessMap/
-// occlusionMap in the fragment shader), so it needs the same tileScale, not raw worldUV.
+// displacementMap is a tiled texture-pack asset (same convention as textureNormal/textureRoughness/
+// textureAO in the fragment shader), so it needs the same tileScale, not raw worldUV.
 float tileScale = 350.0;  // remember to sync with fragment shader
 
 uniform mat4 model;

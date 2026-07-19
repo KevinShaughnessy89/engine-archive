@@ -9,15 +9,14 @@
 class ShaderProgram;
 class InstancedMesh;
 
-class UniformUpdater {
-   public:
-    int firstFreeTextureID = 0;
+namespace UniformUpdater {
+inline int firstFreeTextureID = 0;
 
-    void updateUniforms(ShaderProgram* shader, entt::entity entity);
-    void updateTextureUniform(ShaderProgram* shader, entt::entity entity);
-    void updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh);
-    glm::mat4 calculateModelMatrix(entt::entity entity);
+void updateUniforms(ShaderProgram* shader, entt::entity entity);
+void updateTextureUniform(ShaderProgram* shader, entt::entity entity);
+void updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh);
+glm::mat4 calculateModelMatrix(entt::entity entity);
 
-    void updateUniform(const UniformData& uniform, ShaderProgram* shader);
-    void updateUBO(GLuint ubo, const void* data, size_t size);
-};
+void updateUniform(const UniformData& uniform, ShaderProgram* shader);
+void updateUBO(GLuint ubo, const void* data, size_t size);
+}  // namespace UniformUpdater

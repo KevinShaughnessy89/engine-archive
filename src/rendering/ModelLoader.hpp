@@ -13,16 +13,6 @@ struct InstancedRenderable;
 class InstancedModel;
 class Texture;
 
-struct MaterialTextureEntry {
-    std::string texture;
-    std::string uniform;
-};
-
-struct MaterialTextureOverride {
-    std::string material;
-    std::vector<MaterialTextureEntry> textures;
-};
-
 class ModelLoader {
    public:
     ModelLoader();
@@ -30,8 +20,7 @@ class ModelLoader {
 
     void create(const std::string& name, const std::string& path, ShaderType shaderType,
                 RenderLayer renderLayer, ModelType type,
-                std::vector<std::pair<std::string, std::string>> uniforms,
-                std::unordered_map<std::string, MaterialTextureOverride> materialData);
+                std::vector<std::pair<std::string, std::string>> uniforms);
     void loadScene(const std::string& path);
     Model* getModel(const std::string& name, int index = 0);
     InstancedModel* getInstancedModel(const std::string& name, int index = 0);
@@ -56,12 +45,10 @@ class ModelLoader {
 
     void loadModel(Model* model);
     template <typename ModelT>
-    void processNode(ModelT* model, aiNode* node, const aiScene* scene,
-                     const std::unordered_map<std::string, MaterialTextureOverride>& materialData);
+    void processNode(ModelT* model, aiNode* node, const aiScene* scene);
     template <typename ModelT>
     void processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene, const glm::mat4& transform,
-                     const glm::mat3& normalMatrix,
-                     const std::unordered_map<std::string, MaterialTextureOverride>& materialData);
+                     const glm::mat3& normalMatrix);
     void createMesh(Model* model, std::vector<MeshVertex>& vertices,
                     std::vector<unsigned int>& indices, std::vector<Texture*>& textures,
                     std::string material);

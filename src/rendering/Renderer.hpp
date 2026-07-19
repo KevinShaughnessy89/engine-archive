@@ -1,32 +1,6 @@
 #pragma once
-#include "ImageBasedLighting.hpp"
-#include "core/Core.hpp"
-#include "core/PrecompiledHeader.hpp"
-
-/*
- * Renderer - A batch rendering system for efficient OpenGL rendering
- *
- * This system groups rendering operations by shader program to minimize state changes
- * and improve performance. It manages shader batches, each containing:
- * - A shader program
- * - Models to render with that shader
- * - Per-model uniform data
- * - Global uniform data shared across all models in the batch
- *
- * Key features:
- * - Template-based uniform setting for type safety
- * - Automatic grouping of models by shader
- * - Dirty flag tracking for efficient uniform updates
- * - Variadic template support for setting multiple uniforms at once
- *
- * Usage:
- * 1. Create batches with createBatch()
- * 2. Add global uniforms with addGlobalUniforms()
- * 3. Add model-specific uniforms with addModelUniforms()
- * 4. Call renderBatches() to render all batches efficiently
- */
-
 #include "GLState.hpp"
+#include "ImageBasedLighting.hpp"
 #include "InstancedMeshVertex.hpp"
 #include "Model.hpp"
 #include "RenderLayer.hpp"
@@ -34,6 +8,8 @@
 #include "ShadowMapGenerator.hpp"
 #include "UniformData.hpp"
 #include "UniformUpdater.hpp"
+#include "core/Core.hpp"
+#include "core/PrecompiledHeader.hpp"
 #include "environment/HeightMapGenerator.hpp"
 
 struct InstancedRenderable;
@@ -43,10 +19,6 @@ struct ChunkVertexCache {
     int numChunks = 0;
 };
 
-// Each RenderLayer is drawn with exactly one shader, bound once per layer. Entities placed in a
-// layer must use that layer's shaderType for uniform binding to land on the right GL program --
-// see ShaderProgram::setXxx, which writes to whatever program is currently bound via glUseProgram
-// rather than the ShaderProgram object its uniform location came from.
 struct RenderLayerConfig {
     RenderLayer layer;
     ShaderType shaderType;
@@ -56,9 +28,7 @@ class Renderer {
    public:
     Renderer() {}
 
-    UniformUpdater uniformUpdater;
     HeightMapGenerator heightMapGenerator;
-    ShadowMapGenerator shadowMapGenerator;
     ImageBasedLighting imageBasedLighting;
 
     std::vector<RenderLayerConfig> renderOrder = {
@@ -76,10 +46,6 @@ class Renderer {
 
     ShaderProgram* useShader(ShaderType shaderType);
 
-    // Frustum-culls renderable.model->allInstances against frustumPlanes (plus an InstanceLOD
-    // distance gate on entity, if present), filling visibleInstances with only the instances that
-    // survive. visibleInstances is an out-param (not a return value) so callers can reuse the same
-    // vector's storage across entities/frames.
     void cullInstances(InstancedRenderable& renderable, entt::entity entity,
                        const std::array<glm::vec4, 6>& frustumPlanes,
                        const glm::vec3& cameraPosition,
@@ -88,6 +54,10 @@ class Renderer {
     void init();
     void updateFramebufferWindowSize();
     void initializeFramebuffer();
+
+    void getBatches(std::unordered_map<RenderLayer, std::vector<entt::entity>>& batches,
+                    std::unordered_map<RenderLayer, std::vector<entt::entity>>& instancedBatches,
+                    bool shouldCull = true);
     void initializeQuad();
     void drawQuad();
     void renderWithBlur();
@@ -101,7 +71,7 @@ class Renderer {
     GLuint pingpongFBO[2], pingpongTex[2];
     bool horizontal = true;
 
-    void setCascadeCount(int count) { shadowMapGenerator.setCascadeCount(count); }
+    void setCascadeCount(int count) { ShadowMapGenerator::setCascadeCount(count); }
 
     void setWindowHeight(int height) { this->windowHeight = height; };
     void setWindowWidth(int width) { this->windowWidth = width; };

@@ -35,6 +35,14 @@ const std::string Config::imposterModelVertexPath =
     "src/rendering/shaders/imposterModelShader.vert";
 const std::string Config::imposterModelFragmentPath =
     "src/rendering/shaders/imposterModelShader.frag";
+const std::string Config::gBufferVertexPath = "src/rendering/shaders/gbuffer.vert";
+const std::string Config::gBufferFragmentPath = "src/rendering/shaders/gbuffer.frag";
+const std::string Config::gBufferInstancedVertexPath =
+    "src/rendering/shaders/instancedGBuffer.vert";
+const std::string Config::ssaoVertexPath = "src/rendering/shaders/ssaoPassThrough.vert";
+const std::string Config::ssaoFragmentPath = "src/rendering/shaders/ssao.frag";
+const std::string Config::ssaoBlurVertexPath = "src/rendering/shaders/ssaoPassThrough.vert";
+const std::string Config::ssaoBlurFragmentPath = "src/rendering/shaders/ssaoBlur.frag";
 
 const std::string Config::ObjectPath = "assets/objects.json";
 const std::string Config::ProjectilePath = "assets/projectiles.json";

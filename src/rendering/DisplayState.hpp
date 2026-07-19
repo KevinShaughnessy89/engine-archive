@@ -6,11 +6,26 @@
 // anything that needs the camera's perspective parameters without including the whole
 // DisplayManager -- same role ShadowState plays for the shadow map data.
 namespace DisplayState {
+inline static GLFWwindow* window = nullptr;
 inline float nearPlane = 0.1f;
 inline float farPlane = 1000.0f;
 inline float perspectiveFOV = 75.0f;
-inline float screenWidth = (float)Config::SCREEN_WIDTH;
-inline float screenHeight = (float)Config::SCREEN_HEIGHT;
+inline static float screenWidth = []() -> float {
+    if (window) {
+        int width, height;
+        glfwGetFramebufferSize(window, &width, &height);
+        return static_cast<float>(width);
+    }
+    return static_cast<float>(Config::SCREEN_WIDTH);
+}();
+inline static float screenHeight = []() -> float {
+    if (window) {
+        int width, height;
+        glfwGetFramebufferSize(window, &width, &height);
+        return static_cast<float>(height);
+    }
+    return static_cast<float>(Config::SCREEN_HEIGHT);
+}();
 inline float aspect = 0.0f;
 inline glm::mat4 perspectiveMatrix = glm::mat4(1.0f);
 }  // namespace DisplayState

@@ -202,35 +202,40 @@ class TerrainAssetFactory {
                     (type == TreeType::Pine) ? pineImposterModel : birchImposterModel;
                 if (!model) continue;
 
-                auto e = Registry.create();
-                ShapeData& shapeData = Registry.emplace<ShapeData>(e);
-                auto& capsuleData = ColliderFactory::addCapsule(Registry, e);
-                Capsule::defineBoundingVolume(
-                    capsuleData, type == TreeType::Pine
-                                     ? pineModel->calculateGeometricDataForMaterial("bark")
-                                     : birchModel->calculateGeometricDataForMaterial("bark"));
-                capsuleData.radius = type == TreeType::Pine ? pineTrunkRadius : birchTrunkRadius;
-                capsuleData.currentCenter += glm::vec3(x, height, z);
-                shapeData.isStatic = true;
+                // Tree trunk collision disabled: calculateGeometricDataForMaterial("bark") doesn't
+                // match any material in the current trees.fbx (materials are bush2, bushflower,
+                // bushType1, pine2, pine3, Trunk, tree2, tree3), so this was building every
+                // capsule from infinite/degenerate bounds. Re-enable once the correct trunk
+                // material name(s) are wired in.
+                // auto e = Registry.create();
+                // ShapeData& shapeData = Registry.emplace<ShapeData>(e);
+                // auto& capsuleData = ColliderFactory::addCapsule(Registry, e);
+                // Capsule::defineBoundingVolume(
+                //     capsuleData, type == TreeType::Pine
+                //                      ? pineModel->calculateGeometricDataForMaterial("bark")
+                //                      : birchModel->calculateGeometricDataForMaterial("bark"));
+                // capsuleData.radius = type == TreeType::Pine ? pineTrunkRadius : birchTrunkRadius;
+                // capsuleData.currentCenter += glm::vec3(x, height, z);
+                // shapeData.isStatic = true;
 
-                glm::ivec2 gridCoords = glm::ivec2(
-                    static_cast<int>(std::floor(static_cast<float>(x) / TerrainConfig::gridSize)),
-                    static_cast<int>(std::floor(static_cast<float>(z) / TerrainConfig::gridSize)));
+                // glm::ivec2 gridCoords = glm::ivec2(
+                //     static_cast<int>(std::floor(static_cast<float>(x) / TerrainConfig::gridSize)),
+                //     static_cast<int>(std::floor(static_cast<float>(z) / TerrainConfig::gridSize)));
 
-                if (chunkCollisionGrid.find(gridCoords) == chunkCollisionGrid.end()) {
-                    chunkCollisionGrid[gridCoords] = std::make_unique<CollisionShapeGrid>(
-                        glm::vec2(gridCoords.x * TerrainConfig::gridSize,
-                                  gridCoords.y * TerrainConfig::gridSize),
-                        glm::vec2((gridCoords.x + 1) * TerrainConfig::gridSize,
-                                  (gridCoords.y + 1) * TerrainConfig::gridSize),
-                        std::vector<uint32_t>());
-                }
+                // if (chunkCollisionGrid.find(gridCoords) == chunkCollisionGrid.end()) {
+                //     chunkCollisionGrid[gridCoords] = std::make_unique<CollisionShapeGrid>(
+                //         glm::vec2(gridCoords.x * TerrainConfig::gridSize,
+                //                   gridCoords.y * TerrainConfig::gridSize),
+                //         glm::vec2((gridCoords.x + 1) * TerrainConfig::gridSize,
+                //                   (gridCoords.y + 1) * TerrainConfig::gridSize),
+                //         std::vector<uint32_t>());
+                // }
 
-                chunkCollisionGrid[gridCoords]->insertObject(e);
+                // chunkCollisionGrid[gridCoords]->insertObject(e);
 
                 // Trees are shifted down to patch a bug where they don't sit on the terrain surface
                 // correctly
-                InstancedMeshVertex placement{glm::vec3(x, height - 0.5f, z), glm::vec3(1.0f),
+                InstancedMeshVertex placement{glm::vec3(x, height, z), glm::vec3(1.0f),
                                               glm::vec3(1.0f)};
                 model->allInstances.push_back(placement);
                 if (imposterModel) {

@@ -21,8 +21,7 @@ ModelLoader::~ModelLoader() = default;
 
 void ModelLoader::create(const std::string& name, const std::string& path, ShaderType shaderType,
                          RenderLayer renderLayer, ModelType type,
-                         std::vector<std::pair<std::string, std::string>> uniforms,
-                         std::unordered_map<std::string, MaterialTextureOverride> materialData) {
+                         std::vector<std::pair<std::string, std::string>> uniforms) {
     importer.SetPropertyFloat(AI_CONFIG_GLOBAL_SCALE_FACTOR_KEY, 1.0f);  // target: 1 unit = 1 meter
 
     const aiScene* scene = importer.ReadFile(
@@ -34,7 +33,7 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
         return;
     }
 
-    // PrintScene(scene, true);
+    PrintScene(scene, true);
 
     GLuint shaderId = Display.getShaderIdFromShaderType(shaderType);
 
@@ -51,7 +50,7 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
                     : scene->mRootNode
                           ->mChildren[i];  // not all files organize meshes under the root node, so
                                            // we check if the root node has meshes first
-            processNode(modelPtr.get(), firstNode, scene, materialData);
+            processNode(modelPtr.get(), firstNode, scene);
 
             if (!modelPtr->meshes.empty()) {
                 auto e = Registry.create();
@@ -66,8 +65,7 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
             instancedModelPtr->modelPath = path;
             instancedModelPtr->directory = instancedModelPtr->modelPath.substr(
                 0, instancedModelPtr->modelPath.find_last_of('/'));
-            processNode(instancedModelPtr.get(), scene->mRootNode->mChildren[i], scene,
-                        materialData);
+            processNode(instancedModelPtr.get(), scene->mRootNode->mChildren[i], scene);
 
             if (!instancedModelPtr->instancedMeshes.empty()) {
                 auto e = Registry.create();
@@ -112,27 +110,7 @@ void ModelLoader::loadScene(const std::string& path) {
             uniforms = parseUniforms(entry["uniforms"]);
         }
 
-        std::unordered_map<std::string, MaterialTextureOverride> materialTextureOverrides;
-        if (entry.HasMember("materials") && entry["materials"].IsArray()) {
-            for (const auto& matEntry : entry["materials"].GetArray()) {
-                if (!matEntry.HasMember("material") || !matEntry.HasMember("textures") ||
-                    !matEntry["textures"].IsArray()) {
-                    continue;
-                }
-
-                MaterialTextureOverride override;
-                override.material = matEntry["material"].GetString();
-                for (const auto& texEntry : matEntry["textures"].GetArray()) {
-                    if (texEntry.HasMember("texture") && texEntry.HasMember("uniform")) {
-                        override.textures.push_back(MaterialTextureEntry{
-                            texEntry["texture"].GetString(), texEntry["uniform"].GetString()});
-                    }
-                }
-                materialTextureOverrides[override.material] = std::move(override);
-            }
-        }
-
-        create(name, modelPath, shaderType, renderLayer, type, uniforms, materialTextureOverrides);
+        create(name, modelPath, shaderType, renderLayer, type, uniforms);
     }
 }
 
@@ -146,9 +124,7 @@ std::vector<std::pair<std::string, std::string>> ModelLoader::parseUniforms(
 }
 
 template <typename ModelT>
-void ModelLoader::processNode(
-    ModelT* model, aiNode* node, const aiScene* scene,
-    const std::unordered_map<std::string, MaterialTextureOverride>& materialData) {
+void ModelLoader::processNode(ModelT* model, aiNode* node, const aiScene* scene) {
     // process each mesh located at the current node
     glm::mat4 transform = glm::transpose(glm::make_mat4(&node->mTransformation.a1));
     model->transform = transform;
@@ -156,20 +132,18 @@ void ModelLoader::processNode(
     glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(transform)));
     for (unsigned int i = 0; i < node->mNumMeshes; i++) {
         aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-        processMesh(model, mesh, scene, transform, normalMatrix, materialData);
+        processMesh(model, mesh, scene, transform, normalMatrix);
     }
     // after we've processed all of the meshes (if any) we then recursively process each of the
     // children nodes
     for (unsigned int i = 0; i < node->mNumChildren; i++) {
-        processNode(model, node->mChildren[i], scene, materialData);
+        processNode(model, node->mChildren[i], scene);
     }
 }
 
 template <typename ModelT>
-void ModelLoader::processMesh(
-    ModelT* model, aiMesh* mesh, const aiScene* scene, const glm::mat4& transform,
-    const glm::mat3& normalMatrix,
-    const std::unordered_map<std::string, MaterialTextureOverride>& materialData) {
+void ModelLoader::processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene,
+                              const glm::mat4& transform, const glm::mat3& normalMatrix) {
     // data to fill
     std::vector<MeshVertex> vertices;
     std::vector<unsigned int> indices;
@@ -238,20 +212,22 @@ void ModelLoader::processMesh(
     // process materials
     aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
     aiString name;
-
     material->Get(AI_MATKEY_NAME, name);
     std::string materialName = name.C_Str();
 
-    auto materialIt = materialData.find(materialName);
+    static const std::unordered_map<aiTextureType, std::string> textureTypeUniforms = {
+        {aiTextureType_DIFFUSE, "textureDiffuse"},
+        {aiTextureType_NORMALS, "textureNormal"},
+        {aiTextureType_METALNESS, "textureMetallic"},
+        {aiTextureType_DIFFUSE_ROUGHNESS, "textureRoughness"},
+        {aiTextureType_AMBIENT_OCCLUSION, "textureAO"},
+    };
 
-    if (materialIt != materialData.end()) {
-        for (const auto& texEntry : materialIt->second.textures) {
-            Texture* tex = Textures.getTexture(texEntry.texture);
-            tex->setUniform(texEntry.uniform);
+    for (const auto& [textureType, uniform] : textureTypeUniforms) {
+        for (Texture* tex : loadMaterialTextures(material, textureType)) {
+            if (tex) tex->setUniform(uniform);
             textures.push_back(tex);
         }
-    } else {
-        std::cerr << "Invalid material " << materialName << " passed to " << model->name << "\n";
     }
 
     createMesh(model, vertices, indices, textures, materialName);

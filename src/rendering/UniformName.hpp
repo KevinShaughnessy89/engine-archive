@@ -28,15 +28,19 @@ enum class UniformName : int {
     IrradianceMap,
     GridRes,
     TreeImposter,
+    SSAOBlurTexture,
+    ScreenWidth,
+    ScreenHeight,
     Count
 };
 
 inline constexpr const char* UniformNameStrings[static_cast<int>(UniformName::Count)] = {
-    "model",           "globalMinHeight", "globalMaxHeight", "worldMin",        "worldMax",
-    "viewPos",         "sunPosition",     "lightColor",      "ambientStrength", "lightSpaceMatrix",
-    "sunColor",        "intensity",       "lightPos",        "useNormalMap",    "view",
-    "projection",      "shadowMapArray",  "topColor",        "horizonColor",    "bottomColor",
-    "skyColorAverage", "irradianceMap",   "gridRes",         "treeAtlasTexture"};
+    "model",           "globalMinHeight", "globalMaxHeight", "worldMin",         "worldMax",
+    "viewPos",         "sunPosition",     "lightColor",      "ambientStrength",  "lightSpaceMatrix",
+    "sunColor",        "intensity",       "lightPos",        "useNormalMap",     "view",
+    "projection",      "shadowMapArray",  "topColor",        "horizonColor",     "bottomColor",
+    "skyColorAverage", "irradianceMap",   "gridRes",         "treeAtlasTexture", "ssaoBlurTexture",
+    "screenWidth",     "screenHeight"};
 
 inline constexpr const char* toCString(UniformName name) {
     return UniformNameStrings[static_cast<int>(name)];

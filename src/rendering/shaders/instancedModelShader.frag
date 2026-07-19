@@ -16,6 +16,9 @@ uniform vec3 viewPos;
 uniform vec3 skyColorAverage;
 uniform vec3 sunColor;
 uniform float ambientStrength;
+uniform sampler2D ssaoBlurTexture;
+uniform float screenWidth;
+uniform float screenHeight;
 
 const float roughness = 0.5;  // example value, adjust as needed
 const float metalness = 0.0;  // example value, adjust as needed
@@ -87,6 +90,8 @@ void main() {
     vec3 F = F_Schlick(max(dot(H, viewDir), 0.0), F0);
 
     vec3 specular = (D * G * F) / (4.0 * NdotV * NdotL + 0.0001);
+    vec2 screenUV = vec2(gl_FragCoord.x / screenWidth, gl_FragCoord.y / screenHeight);
+    float ssao = texture(ssaoBlurTexture, screenUV).r;
 
     vec3 kD = (vec3(1.0) - F) * (1.0 - metalness);
     vec3 diffuse = kD * albedo / 3.14159265;
@@ -95,7 +100,7 @@ void main() {
     vec3 Lo = (diffuse + specular) * radiance * NdotL;
 
     vec3 irradiance = texture(irradianceMap, norm).rgb;
-    vec3 diffuseAmbient = irradiance * albedo * ambientStrength * (1.0 - metalness);
+    vec3 diffuseAmbient = irradiance * albedo * ambientStrength * (1.0 - metalness) * ssao;
 
     vec3 result = diffuseAmbient + Lo;
     FragColor = vec4(result, 1.0);

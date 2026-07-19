@@ -1,10 +1,12 @@
-#version 460 core;
-
-layout(location = 1) in vec3 texCoords;
+#version 460 core
 
 uniform sampler2D gPosition;
 uniform sampler2D gNormal;
 uniform sampler2D noiseTexture;
+
+in vec2 TexCoords;
+
+layout(location = 0) out vec4 FragColor;
 
 uniform float screenWidth;
 uniform float screenHeight;
@@ -18,11 +20,11 @@ const float aoStrength = 1.5;
 const int kernelSize = 32;
 
 void main() {
-    fragPos = texture(gPosition, texCoords).xyz;
-    normal = normalize(texture(gNormal, texCoords).xyz);
+    vec3 fragPos = texture(gPosition, TexCoords).xyz;
+    vec3 normal = normalize(texture(gNormal, TexCoords).xyz);
 
     vec2 noiseScale = vec2(screenWidth / 4.0, screenHeight / 4.0);
-    vec3 noiseSample = texture(noiseTexture, noiseScale * texCoords).xyz;
+    vec3 noiseSample = texture(noiseTexture, noiseScale * TexCoords).xyz;
 
     vec3 tangent = normalize(noiseSample - normal * dot(noiseSample, normal));
     vec3 bitangent = cross(normal, tangent);
@@ -46,6 +48,7 @@ void main() {
         occlusion += (sampleDepth >= samplePos.z + bias ? 1.0 : 0.0) * rangeCheck;
     }
 
-    occlusion = 1.0 - (occlusion / (float)kernelSize);
-    FragColor = pow(occlusion, aoStrength);
+    occlusion = 1.0 - (occlusion / float(kernelSize));
+    float ao = pow(occlusion, aoStrength);
+    FragColor = vec4(ao, ao, ao, 1.0);
 }

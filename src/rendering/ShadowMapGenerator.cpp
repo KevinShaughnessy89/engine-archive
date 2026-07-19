@@ -9,7 +9,6 @@
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "rendering/Renderer.hpp"
 #include "rendering/ChunkModel.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/DisplayState.hpp"
@@ -17,6 +16,7 @@
 #include "rendering/InstancedModel.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ModelLoader.hpp"
+#include "rendering/Renderer.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/ShadowState.hpp"
 #include "rendering/UniformUpdater.hpp"
@@ -41,11 +41,13 @@ std::vector<float> computeCascadeSplits(int shadowCascadeCount, float nearPlane,
 
 }  // namespace
 
-void ShadowMapGenerator::init() {
+namespace ShadowMapGenerator {
+
+void init() {
     initializeShadowMap();
 }
 
-void ShadowMapGenerator::initializeShadowMap() {
+void initializeShadowMap() {
     glGenFramebuffers(1, &ShadowState::shadowMapFBO);
 
     glGenTextures(1, &ShadowState::shadowTextureArray);
@@ -92,7 +94,7 @@ void ShadowMapGenerator::initializeShadowMap() {
     glBindBufferBase(GL_UNIFORM_BUFFER, 0, ShadowState::cascadeUBO);
 }
 
-void ShadowMapGenerator::setCascadeCount(int count) {
+void setCascadeCount(int count) {
     count = std::clamp(count, 1, 4);
     if (count == ShadowState::shadowCascadeCount) return;
 
@@ -105,7 +107,7 @@ void ShadowMapGenerator::setCascadeCount(int count) {
     initializeShadowMap();
 }
 
-void ShadowMapGenerator::computeLightSpaceMatrices() {
+void computeLightSpaceMatrices() {
     // Recomputed from scratch every frame -- without clearing first these grow unbounded and
     // renderShadowPass()/the UBO copy (which only ever read index [0, shadowCascadeCount)) would
     // keep reading back frame 1's stale matrices forever.
@@ -196,7 +198,7 @@ void ShadowMapGenerator::computeLightSpaceMatrices() {
     }
 }
 
-void ShadowMapGenerator::renderShadowPass(UniformUpdater& uniformUpdater) {
+void renderShadowPass() {
     computeLightSpaceMatrices();
 
     ShaderProgram* shadowShader = Display.getShadowDepthShader();
@@ -239,7 +241,7 @@ void ShadowMapGenerator::renderShadowPass(UniformUpdater& uniformUpdater) {
             if (renderable.layer == RenderLayer::Skybox || renderable.layer == RenderLayer::Sun)
                 continue;
 
-            shadowShader->setMat4("model", uniformUpdater.calculateModelMatrix(entity));
+            shadowShader->setMat4("model", UniformUpdater::calculateModelMatrix(entity));
             renderable.model->render(shadowShader, 0, /*bindTextures=*/false);
         }
 
@@ -263,3 +265,5 @@ void ShadowMapGenerator::renderShadowPass(UniformUpdater& uniformUpdater) {
     GLState::applyState(postShadowPassState);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
+
+}  // namespace ShadowMapGenerator

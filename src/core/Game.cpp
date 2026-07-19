@@ -31,13 +31,13 @@
 #include "rendering/CameraController.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/DisplayState.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/ModelLoader.hpp"
 #include "rendering/ResourceManager.hpp"
 #include "rendering/ShapeUpdater.hpp"
 #include "rendering/TextureManager.hpp"
 #include "rendering/sky/SunHelper.hpp"
-
 
 GameState Game::state = GameState::MAIN_MENU;
 bool Game::showDebugPanel = false;
@@ -182,7 +182,7 @@ bool Game::init() {
     std::cout << "Creating GLFW window...\n";
     this->window =
         glfwCreateWindow(Config::SCREEN_WIDTH, Config::SCREEN_HEIGHT, "Engine", NULL, NULL);
-
+    DisplayState::window = window;
     if (window == NULL) {
         std::cout << "Failed to create GLFW window\n";
         glfwTerminate();

@@ -246,29 +246,30 @@ std::unordered_set<LightAsset> ResourceManager::parseLightSourcesFromJSON(
 
 // PhysicsManager should be responsible for lifetime management of these pointers
 void ResourceManager::buildObjects() {
-    for (const auto& object : ObjectRegistry) {
-        if (object.filepath.compare("null") != 0) {
-            ModelRegistry.create(object.UID, object.filepath, object.shaderType,
-                                 RenderLayer::Objects, ModelType::Single, {}, {});
+    // for (const auto& object : ObjectRegistry) {
+    //     if (object.filepath.compare("null") != 0) {
+    //         ModelRegistry.create(object.UID, object.filepath, object.shaderType,
+    //                              RenderLayer::Objects, ModelType::Single);
 
-            if (ModelRegistry.entities[object.UID].empty()) {
-                std::cout << "Warning: failed to load model for object \"" << object.UID
-                          << "\"; skipping." << std::endl;
-                continue;
-            }
-            Model* model = Registry.get<Renderable>(ModelRegistry.entities[object.UID].front()).model;
+    //         if (ModelRegistry.entities[object.UID].empty()) {
+    //             std::cout << "Warning: failed to load model for object \"" << object.UID
+    //                       << "\"; skipping." << std::endl;
+    //             continue;
+    //         }
+    //         Model* model =
+    //             Registry.get<Renderable>(ModelRegistry.entities[object.UID].front()).model;
 
-            for (const std::string& textureName : object.textures) {
-                Texture* texture = Textures.getTextureAs(textureName, textureName);
-                for (auto& mesh : model->meshes) {
-                    mesh->textures.push_back(texture);
-                }
-            }
+    //         for (const std::string& textureName : object.textures) {
+    //             Texture* texture = Textures.getTextureAs(textureName, textureName);
+    //             for (auto& mesh : model->meshes) {
+    //                 mesh->textures.push_back(texture);
+    //             }
+    //         }
 
-            GLuint shaderId = Display.getShaderIdFromShaderType(object.shaderType);
-            addModel(shaderId, model);
-        }
-    }
+    //         GLuint shaderId = Display.getShaderIdFromShaderType(object.shaderType);
+    //         addModel(shaderId, model);
+    //     }
+    // }
 }
 void ResourceManager::buildProjectiles() {
     for (const auto& projectile : ProjectileRegistry) {

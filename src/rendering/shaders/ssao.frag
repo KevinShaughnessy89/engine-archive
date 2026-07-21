@@ -13,15 +13,24 @@ uniform float screenHeight;
 uniform vec3 samples[32];
 uniform mat4 projection;
 
-const float radius = 0.5;
-const float bias = 0.025;
+const float radius = 0.05;
+const float bias = 0.30;
 const float aoStrength = 1.5;
 
 const int kernelSize = 32;
 
 void main() {
     vec3 fragPos = texture(gPosition, TexCoords).xyz;
-    vec3 normal = normalize(texture(gNormal, TexCoords).xyz);
+    vec3 rawNormal = texture(gNormal, TexCoords).xyz;
+    // Pixels the G-buffer prepass never wrote to (e.g. sky, since Skybox/Sun are skipped there)
+    // are left at the glClear value (0,0,0), and normalize() of a zero vector is NaN -- which the
+    // blur pass's box filter then spreads into every neighboring pixel's sum, corrupting far more
+    // of the frame than just the empty pixels themselves.
+    if (dot(rawNormal, rawNormal) < 1e-6) {
+        FragColor = vec4(1.0);
+        return;
+    }
+    vec3 normal = normalize(rawNormal);
 
     vec2 noiseScale = vec2(screenWidth / 4.0, screenHeight / 4.0);
     vec3 noiseSample = texture(noiseTexture, noiseScale * TexCoords).xyz;

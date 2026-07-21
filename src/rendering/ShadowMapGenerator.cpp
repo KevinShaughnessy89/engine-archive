@@ -210,13 +210,11 @@ void renderShadowPass() {
     // textures freeze at their frame-1 contents. combine() (last thing each frame) also leaves
     // GL_DEPTH_TEST disabled for its fullscreen quad, and depth writes only happen while depth
     // testing is enabled -- with it off, this whole pass rasterizes but stores nothing and the
-    // maps stay at their cleared 1.0. Routed through applyState() so GLState::current stays
+    // maps stay at their cleared 1.0. Routed through the GLState setters so GLState::current stays
     // authoritative rather than being hand-updated alongside each raw gl call.
-    GLStateFlags shadowPassState = GLState::current;
-    shadowPassState.depthMask = true;
-    shadowPassState.depthTest = true;
-    shadowPassState.cullFace = false;
-    GLState::applyState(shadowPassState);
+    GLState::setDepthMask(true);
+    GLState::setDepthTest(true);
+    GLState::setCullFace(false);
     for (int i = 0; i < ShadowState::shadowCascadeCount; i++) {
         glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
                                   ShadowState::shadowTextureArray, 0, i);
@@ -260,9 +258,7 @@ void renderShadowPass() {
         }
     }
 
-    GLStateFlags postShadowPassState = GLState::current;
-    postShadowPassState.cullFace = true;
-    GLState::applyState(postShadowPassState);
+    GLState::setCullFace(true);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 

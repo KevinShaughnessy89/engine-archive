@@ -176,6 +176,11 @@ void updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh) {
     updateUniform(UniformData(UniformName::UseNormalMap, mesh.hasNormalMap ? 1 : 0), shader);
 }
 
+void updateAlphaMapUniform(ShaderProgram* shader, InstancedMesh& mesh) {
+    if (!shader->uniformLocationCache.contains(toCString(UniformName::UseAlphaMap))) return;
+    updateUniform(UniformData(UniformName::UseAlphaMap, mesh.hasAlphaMap ? 1 : 0), shader);
+}
+
 void updateUBO(GLuint ubo, const void* data, size_t size) {
     glBindBuffer(GL_UNIFORM_BUFFER, ubo);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, size, data);

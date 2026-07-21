@@ -24,6 +24,12 @@ struct RenderLayerConfig {
     ShaderType shaderType;
 };
 
+// Axis-aligned X/Z bounds of the view frustum's world-space corners, used as a cheap coarse
+// reject before the precise per-plane frustum test.
+struct FrustumXZBounds {
+    float minX, maxX, minZ, maxZ;
+};
+
 class Renderer {
    public:
     Renderer() {}
@@ -35,11 +41,11 @@ class Renderer {
         {RenderLayer::Sun, ShaderType::Sun},
         {RenderLayer::Terrain, ShaderType::Terrain},
         {RenderLayer::Objects, ShaderType::Model},
-        {RenderLayer::InstancedObjects, ShaderType::InstancedModel},
-        {RenderLayer::Weather, ShaderType::Particle},
-        {RenderLayer::Projectiles, ShaderType::Model},
         {RenderLayer::Skybox, ShaderType::Sky},
         {RenderLayer::TreeImposters, ShaderType::ImposterModel},
+        {RenderLayer::Projectiles, ShaderType::Model},
+        {RenderLayer::InstancedObjects, ShaderType::InstancedModel},
+        {RenderLayer::Weather, ShaderType::Particle},
     };
 
     void renderBatches(double currentTime);
@@ -48,7 +54,7 @@ class Renderer {
 
     void cullInstances(InstancedRenderable& renderable, entt::entity entity,
                        const std::array<glm::vec4, 6>& frustumPlanes,
-                       const glm::vec3& cameraPosition,
+                       const FrustumXZBounds& frustumXZBounds, const glm::vec3& cameraPosition,
                        std::vector<InstancedMeshVertex>& visibleInstances);
 
     void init();
@@ -58,6 +64,9 @@ class Renderer {
     void getBatches(std::unordered_map<RenderLayer, std::vector<entt::entity>>& batches,
                     std::unordered_map<RenderLayer, std::vector<entt::entity>>& instancedBatches,
                     bool shouldCull = true);
+
+    // cullInstances() output buffer; a member so it stays warm across frames, not realloc'd each one.
+    std::vector<InstancedMeshVertex> visibleInstancesScratch;
     void initializeQuad();
     void drawQuad();
     void renderWithBlur();
@@ -78,7 +87,9 @@ class Renderer {
 
     std::array<glm::vec4, 6> getFrustrumPlanes();
     std::array<glm::vec3, 8> getFrustumCornersWorldSpace();
-    bool shouldFrustrumCull(const glm::vec3& min, const glm::vec3& max);
+    FrustumXZBounds getFrustumXZBounds();
+    bool shouldFrustrumCull(const std::array<glm::vec4, 6>& frustumPlanes, const glm::vec3& min,
+                            const glm::vec3& max);
     bool shouldOccludeCull(const glm::vec3& targetPoint);
     bool aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min, const glm::vec3& max);
 };

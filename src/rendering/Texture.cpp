@@ -24,6 +24,7 @@ TextureCube::TextureCube(const std::vector<TextureData*>& textureData, const std
 TextureCube::TextureCube(GLuint texture, const std::string& name, const std::string& type,
                          const std::string& uniform)
     : Texture(texture, name, type, uniform) {
+    glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
 }
 
 TextureDataMap::TextureDataMap(const std::vector<TextureData*>& textureData,
@@ -38,6 +39,7 @@ void TextureDataMap::loadTexture(const std::vector<TextureData*>& textureData) {
 
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_2D, textureID);
+    glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
 
     unsigned char* data = textureData[0]->data;
 
@@ -57,6 +59,10 @@ void TextureDataMap::loadTexture(const std::vector<TextureData*>& textureData) {
         case 1:
             format = GL_RED;
             internalFormat = GL_R8;
+            break;
+        case 2:
+            format = GL_RG;
+            internalFormat = GL_RG8;
             break;
         case 3:
             format = GL_RGB;
@@ -116,6 +122,7 @@ void Texture2D::loadTexture(const std::vector<TextureData*>& textureData) {
 
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_2D, textureID);
+    glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
 
     // Load image
     unsigned char* data = textureData[0]->data;
@@ -139,6 +146,11 @@ void Texture2D::loadTexture(const std::vector<TextureData*>& textureData) {
                 std::cerr << "Unsupported nrChannels: " << textureData[0]->nrChannels << std::endl;
                 return;
         }
+        // GL_UNPACK_ALIGNMENT defaults to 4, which makes the driver assume each row is padded to
+        // a 4-byte boundary. stbi's buffers are tightly packed, so any width*channels not a
+        // multiple of 4 (common for non-power-of-two embedded textures) makes it read past the
+        // buffer on the last row.
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, textureData[0]->width,
                      textureData[0]->height, 0, format, GL_UNSIGNED_BYTE, textureData[0]->data);
         glGenerateMipmap(GL_TEXTURE_2D);
@@ -206,6 +218,7 @@ void TextureCube::loadTexture(const std::vector<TextureData*>& textureData) {
 
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
+    glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
 
     int i = 0;
     for (const auto& face : faces) {
@@ -243,6 +256,7 @@ void TextureCube::loadTexture(const std::vector<TextureData*>& textureData) {
 void TextureCube::generateFallbackTexture() {
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
+    glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
 
     unsigned char color[3] = {20, 20, 20};
     int size = 1;

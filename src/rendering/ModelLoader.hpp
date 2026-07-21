@@ -1,6 +1,6 @@
 #pragma once
-#include <iterator>
 
+#include "Material.hpp"
 #include "ModelType.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "rendering/MeshStructs.hpp"
@@ -19,11 +19,18 @@ class ModelLoader {
     ~ModelLoader();
 
     void create(const std::string& name, const std::string& path, ShaderType shaderType,
-                RenderLayer renderLayer, ModelType type,
-                std::vector<std::pair<std::string, std::string>> uniforms);
+                RenderLayer renderLayer, ModelType type, bool mergeSiblings = false);
     void loadScene(const std::string& path);
     Model* getModel(const std::string& name, int index = 0);
     InstancedModel* getInstancedModel(const std::string& name, int index = 0);
+    void createModel(std::unique_ptr<Model>& modelPtr, const aiScene* scene,
+                     const std::string& name, const std::string& path, GLuint shaderID,
+                     RenderLayer renderLayer, ModelType type);
+
+    void createInstancedModel(std::unique_ptr<InstancedModel>& instancedModelPtr,
+                              const aiScene* scene, const std::string& name,
+                              const std::string& path, GLuint shaderID, RenderLayer renderLayer,
+                              ModelType type);
     Renderable& getRenderable(const std::string& name, int index = 0);
     InstancedRenderable& getInstancedRenderable(const std::string& name, int index = 0);
     entt::entity getEntity(const std::string& name, int index = 0);
@@ -40,6 +47,8 @@ class ModelLoader {
 
    private:
     Assimp::Importer importer;
+    std::unordered_map<unsigned int, size_t> materialCache;
+    std::unordered_map<unsigned int, Texture*> embeddedTextures;
 
     std::vector<std::pair<std::string, std::string>> parseUniforms(const rapidjson::Value& value);
 
@@ -51,9 +60,15 @@ class ModelLoader {
                      const glm::mat3& normalMatrix);
     void createMesh(Model* model, std::vector<MeshVertex>& vertices,
                     std::vector<unsigned int>& indices, std::vector<Texture*>& textures,
-                    std::string material);
+                    std::string material, size_t materialIndex);
     void createMesh(InstancedModel* model, std::vector<MeshVertex>& vertices,
                     std::vector<unsigned int>& indices, std::vector<Texture*>& textures,
-                    std::string material);
+                    std::string material, size_t materialIndex);
     std::vector<Texture*> loadMaterialTextures(aiMaterial* mat, aiTextureType type);
+    Material extractMaterial(aiMaterial* material);
+    void loadEmbeddedTextures(const aiScene* scene);
+    Texture* createTextureFromEmbedded(const aiTexture* tex, unsigned int index);
+    template <typename ModelT>
+    size_t getOrCreateMaterialIndex(ModelT* model, aiMaterial* material,
+                                    unsigned int sceneMaterialIndex);
 };

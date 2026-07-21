@@ -1,6 +1,6 @@
 #version 460 core
 
-out float FragColor;
+layout(location = 0) out float FragColor;
 
 in vec2 TexCoords;
 

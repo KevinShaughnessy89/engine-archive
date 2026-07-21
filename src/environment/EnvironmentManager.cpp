@@ -1,6 +1,7 @@
 #include "EnvironmentManager.hpp"
 
 #include <memory>
+#include <tracy/Tracy.hpp>
 
 #include "components/environment/SkyState.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
@@ -40,5 +41,6 @@ void EnvironmentManager::init() {
 }
 
 void EnvironmentManager::update(double deltaTime) {
+    ZoneScoped;
     particleSystem->update(deltaTime);
 }

@@ -1,5 +1,7 @@
 #include "DebugPanel.hpp"
 
+#include <tracy/Tracy.hpp>
+
 #include "core/Core.hpp"
 #include "core/Game.hpp"
 #include "environment/ChunkManager.hpp"
@@ -108,6 +110,8 @@ const char* framebufferStatusToString(GLenum status) {
 // of requiring single-pixel guesswork.
 void debugFramebufferRow(const char* label, GLuint fbo, GLenum readBuffer, int width, int height,
                          bool readDepth, GLuint previewTexture = 0) {
+    ZoneScoped;
+    ZoneText(label, strlen(label));
     GLint prevReadFBO = 0, prevReadBuffer = 0;
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prevReadFBO);
     glGetIntegerv(GL_READ_BUFFER, &prevReadBuffer);
@@ -124,12 +128,14 @@ void debugFramebufferRow(const char* label, GLuint fbo, GLenum readBuffer, int w
     if (readBuffer != GL_NONE) {
         glReadBuffer(readBuffer);
         float pixel[4] = {-1, -1, -1, -1};
+        ZoneScopedN("debugFramebufferRow: glReadPixels color (GPU sync)");
         glReadPixels(width / 2, height / 2, 1, 1, GL_RGBA, GL_FLOAT, pixel);
         ImGui::Text("    center pixel color: (%.3f, %.3f, %.3f, %.3f)", pixel[0], pixel[1],
                     pixel[2], pixel[3]);
     }
     if (readDepth) {
         float depth = -1.0f;
+        ZoneScopedN("debugFramebufferRow: glReadPixels depth (GPU sync)");
         glReadPixels(width / 2, height / 2, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
         ImGui::Text("    center pixel depth: %.5f", depth);
     }
@@ -426,6 +432,7 @@ void DebugPanel::renderDebugPanel() {
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Framebuffers")) {
+            ZoneScopedN("DebugPanel: Framebuffers tab (glReadPixels x6)");
             ImGui::Spacing();
 
             Renderer& br = Display.getRenderer();

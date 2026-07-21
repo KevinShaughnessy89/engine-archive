@@ -7,6 +7,7 @@
 #include "components/rendering/Renderable.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
+#include "entt-main/src/entt/entity/entity.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "rendering/ChunkModel.hpp"
 #include "rendering/DisplayManager.hpp"
@@ -14,6 +15,7 @@
 #include "rendering/InstancedModel.hpp"
 #include "rendering/Model.hpp"
 #include "rendering/ShaderProgram.hpp"
+#include "rendering/Texture.hpp"
 #include "rendering/UniformUpdater.hpp"
 
 void OcclusionMapGenerator::init() {
@@ -23,6 +25,7 @@ void OcclusionMapGenerator::init() {
 
     glGenTextures(1, &gPositionTexture);
     glBindTexture(GL_TEXTURE_2D, gPositionTexture);
+    glObjectLabel(GL_TEXTURE, gPositionTexture, -1, "gPositionTexture");
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, DisplayState::screenWidth,
                  DisplayState::screenHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -32,6 +35,7 @@ void OcclusionMapGenerator::init() {
 
     glGenTextures(1, &gNormalTexture);
     glBindTexture(GL_TEXTURE_2D, gNormalTexture);
+    glObjectLabel(GL_TEXTURE, gNormalTexture, -1, "gNormalTexture");
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, DisplayState::screenWidth,
                  DisplayState::screenHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -54,6 +58,7 @@ void OcclusionMapGenerator::init() {
 
     glGenTextures(1, &ssaoRawTexture);
     glBindTexture(GL_TEXTURE_2D, ssaoRawTexture);
+    glObjectLabel(GL_TEXTURE, ssaoRawTexture, -1, "ssaoRawTexture");
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, DisplayState::screenWidth, DisplayState::screenHeight, 0,
                  GL_RED, GL_FLOAT, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -66,6 +71,7 @@ void OcclusionMapGenerator::init() {
 
     glGenTextures(1, &ssaoBlurTexture);
     glBindTexture(GL_TEXTURE_2D, ssaoBlurTexture);
+    glObjectLabel(GL_TEXTURE, ssaoBlurTexture, -1, "ssaoBlurTexture");
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, DisplayState::screenWidth, DisplayState::screenHeight, 0,
                  GL_RED, GL_FLOAT, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -77,10 +83,46 @@ void OcclusionMapGenerator::init() {
     generateKernel();
 
     gShader = new ShaderProgram(Config::gBufferVertexPath, Config::gBufferFragmentPath);
+    // Chunks are drawn with GL_PATCHES (see ChunkModel::render), which requires a program with
+    // tessellation control + evaluation stages -- gShader has neither, so terrain needs its own
+    // tessellating variant here rather than sharing gShader with the plain-triangle Renderable
+    // pass.
+    gBufferTerrainShader =
+        new ShaderProgram(Config::terrainVertexPath, Config::gBufferFragmentPath,
+                          Config::terrainTessControlPath, Config::gBufferTerrainTessEvaluationPath);
+    // gBufferAlphaTestFragmentPath: alpha-cutout foliage needs the same discard the forward pass
+    // uses, or the G-buffer treats each card's full rectangle as solid and SSAO self-occludes
+    // against the transparent parts of overlapping/intersecting cards.
     gBufferInstancedShader =
-        new ShaderProgram(Config::gBufferInstancedVertexPath, Config::gBufferFragmentPath);
+        new ShaderProgram(Config::gBufferInstancedVertexPath, Config::gBufferAlphaTestFragmentPath);
+    // Tree imposters billboard toward the camera (see imposterModel.vert) instead of using
+    // the generic per-instance rotation attribute, so they need their own G-buffer transform too.
+    gBufferImposterShader = new ShaderProgram(Config::gBufferImposterVertexPath,
+                                              Config::gBufferImposterAlphaTestFragmentPath);
     ssaoShader = new ShaderProgram(Config::ssaoVertexPath, Config::ssaoFragmentPath);
     blurShader = new ShaderProgram(Config::ssaoBlurVertexPath, Config::ssaoBlurFragmentPath);
+}
+
+void OcclusionMapGenerator::updateFramebufferSize() {
+    glBindTexture(GL_TEXTURE_2D, gPositionTexture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, DisplayState::screenWidth,
+                 DisplayState::screenHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
+
+    glBindTexture(GL_TEXTURE_2D, gNormalTexture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, DisplayState::screenWidth,
+                 DisplayState::screenHeight, 0, GL_RGBA, GL_FLOAT, nullptr);
+
+    glBindRenderbuffer(GL_RENDERBUFFER, gBufferDepthRBO);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, DisplayState::screenWidth,
+                          DisplayState::screenHeight);
+
+    glBindTexture(GL_TEXTURE_2D, ssaoRawTexture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, DisplayState::screenWidth, DisplayState::screenHeight, 0,
+                 GL_RED, GL_FLOAT, nullptr);
+
+    glBindTexture(GL_TEXTURE_2D, ssaoBlurTexture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, DisplayState::screenWidth, DisplayState::screenHeight, 0,
+                 GL_RED, GL_FLOAT, nullptr);
 }
 
 void OcclusionMapGenerator::generateKernel() {
@@ -110,6 +152,7 @@ void OcclusionMapGenerator::generateKernel() {
 
     glGenTextures(1, &noiseTexture);
     glBindTexture(GL_TEXTURE_2D, noiseTexture);
+    glObjectLabel(GL_TEXTURE, noiseTexture, -1, "ssaoNoiseTexture");
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, 4, 4, 0, GL_RGB, GL_FLOAT, &sampleNoise[0]);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -121,46 +164,84 @@ void OcclusionMapGenerator::generateOcclusionMap() {
     glBindFramebuffer(GL_FRAMEBUFFER, gBufferFBO);
     glViewport(0, 0, DisplayState::screenWidth, DisplayState::screenHeight);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    GLStateFlags flags;
-    flags.depthTest = true;
-    flags.cullFace = false;
-    GLState::applyState(flags);
 
-    gShader->use();
+    gBufferTerrainShader->use();
 
     auto chunkView = Registry.view<ChunkRenderable>();
     for (auto entity : chunkView) {
         auto& renderable = chunkView.get<ChunkRenderable>(entity);
-        UniformUpdater::updateUniforms(gShader, entity);
-        renderable.model->render(gShader, 0, /*ignoreCulling=*/true,
+        GLState::applyState(renderable.layer, renderable.glStateFlags);
+        UniformUpdater::updateUniforms(gBufferTerrainShader, entity);
+        // Bind only what gbufferTerrain.tese actually samples -- the full chunkModel.textures set
+        // (textureNormal/textureDiffuse/etc.) belongs to the main terrain.frag and doesn't
+        // exist in this program, so binding all of it via render(..., bindTextures=true) would
+        // just cache a pile of bogus -1 uniform locations and spam UniformUpdater's warning log.
+        for (Texture* texture : renderable.model->textures) {
+            if (texture->uniform == "generatedNormalMap") {
+                texture->bindTexture(gBufferTerrainShader, 0);
+            } else if (texture->uniform == "displacementMap") {
+                texture->bindTexture(gBufferTerrainShader, 1);
+            }
+        }
+        renderable.model->render(gBufferTerrainShader, 0, /*ignoreCulling=*/true,
                                  /*bindTextures=*/false);
     }
+
+    gShader->use();
 
     auto renderableView = Registry.view<Renderable>();
     for (auto entity : renderableView) {
         auto& renderable = renderableView.get<Renderable>(entity);
-        UniformUpdater::updateUniforms(gShader, entity);
         if (renderable.layer == RenderLayer::Skybox || renderable.layer == RenderLayer::Sun)
             continue;
+        GLState::applyState(renderable.layer, renderable.glStateFlags);
+        UniformUpdater::updateUniforms(gShader, entity);
         renderable.model->render(gShader, 0, /*bindTextures=*/false);
     }
-
-    gBufferInstancedShader->use();
 
     auto instancedView = Registry.view<InstancedRenderable>();
     for (auto entity : instancedView) {
         auto& renderable = instancedView.get<InstancedRenderable>(entity);
-        UniformUpdater::updateUniforms(gBufferInstancedShader, entity);
         if (renderable.layer == RenderLayer::Weather) continue;
 
+        ShaderProgram* shader = renderable.layer == RenderLayer::TreeImposters
+                                    ? gBufferImposterShader
+                                    : gBufferInstancedShader;
+        shader->use();
+        GLState::applyState(renderable.layer, renderable.glStateFlags);
+        UniformUpdater::updateUniforms(shader, entity);
+
         for (auto& mesh : renderable.model->instancedMeshes) {
-            mesh.render(gBufferInstancedShader, 0, /*bindTextures=*/false);
+            // Bind only the one sampler gbufferAlphaTest.frag/gbufferImposterAlphaTest.frag
+            // declares (textureDiffuse/treeAtlasTexture) -- binding the mesh's full texture set
+            // (e.g. textureNormal too) would cache bogus -1 locations for names these programs
+            // don't have, same as the terrain chunk loop above.
+            for (Texture* texture : mesh.textures) {
+                if (texture->uniform == "textureDiffuse" ||
+                    texture->uniform == "treeAtlasTexture") {
+                    texture->bindTexture(shader, 0);
+                }
+            }
+            mesh.render(shader, 0, /*bindTextures=*/false);
         }
     }
 
-    GLStateFlags state;
-    state.depthTest = false;
-    GLState::applyState(state);
+    // Reset every field to the GLStateFlags baseline rather than nudging off of GLState::current,
+    // since this pass follows arbitrary prior geometry passes.
+    GLState::setDepthFunc(GL_LESS);
+    GLState::setDepthTest(false);
+    GLState::setDepthMask(true);
+    GLState::setCullFace(true);
+    GLState::setDepthClamp(false);
+    // ssaoBlur.frag writes a single-component float (no alpha), unlike ssao.frag's vec4. With
+    // blend still enabled (the GLStateFlags default) and GL_SRC_ALPHA/GL_ONE_MINUS_SRC_ALPHA still
+    // set from the geometry passes above, a shader output with no alpha component is exactly the
+    // edge case blending isn't meant to run through -- these are one-shot full-coverage writes to
+    // an empty target, not blended composites, so force it off rather than rely on whatever the
+    // driver does with a missing alpha.
+    GLState::setBlend(false);
+    GLState::setBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    GLState::setWireframe(false);
 
     glBindFramebuffer(GL_FRAMEBUFFER, ssaoRawFBO);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -172,17 +253,16 @@ void OcclusionMapGenerator::generateOcclusionMap() {
     glBindTexture(GL_TEXTURE_2D, gNormalTexture);
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(GL_TEXTURE_2D, noiseTexture);
-    glActiveTexture(GL_TEXTURE3);
+
+    UniformUpdater::updateUniforms(ssaoShader, entt::null);
+
+    ssaoShader->setInt("gPosition", 0);
+    ssaoShader->setInt("gNormal", 1);
+    ssaoShader->setInt("noiseTexture", 2);
 
     for (int i = 0; i < sampleKernel.size(); i++) {
         ssaoShader->setVec3("samples[" + std::to_string(i) + "]", sampleKernel[i]);
     }
-
-    ssaoShader->setMat4("projection", DisplayState::perspectiveMatrix);
-    UniformUpdater::updateUniform(UniformData(UniformName::ScreenWidth, DisplayState::screenWidth),
-                                  ssaoShader);
-    UniformUpdater::updateUniform(
-        UniformData(UniformName::ScreenHeight, DisplayState::screenHeight), ssaoShader);
 
     Display.getRenderer().drawQuad();
 

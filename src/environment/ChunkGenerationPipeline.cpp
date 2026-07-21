@@ -12,8 +12,10 @@
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/GridHelper.hpp"
 #include "rendering/CameraController.hpp"
+#include "rendering/InstancedModel.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
+
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>, PairHash_1>&
@@ -213,7 +215,7 @@ void ChunkGenerationPipeline::runPostProcessing() {
     Texture* occlusionMap = Textures.getTexture("data_terrain_ao");
     occlusionMap->setUniform("textureAO");
     Texture* displacementMap = Textures.getTexture("data_terrain_displacement");
-    displacementMap->setUniform("displacementMap");
+    displacementMap->setUniform("textureDisplacement");
 
     chunkModel.textures = {normalMap,     tangentMap,   bitangentMap, detailNormal,
                            terrainAlbedo, roughnessMap, occlusionMap, displacementMap};
@@ -223,6 +225,7 @@ void ChunkGenerationPipeline::runPostProcessing() {
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
     ZoneScoped;
+    ZoneValue(attributeGenerationFutures.size());
     currentChunkIteration = 0;
 
     for (auto it = attributeGenerationFutures.begin(); it != attributeGenerationFutures.end();) {
@@ -248,6 +251,7 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
             ++it;
         }
     }
+    ZoneValue(currentChunkIteration);
 }
 
 TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords) {

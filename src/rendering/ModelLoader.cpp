@@ -1,6 +1,10 @@
 #include "ModelLoader.hpp"
 
+#include <assimp/material.h>
 #include <assimp/postprocess.h>
+
+#include <assimp/DefaultLogger.hpp>
+#include <assimp/LogStream.hpp>
 
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
@@ -16,14 +20,69 @@
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
-ModelLoader::ModelLoader() = default;
+ModelLoader::ModelLoader() {
+    // Assimp::DefaultLogger::create("", Assimp::Logger::VERBOSE, aiDefaultLogStream_STDOUT);
+}
+
 ModelLoader::~ModelLoader() = default;
 
-void ModelLoader::create(const std::string& name, const std::string& path, ShaderType shaderType,
-                         RenderLayer renderLayer, ModelType type,
-                         std::vector<std::pair<std::string, std::string>> uniforms) {
-    importer.SetPropertyFloat(AI_CONFIG_GLOBAL_SCALE_FACTOR_KEY, 1.0f);  // target: 1 unit = 1 meter
+void ModelLoader::createModel(std::unique_ptr<Model>& modelPtr, const aiScene* scene,
+                              const std::string& name, const std::string& path, GLuint shaderID,
+                              RenderLayer renderLayer, ModelType type) {
+    for (unsigned int i = 0; i < scene->mRootNode->mNumChildren; i++) {
+        modelPtr->modelPath = path;
+        modelPtr->name = name;
+        modelPtr->directory = modelPtr->modelPath.substr(0, modelPtr->modelPath.find_last_of('/'));
+        auto& firstNode =
+            scene->mRootNode->mNumMeshes > 0
+                ? scene->mRootNode
+                : scene->mRootNode
+                      ->mChildren[i];  // not all files organize meshes under the root node,
+                                       // so we check if the root node has meshes first
+        materialCache.clear();
+        processNode(modelPtr.get(), firstNode, scene);
+    }
+    if (!modelPtr->meshes.empty()) {
+        auto e = Registry.create();
+        Registry.emplace<Renderable>(e, modelPtr.get(), shaderID, renderLayer, true);
+        entities[name].push_back(e);
 
+        models.push_back(std::move(modelPtr));
+    }
+}
+
+void ModelLoader::createInstancedModel(std::unique_ptr<InstancedModel>& instancedModelPtr,
+                                       const aiScene* scene, const std::string& name,
+                                       const std::string& path, GLuint shaderID,
+                                       RenderLayer renderLayer, ModelType type) {
+    for (unsigned int i = 0; i < scene->mRootNode->mNumChildren; i++) {
+        instancedModelPtr->modelPath = path;
+        instancedModelPtr->name = name;
+        instancedModelPtr->directory =
+            instancedModelPtr->modelPath.substr(0, instancedModelPtr->modelPath.find_last_of('/'));
+        auto& firstNode =
+            scene->mRootNode->mNumMeshes > 0
+                ? scene->mRootNode
+                : scene->mRootNode->mChildren[i];  // not all files organize meshes
+                                                   // under the root node, so we check
+                                                   // if the root node has meshes first
+        materialCache.clear();
+        processNode(instancedModelPtr.get(), firstNode, scene);
+    }
+    if (!instancedModelPtr->instancedMeshes.empty()) {
+        auto e = Registry.create();
+        Registry.emplace<InstancedRenderable>(e, instancedModelPtr.get(), shaderID, renderLayer,
+                                              true);
+        entities[name].push_back(e);
+
+        instancedModels.push_back(std::move(instancedModelPtr));
+    }
+}
+void ModelLoader::create(const std::string& name, const std::string& path, ShaderType shaderType,
+                         RenderLayer renderLayer, ModelType type, bool mergeSiblings) {
+    importer.SetPropertyFloat(AI_CONFIG_GLOBAL_SCALE_FACTOR_KEY,
+                              1.0f);  // target: 1 unit = 1 meter
+    importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, false);
     const aiScene* scene = importer.ReadFile(
         path.c_str(), aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_GlobalScale |
                           aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
@@ -33,47 +92,34 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
         return;
     }
 
-    PrintScene(scene, true);
+    // PrintScene(scene, true);
 
-    GLuint shaderId = Display.getShaderIdFromShaderType(shaderType);
+    embeddedTextures.clear();
+    if (path.size() >= 5 && path.compare(path.size() - 5, 5, ".gltf") == 0) {
+        loadEmbeddedTextures(scene);
+    }
 
-    for (unsigned int i = 0; i < scene->mRootNode->mNumChildren; i++) {
+    GLuint shaderID = Display.getShaderIdFromShaderType(shaderType);
+
+    if (mergeSiblings) {
         if (type == ModelType::Single) {
             auto modelPtr = std::make_unique<Model>();
-            modelPtr->modelPath = path;
-            modelPtr->name = name;
-            modelPtr->directory =
-                modelPtr->modelPath.substr(0, modelPtr->modelPath.find_last_of('/'));
-            auto& firstNode =
-                scene->mRootNode->mNumMeshes > 0
-                    ? scene->mRootNode
-                    : scene->mRootNode
-                          ->mChildren[i];  // not all files organize meshes under the root node, so
-                                           // we check if the root node has meshes first
-            processNode(modelPtr.get(), firstNode, scene);
-
-            if (!modelPtr->meshes.empty()) {
-                auto e = Registry.create();
-                Registry.emplace<Renderable>(e, modelPtr.get(), shaderId, renderLayer, true);
-                entities[name].push_back(e);
-
-                models.push_back(std::move(modelPtr));
-            }
+            createModel(modelPtr, scene, name, path, shaderID, renderLayer, type);
         }
         if (type == ModelType::Instanced) {
             auto instancedModelPtr = std::make_unique<InstancedModel>();
-            instancedModelPtr->modelPath = path;
-            instancedModelPtr->directory = instancedModelPtr->modelPath.substr(
-                0, instancedModelPtr->modelPath.find_last_of('/'));
-            processNode(instancedModelPtr.get(), scene->mRootNode->mChildren[i], scene);
-
-            if (!instancedModelPtr->instancedMeshes.empty()) {
-                auto e = Registry.create();
-                Registry.emplace<InstancedRenderable>(e, instancedModelPtr.get(), shaderId,
-                                                      renderLayer, true);
-                entities[name].push_back(e);
-
-                instancedModels.push_back(std::move(instancedModelPtr));
+            createInstancedModel(instancedModelPtr, scene, name, path, shaderID, renderLayer, type);
+        }
+    } else {
+        for (unsigned int i = 0; i < scene->mRootNode->mNumChildren; i++) {
+            if (type == ModelType::Single) {
+                auto modelPtr = std::make_unique<Model>();
+                createModel(modelPtr, scene, name, path, shaderID, renderLayer, type);
+            }
+            if (type == ModelType::Instanced) {
+                auto instancedModelPtr = std::make_unique<InstancedModel>();
+                createInstancedModel(instancedModelPtr, scene, name, path, shaderID, renderLayer,
+                                     type);
             }
         }
     }
@@ -105,12 +151,12 @@ void ModelLoader::loadScene(const std::string& path) {
         RenderLayer renderLayer = renderLayerFromString(entry["renderLayer"].GetString());
         ModelType type = modelTypeFromString(entry["modelType"].GetString());
 
-        std::vector<std::pair<std::string, std::string>> uniforms;
-        if (entry.HasMember("uniforms") && entry["uniforms"].IsObject()) {
-            uniforms = parseUniforms(entry["uniforms"]);
+        bool mergeSiblings = false;
+        if (entry.HasMember("mergeSiblings") && entry["mergeSiblings"].GetBool()) {
+            mergeSiblings = entry["mergeSiblings"].GetBool();
         }
 
-        create(name, modelPath, shaderType, renderLayer, type, uniforms);
+        create(name, modelPath, shaderType, renderLayer, type, mergeSiblings);
     }
 }
 
@@ -161,7 +207,8 @@ void ModelLoader::processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene,
 
         vertex.position = transform * glm::vec4(vector, 1.0);
 
-        // Get OBB values (min/max on each axis), in the same transformed space as vertex.position
+        // Get OBB values (min/max on each axis), in the same transformed space as
+        // vertex.position
         if (model->min[0] == std::numeric_limits<float>::infinity()) {
             model->min[0] = model->max[0] = vertex.position.x;
             model->min[1] = model->max[1] = vertex.position.y;
@@ -214,31 +261,34 @@ void ModelLoader::processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene,
     aiString name;
     material->Get(AI_MATKEY_NAME, name);
     std::string materialName = name.C_Str();
+    size_t materialIndex = getOrCreateMaterialIndex(model, material, mesh->mMaterialIndex);
 
-    static const std::unordered_map<aiTextureType, std::string> textureTypeUniforms = {
+    static const std::vector<std::pair<aiTextureType, const char*>> allTypes = {
         {aiTextureType_DIFFUSE, "textureDiffuse"},
         {aiTextureType_NORMALS, "textureNormal"},
         {aiTextureType_METALNESS, "textureMetallic"},
         {aiTextureType_DIFFUSE_ROUGHNESS, "textureRoughness"},
-        {aiTextureType_AMBIENT_OCCLUSION, "textureAO"},
-    };
+        {aiTextureType_OPACITY, "textureAlpha"},
+        {aiTextureType_AMBIENT_OCCLUSION, "textureAO"}};
 
-    for (const auto& [textureType, uniform] : textureTypeUniforms) {
+    for (const auto& [textureType, uniform] : allTypes) {
         for (Texture* tex : loadMaterialTextures(material, textureType)) {
-            if (tex) tex->setUniform(uniform);
-            textures.push_back(tex);
+            if (tex) {
+                tex->type = aiTextureTypeToString(textureType);
+                tex->setUniform(uniform);
+                textures.push_back(tex);
+            }
         }
     }
 
-    createMesh(model, vertices, indices, textures, materialName);
+    createMesh(model, vertices, indices, textures, materialName, materialIndex);
 }
 
 void ModelLoader::createMesh(Model* model, std::vector<MeshVertex>& vertices,
                              std::vector<unsigned int>& indices, std::vector<Texture*>& textures,
-                             std::string material) {
+                             std::string material, size_t materialIndex) {
     if (std::any_of(textures.begin(), textures.end(), [](Texture* t) { return t == nullptr; })) {
         std::cout << "Warning: a texture for material \"" << material << "\" is null." << std::endl;
-        return;
     }
     if (textures.empty()) {
         std::cout << "Warning: no textures resolved for material \"" << material << "\"."
@@ -247,13 +297,13 @@ void ModelLoader::createMesh(Model* model, std::vector<MeshVertex>& vertices,
 
     auto mesh =
         std::make_unique<Mesh>(std::move(vertices), std::move(indices), std::move(textures));
-    mesh->material = material;
+    mesh->materialIndex = static_cast<int>(materialIndex);
     model->meshes.push_back(std::move(mesh));
 }
 
 void ModelLoader::createMesh(InstancedModel* model, std::vector<MeshVertex>& vertices,
                              std::vector<unsigned int>& indices, std::vector<Texture*>& textures,
-                             std::string material) {
+                             std::string material, size_t materialIndex) {
     if (std::any_of(textures.begin(), textures.end(), [](Texture* t) { return t == nullptr; })) {
         std::cout << "Warning: a texture for material \"" << material << "\" is null." << std::endl;
         return;
@@ -265,22 +315,119 @@ void ModelLoader::createMesh(InstancedModel* model, std::vector<MeshVertex>& ver
 
     auto mesh = InstancedMesh(std::move(vertices), std::move(indices), std::move(textures));
     mesh.material = material;
-
+    mesh.materialIndex = static_cast<int>(materialIndex);
     model->instancedMeshes.push_back(std::move(mesh));
 }
 
-// checks all material textures of a given type and loads the textures if they're not loaded yet.
-// the required info is returned as a Texture struct.
+Material ModelLoader::extractMaterial(aiMaterial* material) {
+    Material mat;
+
+    int shadingModel = 0;
+    if (material->Get(AI_MATKEY_SHADING_MODEL, shadingModel) == AI_SUCCESS)
+        mat.shadingModel = shadingModel;
+
+    aiColor3D color;
+    if (material->Get(AI_MATKEY_COLOR_DIFFUSE, color) == AI_SUCCESS)
+        mat.diffuse = glm::vec3(color.r, color.g, color.b);
+    if (material->Get(AI_MATKEY_COLOR_EMISSIVE, color) == AI_SUCCESS)
+        mat.emissive = glm::vec3(color.r, color.g, color.b);
+    if (material->Get(AI_MATKEY_COLOR_AMBIENT, color) == AI_SUCCESS)
+        mat.ambient = glm::vec3(color.r, color.g, color.b);
+    if (material->Get(AI_MATKEY_COLOR_SPECULAR, color) == AI_SUCCESS)
+        mat.specular = glm::vec3(color.r, color.g, color.b);
+    if (material->Get(AI_MATKEY_COLOR_TRANSPARENT, color) == AI_SUCCESS)
+        mat.transparent = glm::vec3(color.r, color.g, color.b);
+    if (material->Get(AI_MATKEY_COLOR_REFLECTIVE, color) == AI_SUCCESS)
+        mat.reflective = glm::vec3(color.r, color.g, color.b);
+
+    material->Get(AI_MATKEY_SHININESS_STRENGTH, mat.shininessPercent);
+    material->Get(AI_MATKEY_SHININESS, mat.shininess);
+    material->Get(AI_MATKEY_ROUGHNESS_FACTOR, mat.roughness);
+    material->Get(AI_MATKEY_TRANSPARENCYFACTOR, mat.transparencyFactor);
+    material->Get(AI_MATKEY_OPACITY, mat.opacity);
+    material->Get(AI_MATKEY_REFLECTIVITY, mat.reflectivity);
+    material->Get(AI_MATKEY_BUMPSCALING, mat.bumpScaling);
+    material->Get("$mat.displacementscaling", 0, 0, mat.displacementScaling);
+
+    return mat;
+}
+
+template <typename ModelT>
+size_t ModelLoader::getOrCreateMaterialIndex(ModelT* model, aiMaterial* material,
+                                             unsigned int sceneMaterialIndex) {
+    auto it = materialCache.find(sceneMaterialIndex);
+    if (it != materialCache.end()) return it->second;
+
+    model->materials.push_back(extractMaterial(material));
+    size_t index = model->materials.size() - 1;
+    materialCache[sceneMaterialIndex] = index;
+    return index;
+}
+
 std::vector<Texture*> ModelLoader::loadMaterialTextures(aiMaterial* mat, aiTextureType type) {
     std::vector<Texture*> textures;
     for (unsigned int i = 0; i < mat->GetTextureCount(type); i++) {
         aiString str;
         mat->GetTexture(type, i, &str);
-        Texture* texture = Textures.getTexture(str.C_Str());
         std::cout << "Loading texture: " << str.C_Str() << std::endl;
-        textures.push_back(texture);
+
+        Texture* texture = nullptr;
+        if (str.length > 0 && str.C_Str()[0] == '*') {
+            unsigned int embeddedIndex = static_cast<unsigned int>(std::atoi(str.C_Str() + 1));
+            auto it = embeddedTextures.find(embeddedIndex);
+            if (it != embeddedTextures.end()) texture = it->second;
+        } else {
+            texture = Textures.getTexture(str.C_Str());
+        }
+
+        if (texture != nullptr) textures.push_back(texture);
     }
     return textures;
+}
+
+void ModelLoader::loadEmbeddedTextures(const aiScene* scene) {
+    for (unsigned int i = 0; i < scene->mNumTextures; i++) {
+        Texture* texture = createTextureFromEmbedded(scene->mTextures[i], i);
+        if (texture != nullptr) embeddedTextures[i] = texture;
+    }
+}
+
+Texture* ModelLoader::createTextureFromEmbedded(const aiTexture* tex, unsigned int index) {
+    std::string name = "embedded_" + std::to_string(index);
+
+    unsigned char* decoded = nullptr;
+    int width = 0, height = 0, channels = 0;
+
+    if (tex->mHeight == 0) {
+        // Compressed image (png/jpg/etc) stored as a raw byte buffer of length mWidth.
+        decoded = stbi_load_from_memory(reinterpret_cast<unsigned char*>(tex->pcData), tex->mWidth,
+                                        &width, &height, &channels, 0);
+        if (!decoded) {
+            std::cout << "Warning: failed to decode embedded texture \"" << name << "\"."
+                      << std::endl;
+            return nullptr;
+        }
+    } else {
+        // Uncompressed BGRA8888 texels; convert to RGBA for glTexImage2D.
+        width = tex->mWidth;
+        height = tex->mHeight;
+        channels = 4;
+        decoded = new unsigned char[width * height * 4];
+        for (int p = 0; p < width * height; p++) {
+            const aiTexel& texel = tex->pcData[p];
+            decoded[p * 4 + 0] = texel.r;
+            decoded[p * 4 + 1] = texel.g;
+            decoded[p * 4 + 2] = texel.b;
+            decoded[p * 4 + 3] = texel.a;
+        }
+    }
+
+    // wasCached=true routes cleanup through delete[] (matching the `new[]` above) instead of
+    // stbi_image_free, which only applies to the malloc'd buffer stbi_load_from_memory returns.
+    bool wasCached = tex->mHeight != 0;
+    TextureData* textureData =
+        new TextureData(name, name, width, height, channels, decoded, wasCached);
+    return new Texture2D(std::vector<TextureData*>({textureData}), name, "2D");
 }
 
 Renderable& ModelLoader::getRenderable(const std::string& name, int index) {
@@ -399,11 +546,62 @@ void ModelLoader::PrintSceneMetadata(const aiScene* scene) {
 }
 
 void ModelLoader::PrintMaterialSummary(const aiScene* scene) {
+    std::cout << "=== Embedded Textures (" << scene->mNumTextures << ") ===\n";
+    for (unsigned int i = 0; i < scene->mNumTextures; i++) {
+        const aiTexture* tex = scene->mTextures[i];
+        std::cout << "  [" << i << "] filename hint=\"" << tex->mFilename.C_Str() << "\""
+                  << "  formatHint=\"" << tex->achFormatHint << "\""
+                  << "  width=" << tex->mWidth << "  height=" << tex->mHeight
+                  << (tex->mHeight == 0 ? "  (compressed, mWidth = byte count)"
+                                        : "  (raw RGBA texel data)")
+                  << "\n";
+    }
+
     std::cout << "=== Materials (" << scene->mNumMaterials << ") ===\n";
     for (unsigned i = 0; i < scene->mNumMaterials; ++i) {
         aiString name;
-        scene->mMaterials[i]->Get(AI_MATKEY_NAME, name);
-        std::cout << "  [" << i << "] " << name.C_Str() << "\n";
+        aiMaterial* material = scene->mMaterials[i];
+        std::cout << "=== Raw properties for material \"" << material->GetName().C_Str() << "\" ("
+                  << material->mNumProperties << " properties) ===\n";
+
+        for (unsigned int i = 0; i < material->mNumProperties; i++) {
+            const aiMaterialProperty* prop = material->mProperties[i];
+
+            std::cout << "  [" << i << "] key=\"" << prop->mKey.C_Str() << "\""
+                      << "  semantic=" << prop->mSemantic << "  index=" << prop->mIndex
+                      << "  dataLength=" << prop->mDataLength << "  type=";
+
+            switch (prop->mType) {
+                case aiPTI_Float:
+                    std::cout << "Float value=";
+                    if (prop->mDataLength >= sizeof(float))
+                        std::cout << *reinterpret_cast<float*>(prop->mData);
+                    break;
+                case aiPTI_Double:
+                    std::cout << "Double value=";
+                    if (prop->mDataLength >= sizeof(double))
+                        std::cout << *reinterpret_cast<double*>(prop->mData);
+                    break;
+                case aiPTI_String: {
+                    // aiString is stored with a length prefix (uint32_t) then bytes
+                    std::cout << "String value=";
+                    const aiString* str = reinterpret_cast<const aiString*>(prop->mData);
+                    std::cout << "\"" << str->C_Str() << "\"";
+                    break;
+                }
+                case aiPTI_Integer:
+                    std::cout << "Integer value=";
+                    if (prop->mDataLength >= sizeof(int))
+                        std::cout << *reinterpret_cast<int*>(prop->mData);
+                    break;
+                case aiPTI_Buffer:
+                    std::cout << "Buffer (raw bytes, length " << prop->mDataLength << ")";
+                    break;
+                default:
+                    std::cout << "unknown(" << prop->mType << ")";
+            }
+            std::cout << "\n";
+        }
     }
 }
 
@@ -417,7 +615,8 @@ void ModelLoader::PrintMeshSummary(const aiScene* scene, bool detailed) {
 
         if (!detailed) continue;
 
-        // AABB — the single most useful number for catching scale bugs like the one you just hit
+        // AABB — the single most useful number for catching scale bugs like the one you just
+        // hit
         aiVector3D mn(FLT_MAX, FLT_MAX, FLT_MAX), mx(-FLT_MAX, -FLT_MAX, -FLT_MAX);
         for (unsigned v = 0; v < mesh->mNumVertices; ++v) {
             const aiVector3D& p = mesh->mVertices[v];

@@ -364,17 +364,31 @@ GameState Game::updateMenu() {
 }
 
 void Game::updateWorldState(double deltaTime, double currentTime) {
+    ZoneScoped;
     ImGuiIO& io = ImGui::GetIO();
 
+    {
+    ZoneScopedN("updateWorldState: input + camera");
     Input.processContinuousKeyboardInput(deltaTime);
     if (!io.WantCaptureMouse) {
         CameraController::Update(deltaTime);
     }
+    }
+    {
+    ZoneScopedN("updateWorldState: Chunks.update");
     Chunks.update();
+    }
+    {
+    ZoneScopedN("updateWorldState: Environment.update");
     Environment.update(deltaTime);
+    }
+    {
+    ZoneScopedN("updateWorldState: Commands.processEntityCreation");
     Commands.processEntityCreation();
+    }
 
     if (!DebugState::sunManualOverride) {
+        ZoneScopedN("updateWorldState: SunHelper::updateSunState");
         SunHelper::updateSunState(Registry.get<SunState>(ModelRegistry.getEntity("sun")));
     }
 
@@ -399,6 +413,7 @@ void Game::updateMainThread(double deltaTime, double currentTime) {
             runMainMenu();
             break;
         case GameState::RUNNING: {
+            ZoneScopedN("updateMainThread: RUNNING");
             if (!clocksStarted) {
                 clock120->start();
                 clock240->start();
@@ -408,8 +423,14 @@ void Game::updateMainThread(double deltaTime, double currentTime) {
                 updateWorldState(deltaTime, currentTime);
                 stepRequested = false;
             }
+            {
+            ZoneScopedN("updateMainThread: Display.render");
             Display.render(currentTime);
+            }
+            {
+            ZoneScopedN("updateMainThread: Registry.clear<JustCreated>");
             Registry.clear<JustCreated>();
+            }
             double now = glfwGetTime();
             renderTime = now - lastRenderTime;
             lastRenderTime = now;
@@ -430,9 +451,13 @@ double updateTime = glfwGetTime();
 void Game::run() {
     float lastFrameTime = 0.0f;
     while (!glfwWindowShouldClose(window)) {
+        ZoneScopedN("Game::run: frame");
+        {
+        ZoneScopedN("Game::run: ImGui new frame");
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+        }
         double currentTime = glfwGetTime();
         double deltaTime = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
@@ -440,6 +465,8 @@ void Game::run() {
             DebugState::currentFPS = static_cast<float>(1.0 / deltaTime);
         }
         updateMainThread(deltaTime, currentTime);
+        {
+        ZoneScopedN("Game::run: debug panel");
         if (showDebugPanel) {
             glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
             debugPanel.renderDebugPanel();
@@ -447,13 +474,23 @@ void Game::run() {
             glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         }
         debugPanel.renderOverlay();
+        }
         double now = glfwGetTime();
         double dtUpdate = now - lastUpdateTime;
         lastUpdateTime = now;
+        {
+        ZoneScopedN("Game::run: glfwPollEvents");
         glfwPollEvents();
+        }
+        {
+        ZoneScopedN("Game::run: ImGui render");
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        }
+        {
+        ZoneScopedN("Game::run: glfwSwapBuffers");
         glfwSwapBuffers(window);
+        }
         now = glfwGetTime();
         double swapTime = now - lastSwapTime;
         lastSwapTime = now;

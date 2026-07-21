@@ -187,8 +187,6 @@ std::vector<GLuint> TerrainMeshGenerator::generateHeightMapTextures(
 
     compute->dispatch(groupsX, groupsY);
 
-    glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
-
     glDeleteTextures(1, &heightMapTexture);
 
     return std::vector<GLuint>{normalMapTexture, tangentMapTexture, bitangentMapTexture};

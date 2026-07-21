@@ -1,6 +1,7 @@
 #include "ParticleSystem.hpp"
 
 #include <glm/gtc/random.hpp>
+#include <tracy/Tracy.hpp>
 
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
@@ -88,6 +89,8 @@ void ParticleSystem::emit(unsigned int count) {
 }
 
 void ParticleSystem::update(double deltaTime) {
+    ZoneScoped;
+    ZoneValue(particles.size());
     for (auto it = particles.begin(); it != particles.end();) {
         Particle& p = *it;
 
@@ -121,6 +124,7 @@ InstancedMeshVertex ParticleSystem::particleToInstancedVertex(const Particle& p)
 }
 
 void ParticleSystem::updateBufferData() {
+    ZoneScoped;
     bufferData.clear();
     bufferData.reserve(particles.size());
     for (const auto& p : particles) {

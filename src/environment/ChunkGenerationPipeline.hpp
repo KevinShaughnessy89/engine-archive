@@ -14,7 +14,6 @@
 #include "environment/TerrainAssetFactory.hpp"
 #include "rendering/ChunkModel.hpp"
 
-
 class TerrainMeshGenerator;
 struct TerrainMeshData;
 class Chunk;

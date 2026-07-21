@@ -4,10 +4,11 @@
 #include "Texture.hpp"
 #include "components/rendering/SunState.hpp"
 #include "core/Core.hpp"
-#include "rendering/Renderer.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/GLState.hpp"
 #include "rendering/ModelLoader.hpp"
+#include "rendering/Renderer.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/sky/SunHelper.hpp"
 
@@ -114,7 +115,7 @@ void ImageBasedLighting::init() {
 void ImageBasedLighting::generateEnvironmentMap() {
     SunState& sunState = Registry.get<SunState>(ModelRegistry.getEntity("sun"));
     // This runs during Game::init(), before the first updateWorldState() tick, so SunState is
-    // still all zeros -- black sky colors, and a (0,0,0) sun position that skyShader.frag
+    // still all zeros -- black sky colors, and a (0,0,0) sun position that sky.frag
     // normalize()s into NaN. Compute the sun before capturing from it.
     if (!DebugState::sunManualOverride) {
         SunHelper::updateSunState(sunState);
@@ -136,11 +137,9 @@ void ImageBasedLighting::generateEnvironmentMap() {
     skyShader->setVec3("topColor", sunState.topColor);
     skyShader->setVec3("bottomColor", sunState.bottomColor);
 
-    // skyShader.vert emits clipPos.xyww, so every fragment lands at depth exactly 1.0 and would
+    // sky.vert emits clipPos.xyww, so every fragment lands at depth exactly 1.0 and would
     // fail the default GL_LESS test against the cleared depth buffer.
-    GLStateFlags captureState = GLState::current;
-    captureState.depthTest = false;
-    GLState::applyState(captureState);
+    GLState::setDepthTest(false);
     glViewport(0, 0, 128, 128);
     glBindFramebuffer(GL_FRAMEBUFFER, captureFBO);
     for (int i = 0; i < 6; i++) {
@@ -150,8 +149,7 @@ void ImageBasedLighting::generateEnvironmentMap() {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         renderCube();
     }
-    captureState.depthTest = true;
-    GLState::applyState(captureState);
+    GLState::setDepthTest(true);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, DisplayState::screenWidth, DisplayState::screenHeight);
 }
@@ -182,9 +180,7 @@ void ImageBasedLighting::generateIrradianceMap() {
 
     // Same depth-at-1.0 situation as generateEnvironmentMap() -- the capture cube must not be
     // depth-tested away.
-    GLStateFlags captureState = GLState::current;
-    captureState.depthTest = false;
-    GLState::applyState(captureState);
+    GLState::setDepthTest(false);
     glViewport(0, 0, 32, 32);
     glBindFramebuffer(GL_FRAMEBUFFER, irradianceFBO);
     for (int i = 0; i < 6; i++) {
@@ -194,8 +190,7 @@ void ImageBasedLighting::generateIrradianceMap() {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         renderCube();
     }
-    captureState.depthTest = true;
-    GLState::applyState(captureState);
+    GLState::setDepthTest(true);
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, DisplayState::screenWidth, DisplayState::screenHeight);

@@ -76,4 +76,69 @@ void applyState(const GLStateFlags& explicitState, bool force) {
     }
 }
 
+void setDepthTest(bool enabled) {
+    if (enabled == current.depthTest) return;
+    if (enabled) {
+        glEnable(GL_DEPTH_TEST);
+    } else {
+        glDisable(GL_DEPTH_TEST);
+    }
+    current.depthTest = enabled;
+}
+
+void setDepthFunc(GLenum func) {
+    if (func == current.depthFunc) return;
+    glDepthFunc(func);
+    current.depthFunc = func;
+}
+
+void setDepthMask(bool enabled) {
+    if (enabled == current.depthMask) return;
+    glDepthMask(enabled ? GL_TRUE : GL_FALSE);
+    current.depthMask = enabled;
+}
+
+void setCullFace(bool enabled) {
+    if (enabled == current.cullFace) return;
+    if (enabled) {
+        glEnable(GL_CULL_FACE);
+    } else {
+        glDisable(GL_CULL_FACE);
+    }
+    current.cullFace = enabled;
+}
+
+void setDepthClamp(bool enabled) {
+    if (enabled == current.depthClamp) return;
+    if (enabled) {
+        glEnable(GL_DEPTH_CLAMP);
+    } else {
+        glDisable(GL_DEPTH_CLAMP);
+    }
+    current.depthClamp = enabled;
+}
+
+void setBlend(bool enabled) {
+    if (enabled == current.blend) return;
+    if (enabled) {
+        glEnable(GL_BLEND);
+    } else {
+        glDisable(GL_BLEND);
+    }
+    current.blend = enabled;
+}
+
+void setBlendFunc(GLenum srcFactor, GLenum dstFactor) {
+    if (srcFactor == current.blendSrcFactor && dstFactor == current.blendDstFactor) return;
+    glBlendFunc(srcFactor, dstFactor);
+    current.blendSrcFactor = srcFactor;
+    current.blendDstFactor = dstFactor;
+}
+
+void setWireframe(bool enabled) {
+    if (enabled == current.wireframe) return;
+    glPolygonMode(GL_FRONT_AND_BACK, enabled ? GL_LINE : GL_FILL);
+    current.wireframe = enabled;
+}
+
 }  // namespace GLState

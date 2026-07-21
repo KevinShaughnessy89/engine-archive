@@ -21,6 +21,7 @@ class Mesh {
         this->vertices = other.vertices;
         this->indices = other.indices;
         this->textures = other.textures;
+        this->materialIndex = other.materialIndex;
         this->meshSetup = other.meshSetup;
         this->hasNormalMap = other.hasNormalMap;
     }
@@ -32,6 +33,7 @@ class Mesh {
           vertices(std::move(other.vertices)),
           indices(std::move(other.indices)),
           textures(std::move(other.textures)),
+          materialIndex(other.materialIndex),
           meshSetup(other.meshSetup),
           hasNormalMap(other.hasNormalMap) {
         other.VAO = 0;
@@ -50,6 +52,7 @@ class Mesh {
             vertices = std::move(other.vertices);
             indices = std::move(other.indices);
             textures = std::move(other.textures);
+            materialIndex = other.materialIndex;
             meshSetup = other.meshSetup;
             hasNormalMap = other.hasNormalMap;
 
@@ -73,6 +76,7 @@ class Mesh {
     void render(ShaderProgram* shader, int firstFreeTextureId = 0, bool bindTextures = true);
     void setUseTriangleStrips(bool value) { this->useTriangleStrips = value; }
     static bool hasNormalMapTexture(const std::vector<Texture*>& textures);
+    static bool hasAlphaMapTexture(const std::vector<Texture*>& textures);
     std::vector<glm::vec4> getPositions();
     std::vector<glm::vec3> getNormals();
     std::vector<glm::vec2> getTexCoords();
@@ -84,7 +88,7 @@ class Mesh {
     std::vector<unsigned int> indices;
     std::vector<VertexAttribute> attributes;
     std::vector<Texture*> textures;
-    std::string material;
+    int materialIndex = -1;
     bool meshSetup = false;
     bool useTriangleStrips = false;
     bool hasNormalMap = false;

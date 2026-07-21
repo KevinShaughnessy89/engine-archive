@@ -1,5 +1,7 @@
 #include "Model.hpp"
 
+#include <tracy/Tracy.hpp>
+
 #include "components/collision/ShapeData.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
@@ -54,6 +56,7 @@ Model::Model(Model& other) {
 Model::~Model() = default;
 
 void Model::render(ShaderProgram* shader, int firstFreeTextureId, bool bindTextures) {
+    ZoneScoped;
     for (auto& mesh : meshes) {
         mesh->render(shader, firstFreeTextureId, bindTextures);
     }

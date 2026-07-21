@@ -15,6 +15,7 @@ inline int firstFreeTextureID = 0;
 void updateUniforms(ShaderProgram* shader, entt::entity entity);
 void updateTextureUniform(ShaderProgram* shader, entt::entity entity);
 void updateNormalMapUniform(ShaderProgram* shader, InstancedMesh& mesh);
+void updateAlphaMapUniform(ShaderProgram* shader, InstancedMesh& mesh);
 glm::mat4 calculateModelMatrix(entt::entity entity);
 
 void updateUniform(const UniformData& uniform, ShaderProgram* shader);

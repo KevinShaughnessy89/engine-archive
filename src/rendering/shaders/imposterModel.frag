@@ -40,7 +40,7 @@ void main() {
     vec4 texColor = texture(treeAtlasTexture, finalUV);
     if (texColor.a < 0.5) discard;
 
-    // Same ambient + direct-light combination as terrainShader.frag/instancedModelShader.frag,
+    // Same ambient + direct-light combination as terrain.frag/instancedModel.frag,
     // minus the specular term -- the billboard's normal is only a camera-facing approximation, so
     // a GGX highlight on it would just look like a wandering hotspot rather than real geometry.
     vec3 norm = normalize(Normal);
@@ -51,7 +51,7 @@ void main() {
 
     vec3 albedo = texColor.rgb * TintColor;
 
-    // Same Lambertian normalization (kD, /pi) as instancedModelShader.frag's diffuse term, so the
+    // Same Lambertian normalization (kD, /pi) as instancedModel.frag's diffuse term, so the
     // two match in brightness under identical sun/ambient conditions.
     vec3 F = F_Schlick(max(dot(H, viewDir), 0.0), vec3(0.04));
     vec3 kD = vec3(1.0) - F;

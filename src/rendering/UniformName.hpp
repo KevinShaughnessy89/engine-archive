@@ -31,6 +31,7 @@ enum class UniformName : int {
     SSAOBlurTexture,
     ScreenWidth,
     ScreenHeight,
+    UseAlphaMap,
     Count
 };
 
@@ -40,7 +41,7 @@ inline constexpr const char* UniformNameStrings[static_cast<int>(UniformName::Co
     "sunColor",        "intensity",       "lightPos",        "useNormalMap",     "view",
     "projection",      "shadowMapArray",  "topColor",        "horizonColor",     "bottomColor",
     "skyColorAverage", "irradianceMap",   "gridRes",         "treeAtlasTexture", "ssaoBlurTexture",
-    "screenWidth",     "screenHeight"};
+    "screenWidth",     "screenHeight",    "useAlphaMap"};
 
 inline constexpr const char* toCString(UniformName name) {
     return UniformNameStrings[static_cast<int>(name)];

@@ -13,8 +13,11 @@ uniform vec3 viewPos;
 out vec2 TexCoords;
 flat out vec3 InstancePos;
 out vec3 TintColor;
-// The card has no real surface normal (it's a flat billboard), so the camera-facing direction
-// stands in for it -- close enough for hemispheric ambient/sun tinting to match the real tree.
+// The card has no real surface normal (it's a flat billboard). The camera-facing direction is
+// used for the card's orientation, but a real canopy's leaf normals are scattered across a
+// hemisphere with a strong upward bias, so lighting off the pure-horizontal facing direction
+// alone reads noticeably darker than the real tree under the same sky/sun. Tilting the lighting
+// normal upward approximates that canopy average.
 out vec3 Normal;
 
 void main() {
@@ -33,7 +36,7 @@ void main() {
     TexCoords = inTexCoords;
     InstancePos = instancePosition;
     TintColor = color;
-    Normal = forward;
+    Normal = normalize(mix(forward, up, 0.5));
 
     gl_Position = projection * view * vec4(worldPosition, 1.0);
 }

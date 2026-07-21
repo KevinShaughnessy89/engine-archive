@@ -1,5 +1,6 @@
 #pragma once
 #include "InstancedMesh.hpp"
+#include "Material.hpp"
 
 class Texture;
 class ShaderProgram;
@@ -27,6 +28,7 @@ class InstancedModel {
                     -std::numeric_limits<float>::infinity()};
 
     std::vector<InstancedMesh> instancedMeshes;
+    std::vector<Material> materials;
     void updateBufferData(std::vector<InstancedMeshVertex>&& bufferData);
     void render(ShaderProgram* shader, int firstFreeTextureID);
     glm::vec3 getMaxCoordinates();

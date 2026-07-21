@@ -9,6 +9,7 @@ in vec3 Bitangent;
 
 uniform sampler2D textureDiffuse;
 uniform sampler2D textureNormal;
+uniform sampler2D textureAlpha;
 uniform samplerCube irradianceMap;
 uniform bool useNormalMap;
 uniform vec3 lightPos;
@@ -19,6 +20,7 @@ uniform float ambientStrength;
 uniform sampler2D ssaoBlurTexture;
 uniform float screenWidth;
 uniform float screenHeight;
+uniform bool useAlphaMap;
 
 const float roughness = 0.5;  // example value, adjust as needed
 const float metalness = 0.0;  // example value, adjust as needed
@@ -53,7 +55,15 @@ vec3 F_Schlick(float cosTheta, vec3 F0) {
 
 void main() {
     vec4 texColor = texture(textureDiffuse, TexCoords);
-    if (texColor.a < 0.5) discard;
+
+    float alpha = 1.0;
+    if (useAlphaMap) {
+        alpha = texture(textureAlpha, TexCoords).r;
+    } else {
+        if (texColor.a < 0.1) {
+            discard;
+        }
+    }
 
     vec3 viewDir = normalize(viewPos - FragPos);
     vec3 lightDir = normalize(lightPos - FragPos);
@@ -63,16 +73,18 @@ void main() {
     vec3 B = normalize(Bitangent);
     vec3 norm;
     vec3 H = normalize(viewDir + lightDir);
+    // Double-sided geometry (e.g. cross-card foliage) needs this regardless of whether a normal
+    // map is present, or the backface just reuses the frontface's normal and reads as unlit.
+    if (!gl_FrontFacing) {
+        N = -N;
+        B = -B;  // flip bitangent too — keeps TBN a proper right-handed basis
+    }
     if (useNormalMap) {
-        if (!gl_FrontFacing) {
-            N = -N;
-            B = -B;  // flip bitangent too — keeps TBN a proper right-handed basis
-        }
         mat3 TBN = mat3(T, B, N);
         vec3 normalSample = texture(textureNormal, TexCoords).rgb * 2.0 - 1.0;
         norm = normalize(TBN * normalSample);
     } else {
-        norm = normalize(Normal);
+        norm = N;
     }
 
     vec3 reflectDir = reflect(-lightDir, norm);
@@ -103,5 +115,5 @@ void main() {
     vec3 diffuseAmbient = irradiance * albedo * ambientStrength * (1.0 - metalness) * ssao;
 
     vec3 result = diffuseAmbient + Lo;
-    FragColor = vec4(result, 1.0);
+    FragColor = vec4(result, alpha);
 }

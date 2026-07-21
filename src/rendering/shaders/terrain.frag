@@ -36,10 +36,10 @@ uniform float ambientStrength;
 
 vec3 lightDir = normalize(sunPosition);
 
-float tileScale = 350.0;
+float tileScale = 720.0;
 
-float roughness;
 const float metalness = 0.0;
+float roughness;
 
 // PBR
 float D_GGX(vec3 N, vec3 H, float roughness) {
@@ -131,16 +131,35 @@ float calculateShadow(vec3 fragPosWorld, vec3 normal) {
 
 // ALBEDO
 
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+// Rotates the fractional (per-tile) part of uv by a random angle chosen per integer tile ID,
+// so adjacent repeats of the tiling texture no longer line up identically.
+vec3 sampleRotatedTile(sampler2D tex, vec2 uv) {
+    vec2 tileId = floor(uv);
+    float angle = hash21(tileId) * 6.2831853;
+    float s = sin(angle);
+    float c = cos(angle);
+    vec2 centered = fract(uv) - 0.5;
+    vec2 rotated = vec2(centered.x * c - centered.y * s, centered.x * s + centered.y * c) + 0.5;
+    return texture(tex, rotated).rgb;
+}
+
 vec3 getAlbedoColor(vec2 worldUV) {
     vec2 tiledUV = worldUV * tileScale;
+    vec2 tiledUVFar = worldUV * (tileScale * 0.10);  // <-- different frequency
+
     float mipLevel = textureQueryLod(textureDiffuse, tiledUV).x;
+    float maxMip = float(textureQueryLevels(textureDiffuse) - 1);
+    float blendFactor = clamp(mipLevel / maxMip, 0.0, 1.0);
 
     vec3 albedoNear = texture(textureDiffuse, tiledUV).rgb;
-    vec3 albedoFar = texture(textureDiffuse, worldUV * 8.0).rgb;  // coarse tiling, same texture
-
-    float maxMip = float(textureQueryLevels(textureDiffuse) - 1);
-
-    float blendFactor = clamp(mipLevel / maxMip, 0.0, 1.0);
+    vec3 albedoFar =
+        texture(textureDiffuse, tiledUVFar).rgb;  // let auto-mip handle this UV's LOD too
 
     return mix(albedoNear, albedoFar, blendFactor);
 }

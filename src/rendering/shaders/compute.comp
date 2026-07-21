@@ -45,8 +45,8 @@ void main() {
     float dZ = ((hTL + 2.0 * hU + hTR) - (hBL + 2.0 * hD + hBR)) * 0.25;
 
     // Build tangent vectors (Y is up; X/Z are horizontal axes)
-    vec3 tx = vec3(2.0 * worldStep.x, dX * heightScale, 0.0);
-    vec3 tz = vec3(0.0, dZ * heightScale, -2.0 * worldStep.y);
+    vec3 tx = vec3(2.0 * worldStep.x, dX, 0.0);
+    vec3 tz = vec3(0.0, -dZ, -2.0 * worldStep.y);
 
     // Cross with correct winding so the normal points up
     vec3 N = normalize(cross(tx, tz));

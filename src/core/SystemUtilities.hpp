@@ -3,6 +3,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/Renderer.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/OcclusionMapGenerator.hpp"
 
 
 inline void toggleFullscreen(GLFWwindow* window) {
@@ -37,6 +38,7 @@ inline void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 
     // Resize FBO textures
     Display.getRenderer().updateFramebufferWindowSize();
+    OcclusionMapGenerator::updateFramebufferSize();
 
     // Update viewport (global state for the context)
     glViewport(0, 0, width, height);

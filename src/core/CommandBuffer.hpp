@@ -1,5 +1,6 @@
 #pragma once
 #include <mutex>
+#include <tracy/Tracy.hpp>
 #include <vector>
 
 #include "core/CommandTypes.hpp"
@@ -21,11 +22,13 @@ class CommandBuffer {
     }
 
     void processEntityCreation() {
+        ZoneScoped;
         std::vector<EngineCommand> pending;
         {
             std::lock_guard lock(mutex);
             pending.swap(commands);
         }
+        ZoneValue(pending.size());
 
         for (auto& command : pending) {
             std::visit([](auto& cmd) { execute(cmd); }, command);

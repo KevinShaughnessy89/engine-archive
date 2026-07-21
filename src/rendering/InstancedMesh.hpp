@@ -22,6 +22,9 @@ class InstancedMesh : public Mesh {
                   Texture* texture);
 
     void setupMesh();
+    // Uploads instancedBufferData to the GPU -- call once per frame after culling, not per draw
+    // pass, since shadow/occlusion/main all draw the same instance data via render().
+    void uploadInstanceData();
     void render(ShaderProgram* shader, int firstFreeTextureId = 0, bool bindTextures = true);
 
     GLuint instancedVBO = 0;
@@ -29,6 +32,7 @@ class InstancedMesh : public Mesh {
     int maxInstances = 100000;
     std::string material;
     bool hasNormalMap = false;
+    bool hasAlphaMap = false;
 
     std::vector<MeshVertex> instancedVertices;
     std::vector<InstancedMeshVertex> instancedBufferData;

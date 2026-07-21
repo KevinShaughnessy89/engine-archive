@@ -1,4 +1,5 @@
 #pragma once
+#include "Material.hpp"
 #include "Mesh.hpp"
 #include "Texture.hpp"
 #include "core/PrecompiledHeader.hpp"
@@ -12,6 +13,7 @@ class Model {
     // model data
     std::string name;
     std::vector<std::unique_ptr<Mesh>> meshes;
+    std::vector<Material> materials;
     std::string directory;
     std::string modelPath;
     glm::mat4 transform = glm::mat4(0.f);

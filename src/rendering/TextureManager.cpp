@@ -140,7 +140,7 @@ void TextureManager::saveTextureData(TextureData& data, const std::string& name,
 
     size_t lastSlash = fullPath.rfind("/");
     std::string dir = fullPath.substr(0, lastSlash) + "/";
-    std::cout << "dir: " << dir;
+    std::cout << "Data texture saved for " << name << std::endl;
 
     std::string outputPath = dir + filename;
 

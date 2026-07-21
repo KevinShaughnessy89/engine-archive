@@ -126,7 +126,9 @@ class Texture2D : public Texture {
               const std::string& type, const std::string& uniform = "");
     Texture2D(GLuint texture, const std::string& name, const std::string& type,
               const std::string& uniform = "")
-        : Texture(texture, name, type, uniform) {}
+        : Texture(texture, name, type, uniform) {
+        glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
+    }
     Texture2D() : Texture() {}
     void loadTexture(const std::vector<TextureData*>& textureData) override;
     void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;

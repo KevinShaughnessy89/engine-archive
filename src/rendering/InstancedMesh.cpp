@@ -1,5 +1,7 @@
 #include "InstancedMesh.hpp"
 
+#include <tracy/Tracy.hpp>
+
 #include "ShaderProgram.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/Texture.hpp"
@@ -23,6 +25,7 @@ InstancedMesh::InstancedMesh(std::vector<MeshVertex>&& vertices,
     this->indices = std::move(indices);
     this->textures = std::move(textures);
     hasNormalMap = hasNormalMapTexture(this->textures);
+    hasAlphaMap = hasAlphaMapTexture(this->textures);
     setupMesh();
 }
 
@@ -32,6 +35,7 @@ InstancedMesh::InstancedMesh(std::vector<MeshVertex>&& vertices,
     this->indices = std::move(indices);
     this->textures.push_back(texture);
     hasNormalMap = hasNormalMapTexture(this->textures);
+    hasAlphaMap = hasAlphaMapTexture(this->textures);
     setupMesh();
 }
 
@@ -120,7 +124,21 @@ void InstancedMesh::setupMesh() {
     meshSetup = true;
 }
 
+void InstancedMesh::uploadInstanceData() {
+    ZoneScoped;
+    ZoneValue(instancedBufferData.size());
+    if (!meshSetup) {
+        setupMesh();
+    }
+
+    glBindBuffer(GL_ARRAY_BUFFER, instancedVBO);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, instancedBufferData.size() * sizeof(InstancedMeshVertex),
+                    instancedBufferData.data());
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+}
+
 void InstancedMesh::render(ShaderProgram* shader, int firstFreeTextureId, bool bindTextures) {
+    ZoneScoped;
     if (!meshSetup) {
         setupMesh();
     }
@@ -132,13 +150,7 @@ void InstancedMesh::render(ShaderProgram* shader, int firstFreeTextureId, bool b
     }
 
     glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, instancedVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, instancedBufferData.size() * sizeof(InstancedMeshVertex),
-                    instancedBufferData.data());
-
     glDrawElementsInstanced(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0,
                             instancedBufferData.size());
-
     glBindVertexArray(0);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }

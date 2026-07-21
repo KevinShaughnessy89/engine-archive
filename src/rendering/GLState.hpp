@@ -38,6 +38,17 @@ struct GLStateFlags {
                 // touching the global far plane tuning.
                 flags.depthClamp = true;
                 break;
+            case RenderLayer::InstancedObjects:
+                flags.blend = true;
+                flags.blendSrcFactor = GL_SRC_ALPHA;
+                flags.blendDstFactor = GL_ONE_MINUS_SRC_ALPHA;
+                break;
+            case RenderLayer::Objects:
+                flags.depthMask = true;
+                break;
+            case RenderLayer::Terrain:
+                flags.depthMask = true;
+                break;
             default:
                 break;
         }
@@ -55,14 +66,24 @@ inline GLStateFlags current;
 void applyState(RenderLayer layer, const GLStateFlags& required);
 
 // Same diff-and-issue logic, for callers with no RenderLayer/debug-override context (frame
-// bootstrap, the shadow pass, IBL precompute, the post-process combine pass) that already know the
-// exact GLStateFlags they want. This is the single place that ever issues a raw
-// glEnable/glDisable/glDepthFunc/glDepthMask/glCullFace/glBlendFunc/glPolygonMode for a
-// GLStateFlags-tracked capability -- every other call site should build the desired GLStateFlags
-// (usually starting from a copy of GLState::current) and come through here so GLState::current
-// never desyncs from the real GL state.
+// bootstrap, IBL precompute) that want to reset every field to an explicit baseline in one call
+// (e.g. a default-constructed GLStateFlags) rather than nudge one or two fields off of
+// GLState::current -- for the latter, prefer the per-field setters below.
 // force=true skips the diff and unconditionally issues every GL call; only Game::init() should
 // need this, since GLState::current's field defaults don't match real GL context defaults and a
 // diff there would silently issue nothing.
 void applyState(const GLStateFlags& explicitState, bool force = false);
-}
+
+// Single-field diff-and-issue setters: each is a no-op if the value already matches
+// GLState::current, and otherwise issues the one GL call needed and updates GLState::current.
+// Prefer these over copying GLState::current into a local GLStateFlags and calling applyState()
+// just to change one or two fields.
+void setDepthTest(bool enabled);
+void setDepthFunc(GLenum func);
+void setDepthMask(bool enabled);
+void setCullFace(bool enabled);
+void setDepthClamp(bool enabled);
+void setBlend(bool enabled);
+void setBlendFunc(GLenum srcFactor, GLenum dstFactor);
+void setWireframe(bool enabled);
+}  // namespace GLState

@@ -1,6 +1,7 @@
 #include "Mesh.hpp"
 
 #include <thread>
+#include <tracy/Tracy.hpp>
 
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
@@ -49,6 +50,11 @@ Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indic
 bool Mesh::hasNormalMapTexture(const std::vector<Texture*>& textures) {
     return std::any_of(textures.begin(), textures.end(),
                        [](Texture* t) { return t && t->uniform == "textureNormal"; });
+}
+
+bool Mesh::hasAlphaMapTexture(const std::vector<Texture*>& textures) {
+    return std::any_of(textures.begin(), textures.end(),
+                       [](Texture* t) { return t && t->uniform == "textureAlpha"; });
 }
 
 Mesh::Mesh(std::vector<MeshVertex>&& vertices)
@@ -215,6 +221,7 @@ void Mesh::setupMesh() {
 }
 
 void Mesh::render(ShaderProgram* shader, int firstFreeTextureId, bool bindTextures) {
+    ZoneScoped;
     bool toggleDebug = false;
 
     if (meshSetup) {

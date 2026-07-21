@@ -1,13 +1,17 @@
 #include "ChunkManager.hpp"
 
+#include <tracy/Tracy.hpp>
+
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/ChunkRenderable.hpp"
 #include "core/Core.hpp"
 #include "core/Game.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "environment/EnvironmentState.hpp"
 #include "environment/TriangleManager.hpp"
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
+
 
 uint32_t ChunkManager::hash(uint32_t x) {
     x ^= x >> 16;
@@ -82,17 +86,28 @@ void ChunkManager::regenerateTerrain() {
 }
 
 void ChunkManager::update() {
+    ZoneScoped;
+    {
+    ZoneScopedN("ChunkManager::update: lookAhead");
     lookAhead(TerrainConfig::lookUpRadius);
+    }
+    {
+    ZoneScopedN("ChunkManager::update: destructGrids");
     destructGrids();
-
+    }
+    {
+    ZoneScopedN("ChunkManager::update: genPipeline.runIfNeeded");
     genPipeline.runIfNeeded();
+    }
 }
 void ChunkManager::lookAhead(int lookUpRadius) {
+    ZoneScoped;
     CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
 
     glm::vec3 cameraPosition = cameraState.cameraPosition;
     glm::ivec2 initialGridCoords = GridHelper::worldToChunkIndex(cameraPosition);
 
+    int tasksAdded = 0;
     for (int x = initialGridCoords.x - lookUpRadius; x < initialGridCoords.x + lookUpRadius; x++) {
         for (int z = initialGridCoords.y - lookUpRadius; z < initialGridCoords.y + lookUpRadius;
              z++) {
@@ -104,12 +119,15 @@ void ChunkManager::lookAhead(int lookUpRadius) {
                 continue;
             } else {
                 genPipeline.addChunkCreationTask(ChunkTask(currentGrid));
+                tasksAdded++;
             }
         }
     }
+    ZoneValue(tasksAdded);
 }
 
 void ChunkManager::destructGrids() {
+    ZoneScoped;
     CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
 
     glm::vec3 cameraPosition = cameraState.cameraPosition;
@@ -117,6 +135,8 @@ void ChunkManager::destructGrids() {
 
     int destructionRadius = 2 * TerrainConfig::lookUpRadius;
 
+    ZoneValue(chunkModel.maxLoadedChunks);
+    int destructedCount = 0;
     bool didRun = false;
     for (size_t i = 0; i < chunkModel.maxLoadedChunks; i++) {
         auto& slot = chunkModel.slots[i];
@@ -140,12 +160,14 @@ void ChunkManager::destructGrids() {
             }
 
             didRun = true;
+            destructedCount++;
             chunkModel.unloadChunk(static_cast<int>(i));
             chunkCollisionGrid.erase(destructedGridCoords);
             loadedChunks.erase(destructedGridCoords);
             Triangles.remove(destructedGridCoords);
         }
     }
+    ZoneValue(destructedCount);
 
     if (didRun) {
         EnvironmentState::worldMin.x =

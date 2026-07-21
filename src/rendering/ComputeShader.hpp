@@ -68,8 +68,9 @@ class ComputeShader : public ShaderProgram {
     void dispatch(GLuint groupsX, GLuint groupsY, GLuint groupsZ = 1) {
         glDispatchCompute(groupsX, groupsY, groupsZ);
 
-        // Memory barrier to ensure compute writes are visible to subsequent operations
-        glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
+        // Memory barrier to ensure compute writes are visible to subsequent operations,
+        // including sampler2D reads of the written textures
+        glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
     }
 
     // Get compute work group size (useful for calculating dispatch groups)

@@ -1,5 +1,7 @@
 #include "InstancedModel.hpp"
 
+#include <tracy/Tracy.hpp>
+
 #include "components/collision/ShapeData.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
@@ -82,8 +84,11 @@ void InstancedModel::setInstances(std::vector<InstancedMeshVertex>&& instances) 
 
 void InstancedModel::updateVisibleInstances(
     const std::vector<InstancedMeshVertex>& visibleInstances) {
+    ZoneScoped;
+    ZoneValue(visibleInstances.size());
     for (auto& mesh : instancedMeshes) {
         mesh.instancedBufferData = visibleInstances;
+        mesh.uploadInstanceData();
     }
 }
 

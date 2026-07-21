@@ -1,6 +1,7 @@
 #include "ChunkModel.hpp"
 
 #include <iostream>
+#include <tracy/Tracy.hpp>
 
 #include "components/rendering/CameraState.hpp"
 #include "core/Core.hpp"
@@ -156,6 +157,8 @@ void ChunkModel::buildSharedIndices() {
 
 int ChunkModel::loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec3& aabbMin,
                           const glm::vec3& aabbMax, int lod) {
+    ZoneScoped;
+    ZoneValue(vertices.size());
     int slot = freeSlots.back();
     freeSlots.pop_back();
 
@@ -193,12 +196,14 @@ int ChunkModel::loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec
 }
 
 void ChunkModel::unloadChunk(int slot) {
+    ZoneScoped;
     slots[slot].active = false;
     freeSlots.push_back(slot);
 }
 
 void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling,
                         bool bindTextures) {
+    ZoneScoped;
     bool anyVisible = false;
     for (auto& s : slots) {
         if (s.active && ((ignoreCulling || s.shouldRender))) {
@@ -217,6 +222,9 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
     CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
     glm::vec3 cameraPosition = cameraState.cameraPosition;
 
+    {
+    ZoneScopedN("ChunkModel::render: LOD draw submission");
+    ZoneValue(slots.size());
     for (int Lod = 0; Lod <= 2; Lod++) {
         if (Lod == 0) {
             glBindVertexArray(sharedVAO_lod0);
@@ -235,5 +243,6 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
             glDrawElementsBaseVertex(GL_PATCHES, s.indexCount, GL_UNSIGNED_INT, nullptr,
                                      s.baseVertex);
         }
+    }
     }
 }

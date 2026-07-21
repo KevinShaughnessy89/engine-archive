@@ -6,17 +6,11 @@ out vec3 teNormal;
 out vec3 teWorldPos;
 out float teViewSpaceDepth;
 
-uniform sampler2D displacementMap;
-// Same compute-baked map the fragment shader samples for shading — reused here as the
-// displacement direction so the TES doesn't need its own per-vertex normal or finite-difference
-// reconstruction.
+uniform sampler2D textureDisplacement;
 uniform sampler2D generatedNormalMap;
-float displacementScale = 0.2;  // Adjust this value to control the height of the displacement
-float displacementMidLevel =
-    0.5;  // The mid-level of the height map (0.5 for a normalized height map)
-// displacementMap is a tiled texture-pack asset (same convention as textureNormal/textureRoughness/
-// textureAO in the fragment shader), so it needs the same tileScale, not raw worldUV.
-float tileScale = 350.0;  // remember to sync with fragment shader
+float displacementScale = 0.20;  // Adjust this value to control the height of the displacement
+float displacementMidLevel = 0.5;
+float tileScale = 720.0;  // remember to sync with fragment shader
 
 uniform mat4 model;
 uniform mat4 view;
@@ -40,7 +34,7 @@ void main() {
 
     vec3 geometricNormal = normalize(texture(generatedNormalMap, worldUV).rgb * 2.0 - 1.0);
 
-    float height = texture(displacementMap, worldUV * tileScale).r;
+    float height = texture(textureDisplacement, worldUV * tileScale).r;
 
     vec3 displaced =
         localPos + geometricNormal * ((height - displacementMidLevel) * displacementScale);

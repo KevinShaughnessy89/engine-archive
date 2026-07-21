@@ -2,6 +2,7 @@
 
 layout(location = 0) in vec3 position;
 layout(location = 7) in vec3 normal;
+layout(location = 1) in vec2 inTexCoords;
 layout(location = 2) in vec3 instancePosition;
 layout(location = 3) in float size;
 layout(location = 6) in float rotation;
@@ -11,6 +12,7 @@ uniform mat4 projection;
 
 out vec3 FragPos;
 out vec3 Normal;
+out vec2 TexCoords;
 
 mat3 rotationY(float angle) {
     float c = cos(angle);
@@ -28,6 +30,7 @@ void main() {
 
     mat3 normalMatrix = transpose(inverse(mat3(view)));
     Normal = normalMatrix * normal;
+    TexCoords = inTexCoords;
 
     gl_Position = projection * viewPos;
 }

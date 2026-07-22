@@ -10,7 +10,6 @@
 #include "UniformUpdater.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "environment/HeightMapGenerator.hpp"
 
 struct InstancedRenderable;
 
@@ -34,7 +33,6 @@ class Renderer {
    public:
     Renderer() {}
 
-    HeightMapGenerator heightMapGenerator;
     ImageBasedLighting imageBasedLighting;
 
     std::vector<RenderLayerConfig> renderOrder = {

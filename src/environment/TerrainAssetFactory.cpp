@@ -1,9 +1,11 @@
 #include "environment/TerrainAssetFactory.hpp"
 
+#include "PerlinNoise.hpp"
 #include "components/rendering/InstanceLOD.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/TerrainTreeImposter.hpp"
 #include "core/Core.hpp"
+#include "environment/ChunkManager.hpp"
 #include "environment/CollisionShapeGrid.hpp"
 #include "environment/EnvironmentState.hpp"
 #include "environment/TreePlacementData.hpp"
@@ -168,8 +170,10 @@ void TerrainAssetFactory::generateTreePlacements(
                 continue;
             }
 
-            glm::vec3 normal = heightMapGenerator.getNormalAt(x, z);
-            float height = heightMapGenerator.getHeightAt(x, z);
+            // Trees run in post-processing with every chunk loaded, so the baked map is present.
+            float height;
+            if (!Chunks.sampleBakedHeight(x, z, height)) continue;
+            glm::vec3 normal = Chunks.sampleBakedNormal(x, z);
             if (glm::dot(normal, glm::vec3(0.f, 1.f, 0.f)) < maxSlope) {
                 continue;
             }

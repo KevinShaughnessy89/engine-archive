@@ -1,14 +1,11 @@
 #include "HeightMapGenerator.hpp"
 
+#include <glm/ext/vector_float3.hpp>
+
 #include "Biomes.hpp"
 #include "EnvironmentState.hpp"
+#include "TerrainConfig.hpp"
 #include "rendering/DebugState.hpp"
-
-HeightMapGenerator::HeightMapGenerator(uint32_t seed) {
-    float maxHeight = -std::numeric_limits<float>::max();
-    float minHeight = std::numeric_limits<float>::max();
-    PerlinNoise::setSeed(seed);
-}
 
 /**
  * Terrain Generation Parameters:
@@ -39,17 +36,9 @@ HeightMapGenerator::HeightMapGenerator(uint32_t seed) {
  * Together, these parameters shape the terrain's *scale*, *roughness*, and *detail level*.
  */
 
-/*
- * float frequency = baseFrequency;
- *   - Sets the initial noise frequency (scale) for the first octave.
- *   - Lower values produce broader, smoother terrain features.
- *
- * float amplitude = 1.0f;
- *   - Sets the starting amplitude (height contribution) for the first octave.
- *   - Controls how much influence this octaveâ€™s noise has on the final terrain.
- */
+namespace HeightMapGenerator {
 
-float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
+float getHeightAt(float worldX, float worldZ) {
     // tanh gain spreads the normalized perlin so biome targets out near +-0.9 stay reachable.
     float moisture = std::tanh(2.5f * generateOctaveNoise(worldX, worldZ, 1, 0.0002f, 1.0f, 1.0f,
                                                           1.0f, &PerlinNoise::perlin2D));
@@ -68,19 +57,16 @@ float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
 
     for (auto& weight : weights) weight /= totalWeight;  // normalize
 
+    // Blend amplitude-like params ONLY. Frequencies/lacunarity must stay spatially uniform:
+    // noise samples at x*f(x), so a varying f adds x*grad(f) to the local frequency -- confirmed
+    // as the source of the tight sinusoidal ripples along biome transitions.
     float finalMacroAmplitude = 0.0f;
-    float finalMacroFrequency = 0.0f;
     float finalDetailAmplitude = 0.0f;
-    float finalMicroFrequency = 0.0f;
-    float finalLacunarity = 0.0f;
     float finalPersistence = 0.0f;
     float finalOctaves = 0.0f;
     for (int i = 0; i < biomes.size(); i++) {
         finalMacroAmplitude += weights[i] * biomes[i].macroAmplitude;
-        finalMacroFrequency += weights[i] * biomes[i].macroFrequency;
         finalDetailAmplitude += weights[i] * biomes[i].detailAmplitude;
-        finalMicroFrequency += weights[i] * biomes[i].microFrequency;
-        finalLacunarity += weights[i] * biomes[i].lacunarity;
         finalPersistence += weights[i] * biomes[i].persistence;
         finalOctaves += weights[i] * biomes[i].octaves;
     }
@@ -93,110 +79,30 @@ float HeightMapGenerator::getHeightAt(float worldX, float worldZ) {
                                                &PerlinNoise::perlin2D) *
                                DebugState::warpStrength;
 
-    // Macro relief: biome-blended fBm. This is the uplift base the erosion pass will carve.
-    float macro = generateOctaveNoiseSmooth(warpX, warpZ, finalOctaves, finalMacroFrequency,
-                                            std::min(finalPersistence, 0.5f), finalLacunarity, 1.0f,
-                                            &PerlinNoise::perlin2D);
+    // Scale contrast between biomes comes from splitting the blended amplitude across two
+    // fixed-frequency layers at the 80u mark, never from blending frequency itself.
+    float lowlandAmplitude = std::min(finalMacroAmplitude, 80.0f);
+    float mountainAmplitude = std::max(finalMacroAmplitude - 80.0f, 0.0f);
+
+    float lowland = generateOctaveNoiseSmooth(
+        warpX, warpZ, finalOctaves, DebugState::lowlandFrequency, std::min(finalPersistence, 0.5f),
+        2.0f, 1.0f, &PerlinNoise::perlin2D);
+
+    // Mountain relief: erosion-flavored fBm, the uplift base the erosion pass carves further.
+    float mountain = 0.0f;
+    if (mountainAmplitude > 0.5f) {
+        mountain = generateErosionFbm(warpX, warpZ, finalOctaves, DebugState::mountainFrequency,
+                                      std::min(finalPersistence, 0.5f), 2.0f, 1.0f,
+                                      &PerlinNoise::perlin2D);
+    }
 
     // Micro detail, slope-budgeted so its amplitude can't out-slope its own wavelength.
-    float micro = generateOctaveNoise(warpX, warpZ, 2, finalMicroFrequency, 0.5f, 2.0f, 1.0f,
+    float micro = generateOctaveNoise(warpX, warpZ, 2, DebugState::microFrequency, 0.5f, 2.0f, 1.0f,
                                       &PerlinNoise::perlin2D);
     float detailAmplitude =
-        std::min(finalDetailAmplitude, DebugState::detailSlopeBudget / finalMicroFrequency);
+        std::min(finalDetailAmplitude, DebugState::detailSlopeBudget / DebugState::microFrequency);
 
-    float h = macro * finalMacroAmplitude + micro * detailAmplitude;
-
-    if (h < EnvironmentState::globalMinHeight) EnvironmentState::globalMinHeight = h;
-    if (h > EnvironmentState::globalMaxHeight) EnvironmentState::globalMaxHeight = h;
-
-    return h;
-}
-
-// Pre-ridge implementation preserved verbatim 2026-07-22 as a reference/fallback -- no callers.
-float HeightMapGenerator::getHeightAtLegacy(float worldX, float worldZ) {
-    float moisture =
-        generateOctaveNoise(worldX, worldZ, 1, 0.0002f, 1.0f, 1.0f, 1.0f, &PerlinNoise::perlin2D);
-    float temperature =
-        generateOctaveNoise(worldX, worldZ, 1, 0.0001f, 1.0f, 1.0f, 1.0f, &PerlinNoise::perlin2D);
-
-    std::vector<float> weights(biomes.size());
-    float totalWeight = 0.0f;
-    for (int i = 0; i < biomes.size(); i++) {
-        float distance = glm::distance(glm::vec2(moisture, temperature),
-                                       glm::vec2(biomes[i].targetX, biomes[i].targetZ));
-        float sigma = 0.5f;  // tune this — smaller = sharper regions
-        weights[i] = std::exp(-(distance * distance) / (2.0f * sigma * sigma));
-        totalWeight += weights[i];
-    }
-
-    for (auto& weight : weights) weight /= totalWeight;  // normalize
-
-    float finalMacroAmplitude = 0.0f;
-    float finalMacroFrequency = 0.0f;
-    float finalDetailAmplitude = 0.0f;
-    float finalMicroFrequency = 0.0f;
-    float finalLacunarity = 0.0f;
-    float finalPersistence = 0.0f;
-    float finalOctaves = 0.0f;
-    for (int i = 0; i < biomes.size(); i++) {
-        finalMacroAmplitude += weights[i] * biomes[i].macroAmplitude;
-        finalMacroFrequency += weights[i] * biomes[i].macroFrequency;
-        finalDetailAmplitude += weights[i] * biomes[i].detailAmplitude;
-        finalMicroFrequency += weights[i] * biomes[i].microFrequency;
-        finalLacunarity += weights[i] * biomes[i].lacunarity;
-        finalPersistence += weights[i] * biomes[i].persistence;
-        finalOctaves += weights[i] * biomes[i].octaves;
-    }
-
-    float warpX = worldX + generateOctaveNoise(worldX, worldZ, 2, DebugState::warpFrequency, 0.5f,
-                                               2.0f, 1.0f, &PerlinNoise::perlin2D) *
-                               DebugState::warpStrength;
-    float warpZ = worldZ + generateOctaveNoise(worldX + 5000.0f, worldZ + 5000.0f, 2,
-                                               DebugState::warpFrequency, 0.5f, 2.0f, 1.0f,
-                                               &PerlinNoise::perlin2D) *
-                               DebugState::warpStrength;
-
-    float macroShape =
-        generateOctaveNoise(warpX, warpZ, int(finalOctaves), finalMacroFrequency, finalPersistence,
-                            finalLacunarity, 1.0f, &PerlinNoise::perlin2D);
-
-    // Detail noise deliberately uses its own small, fixed octave stack rather than the macro
-    // shape's finalOctaves/finalLacunarity -- reusing a mountain biome's aggressive lacunarity
-    // (2.0-2.2 over 4-5 octaves) compounded microFrequency into a genuinely high-frequency ridged
-    // signal that read as spikier than the macro shape despite its much smaller amplitude.
-    constexpr int microOctaves = 2;
-    constexpr float microPersistence = 0.5f;
-    constexpr float microLacunarity = 2.0f;
-    float microDetail =
-        generateOctaveNoise(warpX, warpZ, microOctaves, finalMicroFrequency, microPersistence,
-                            microLacunarity, 1.0f, &PerlinNoise::perlin2D);
-
-    // float ridgeShape = generateOctaveNoise(warpX, warpZ, 1,
-    // finalMacroFrequency, 1.0f, 1.0f, 1.0f,
-    //                                        &PerlinNoise::ridgeNoise);
-
-    // Confine detail to areas near macro peaks (t -> 1) so slopes/valleys stay smooth while
-    // peaks keep their full ruggedness and height -- pow(t, exponent) is ~0 away from peaks and
-    // ramps to 1 right at them, tunable live via DebugState::detailFalloffExponent.
-    float peakT = std::clamp((macroShape + 1.0f) * 0.5f, 0.0f, 1.0f);
-    float detailEnvelope = std::pow(peakT, DebugState::detailFalloffExponent);
-
-    float macroHeight =
-        macroShape * finalMacroAmplitude + microDetail * finalDetailAmplitude * detailEnvelope;
-
-    // float macroRidgeHeight = ridgeShape * finalMacroAmplitude + microDetail *
-    // finalDetailAmplitude;
-
-    float maxPossibleHeight = finalMacroAmplitude + finalDetailAmplitude;
-
-    float t =
-        std::clamp((macroHeight + maxPossibleHeight) / (2.0f * maxPossibleHeight), 0.0f, 1.0f);
-
-    float h = macroHeight;
-
-    float normalized = (h + maxPossibleHeight) / (2.0f * maxPossibleHeight);
-    float redistributed = std::pow(normalized, DebugState::heightRedistributionExponent);
-    h = redistributed * (2.0f * maxPossibleHeight) - maxPossibleHeight;
+    float h = lowland * lowlandAmplitude + mountain * mountainAmplitude + micro * detailAmplitude;
 
     if (h < EnvironmentState::globalMinHeight) EnvironmentState::globalMinHeight = h;
     if (h > EnvironmentState::globalMaxHeight) EnvironmentState::globalMaxHeight = h;
@@ -204,9 +110,8 @@ float HeightMapGenerator::getHeightAtLegacy(float worldX, float worldZ) {
     return h;
 }
 
-float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, float baseFrequency,
-                                              float persistence, float lacunarity, float amplitude,
-                                              float (*noiseFn)(float, float)) {
+float generateOctaveNoise(float x, float z, int octaves, float baseFrequency, float persistence,
+                          float lacunarity, float amplitude, float (*noiseFn)(float, float)) {
     float total = 0.0f;
     float frequency = baseFrequency;
     float maxValue = 0.0f;  // Used for normalizing result to [-1, 1]
@@ -235,11 +140,52 @@ float HeightMapGenerator::generateOctaveNoise(float x, float z, int octaves, flo
     return result;
 }
 
+// Erosion-flavored fBm (after Quilez): dampens each octave by the accumulated
+// gradient magnitude of prior octaves, so steep areas resist piling on more
+// detail while gentle areas keep texturing freely. Approximates the analytic
+// derivative with central differences since perlin2D doesn't expose one.
+// Fractional `octaves` fades the last layer in, matching generateOctaveNoiseSmooth,
+// so biome-blended octave counts don't seam at integer crossings.
+float generateErosionFbm(float x, float z, float octaves, float baseFrequency, float persistence,
+                         float lacunarity, float amplitude, float (*noiseFn)(float, float)) {
+    constexpr float kEps = 0.01f;  // small step in noise-domain units, not world units
+
+    int fullOctaves = static_cast<int>(octaves);
+    float lastOctaveFade = octaves - fullOctaves;
+
+    float frequency = baseFrequency;
+    float total = 0.0f;
+    float maxValue = 0.0f;
+    glm::vec2 dsum(0.0f);  // accumulated gradient from prior octaves
+
+    auto sampleOctave = [&](float weight) {
+        float dx = x * frequency;
+        float dz = z * frequency;
+
+        float n = noiseFn(dx, dz);
+        float gx = (noiseFn(dx + kEps, dz) - noiseFn(dx - kEps, dz)) / (2.0f * kEps);
+        float gz = (noiseFn(dx, dz + kEps) - noiseFn(dx, dz - kEps)) / (2.0f * kEps);
+
+        float damping = 1.0f / (1.0f + glm::dot(dsum, dsum));
+        total += amplitude * n * damping * weight;
+        maxValue += amplitude * weight;
+
+        dsum += glm::vec2(gx, gz) * frequency * weight;
+
+        amplitude *= persistence;
+        frequency *= lacunarity;
+    };
+
+    for (int i = 0; i < fullOctaves; i++) sampleOctave(1.0f);
+    if (lastOctaveFade > 0.0f) sampleOctave(lastOctaveFade);
+
+    return maxValue > 0.0f ? total / maxValue : 0.0f;
+}
+
 // Fades in a fractional last octave so the biome-blended octave count varies without seams.
-float HeightMapGenerator::generateOctaveNoiseSmooth(float x, float z, float octaves,
-                                                    float baseFrequency, float persistence,
-                                                    float lacunarity, float amplitude,
-                                                    float (*noiseFn)(float, float)) {
+float generateOctaveNoiseSmooth(float x, float z, float octaves, float baseFrequency,
+                                float persistence, float lacunarity, float amplitude,
+                                float (*noiseFn)(float, float)) {
     int fullOctaves = static_cast<int>(octaves);
     float lastOctaveFade = octaves - fullOctaves;
     float total = 0.0f;
@@ -261,11 +207,13 @@ float HeightMapGenerator::generateOctaveNoiseSmooth(float x, float z, float octa
     return maxValue > 0.0f ? total / maxValue : 0.0f;
 }
 
-float HeightMapGenerator::bilerpHeightAt(const std::vector<std::vector<float>>& heightMap, float x,
-                                         float z, int minX, int minZ) {
-    // Convert world coordinates to heightmap space
-    float heightMapX = x - minX;
-    float heightMapZ = z - minZ;
+float bilerpHeightAt(const std::vector<std::vector<float>>& heightMap, float x, float z, int minX,
+                     int minZ) {
+    // Chunk heightmaps sample every gridSize/triangleCount units, with a 1-sample border row at
+    // index 0 (see TerrainMeshGenerator::generateHeightMap's loop from -1).
+    float spacing = static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
+    float heightMapX = (x - minX) / spacing + 1.0f;
+    float heightMapZ = (z - minZ) / spacing + 1.0f;
 
     // Get the integer coordinates of the bottom-left texel
     int x0 = static_cast<int>(std::floor(heightMapX));
@@ -300,7 +248,7 @@ float HeightMapGenerator::bilerpHeightAt(const std::vector<std::vector<float>>& 
     return height;
 }
 
-glm::vec3 HeightMapGenerator::getNormalAt(float worldX, float worldZ, float epsilon) {
+glm::vec3 getNormalAt(float worldX, float worldZ, float epsilon) {
     float hL = getHeightAt(worldX - epsilon, worldZ);
     float hR = getHeightAt(worldX + epsilon, worldZ);
     float hD = getHeightAt(worldX, worldZ - epsilon);
@@ -312,8 +260,7 @@ glm::vec3 HeightMapGenerator::getNormalAt(float worldX, float worldZ, float epsi
     return glm::normalize(glm::vec3(-dhdx, 1.0f, -dhdz));
 }
 
-void HeightMapGenerator::laplacianSmooth(std::vector<std::vector<float>>& heightMap, int iterations,
-                                         float lambda) {
+void laplacianSmooth(std::vector<std::vector<float>>& heightMap, int iterations, float lambda) {
     int rows = heightMap.size();
     int cols = heightMap[0].size();
     std::vector<std::vector<float>> smoothed = heightMap;
@@ -331,16 +278,65 @@ void HeightMapGenerator::laplacianSmooth(std::vector<std::vector<float>>& height
     }
 }
 
-// void HeightMapGenerator::applyBlurFilter() {
-//     for (int x = minX; x < maxX - 1; x++) {
-//         for (int z = minZ; z < maxZ - 1; z++) {
-//             float sum = 0;
-//             for (int dx = -1; dx <= 1; dx++) {
-//                 for (int dz = -1; dz <= 1; dz++) {
-//                     sum += heightMap[x + dx][z + dz];
-//                 }
-//             }
-//             heightMap[x][z] = sum / 9.0f;
-//         }
-//     }
-// }
+// Thermal erosion (talus-angle / angle-of-repose model): each cell slides a fraction of
+// its "excess" height (anything steeper than the talus angle) onto downhill neighbors.
+// Purely local (4-neighbor, single-cell reach per pass) -- unlike hydraulic erosion this
+// has no whole-region dependency, so it's safe to run on streamed/infinite chunks with
+// only a small halo (halo width = iteration count, since each pass only reaches 1 cell).
+void HeightMapGenerator::thermalErode(std::vector<std::vector<float>>& heightMap, int iterations) {
+    int rows = static_cast<int>(heightMap.size());
+    int cols = static_cast<int>(heightMap[0].size());
+
+    int cellSize = TerrainConfig::gridSize / TerrainConfig::triangleCount;  // world units per cell
+    float talusAngleDegrees = 30.0f;  // typical angle of repose for dry sand/soil
+    float erosionRate = 0.5f;         // fraction of excess height to move per iteration
+
+    // Max height difference allowed between adjacent cells before material slides downhill.
+    float maxDiff = cellSize * std::tan(glm::radians(talusAngleDegrees));
+
+    constexpr int dx[4] = {-1, 1, 0, 0};
+    constexpr int dz[4] = {0, 0, -1, 1};
+
+    std::vector<std::vector<float>> delta(rows, std::vector<float>(cols, 0.0f));
+
+    for (int iter = 0; iter < iterations; iter++) {
+        for (auto& row : delta) std::fill(row.begin(), row.end(), 0.0f);
+
+        for (int i = 1; i < rows - 1; i++) {
+            for (int j = 1; j < cols - 1; j++) {
+                float h = heightMap[i][j];
+
+                // Sum excess height over the talus threshold across every steeper downhill
+                // neighbor, so material splits proportionally instead of dumping onto
+                // whichever neighbor happens to be steepest.
+                float excess[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+                float totalExcess = 0.0f;
+
+                for (int n = 0; n < 4; n++) {
+                    float nh = heightMap[i + dx[n]][j + dz[n]];
+                    float diff = h - nh;
+                    if (diff > maxDiff) {
+                        excess[n] = diff - maxDiff;
+                        totalExcess += excess[n];
+                    }
+                }
+
+                if (totalExcess <= 0.0f) continue;
+
+                for (int n = 0; n < 4; n++) {
+                    if (excess[n] <= 0.0f) continue;
+                    // 0.5 factor: only move half the excess per pass so slopes settle
+                    // gradually toward the talus angle rather than overshooting/oscillating.
+                    float amount = excess[n] * erosionRate * 0.5f;
+                    delta[i][j] -= amount;
+                    delta[i + dx[n]][j + dz[n]] += amount;
+                }
+            }
+        }
+
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++) heightMap[i][j] += delta[i][j];
+    }
+}
+
+}  // namespace HeightMapGenerator

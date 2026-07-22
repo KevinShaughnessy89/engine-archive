@@ -11,8 +11,7 @@ struct KinematicResolverConfig {
 
 class KinematicResolver {
    public:
-    // Only terrain triangles ever produce a hit here (KinematicVisitor's Sphere/OBB branches
-    // are no-ops) - candidates are triangle ids rather than entt::entity.
+    // Terrain grounding samples the chunk's baked heightmap; candidates only ground entity shapes.
     static ResolvedConstraint resolveCollisionConstraint(
         glm::vec3 position, const std::vector<uint32_t>& candidates, const CameraState& state,
         double deltaTime);

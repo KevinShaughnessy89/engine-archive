@@ -17,6 +17,7 @@
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "environment/ChunkManager.hpp"
 #include "rendering/ChunkModel.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
@@ -649,9 +650,10 @@ bool Renderer::shouldOccludeCull(const glm::vec3& targetPoint) {
     for (int i = 1; i < numSamples; i++) {
         float t = static_cast<float>(i) / numSamples;
         glm::vec3 samplePos = cameraPosition + toChunk * t;
-        float terrainHeight = heightMapGenerator.getHeightAt(samplePos.x, samplePos.z);
-
-        if (terrainHeight > samplePos.y) {
+        // Baked heightmap lookup; an unloaded chunk along the ray simply can't occlude.
+        float terrainHeight;
+        if (Chunks.sampleBakedHeight(samplePos.x, samplePos.z, terrainHeight) &&
+            terrainHeight > samplePos.y) {
             return true;
         }
     }

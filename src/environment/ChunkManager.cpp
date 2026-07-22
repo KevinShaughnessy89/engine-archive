@@ -8,10 +8,37 @@
 #include "core/Game.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/EnvironmentState.hpp"
+#include "environment/HeightMapGenerator.hpp"
+#include "environment/TerrainMeshGenerator.hpp"
 #include "environment/TriangleManager.hpp"
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 
+
+bool ChunkManager::sampleBakedHeight(float x, float z, float& outHeight) const {
+    glm::ivec2 gridCoords = GridHelper::worldToChunkIndex(glm::vec3(x, 0.0f, z));
+    auto it = chunkModel.heightMaps.find(gridCoords);
+    if (it == chunkModel.heightMaps.end()) return false;
+
+    outHeight = HeightMapGenerator::bilerpHeightAt(it->second, x, z,
+                                                   gridCoords.x * TerrainConfig::gridSize,
+                                                   gridCoords.y * TerrainConfig::gridSize);
+    return true;
+}
+
+glm::vec3 ChunkManager::sampleBakedNormal(float x, float z) const {
+    float spacing = static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
+
+    float hL, hR, hD, hU;
+    if (!sampleBakedHeight(x - spacing, z, hL) || !sampleBakedHeight(x + spacing, z, hR) ||
+        !sampleBakedHeight(x, z - spacing, hD) || !sampleBakedHeight(x, z + spacing, hU)) {
+        return glm::vec3(0.0f, 1.0f, 0.0f);
+    }
+
+    float dhdx = (hR - hL) / (2.0f * spacing);
+    float dhdz = (hU - hD) / (2.0f * spacing);
+    return glm::normalize(glm::vec3(-dhdx, 1.0f, -dhdz));
+}
 
 uint32_t ChunkManager::hash(uint32_t x) {
     x ^= x >> 16;
@@ -23,13 +50,13 @@ uint32_t ChunkManager::hash(uint32_t x) {
 }
 
 void ChunkManager::init() {
-    // destructGrids() measures against 2 * lookUpRadius (see TerrainConfig::lookUpRadius'
-    // comment), so capacity has to cover that same worst-case (2 * (2 * lookUpRadius))^2 window
-    // - otherwise a chunk destructGrids is still willing to keep loaded could find
-    // chunkModel/Triangles out of slots.
-    int maxLoadedChunks = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
-    chunkModel.initialize(maxLoadedChunks);
-    Triangles.initialize(maxLoadedChunks);
+    // Collision capacity covers destructGrids()'s 2 * lookUpRadius hysteresis window; render
+    // capacity covers the wide renderRadius window (+2 rings of destruct hysteresis).
+    int collisionCapacity = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
+    int renderCapacity = (2 * (TerrainConfig::renderRadius + 2)) *
+                         (2 * (TerrainConfig::renderRadius + 2));
+    chunkModel.initialize(collisionCapacity, renderCapacity);
+    Triangles.initialize(collisionCapacity);
 
     auto e = Registry.create();
     Registry.emplace<ChunkRenderable>(e, &chunkModel, Display.getTerrainShaderID(),
@@ -39,10 +66,8 @@ void ChunkManager::init() {
     genPipeline.isLoaded = false;
     genPipeline.isLoading = true;
 
-    // Prime the world out to the same 2 * lookUpRadius boundary destructGrids() protects, so
-    // nothing immediately falls outside the destruction window and gets torn down right after
-    // the initial load.
-    lookAhead(2 * TerrainConfig::lookUpRadius);
+    // Prime the full render window up front so the horizon is populated when the world opens.
+    lookAhead(TerrainConfig::renderRadius);
     std::cout << "Completed initial lookAhead" << std::endl;
 }
 
@@ -57,6 +82,7 @@ void ChunkManager::regenerateTerrain() {
     for (size_t i = 0; i < chunkModel.maxLoadedChunks; i++) {
         if (chunkModel.slots[i].active) chunkModel.unloadChunk(static_cast<int>(i));
     }
+    chunkModel.heightMaps.clear();
     chunkCollisionGrid.clear();
     loadedChunks.clear();
     chunkVertices.clear();
@@ -75,11 +101,13 @@ void ChunkManager::regenerateTerrain() {
     genPipeline.isLoaded = false;
     genPipeline.isLoading = true;
 
-    int maxLoadedChunks = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
-    chunkModel.initialize(maxLoadedChunks);
-    Triangles.initialize(maxLoadedChunks);
+    int collisionCapacity = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
+    int renderCapacity = (2 * (TerrainConfig::renderRadius + 2)) *
+                         (2 * (TerrainConfig::renderRadius + 2));
+    chunkModel.initialize(collisionCapacity, renderCapacity);
+    Triangles.initialize(collisionCapacity);
 
-    lookAhead(2 * TerrainConfig::lookUpRadius);
+    lookAhead(TerrainConfig::renderRadius);
 
     if (Game::clock120) Game::clock120->start();
     if (Game::clock240) Game::clock240->start();
@@ -89,7 +117,7 @@ void ChunkManager::update() {
     ZoneScoped;
     {
     ZoneScopedN("ChunkManager::update: lookAhead");
-    lookAhead(TerrainConfig::lookUpRadius);
+    lookAhead(TerrainConfig::renderRadius);
     }
     {
     ZoneScopedN("ChunkManager::update: destructGrids");
@@ -113,17 +141,61 @@ void ChunkManager::lookAhead(int lookUpRadius) {
              z++) {
             glm::ivec2 currentGrid = glm::ivec2(x, z);
 
-            if (loadedChunks.find(currentGrid) != loadedChunks.end() ||
-                genPipeline.processingChunks.find(currentGrid) !=
-                    genPipeline.processingChunks.end()) {
+            // Chunks inside the collision window get the full build; the rest stream render-only.
+            int chebyshev = std::max(std::abs(x - initialGridCoords.x),
+                                     std::abs(z - initialGridCoords.y));
+            bool needsCollision = chebyshev < TerrainConfig::lookUpRadius;
+
+            if (genPipeline.processingChunks.find(currentGrid) !=
+                genPipeline.processingChunks.end()) {
                 continue;
-            } else {
-                genPipeline.addChunkCreationTask(ChunkTask(currentGrid));
-                tasksAdded++;
             }
+
+            if (loadedChunks.find(currentGrid) != loadedChunks.end()) {
+                // Already loaded render-only chunk entering the collision window: promote it.
+                if (needsCollision &&
+                    chunkCollisionGrid.find(currentGrid) == chunkCollisionGrid.end()) {
+                    promoteChunkCollision(currentGrid);
+                }
+                continue;
+            }
+
+            genPipeline.addChunkCreationTask(ChunkTask(currentGrid, needsCollision));
+            tasksAdded++;
         }
     }
     ZoneValue(tasksAdded);
+}
+
+void ChunkManager::promoteChunkCollision(const glm::ivec2& gridCoords) {
+    ZoneScoped;
+    auto heightIt = chunkModel.heightMaps.find(gridCoords);
+    if (heightIt == chunkModel.heightMaps.end()) return;
+
+    int minX = gridCoords.x * TerrainConfig::gridSize;
+    int maxX = minX + TerrainConfig::gridSize;
+    int minZ = gridCoords.y * TerrainConfig::gridSize;
+    int maxZ = minZ + TerrainConfig::gridSize;
+
+    // The existing LOD2 slot already carries the chunk's height-aware AABB.
+    int lod2Slot = chunkModel.findSlot(glm::vec3(minX, 0.0f, minZ), 2);
+    if (lod2Slot < 0) return;
+    glm::vec3 aabbMin = chunkModel.slots[lod2Slot].aabbMin;
+    glm::vec3 aabbMax = chunkModel.slots[lod2Slot].aabbMax;
+
+    std::vector<std::vector<glm::vec3>> vertices =
+        TerrainMeshGenerator::generateVertices(minX, maxX, minZ, maxZ, heightIt->second);
+
+    std::vector<TriangleEntityBuilder> triangles =
+        TerrainMeshGenerator::generateTerrainTriangles(vertices[0]);
+    chunkCollisionGrid[gridCoords] = std::make_unique<CollisionShapeGrid>(
+        glm::vec2(minX, minZ), glm::vec2(maxX, maxZ), static_cast<int>(triangles.size()));
+    genPipeline.triangleGenerationTasks[gridCoords] =
+        TriangleTask(gridCoords, std::move(triangles));
+
+    chunkModel.loadChunk(vertices[0], aabbMin, aabbMax, 0);
+    chunkModel.loadChunk(vertices[1], aabbMin, aabbMax, 1);
+    chunkModel.slots[lod2Slot].lod2Fallback = false;
 }
 
 void ChunkManager::destructGrids() {
@@ -133,7 +205,17 @@ void ChunkManager::destructGrids() {
     glm::vec3 cameraPosition = cameraState.cameraPosition;
     glm::ivec2 initialGridCoords = GridHelper::worldToChunkIndex(cameraPosition);
 
-    int destructionRadius = 2 * TerrainConfig::lookUpRadius;
+    // Two hysteresis rings: collision demotes at 2 * lookUpRadius (chunk keeps rendering), the
+    // full unload happens only past renderRadius + 2.
+    int collisionRadius = 2 * TerrainConfig::lookUpRadius;
+    int renderDestructRadius = TerrainConfig::renderRadius + 2;
+
+    auto outsideWindow = [&](const ChunkSlot& slot, int radius) {
+        return slot.aabbMin.x < (initialGridCoords.x - radius) * TerrainConfig::gridSize ||
+               slot.aabbMin.z < (initialGridCoords.y - radius) * TerrainConfig::gridSize ||
+               slot.aabbMax.x > (initialGridCoords.x + radius) * TerrainConfig::gridSize ||
+               slot.aabbMax.z > (initialGridCoords.y + radius) * TerrainConfig::gridSize;
+    };
 
     ZoneValue(chunkModel.maxLoadedChunks);
     int destructedCount = 0;
@@ -142,18 +224,15 @@ void ChunkManager::destructGrids() {
         auto& slot = chunkModel.slots[i];
         if (!slot.active) continue;
 
-        if (slot.aabbMin.x < (initialGridCoords.x - destructionRadius) * TerrainConfig::gridSize ||
-            slot.aabbMin.z < (initialGridCoords.y - destructionRadius) * TerrainConfig::gridSize ||
-            slot.aabbMax.x > (initialGridCoords.x + destructionRadius) * TerrainConfig::gridSize ||
-            slot.aabbMax.z > (initialGridCoords.y + destructionRadius) * TerrainConfig::gridSize) {
-            glm::ivec2 destructedGridCoords =
-                GridHelper::worldToChunkIndex(glm::vec3(slot.aabbMin.x, 0, slot.aabbMin.z));
+        glm::ivec2 gridCoords =
+            GridHelper::worldToChunkIndex(glm::vec3(slot.aabbMin.x, 0, slot.aabbMin.z));
 
+        if (outsideWindow(slot, renderDestructRadius)) {
             // If this chunk's triangles are still being built incrementally (spread across
             // multiple runIfNeeded() calls), cancel the in-flight task along with the rest of
             // the chunk's state - everything here runs synchronously on the main thread, so
             // there's no race to wait out, just state to clean up consistently.
-            auto taskIt = genPipeline.triangleGenerationTasks.find(destructedGridCoords);
+            auto taskIt = genPipeline.triangleGenerationTasks.find(gridCoords);
             if (taskIt != genPipeline.triangleGenerationTasks.end() &&
                 !taskIt->second.isGenerated) {
                 genPipeline.triangleGenerationTasks.erase(taskIt);
@@ -162,22 +241,37 @@ void ChunkManager::destructGrids() {
             didRun = true;
             destructedCount++;
             chunkModel.unloadChunk(static_cast<int>(i));
-            chunkCollisionGrid.erase(destructedGridCoords);
-            loadedChunks.erase(destructedGridCoords);
-            Triangles.remove(destructedGridCoords);
+            chunkModel.heightMaps.erase(gridCoords);
+            chunkCollisionGrid.erase(gridCoords);
+            loadedChunks.erase(gridCoords);
+            Triangles.remove(gridCoords);
+        } else if (outsideWindow(slot, collisionRadius)) {
+            // Demote: drop collision + LOD0/1 meshes, keep the LOD2 mesh and baked heightmap.
+            if (slot.lod == 0 || slot.lod == 1) {
+                chunkModel.unloadChunk(static_cast<int>(i));
+            } else if (chunkCollisionGrid.find(gridCoords) != chunkCollisionGrid.end()) {
+                auto taskIt = genPipeline.triangleGenerationTasks.find(gridCoords);
+                if (taskIt != genPipeline.triangleGenerationTasks.end() &&
+                    !taskIt->second.isGenerated) {
+                    genPipeline.triangleGenerationTasks.erase(taskIt);
+                }
+                chunkCollisionGrid.erase(gridCoords);
+                Triangles.remove(gridCoords);
+                slot.lod2Fallback = true;
+            }
         }
     }
     ZoneValue(destructedCount);
 
     if (didRun) {
         EnvironmentState::worldMin.x =
-            (initialGridCoords.x - destructionRadius) * TerrainConfig::gridSize;
+            (initialGridCoords.x - renderDestructRadius) * TerrainConfig::gridSize;
         EnvironmentState::worldMin.y =
-            (initialGridCoords.y - destructionRadius) * TerrainConfig::gridSize;
+            (initialGridCoords.y - renderDestructRadius) * TerrainConfig::gridSize;
         EnvironmentState::worldMax.x =
-            (initialGridCoords.x + destructionRadius) * TerrainConfig::gridSize;
+            (initialGridCoords.x + renderDestructRadius) * TerrainConfig::gridSize;
         EnvironmentState::worldMax.y =
-            (initialGridCoords.y + destructionRadius) * TerrainConfig::gridSize;
+            (initialGridCoords.y + renderDestructRadius) * TerrainConfig::gridSize;
     }
 }
 

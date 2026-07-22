@@ -8,7 +8,6 @@
 
 #include "common/PairHash.hpp"
 #include "core/Config.hpp"
-#include "environment/HeightMapGenerator.hpp"
 #include "environment/TerrainConfig.hpp"
 #include "rendering/ShaderProgram.hpp"
 
@@ -44,7 +43,6 @@ struct ImposterBaker {
 
 class TerrainAssetFactory {
    public:
-    HeightMapGenerator heightMapGenerator = HeightMapGenerator(TerrainConfig::seed);
     ImposterBaker baker;
     InstancedModel* pineImposterModel = nullptr;
     InstancedModel* birchImposterModel = nullptr;

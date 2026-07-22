@@ -4,18 +4,13 @@
 #include "collision/shapes/Ray.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/Core.hpp"
+#include "environment/ChunkManager.hpp"
 #include "environment/TriangleManager.hpp"
 #include "rendering/CameraConstants.hpp"
 
 ResolvedConstraint KinematicResolver::resolveCollisionConstraint(
     glm::vec3 position, const std::vector<uint32_t>& candidates, const CameraState& state,
     double deltaTime) {
-    bool isGrounded = false;
-
-    if (candidates.size() == 0) {
-        return {position, false};
-    }
-
     // headHeight alone is a fixed-distance snap tolerance, so it only holds up at a steady frame
     // rate. A single slow/spiky frame can move the camera - horizontally down a slope via
     // deltaCameraPOS (speed * deltaTime), or vertically via gravity (verticalVelocity * deltaTime
@@ -27,6 +22,18 @@ ResolvedConstraint KinematicResolver::resolveCollisionConstraint(
     float maxHorizontalStep = state.cameraSpeed * dt;
     float maxVerticalStep = std::abs(state.verticalVelocity) * dt / CameraConstants::gravity;
     float groundTolerance = state.headHeight + maxHorizontalStep + maxVerticalStep;
+
+    // Terrain grounding bilerps the owning chunk's baked heightmap instead of raycasting
+    // candidate triangles; negative distance (below ground) also snaps the camera back up.
+    float terrainHeight;
+    if (Chunks.sampleBakedHeight(position.x, position.z, terrainHeight) &&
+        position.y - terrainHeight <= groundTolerance) {
+        glm::vec3 finalPosition = position;
+        finalPosition.y = terrainHeight + state.headHeight -
+                          state.headHeight / 10.f;  // less than full head height to not
+                                                    // separate so far that isGrounded == false
+        return ResolvedConstraint{finalPosition, true};
+    }
 
     auto tryGroundTriangle =
         [&](const TriangleData& triangleData) -> std::optional<ResolvedConstraint> {
@@ -76,13 +83,9 @@ ResolvedConstraint KinematicResolver::resolveCollisionConstraint(
             } else if (std::holds_alternative<OBBData>(shapeData.data)) {
                 // TODO: Ray vs OBB grounding not yet implemented.
             }
-        } else {
-            // Not a live entity with a ShapeData component - treat as a raw terrain triangle id.
-            const TriangleData& triangleData = Triangles.get(candidate);
-            if (auto resolved = tryGroundTriangle(triangleData)) {
-                return *resolved;
-            }
         }
+        // Raw terrain triangle ids are no longer resolved here -- terrain grounding is handled
+        // above via the chunk's baked heightmap.
     }
 
     return {position, false};

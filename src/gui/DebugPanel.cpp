@@ -320,6 +320,12 @@ void DebugPanel::renderDebugPanel() {
                 }
                 if (ImGui::BeginTabItem("Noise")) {
                     ImGui::SeparatorText("Base Noise");
+                    ImGui::SliderFloat("Lowland Frequency", &DebugState::lowlandFrequency, 0.0001f,
+                                       0.005f, "%.5f");
+                    ImGui::SliderFloat("Mountain Frequency", &DebugState::mountainFrequency,
+                                       0.00002f, 0.0005f, "%.5f");
+                    ImGui::SliderFloat("Micro Frequency", &DebugState::microFrequency, 0.005f,
+                                       0.06f, "%.4f");
                     ImGui::SliderFloat("Warp Frequency", &DebugState::warpFrequency, 0.0f, 0.01f,
                                        "%.5f");
                     ImGui::SliderFloat("Warp Strength", &DebugState::warpStrength, 0.0f, 2048.0f);

@@ -3,8 +3,10 @@
 #include <chrono>
 #include <glm/ext/vector_int2.hpp>
 #include <memory>
+#include <thread>
 #include <tracy/Tracy.hpp>
 
+#include "HeightMapGenerator.hpp"
 #include "TerrainMeshGenerator.hpp"
 #include "TerrainMeshGeneratorStructs.hpp"
 #include "components/rendering/CameraState.hpp"
@@ -25,14 +27,13 @@ ChunkGenerationPipeline::ChunkGenerationPipeline(
     : chunkCollisionGrid(chunkCollisionGrid),
       loadedChunks(loadedChunks),
       chunkModel(chunkModel),
-      terrainMeshGenerator(terrainMeshGenerator),
       isLoading(false),
       totalChunksLoaded(0),
       totalChunksLoading(0),
       maxChunksPerIteration(maxChunksPerIteration),
       currentChunkIteration(0) {
     ZoneScoped;
-    terrainMeshGenerator = new TerrainMeshGenerator();
+    TerrainMeshGenerator::init();
 }
 
 ChunkGenerationPipeline::~ChunkGenerationPipeline() = default;
@@ -130,36 +131,32 @@ void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
 
     auto stepStart = clock::now();
 
-    triangleGenerationTasks[meshData.gridCoords] =
-        TriangleTask(meshData.gridCoords, meshData.triangles);
+    glm::vec3 aabbMin(meshData.minX, meshData.minHeight, meshData.minZ);
+    glm::vec3 aabbMax(meshData.maxX, meshData.maxHeight, meshData.maxZ);
 
-    auto afterTriangles = clock::now();
+    if (meshData.buildCollision) {
+        triangleGenerationTasks[meshData.gridCoords] =
+            TriangleTask(meshData.gridCoords, meshData.triangles);
 
-    for (int lod = 0; lod < 3; lod++) {
-        if (lod == 0) {
-            chunkModel.loadChunk(meshData.meshVertices_lod0,
-                                 glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
-                                 glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ), lod);
-        }
-        if (lod == 1) {
-            chunkModel.loadChunk(meshData.meshVertices_lod1,
-                                 glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
-                                 glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ), lod);
-        }
-        if (lod == 2) {
-            chunkModel.loadChunk(meshData.meshVertices_lod2,
-                                 glm::vec3(meshData.minX, meshData.minHeight, meshData.minZ),
-                                 glm::vec3(meshData.maxX, meshData.maxHeight, meshData.maxZ), lod);
-        }
+        chunkModel.loadChunk(meshData.meshVertices_lod0, aabbMin, aabbMax, 0);
+        chunkModel.loadChunk(meshData.meshVertices_lod1, aabbMin, aabbMax, 1);
+        chunkModel.loadChunk(meshData.meshVertices_lod2, aabbMin, aabbMax, 2);
+
+        chunkCollisionGrid[meshData.gridCoords] = std::make_unique<CollisionShapeGrid>(
+            glm::vec2(meshData.minX, meshData.minZ), glm::vec2(meshData.maxX, meshData.maxZ),
+            static_cast<int>(meshData.triangles.size()));
+    } else {
+        // Render-only chunk: LOD2 mesh only, flagged to draw at any LOD distance until promoted.
+        chunkModel.loadChunk(meshData.meshVertices_lod2, aabbMin, aabbMax, 2, true);
     }
 
     auto afterLoadChunk = clock::now();
 
     loadedChunks.insert(meshData.gridCoords);
 
-    chunkCollisionGrid[meshData.gridCoords] = std::make_unique<CollisionShapeGrid>(
-        glm::vec2(meshData.minX, meshData.minZ), glm::vec2(meshData.maxX, meshData.maxZ),
-        static_cast<int>(meshData.triangles.size()));
+    // NOTE: heightMaps must stay identical to the mesh vertices -- collision promotion rebuilds
+    // meshes/triangles from this map, so no further filtering may be applied past this point.
+    chunkModel.heightMaps[meshData.gridCoords] = std::move(meshData.heightMap2D);
 
     // auto afterCollisionGrid = clock::now();
 
@@ -174,15 +171,42 @@ void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
 
 void ChunkGenerationPipeline::processAttributeGenerationQueue() {
     ZoneScoped;
-    int currentChunkIteration = 0;
-    while (!attributeGenerationQueue.empty() && currentChunkIteration < maxChunksPerIteration) {
+    if (attributeGenerationQueue.empty()) return;
+
+    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+    glm::ivec2 center = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
+    auto chebyshev = [&](const glm::ivec2& coords) {
+        return std::max(std::abs(coords.x - center.x), std::abs(coords.y - center.y));
+    };
+
+    // Purge queued (never dispatched) tasks the camera has left behind; in-flight futures can't
+    // be cancelled, but the concurrency cap below keeps almost everything in this queue instead.
+    for (auto it = attributeGenerationQueue.begin(); it != attributeGenerationQueue.end();) {
+        if (chebyshev(it->gridCoords) > TerrainConfig::renderRadius + 1) {
+            processingChunks.erase(it->gridCoords);
+            if (isLoading) totalChunksLoading--;
+            it = attributeGenerationQueue.erase(it);
+        } else {
+            ++it;
+        }
+    }
+
+    // Nearest-first: the chunk you're about to reach always builds before the horizon does.
+    std::sort(attributeGenerationQueue.begin(), attributeGenerationQueue.end(),
+              [&](const ChunkTask& a, const ChunkTask& b) {
+                  return chebyshev(a.gridCoords) < chebyshev(b.gridCoords);
+              });
+
+    // Fill workers only up to the core count so the backlog stays reorderable/discardable here
+    // rather than being buried in uncancellable std::async futures.
+    size_t maxInFlight = std::max(4u, std::thread::hardware_concurrency());
+    while (!attributeGenerationQueue.empty() && attributeGenerationFutures.size() < maxInFlight) {
         ChunkTask task = attributeGenerationQueue.front();
         attributeGenerationQueue.pop_front();
 
-        attributeGenerationFutures.emplace_back(std::async(
-            std::launch::async, [this, task] { return loadChunkAtPosition(task.gridCoords); }));
-
-        currentChunkIteration++;
+        attributeGenerationFutures.emplace_back(std::async(std::launch::async, [this, task] {
+            return loadChunkAtPosition(task.gridCoords, task.buildCollision);
+        }));
     }
 }
 
@@ -192,12 +216,15 @@ void ChunkGenerationPipeline::runPostProcessing() {
         static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
     int worldResolution = static_cast<int>(
         std::round((EnvironmentState::worldMax.x - EnvironmentState::worldMin.x) / vertexSpacing));
+    // The render window now spans the whole visible world; three RGBA32F maps at vertex spacing
+    // would be hundreds of MB, so cap resolution and accept coarser texels for far shading.
+    worldResolution = std::min(worldResolution, 1024);
 
-    std::vector<float> heightMap = terrainMeshGenerator->generateWorldHeightMap(
+    std::vector<float> heightMap = TerrainMeshGenerator::generateWorldHeightMap(
         worldResolution, EnvironmentState::worldMin.x, EnvironmentState::worldMin.y,
         EnvironmentState::worldMax.x, EnvironmentState::worldMax.y);
 
-    std::vector<GLuint> generatedTextures = terrainMeshGenerator->generateHeightMapTextures(
+    std::vector<GLuint> generatedTextures = TerrainMeshGenerator::generateHeightMapTextures(
         heightMap, EnvironmentState::globalMinHeight, EnvironmentState::globalMaxHeight,
         EnvironmentState::worldMin.x, EnvironmentState::worldMin.y, EnvironmentState::worldMax.x,
         EnvironmentState::worldMax.y, worldResolution);
@@ -230,11 +257,25 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
     ZoneValue(attributeGenerationFutures.size());
     currentChunkIteration = 0;
 
+    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+    glm::ivec2 center = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
+
     for (auto it = attributeGenerationFutures.begin(); it != attributeGenerationFutures.end();) {
         if (currentChunkIteration == maxChunksPerIteration) return;
         TerrainMeshData meshData;
         if (it->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             meshData = it->get();
+            // Stale completion: the camera moved on while this generated. Drop it instead of
+            // uploading a chunk destructGrids would immediately tear back down. During the
+            // initial load the camera is static, and skipping would stall the loaded==loading
+            // completion gate, so everything counts there.
+            int chebyshev = std::max(std::abs(meshData.gridCoords.x - center.x),
+                                     std::abs(meshData.gridCoords.y - center.y));
+            if (!isLoading && chebyshev > TerrainConfig::renderRadius + 1) {
+                processingChunks.erase(meshData.gridCoords);
+                it = attributeGenerationFutures.erase(it);
+                continue;
+            }
             createChunk(meshData);
             it = attributeGenerationFutures.erase(it);
             processingChunks.erase(meshData.gridCoords);
@@ -256,7 +297,8 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
     ZoneValue(currentChunkIteration);
 }
 
-TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords) {
+TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& gridCoords,
+                                                             bool buildCollision) {
     ZoneScoped;
     int minX = gridCoords.x * TerrainConfig::gridSize;
     int maxX = minX + TerrainConfig::gridSize;
@@ -268,8 +310,8 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& g
     using clock = std::chrono::steady_clock;
     auto stepStart = clock::now();
 
-    TerrainMeshData meshData = terrainMeshGenerator->generateMeshData(TerrainConfig::gridSize, minX,
-                                                                      maxX, minZ, maxZ, gridCoords);
+    TerrainMeshData meshData = TerrainMeshGenerator::generateMeshData(
+        TerrainConfig::gridSize, minX, maxX, minZ, maxZ, gridCoords, buildCollision);
 
     // auto afterGenerate = clock::now();
     // std::cout << "[PROFILE] vertexGeneration (" << gridCoords.x << ", " << gridCoords.y << ") "

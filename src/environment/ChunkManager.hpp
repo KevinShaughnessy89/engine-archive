@@ -7,9 +7,7 @@
 
 class Triangle;
 class StaticTriangleSource;
-class TerrainMeshGenerator;
 class TriangleGrid;
-class HeightMapGenerator;
 
 class ChunkManager {
    public:
@@ -23,6 +21,9 @@ class ChunkManager {
     // Triangle Count is changed live from the debug panel's Terrain tab.
     void regenerateTerrain();
     void lookAhead(int lookUpRadius);
+    // Rebuilds LOD0/1 meshes + collision triangles for a render-only chunk from its baked
+    // heightmap when the camera enters the collision window; no noise re-evaluation involved.
+    void promoteChunkCollision(const glm::ivec2& gridCoords);
     void destructGrids();
     bool chunkExistsDeployed(const glm::ivec2& gridCoords) const;
 
@@ -56,6 +57,11 @@ class ChunkManager {
     glm::vec2 currentGridMin;
 
     CollisionShapeGrid* getTerrainAt(const glm::vec3& worldPosition);
+
+    // Bilerps the owning chunk's baked heightmap; returns false when that chunk isn't loaded.
+    bool sampleBakedHeight(float x, float z, float& outHeight) const;
+    // Central-difference normal over the baked heightmaps; flat up if a neighbor sample is missing.
+    glm::vec3 sampleBakedNormal(float x, float z) const;
 
     std::vector<glm::vec3>& getChunkVertices() { return chunkVertices; }
 

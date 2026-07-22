@@ -12,6 +12,9 @@ struct TerrainMeshData {
     int minX, minZ, maxX, maxZ;
     glm::ivec2 gridCoords;
     uint32_t currentSeed;
+    // False for render-only chunks outside the collision window: no triangles are generated and
+    // createChunk uploads only the LOD2 mesh.
+    bool buildCollision = true;
     std::vector<glm::vec3> meshVertices_lod0;
     std::vector<glm::vec3> meshVertices_lod1;
     std::vector<glm::vec3> meshVertices_lod2;

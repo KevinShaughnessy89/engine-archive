@@ -5,13 +5,15 @@
 struct TerrainConfig {
     // Mutable at runtime via the debug panel's Terrain tab (ChunkManager::regenerateTerrain()
     // rebuilds every GL/collision structure sized off this value when it changes).
-    inline static int triangleCount = 128;
+    inline static int triangleCount = 64;
     inline static constexpr bool useTriangleStrips = true;
     inline static constexpr int gridSize = 512;
     inline static constexpr int gridResolution = 2;
     inline static int lookUpRadius = 2;
     inline static constexpr uint32_t seed = 1337u;
-    inline static constexpr int renderRadius = 16;
+    // Chunks within this radius stream in render-only (heightmap + LOD2 mesh, no collision);
+    // collision triangles and full LOD meshes exist only inside lookUpRadius (see ChunkManager).
+    inline static int renderRadius = 8;
 
     // World-space distances at which ChunkModel::render switches LOD tiers (see
     // desiredLodForDistance in ChunkModel.cpp). Defaults match the original

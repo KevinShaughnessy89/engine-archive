@@ -48,12 +48,14 @@ inline bool shouldGenerateFoliage = false;
 inline float warpFrequency = 0.0001f;
 inline float warpStrength = 300.0f;
 
+// Terrain > Noise tab: global noise frequencies. Spatially uniform on purpose -- a biome-blended
+// frequency samples at x*f(x), and the x*grad(f) term shears ripples/needles at transitions.
+inline float lowlandFrequency = 0.0012f;
+inline float mountainFrequency = 0.0001f;
+inline float microFrequency = 0.02f;
+
 // Terrain > Noise tab: hard cap on micro-detail amplitude, as slope budget / micro frequency.
 inline float detailSlopeBudget = 0.045f;
-
-// Only read by getHeightAtLegacy(); kept so the preserved reference implementation compiles.
-inline float detailFalloffExponent = 3.0f;
-inline float heightRedistributionExponent = 1.15f;
 
 // Per-layer submitted/rendered entity counts, refilled from scratch each frame by
 // Renderer::renderBatches() -- "submitted" is however many entities/slots/instances existed

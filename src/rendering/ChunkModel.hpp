@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/PairHash.hpp"
 #include "core/PrecompiledHeader.hpp"
 
 class Texture;
@@ -9,6 +10,9 @@ struct ChunkSlot {
     bool active = false;
     bool shouldRender = false;
     int lod = 0;
+    // Render-only chunks carry just a LOD2 mesh; this flag makes it draw at any LOD distance
+    // until the chunk is promoted with full LOD0/1 meshes (ChunkManager::promoteChunkCollision).
+    bool lod2Fallback = false;
     glm::vec3 aabbMin, aabbMax;
     GLint baseVertex;
     GLuint indexCount;
@@ -19,10 +23,13 @@ class ChunkModel {
     ChunkModel() = default;
     // Safe to call again after the first time (e.g. when TerrainConfig::triangleCount changes at
     // runtime) -- frees the previous GL buffers before reallocating at the current sizes.
-    void initialize(int maxLoadedChunks);
+    // collisionChunks sizes the LOD0/1 pools; renderOnlyChunks adds LOD2-only capacity on top.
+    void initialize(int collisionChunks, int renderOnlyChunks);
     int loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec3& aabbMin,
-                  const glm::vec3& aabbMax, int lod);
+                  const glm::vec3& aabbMax, int lod, bool lod2Fallback = false);
     void unloadChunk(int slot);
+    // Finds the active slot for a chunk by its aabb XZ origin and LOD tier; -1 when absent.
+    int findSlot(const glm::vec3& aabbMin, int lod) const;
     std::vector<GLuint> generateIndicesForLod(int lod);
     void setLod(ChunkSlot& slot, int lod);
     // issues one draw call per visible chunk; ignoreCulling draws every active slot regardless of
@@ -33,6 +40,8 @@ class ChunkModel {
                bool bindTextures = true);
     std::vector<ChunkSlot> slots;  // indexed by slot number
     std::vector<Texture*> textures;
+    // Baked per-chunk heightmaps keyed by gridCoord; sampled via HeightMapGenerator::bilerpHeightAt.
+    std::unordered_map<glm::ivec2, std::vector<std::vector<float>>, PairHash_1> heightMaps;
     size_t maxLoadedChunks;
 
    private:
@@ -46,6 +55,10 @@ class ChunkModel {
     size_t sharedIndexCount_lod0, sharedIndexCount_lod1, sharedIndexCount_lod2;
 
     std::vector<int> freeSlots;
+    // Per-LOD VBO region pools: a slot's baseVertex comes from its LOD's pool, so LOD2-only
+    // render chunks don't reserve LOD0-sized buffer space.
+    size_t regionCount_lod0, regionCount_lod1, regionCount_lod2;
+    std::vector<int> freeRegions_lod0, freeRegions_lod1, freeRegions_lod2;
 
     bool initialized = false;
     void teardown();

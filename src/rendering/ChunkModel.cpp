@@ -35,34 +35,46 @@ void ChunkModel::teardown() {
     glDeleteVertexArrays(1, &sharedVAO_lod2);
 }
 
-void ChunkModel::initialize(int maxLoaded) {
+void ChunkModel::initialize(int collisionChunks, int renderOnlyChunks) {
     if (initialized) teardown();
     initialized = true;
 
-    maxLoadedChunks = maxLoaded * 3;  // multiply by 3 to account for LODs
     verticesPerChunk_lod0 = (TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1);
     verticesPerChunk_lod1 =
         ((TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1) / 2);
     verticesPerChunk_lod2 =
         ((TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1) / 4);
 
-    slots.resize(maxLoadedChunks);
+    // Only collision-window chunks carry LOD0/1 meshes; LOD2 covers the whole render window.
+    regionCount_lod0 = collisionChunks;
+    regionCount_lod1 = collisionChunks;
+    regionCount_lod2 = collisionChunks + renderOnlyChunks;
+    maxLoadedChunks = regionCount_lod0 + regionCount_lod1 + regionCount_lod2;
+
+    slots.assign(maxLoadedChunks, ChunkSlot{});
     freeSlots.resize(maxLoadedChunks);
     for (int i = 0; i < maxLoadedChunks; i++) freeSlots[i] = i;
 
+    freeRegions_lod0.resize(regionCount_lod0);
+    for (size_t i = 0; i < regionCount_lod0; i++) freeRegions_lod0[i] = static_cast<int>(i);
+    freeRegions_lod1.resize(regionCount_lod1);
+    for (size_t i = 0; i < regionCount_lod1; i++) freeRegions_lod1[i] = static_cast<int>(i);
+    freeRegions_lod2.resize(regionCount_lod2);
+    for (size_t i = 0; i < regionCount_lod2; i++) freeRegions_lod2[i] = static_cast<int>(i);
+
     glGenBuffers(1, &sharedVBO_lod0);
     glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod0);
-    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk_lod0 * sizeof(glm::vec3),
+    glBufferData(GL_ARRAY_BUFFER, regionCount_lod0 * verticesPerChunk_lod0 * sizeof(glm::vec3),
                  nullptr, GL_DYNAMIC_DRAW);
 
     glGenBuffers(1, &sharedVBO_lod1);
     glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod1);
-    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk_lod1 * sizeof(glm::vec3),
+    glBufferData(GL_ARRAY_BUFFER, regionCount_lod1 * verticesPerChunk_lod1 * sizeof(glm::vec3),
                  nullptr, GL_DYNAMIC_DRAW);
 
     glGenBuffers(1, &sharedVBO_lod2);
     glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod2);
-    glBufferData(GL_ARRAY_BUFFER, maxLoadedChunks * verticesPerChunk_lod2 * sizeof(glm::vec3),
+    glBufferData(GL_ARRAY_BUFFER, regionCount_lod2 * verticesPerChunk_lod2 * sizeof(glm::vec3),
                  nullptr, GL_DYNAMIC_DRAW);
 
     // Every chunk shares the same grid topology, so the index buffer is built once here
@@ -156,19 +168,27 @@ void ChunkModel::buildSharedIndices() {
 }
 
 int ChunkModel::loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec3& aabbMin,
-                          const glm::vec3& aabbMax, int lod) {
+                          const glm::vec3& aabbMax, int lod, bool lod2Fallback) {
     ZoneScoped;
     ZoneValue(vertices.size());
     int slot = freeSlots.back();
     freeSlots.pop_back();
 
+    std::vector<int>& regions =
+        lod == 0 ? freeRegions_lod0 : lod == 1 ? freeRegions_lod1 : freeRegions_lod2;
+    size_t verticesPerChunk = lod == 0   ? verticesPerChunk_lod0
+                              : lod == 1 ? verticesPerChunk_lod1
+                                         : verticesPerChunk_lod2;
+    int region = regions.back();
+    regions.pop_back();
+
     slots[slot].active = true;
+    slots[slot].shouldRender = false;
     slots[slot].aabbMin = aabbMin;
     slots[slot].aabbMax = aabbMax;
     slots[slot].lod = lod;
-    slots[slot].baseVertex = slot * (lod == 0   ? verticesPerChunk_lod0
-                                     : lod == 1 ? verticesPerChunk_lod1
-                                                : verticesPerChunk_lod2);
+    slots[slot].lod2Fallback = lod2Fallback;
+    slots[slot].baseVertex = static_cast<GLint>(region * verticesPerChunk);
     slots[slot].indexCount = (lod == 0)   ? sharedIndexCount_lod0
                              : (lod == 1) ? sharedIndexCount_lod1
                                           : sharedIndexCount_lod2;
@@ -181,15 +201,7 @@ int ChunkModel::loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec
         glBindBuffer(GL_ARRAY_BUFFER, sharedVBO_lod2);
     }
 
-    int numVertices;
-    if (lod == 0) {
-        numVertices = verticesPerChunk_lod0;
-    } else if (lod == 1) {
-        numVertices = verticesPerChunk_lod1;
-    } else if (lod == 2) {
-        numVertices = verticesPerChunk_lod2;
-    }
-    glBufferSubData(GL_ARRAY_BUFFER, slot * numVertices * sizeof(glm::vec3),
+    glBufferSubData(GL_ARRAY_BUFFER, region * verticesPerChunk * sizeof(glm::vec3),
                     vertices.size() * sizeof(glm::vec3), vertices.data());
 
     return slot;
@@ -197,8 +209,27 @@ int ChunkModel::loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec
 
 void ChunkModel::unloadChunk(int slot) {
     ZoneScoped;
-    slots[slot].active = false;
+    ChunkSlot& s = slots[slot];
+    size_t verticesPerChunk = s.lod == 0   ? verticesPerChunk_lod0
+                              : s.lod == 1 ? verticesPerChunk_lod1
+                                           : verticesPerChunk_lod2;
+    std::vector<int>& regions =
+        s.lod == 0 ? freeRegions_lod0 : s.lod == 1 ? freeRegions_lod1 : freeRegions_lod2;
+    regions.push_back(static_cast<int>(s.baseVertex / verticesPerChunk));
+
+    s.active = false;
+    s.lod2Fallback = false;
     freeSlots.push_back(slot);
+}
+
+int ChunkModel::findSlot(const glm::vec3& aabbMin, int lod) const {
+    for (size_t i = 0; i < maxLoadedChunks; i++) {
+        const ChunkSlot& s = slots[i];
+        if (s.active && s.lod == lod && s.aabbMin.x == aabbMin.x && s.aabbMin.z == aabbMin.z) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
 }
 
 void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling,
@@ -237,8 +268,14 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
         for (auto& s : slots) {
             if (!s.active || (!ignoreCulling && !s.shouldRender) || s.lod != Lod) continue;
 
-            float distance = glm::distance(cameraPosition, glm::vec3(s.aabbMin.x, 0, s.aabbMin.z));
-            if (desiredLodForDistance(distance) != Lod) continue;
+            // XZ distance to the chunk's nearest AABB point: corner-based 3D distance made the
+            // tier rings anisotropic (diagonally scattered) and shift with camera altitude.
+            glm::vec2 camXZ(cameraPosition.x, cameraPosition.z);
+            glm::vec2 nearest = glm::clamp(camXZ, glm::vec2(s.aabbMin.x, s.aabbMin.z),
+                                           glm::vec2(s.aabbMax.x, s.aabbMax.z));
+            float distance = glm::distance(camXZ, nearest);
+            // lod2Fallback slots are a render-only chunk's sole mesh -- draw at any distance.
+            if (desiredLodForDistance(distance) != Lod && !s.lod2Fallback) continue;
 
             glDrawElementsBaseVertex(GL_PATCHES, s.indexCount, GL_UNSIGNED_INT, nullptr,
                                      s.baseVertex);

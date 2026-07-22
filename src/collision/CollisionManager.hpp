@@ -5,7 +5,6 @@
 #include "collision/ContactResolver.hpp"
 #include "components/collision/ShapeData.hpp"
 #include "core/PrecompiledHeader.hpp"
-#include "environment/HeightMapGenerator.hpp"
 #include "environment/TerrainConfig.hpp"
 
 class PhysicsManager;
@@ -27,10 +26,6 @@ class CollisionManager {
    public:
     CollisionManager() {}
     ContactResolver contactResolver;
-    // Must share TerrainConfig::seed with every other HeightMapGenerator instance
-    // (see TerrainMeshGenerator) so analytic height/normal queries here agree with the
-    // actual generated terrain mesh instead of sampling an independent noise field.
-    HeightMapGenerator heightMapGenerator{TerrainConfig::seed};
     std::vector<ContactManifold> checkDynamicIntersections(
         std::vector<entt::entity> dynamicObjects);
     void processHeightMapCollisions(std::vector<entt::entity> dynamicObjects, float duration);

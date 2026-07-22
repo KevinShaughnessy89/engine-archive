@@ -14,15 +14,16 @@
 #include "environment/TerrainAssetFactory.hpp"
 #include "rendering/ChunkModel.hpp"
 
-class TerrainMeshGenerator;
 struct TerrainMeshData;
 class Chunk;
 
 struct ChunkTask {
     glm::ivec2 gridCoords = glm::ivec2(0);
     bool isGenerated = false;
+    bool buildCollision = true;
 
-    ChunkTask(glm::ivec2 gridCoords) : gridCoords(gridCoords) {}
+    ChunkTask(glm::ivec2 gridCoords, bool buildCollision = true)
+        : gridCoords(gridCoords), buildCollision(buildCollision) {}
 };
 
 struct TriangleTask {
@@ -62,7 +63,7 @@ class ChunkGenerationPipeline {
     bool chunkExists(const glm::ivec2& gridCoords) const;
     void updateWorldBounds(float chunkMinX, float chunkMinZ, float chunkMaxX, float chunkMaxZ);
 
-    TerrainMeshData loadChunkAtPosition(const glm::ivec2& gridCoords);
+    TerrainMeshData loadChunkAtPosition(const glm::ivec2& gridCoords, bool buildCollision);
 
     void runPostProcessing();
 
@@ -77,7 +78,6 @@ class ChunkGenerationPipeline {
         chunkCollisionGrid;
     std::unordered_set<glm::ivec2, PairHash_1>& loadedChunks;
 
-    TerrainMeshGenerator* terrainMeshGenerator;
     ChunkModel& chunkModel;
 
     bool isLoading = false;

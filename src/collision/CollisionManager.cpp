@@ -102,13 +102,12 @@ void CollisionManager::processHeightMapCollisions(std::vector<entt::entity> dyna
             }
         }
 
-        float normalSampleSpacing =
-            static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
+        // Height/normal come from the owning chunk's baked heightmap; skip the entity entirely
+        // when its chunk isn't loaded, since there is no terrain to collide with yet.
+        float height;
+        if (!Chunks.sampleBakedHeight(currentCenter.x, currentCenter.z, height)) continue;
 
-        glm::vec3 normal =
-            heightMapGenerator.getNormalAt(currentCenter.x, currentCenter.z, normalSampleSpacing);
-
-        float height = heightMapGenerator.getHeightAt(currentCenter.x, currentCenter.z);
+        glm::vec3 normal = Chunks.sampleBakedNormal(currentCenter.x, currentCenter.z);
 
         glm::vec3 terrainPoint(currentCenter.x, height, currentCenter.z);
 

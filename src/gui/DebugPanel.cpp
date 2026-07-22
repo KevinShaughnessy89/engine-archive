@@ -299,6 +299,8 @@ void DebugPanel::renderDebugPanel() {
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Terrain")) {
+            ImGui::Checkbox("Generate Foliage", &DebugState::shouldGenerateFoliage);
+            ImGui::Separator();
             if (ImGui::BeginTabBar("TerrainSubTabs")) {
                 if (ImGui::BeginTabItem("Rendering")) {
                     if (pendingTriangleCount < 0)
@@ -317,6 +319,14 @@ void DebugPanel::renderDebugPanel() {
                     ImGui::EndTabItem();
                 }
                 if (ImGui::BeginTabItem("Noise")) {
+                    ImGui::SeparatorText("Base Noise");
+                    ImGui::SliderFloat("Warp Frequency", &DebugState::warpFrequency, 0.0f, 0.01f,
+                                       "%.5f");
+                    ImGui::SliderFloat("Warp Strength", &DebugState::warpStrength, 0.0f, 2048.0f);
+                    ImGui::SliderFloat("Detail Slope Budget", &DebugState::detailSlopeBudget,
+                                       0.005f, 0.2f, "%.3f");
+                    ImGui::Spacing();
+
                     if (!pendingBiomesInitialized) {
                         pendingBiomes = biomes;
                         pendingBiomesInitialized = true;

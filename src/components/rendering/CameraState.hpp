@@ -41,7 +41,7 @@ struct CameraState {
     // Existing members
     double deltaTime = 0.0f;
     bool isValid = false;
-    float cameraSpeed = 30.f;
+    float cameraSpeed = 2000.f;
 
     float sphereRadius = 0.5f;
 

@@ -8,7 +8,7 @@ out float teViewSpaceDepth;
 
 uniform sampler2D textureDisplacement;
 uniform sampler2D generatedNormalMap;
-float displacementScale = 0.20;  // Adjust this value to control the height of the displacement
+float displacementScale = 0.40;  // Adjust this value to control the height of the displacement
 float displacementMidLevel = 0.5;
 float tileScale = 720.0;  // remember to sync with fragment shader
 

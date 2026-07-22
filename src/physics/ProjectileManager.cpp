@@ -10,6 +10,7 @@
 #include "components/rendering/Renderable.hpp"
 #include "core/CommandBuffer.hpp"
 #include "core/Core.hpp"
+#include "core/Game.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
 #include "imgui.h"
@@ -145,6 +146,10 @@ void ProjectileManager::setDefaultKeyBindings() {
 void ProjectileManager::mouseButtonEvent(int button, int action, int mods) {
     // Only trigger on press events, not release
     if (action != GLFW_PRESS) return;
+
+    // Menu clicks (e.g. "Enter Game") can reach this callback before ImGui recomputes
+    // WantCaptureMouse for the frame, so gate on GameState directly rather than relying on that flag alone.
+    if (Game::state != GameState::RUNNING) return;
 
     if (ImGui::GetIO().WantCaptureMouse) return;
 

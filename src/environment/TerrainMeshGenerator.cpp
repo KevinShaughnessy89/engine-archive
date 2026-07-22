@@ -57,8 +57,8 @@ void TerrainMeshGenerator::generateHeightMap(TerrainMeshData& data, int minX, in
         row.resize(TerrainConfig::triangleCount + 3);
     }
 
-    if (heightMapGenerator->perlinNoise.seed != TerrainConfig::seed) {
-        heightMapGenerator->perlinNoise.setSeed(TerrainConfig::seed);
+    if (PerlinNoise::seed != TerrainConfig::seed) {
+        PerlinNoise::setSeed(TerrainConfig::seed);
     }
 
     for (int z = -1; z <= TerrainConfig::triangleCount + 1; z++) {
@@ -80,8 +80,8 @@ std::vector<float> TerrainMeshGenerator::generateWorldHeightMap(int resolution, 
                                                                 int maxX, int maxZ) {
     std::vector<float> heightMap((resolution + 3) * (resolution + 3));
 
-    if (heightMapGenerator->perlinNoise.seed != TerrainConfig::seed) {
-        heightMapGenerator->perlinNoise.setSeed(TerrainConfig::seed);
+    if (PerlinNoise::seed != TerrainConfig::seed) {
+        PerlinNoise::setSeed(TerrainConfig::seed);
     }
 
     for (int z = -1; z <= resolution + 1; z++) {

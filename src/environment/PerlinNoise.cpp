@@ -1,60 +1,81 @@
-#include "core/PrecompiledHeader.hpp"
 #include "PerlinNoise.hpp"
 
+#include "core/PrecompiledHeader.hpp"
 
 #define ENABLE_LOGGING
 #include <common/log.hpp>
 
-void PerlinNoise::initPermutationTable(uint32_t seed) {
+namespace PerlinNoise {
+uint32_t seed = 0;
+uint8_t perm[2 * PERM_SIZE];
+
+void initPermutationTable(uint32_t seed_) {
     std::vector<uint8_t> p(PERM_SIZE);
     for (int i = 0; i < PERM_SIZE; ++i) {
         p[i] = i;
     }
 
-    std::mt19937 gen(seed);
+    std::mt19937 gen(seed_);
     std::shuffle(p.begin(), p.end(), gen);
 
-    // Copy to perm table twice for overflow
     for (int i = 0; i < PERM_SIZE; ++i) {
         perm[i] = p[i];
         perm[i + PERM_SIZE] = p[i];
     }
 }
 
-float PerlinNoise::smoothstep(float t) {
+float smoothstep(float t) {
     return t * t * (3 - 2 * t);
-} 
+}
 
-float PerlinNoise::lerp(float a, float b, float t) {
+float lerp(float a, float b, float t) {
     float result = a + t * (b - a);
     return result;
 }
 
-float PerlinNoise::fade(float t) {
+float fade(float t) {
     return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-float PerlinNoise::grad(int hash, float x, float z) const {
-    int h = hash & 3;  // Keep only last 2 bits for 4 directions
-    switch(h) {
-        case 0: return  x + z;
-        case 1: return -x + z;
-        case 2: return  x - z;
-        case 3: return -x - z;
+// 8 unit-length gradients (4 axial + 4 diagonal); the old 4-diagonal set banded diagonally.
+float grad(int hash, float x, float z) {
+    constexpr float D = 0.70710678f;
+    switch (hash & 7) {
+        case 0:
+            return x;
+        case 1:
+            return -x;
+        case 2:
+            return z;
+        case 3:
+            return -z;
+        case 4:
+            return D * (x + z);
+        case 5:
+            return D * (-x + z);
+        case 6:
+            return D * (x - z);
+        case 7:
+            return D * (-x - z);
     }
     return 0;
 }
 
-void PerlinNoise::setSeed(uint32_t newSeed) {
+float ridgeNoise(float x, float z) {
+    // Ridge noise transformation
+    float rawNoise = perlin2D(x, z);
+    float ridgeNoise = 1.0f - std::abs(rawNoise);
+    ridgeNoise *= ridgeNoise;  // Square to sharpen ridges
+    return ridgeNoise;
+}
+
+void setSeed(uint32_t newSeed) {
     seed = newSeed;
     LOG("SEED SET: " << seed << std::endl);
     initPermutationTable(seed);
 }
 
-float PerlinNoise::perlin2D(float x, float z) {
-    int origX = static_cast<int>(x);
-    int origZ = static_cast<int>(z);
-
+float perlin2D(float x, float z) {
     int X = static_cast<int>(std::floor(x)) & 255;
     int Z = static_cast<int>(std::floor(z)) & 255;
 
@@ -64,10 +85,10 @@ float PerlinNoise::perlin2D(float x, float z) {
     float u = fade(xf);
     float w = fade(zf);
 
-    int A  = perm[X] + Z;
+    int A = perm[X] + Z;
     int AA = perm[A];
     int AB = perm[A + 1];
-    int B  = perm[X + 1] + Z;
+    int B = perm[X + 1] + Z;
     int BA = perm[B];
     int BB = perm[B + 1];
 
@@ -78,27 +99,10 @@ float PerlinNoise::perlin2D(float x, float z) {
 
     float lerpX1 = lerp(gAA, gBA, u);
     float lerpX2 = lerp(gAB, gBB, u);
-    float result = lerp(lerpX1, lerpX2, w);
-    result = std::max(-1.0f, std::min(1.0f, result));
-
-    // // Logging
-    // LOG("=== Perlin2D Debug ===");
-    // LOG("Input coords: (" << x << ", " << z << ")");
-    // LOG("Floor coords: (" << X << ", " << Z << ")");
-    // LOG("Fractional: (" << xf << ", " << zf << ")");
-    // LOG("Fade: u = " << u << ", w = " << w);
-    // LOG("Perm indices: A = " << A << ", B = " << B);
-    // LOG("AA = " << AA << ", AB = " << AB << ", BA = " << BA << ", BB = " << BB);
-    // LOG("Gradients:");
-    // LOG("  grad(AA): " << gAA << ", grad(BA): " << gBA);
-    // LOG("  grad(AB): " << gAB << ", grad(BB): " << gBB);
-    // LOG("LerpX1 = " << lerpX1 << ", LerpX2 = " << lerpX2);
-    // LOG("Final noise = " << result);
-    // LOG("======================");
-
-    return result;
+    // Unit gradients bound 2D Perlin to +-sqrt(2)/2; sqrt(2) fills [-1,1], no clamp plateaus.
+    return lerp(lerpX1, lerpX2, w) * 1.41421356f;
 }
-
+}  // namespace PerlinNoise
 
 float cubicInterpolate(float p0, float p1, float p2, float p3, float t) {
     float a0 = p3 - p2 - p0 + p1;

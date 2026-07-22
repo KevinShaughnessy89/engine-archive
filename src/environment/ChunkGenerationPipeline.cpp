@@ -12,10 +12,10 @@
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/GridHelper.hpp"
 #include "rendering/CameraController.hpp"
+#include "rendering/DebugState.hpp"
 #include "rendering/InstancedModel.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
-
 
 ChunkGenerationPipeline::ChunkGenerationPipeline(
     std::unordered_map<glm::ivec2, std::unique_ptr<CollisionShapeGrid>, PairHash_1>&
@@ -220,7 +220,9 @@ void ChunkGenerationPipeline::runPostProcessing() {
     chunkModel.textures = {normalMap,     tangentMap,   bitangentMap, detailNormal,
                            terrainAlbedo, roughnessMap, occlusionMap, displacementMap};
 
-    terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
+    if (DebugState::shouldGenerateFoliage) {
+        terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
+    }
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {

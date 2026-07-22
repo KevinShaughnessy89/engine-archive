@@ -2,6 +2,7 @@
 
 #include <unordered_map>
 
+#include "environment/TerrainConfig.hpp"
 #include "rendering/GLState.hpp"
 #include "rendering/RenderLayer.hpp"
 
@@ -38,6 +39,21 @@ inline float currentFPS = 0.0f;
 // DebugPanel's cached "original" values have something stable to Revert to). Set the first time
 // the Sky tab caches its baseline.
 inline bool sunManualOverride = false;
+
+// Terrain tab: gates ChunkGenerationPipeline::runPostProcessing()'s call to
+// TerrainAssetFactory::generateTreePlacements().
+inline bool shouldGenerateFoliage = false;
+
+// Terrain > Noise tab: domain-warp params for getHeightAt() (strength is a world-space offset).
+inline float warpFrequency = 0.0001f;
+inline float warpStrength = 300.0f;
+
+// Terrain > Noise tab: hard cap on micro-detail amplitude, as slope budget / micro frequency.
+inline float detailSlopeBudget = 0.045f;
+
+// Only read by getHeightAtLegacy(); kept so the preserved reference implementation compiles.
+inline float detailFalloffExponent = 3.0f;
+inline float heightRedistributionExponent = 1.15f;
 
 // Per-layer submitted/rendered entity counts, refilled from scratch each frame by
 // Renderer::renderBatches() -- "submitted" is however many entities/slots/instances existed

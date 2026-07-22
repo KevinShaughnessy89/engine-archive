@@ -163,7 +163,7 @@ void TerrainAssetFactory::generateTreePlacements(
 
     for (int x = EnvironmentState::worldMin.x; x < EnvironmentState::worldMax.x; x += 10) {
         for (int z = EnvironmentState::worldMin.y; z < EnvironmentState::worldMax.y; z += 10) {
-            float noise = heightMapGenerator.perlinNoise.perlin2D(x * 0.05f, z * 0.05f);
+            float noise = PerlinNoise::perlin2D(x * 0.05f, z * 0.05f);
             if (noise < unit(rng)) {
                 continue;
             }

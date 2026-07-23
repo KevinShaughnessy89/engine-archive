@@ -43,19 +43,10 @@ void ChunkGenerationPipeline::runIfNeeded() {
     if (attributeGenerationQueue.empty() && attributeGenerationFutures.empty()) return;
 
     using clock = std::chrono::steady_clock;
-    auto toMs = [](clock::duration d) {
-        return std::chrono::duration<double, std::milli>(d).count();
-    };
-
-    auto stepStart = clock::now();
 
     processAttributeGenerationQueue();
 
-    auto afterProcessQueue = clock::now();
-
     completeAttributeGenerationQueue();
-
-    auto afterCompleteQueue = clock::now();
 
     CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
     glm::ivec2 gridCoords = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
@@ -82,15 +73,6 @@ void ChunkGenerationPipeline::runIfNeeded() {
         } else
             it++;
     }
-
-    auto afterTriangleTasks = clock::now();
-
-    // std::cout << "[PROFILE] runIfNeeded "
-    //           << "processQueue=" << toMs(afterProcessQueue - stepStart) << "ms "
-    //           << "completeQueue=" << toMs(afterCompleteQueue - afterProcessQueue) << "ms "
-    //           << "cameraLookup=" << toMs(afterCameraLookup - afterCompleteQueue) << "ms "
-    //           << "triangleTasks=" << toMs(afterTriangleTasks - afterCameraLookup) << "ms "
-    //           << "total=" << toMs(afterTriangleTasks - stepStart) << "ms" << std::endl;
 }
 
 void ChunkGenerationPipeline::addChunkCreationTask(const ChunkTask& task) {
@@ -124,12 +106,6 @@ void ChunkGenerationPipeline::completeTriangleTasks(
 
 void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
     ZoneScoped;
-    using clock = std::chrono::steady_clock;
-    auto toMs = [](clock::duration d) {
-        return std::chrono::duration<double, std::milli>(d).count();
-    };
-
-    auto stepStart = clock::now();
 
     glm::vec3 aabbMin(meshData.minX, meshData.minHeight, meshData.minZ);
     glm::vec3 aabbMax(meshData.maxX, meshData.maxHeight, meshData.maxZ);
@@ -150,23 +126,9 @@ void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
         chunkModel.loadChunk(meshData.meshVertices_lod2, aabbMin, aabbMax, 2, true);
     }
 
-    auto afterLoadChunk = clock::now();
-
     loadedChunks.insert(meshData.gridCoords);
 
-    // NOTE: heightMaps must stay identical to the mesh vertices -- collision promotion rebuilds
-    // meshes/triangles from this map, so no further filtering may be applied past this point.
     chunkModel.heightMaps[meshData.gridCoords] = std::move(meshData.heightMap2D);
-
-    // auto afterCollisionGrid = clock::now();
-
-    // std::cout << "[PROFILE] createChunk (" << meshData.gridCoords.x << ", " <<
-    // meshData.gridCoords.y
-    //           << ") "
-    //           << "buildTriangles=" << toMs(afterTriangles - stepStart) << "ms "
-    //           << "loadChunk=" << toMs(afterLoadChunk - afterTriangles) << "ms "
-    //           << "collisionGrid=" << toMs(afterCollisionGrid - afterLoadChunk) << "ms "
-    //           << "total=" << toMs(afterCollisionGrid - stepStart) << "ms" << std::endl;
 }
 
 void ChunkGenerationPipeline::processAttributeGenerationQueue() {
@@ -212,11 +174,20 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
 
 void ChunkGenerationPipeline::runPostProcessing() {
     ZoneScoped;
+    regenerateWorldMaps();
+
+    if (DebugState::shouldGenerateFoliage) {
+        terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
+    }
+}
+
+void ChunkGenerationPipeline::regenerateWorldMaps() {
+    ZoneScoped;
     float vertexSpacing =
         static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
     int worldResolution = static_cast<int>(
         std::round((EnvironmentState::worldMax.x - EnvironmentState::worldMin.x) / vertexSpacing));
-    // The render window now spans the whole visible world; three RGBA32F maps at vertex spacing
+    // The render window spans the whole visible world; three RGBA32F maps at vertex spacing
     // would be hundreds of MB, so cap resolution and accept coarser texels for far shading.
     worldResolution = std::min(worldResolution, 1024);
 
@@ -229,9 +200,16 @@ void ChunkGenerationPipeline::runPostProcessing() {
         EnvironmentState::worldMin.x, EnvironmentState::worldMin.y, EnvironmentState::worldMax.x,
         EnvironmentState::worldMax.y, worldResolution);
 
+    // Free the previous bake's GL textures and wrapper objects -- without this every rebake
+    // leaked 3 GL textures plus the Texture2D wrappers chunkModel.textures no longer references.
+    // for (GLuint id : generatedWorldMapIds) glDeleteTextures(1, &id);
+    // for (Texture* tex : generatedWorldMapTextures) delete tex;
+    // generatedWorldMapIds = generatedTextures;
+
     Texture* normalMap = new Texture2D(generatedTextures[0], "generatedNormalMap", "2D", "");
     Texture* tangentMap = new Texture2D(generatedTextures[1], "generatedTangentMap", "2D", "");
     Texture* bitangentMap = new Texture2D(generatedTextures[2], "generatedBitangentMap", "2D", "");
+    generatedWorldMapTextures = {normalMap, tangentMap, bitangentMap};
 
     Texture* detailNormal = Textures.getTexture("data_terrain_normal");
     detailNormal->setUniform("textureNormal");
@@ -247,9 +225,13 @@ void ChunkGenerationPipeline::runPostProcessing() {
     chunkModel.textures = {normalMap,     tangentMap,   bitangentMap, detailNormal,
                            terrainAlbedo, roughnessMap, occlusionMap, displacementMap};
 
-    if (DebugState::shouldGenerateFoliage) {
-        terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
-    }
+    // Shaders read EnvironmentState::normalMapMin/Max (not live worldMin/Max) for worldUV, so
+    // the maps never stretch as the window keeps moving between rebakes.
+    EnvironmentState::normalMapMin = EnvironmentState::worldMin;
+    EnvironmentState::normalMapMax = EnvironmentState::worldMax;
+
+    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+    worldMapBakeCenter = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {

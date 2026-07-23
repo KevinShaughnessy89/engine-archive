@@ -14,15 +14,14 @@
 #include "rendering/CameraController.hpp"
 #include "rendering/DisplayManager.hpp"
 
-
 bool ChunkManager::sampleBakedHeight(float x, float z, float& outHeight) const {
     glm::ivec2 gridCoords = GridHelper::worldToChunkIndex(glm::vec3(x, 0.0f, z));
     auto it = chunkModel.heightMaps.find(gridCoords);
     if (it == chunkModel.heightMaps.end()) return false;
 
-    outHeight = HeightMapGenerator::bilerpHeightAt(it->second, x, z,
-                                                   gridCoords.x * TerrainConfig::gridSize,
-                                                   gridCoords.y * TerrainConfig::gridSize);
+    outHeight =
+        HeightMapGenerator::bilerpHeightAt(it->second, x, z, gridCoords.x * TerrainConfig::gridSize,
+                                           gridCoords.y * TerrainConfig::gridSize);
     return true;
 }
 
@@ -53,8 +52,8 @@ void ChunkManager::init() {
     // Collision capacity covers destructGrids()'s 2 * lookUpRadius hysteresis window; render
     // capacity covers the wide renderRadius window (+2 rings of destruct hysteresis).
     int collisionCapacity = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
-    int renderCapacity = (2 * (TerrainConfig::renderRadius + 2)) *
-                         (2 * (TerrainConfig::renderRadius + 2));
+    int renderCapacity =
+        (2 * (TerrainConfig::renderRadius + 2)) * (2 * (TerrainConfig::renderRadius + 2));
     chunkModel.initialize(collisionCapacity, renderCapacity);
     Triangles.initialize(collisionCapacity);
 
@@ -102,8 +101,8 @@ void ChunkManager::regenerateTerrain() {
     genPipeline.isLoading = true;
 
     int collisionCapacity = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
-    int renderCapacity = (2 * (TerrainConfig::renderRadius + 2)) *
-                         (2 * (TerrainConfig::renderRadius + 2));
+    int renderCapacity =
+        (2 * (TerrainConfig::renderRadius + 2)) * (2 * (TerrainConfig::renderRadius + 2));
     chunkModel.initialize(collisionCapacity, renderCapacity);
     Triangles.initialize(collisionCapacity);
 
@@ -116,16 +115,33 @@ void ChunkManager::regenerateTerrain() {
 void ChunkManager::update() {
     ZoneScoped;
     {
-    ZoneScopedN("ChunkManager::update: lookAhead");
-    lookAhead(TerrainConfig::renderRadius);
+        ZoneScopedN("ChunkManager::update: lookAhead");
+        lookAhead(TerrainConfig::renderRadius);
     }
     {
-    ZoneScopedN("ChunkManager::update: destructGrids");
-    destructGrids();
+        ZoneScopedN("ChunkManager::update: destructGrids");
+        destructGrids();
     }
     {
-    ZoneScopedN("ChunkManager::update: genPipeline.runIfNeeded");
-    genPipeline.runIfNeeded();
+        ZoneScopedN("ChunkManager::update: genPipeline.runIfNeeded");
+        genPipeline.runIfNeeded();
+    }
+    {
+        ZoneScopedN("ChunkManager::update: world map drift check");
+        // TODO: The baked normal/tangent maps go stale
+        // The baked normal/tangent maps go stale (stretched over a window they weren't baked for)
+        // once the camera drifts far enough from the bake center; rebake before that becomes
+        // visible. GL texture upload + a coarse-resolution noise pass, not the per-chunk erosion
+        // bake, so this is cheap enough to check every frame once loaded. if (genPipeline.isLoaded)
+        // {
+        //     CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+        //     glm::ivec2 gridCoords = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
+        //     int drift = std::max(std::abs(gridCoords.x - genPipeline.worldMapBakeCenter.x),
+        //                          std::abs(gridCoords.y - genPipeline.worldMapBakeCenter.y));
+        //     if (drift >= std::max(TerrainConfig::renderRadius / 4, 1)) {
+        //         genPipeline.regenerateWorldMaps();
+        //     }
+        // }
     }
 }
 void ChunkManager::lookAhead(int lookUpRadius) {
@@ -142,8 +158,8 @@ void ChunkManager::lookAhead(int lookUpRadius) {
             glm::ivec2 currentGrid = glm::ivec2(x, z);
 
             // Chunks inside the collision window get the full build; the rest stream render-only.
-            int chebyshev = std::max(std::abs(x - initialGridCoords.x),
-                                     std::abs(z - initialGridCoords.y));
+            int chebyshev =
+                std::max(std::abs(x - initialGridCoords.x), std::abs(z - initialGridCoords.y));
             bool needsCollision = chebyshev < TerrainConfig::lookUpRadius;
 
             if (genPipeline.processingChunks.find(currentGrid) !=

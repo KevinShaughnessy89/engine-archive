@@ -122,11 +122,14 @@ void updateUniforms(ShaderProgram* shader, entt::entity entity) {
                 UniformData(UniformName::GlobalMaxHeight, EnvironmentState::globalMaxHeight),
                 shader);
         }
+        // Bake-time snapshot, not live world bounds: keeps worldUV aligned with the baked maps.
         if (name == toCString(UniformName::WorldMin)) {
-            updateUniform(UniformData(UniformName::WorldMin, EnvironmentState::worldMin), shader);
+            updateUniform(UniformData(UniformName::WorldMin, EnvironmentState::normalMapMin),
+                          shader);
         }
         if (name == toCString(UniformName::WorldMax)) {
-            updateUniform(UniformData(UniformName::WorldMax, EnvironmentState::worldMax), shader);
+            updateUniform(UniformData(UniformName::WorldMax, EnvironmentState::normalMapMax),
+                          shader);
         }
         if (name == toCString(UniformName::ShadowMapArray)) {
             glActiveTexture(GL_TEXTURE0 + ShadowState::shadowMapTextureUnit);

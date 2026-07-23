@@ -10,8 +10,9 @@ its ECS. It is a single executable (`engine`/`engine.exe`), not a library.
 ## Build
 
 Toolchain: MSVC (`cl.exe`) + Ninja + vcpkg, configured via CMakePresets.json (preset name `windows`). The build
-is hardcoded to `CMAKE_BUILD_TYPE Debug` with warnings suppressed (`/w`) and optimization disabled (`/Od`) —
-there is no separate release configuration.
+is hardcoded in CMakeLists.txt to `CMAKE_BUILD_TYPE RelWithDebInfo` (optimized `/O2` with `/Zi` symbols),
+warnings suppressed (`/w`). Do not reintroduce a target-level `/Od` — MSVC's last `/O` flag wins, so it would
+silently disable optimization for every TU (this happened once; terrain generation was ~5-10x slower for it).
 
 ```
 cmake --preset windows

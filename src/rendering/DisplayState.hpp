@@ -8,7 +8,7 @@
 namespace DisplayState {
 inline static GLFWwindow* window = nullptr;
 inline float nearPlane = 1.0f;
-inline float farPlane = 10000.0f;
+inline float farPlane = 100000.0f;
 inline float perspectiveFOV = 75.0f;
 inline static float screenWidth = []() -> float {
     if (window) {

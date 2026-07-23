@@ -18,8 +18,9 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Set build type
-set(CMAKE_BUILD_TYPE ReleaseWithDebugInfo)
+# Set build type ("RelWithDebInfo" is the real CMake name -- an unrecognized name silently adds
+# no optimization flags at all).
+set(CMAKE_BUILD_TYPE RelWithDebInfo)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 
@@ -135,9 +136,10 @@ target_link_libraries(engine
 
 target_link_libraries(imgui PUBLIC glfw)
 
+# No /Od here: the last /O flag on MSVC's command line wins, so a target-level /Od would
+# override RelWithDebInfo's /O2 on every TU (this is exactly what kept the build unoptimized).
 target_compile_options(engine PRIVATE
     /Zi   # debug symbols
-    /Od   # disable optimization (THIS IS KEY)
 )
 
 target_link_options(engine PRIVATE

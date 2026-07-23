@@ -47,18 +47,15 @@ float pseudoNoise(float x, float z, float baseFreq) {
 }
 
 float getHeightAt(float worldX, float worldZ) {
-    // tanh gain spreads the normalized perlin so biome targets out near +-0.9 stay reachable.
-    // Frequencies sized so biome patches (~10km) fit a full mountainFrequency wavelength --
-    // smaller patches sample a fraction of one mountain wave and flatten into featureless swells.
-    float moisture = pseudoNoise(worldX, worldZ, 0.0001f);
-    float temperature = pseudoNoise(worldX, worldZ, 0.0005f);
+    float moisture = pseudoNoise(worldX, worldZ, 0.00005f);
+    float temperature = pseudoNoise(worldX, worldZ, 0.00025f);
 
     std::vector<float> weights(biomes.size());
     float totalWeight = 0.0f;
     for (int i = 0; i < biomes.size(); i++) {
         float distance = glm::distance(glm::vec2(moisture, temperature),
                                        glm::vec2(biomes[i].targetX, biomes[i].targetZ));
-        float sigma = 0.1f;  // tighter than old 0.5 -- mountain amplitude bled through wide tails
+        float sigma = 0.35f;
         weights[i] = std::exp(-(distance * distance) / (2.0f * sigma * sigma));
         totalWeight += weights[i];
     }
@@ -82,9 +79,10 @@ float getHeightAt(float worldX, float worldZ) {
     float warpX = worldX + generateOctaveNoise(worldX, worldZ, 2, DebugState::warpFrequency, 0.5f,
                                                2.0f, 1.0f, &PerlinNoise::perlin2D) *
                                DebugState::warpStrength;
-    float warpZ = worldZ + generateOctaveNoise(worldX + 4.0f / DebugState::warpFrequency,
-                                               worldZ + 5000.0f, 2, DebugState::warpFrequency, 0.5f,
-                                               2.0f, 1.0f, &PerlinNoise::perlin2D) *
+    float warpZ = worldZ + generateOctaveNoise(worldX + 2.0f / DebugState::warpFrequency,
+                                               worldZ + 4.0f / DebugState::warpFrequency, 2,
+                                               DebugState::warpFrequency, 0.5f, 2.0f, 1.0f,
+                                               &PerlinNoise::perlin2D) *
                                DebugState::warpStrength;
 
     // Scale contrast between biomes comes from splitting the blended amplitude across two
@@ -96,21 +94,31 @@ float getHeightAt(float worldX, float worldZ) {
         warpX, warpZ, finalOctaves, DebugState::lowlandFrequency, std::min(finalPersistence, 0.5f),
         2.0f, 1.0f, &PerlinNoise::perlin2D);
 
-    // Mountain relief: erosion-flavored fBm, the uplift base the erosion pass carves further.
     float mountain = 0.0f;
     if (mountainAmplitude > 0.5f) {
         mountain = generateOctaveNoiseSmooth(
             warpX, warpZ, finalOctaves, DebugState::mountainFrequency,
             std::min(finalPersistence, 0.5f), 2.0f, 1.0f, &PerlinNoise::perlin2D);
+
+        mountain = std::copysign(std::pow(std::abs(mountain), 4.0f), mountain);
+
+        float mountainMask = glm::smoothstep(80.5f, 1200.0f, finalMacroAmplitude);
+
+        float mountainMicro = generateErosionFbm(warpX, warpZ, 10, 0.001f, 0.5f, 2.0f, 1.0f,
+                                                 &PerlinNoise::ridgeNoise) *
+                              mountainMask * std::abs(mountain);
+
+        mountain += mountainMicro;
     }
 
     // Micro detail, slope-budgeted so its amplitude can't out-slope its own wavelength.
-    float micro = generateErosionFbm(warpX, warpZ, 2, DebugState::microFrequency, 0.5f, 2.0f, 1.0f,
-                                     &PerlinNoise::perlin2D);
-    float detailAmplitude =
-        std::min(finalDetailAmplitude, DebugState::detailSlopeBudget / DebugState::microFrequency);
+    // float micro =
+    //     generateErosionFbm(warpX, warpZ, 10, 0.001f, 0.5f, 2.0f, 1.0f, &PerlinNoise::perlin2D);
+    // float detailAmplitude = 1.f;
+    // std::min(finalDetailAmplitude, DebugState::detailSlopeBudget /
+    // DebugState::microFrequency);
 
-    float h = lowland * lowlandAmplitude + mountain * mountainAmplitude + micro * detailAmplitude;
+    float h = lowland * lowlandAmplitude + mountain * mountainAmplitude;
 
     if (h < EnvironmentState::globalMinHeight) EnvironmentState::globalMinHeight = h;
     if (h > EnvironmentState::globalMaxHeight) EnvironmentState::globalMaxHeight = h;
@@ -297,7 +305,7 @@ void HeightMapGenerator::thermalErode(std::vector<std::vector<float>>& heightMap
 
     int cellSize = TerrainConfig::gridSize / TerrainConfig::triangleCount;  // world units per cell
     float talusAngleDegrees = 30.0f;  // typical angle of repose for dry sand/soil
-    float erosionRate = 0.5f;         // fraction of excess height to move per iteration
+    float erosionRate = 0.1f;         // fraction of excess height to move per iteration
 
     // Max height difference allowed between adjacent cells before material slides downhill.
     float maxDiff = cellSize * std::tan(glm::radians(talusAngleDegrees));

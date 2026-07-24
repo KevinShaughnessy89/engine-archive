@@ -22,9 +22,9 @@ inline ShaderProgram* blurShader;
 
 inline std::vector<glm::vec3> sampleKernel;
 
-// Same convention as ShadowState::shadowMapTextureUnit (8) and SceneState::irradianceMapTextureUnit
-// (9).
-inline constexpr int ssaoBlurTextureUnit = 10;
+// Same reserved-global-unit convention as ShadowState::shadowMapTextureUnit (20) and
+// SceneState::irradianceMapTextureUnit (21).
+inline constexpr int ssaoBlurTextureUnit = 22;
 
 void init();
 void generateOcclusionMap();

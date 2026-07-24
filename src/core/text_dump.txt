@@ -1,0 +1,121 @@
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 383, destZ: 955, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 383, destZ: 1083, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 127, destZ: 955, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 383, destZ: 1147, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 1019, destZ: 383, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 1019, destZ: 955, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 383, destZ: 1275, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 65, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 383, destZ: 0, srcColOffset: 0, srcRowOffset: 65, width: 67, height: 2, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 955, destZ: 319, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 383, destZ: 1211, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 955, destZ: 383, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 955, destZ: 255, srcColOffset: 0, srcRowOffset: 0, width: 67, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH
+-----------------------------
+destX: 1275, destZ: 383, srcColOffset: 0, srcRowOffset: 0, width: 65, height: 67, srcRowStride: 67, data.size(): 4489
+-----------------------------
+GL DEBUG MESSAGE
+ID: 1281
+Message: Error has been generated. GL error GL_INVALID_VALUE in TexSubImage2D: (ID: 2719005830) Generic error
+Source: API
+Type: Error
+Severity: HIGH

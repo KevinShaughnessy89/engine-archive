@@ -40,9 +40,9 @@ void main() {
     // 3. Tone map (HDR -> LDR)
     vec3 color = ACESFilm(hdrColor * exposure);
 
-    // 4. Contrast + saturation - operates on the now-LDR color
-    color = mix(vec3(dot(color, vec3(0.299, 0.587, 0.114))), color, saturation);
-    color = pow(color, vec3(contrastGamma));
+    // // 4. Contrast + saturation - operates on the now-LDR color
+    // color = mix(vec3(dot(color, vec3(0.299, 0.587, 0.114))), color, saturation);
+    // color = pow(color, vec3(contrastGamma));
 
     // 5. Film grain - additive noise, applied last
     // float grain =

@@ -16,6 +16,7 @@
 #include "rendering/CameraController.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/InstancedModel.hpp"
+#include "rendering/SceneState.hpp"
 #include "rendering/Texture.hpp"
 #include "rendering/TextureManager.hpp"
 
@@ -128,7 +129,17 @@ void ChunkGenerationPipeline::createChunk(TerrainMeshData& meshData) {
 
     loadedChunks.insert(meshData.gridCoords);
 
-    chunkModel.heightMaps[meshData.gridCoords] = std::move(meshData.heightMap2D);
+    // heightMap/normalMap indices carry a 1-sample border (index 0 == grid coord -1, see
+    // TerrainMeshGenerator::generateHeightMap), so the chunk's block starts one texel before its
+    // own origin in the clipmap's global texel space -- adjacent chunks' blocks then overlap by a
+    // few texels at the shared border, which is fine since the halo-padded bake guarantees those
+    // overlapping samples match bit-for-bit between neighbors.
+    int heightMapWidth = TerrainConfig::triangleCount + 3;
+    chunkModel.normalMapBuffer.upload(meshData.gridCoords.x * TerrainConfig::triangleCount - 1,
+                                      meshData.gridCoords.y * TerrainConfig::triangleCount - 1,
+                                      heightMapWidth, heightMapWidth, meshData.normalMap);
+
+    chunkModel.heightMaps[meshData.gridCoords] = std::move(meshData.heightMap);
 }
 
 void ChunkGenerationPipeline::processAttributeGenerationQueue() {
@@ -142,7 +153,8 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
     };
 
     // Purge queued (never dispatched) tasks the camera has left behind; in-flight futures can't
-    // be cancelled, but the concurrency cap below keeps almost everything in this queue instead.
+    // be cancelled, but the concurrency cap below keeps almost everything in this queue
+    // instead.
     for (auto it = attributeGenerationQueue.begin(); it != attributeGenerationQueue.end();) {
         if (chebyshev(it->gridCoords) > TerrainConfig::renderRadius + 1) {
             processingChunks.erase(it->gridCoords);
@@ -174,64 +186,10 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
 
 void ChunkGenerationPipeline::runPostProcessing() {
     ZoneScoped;
-    regenerateWorldMaps();
 
     if (DebugState::shouldGenerateFoliage) {
         terrainAssetFactory.generateTreePlacements(chunkCollisionGrid);
     }
-}
-
-void ChunkGenerationPipeline::regenerateWorldMaps() {
-    ZoneScoped;
-    float vertexSpacing =
-        static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount;
-    int worldResolution = static_cast<int>(
-        std::round((EnvironmentState::worldMax.x - EnvironmentState::worldMin.x) / vertexSpacing));
-    // The render window spans the whole visible world; three RGBA32F maps at vertex spacing
-    // would be hundreds of MB, so cap resolution and accept coarser texels for far shading.
-    worldResolution = std::min(worldResolution, 1024);
-
-    std::vector<float> heightMap = TerrainMeshGenerator::generateWorldHeightMap(
-        worldResolution, EnvironmentState::worldMin.x, EnvironmentState::worldMin.y,
-        EnvironmentState::worldMax.x, EnvironmentState::worldMax.y);
-
-    std::vector<GLuint> generatedTextures = TerrainMeshGenerator::generateHeightMapTextures(
-        heightMap, EnvironmentState::globalMinHeight, EnvironmentState::globalMaxHeight,
-        EnvironmentState::worldMin.x, EnvironmentState::worldMin.y, EnvironmentState::worldMax.x,
-        EnvironmentState::worldMax.y, worldResolution);
-
-    // Free the previous bake's GL textures and wrapper objects -- without this every rebake
-    // leaked 3 GL textures plus the Texture2D wrappers chunkModel.textures no longer references.
-    // for (GLuint id : generatedWorldMapIds) glDeleteTextures(1, &id);
-    // for (Texture* tex : generatedWorldMapTextures) delete tex;
-    // generatedWorldMapIds = generatedTextures;
-
-    Texture* normalMap = new Texture2D(generatedTextures[0], "generatedNormalMap", "2D", "");
-    Texture* tangentMap = new Texture2D(generatedTextures[1], "generatedTangentMap", "2D", "");
-    Texture* bitangentMap = new Texture2D(generatedTextures[2], "generatedBitangentMap", "2D", "");
-    generatedWorldMapTextures = {normalMap, tangentMap, bitangentMap};
-
-    Texture* detailNormal = Textures.getTexture("data_terrain_normal");
-    detailNormal->setUniform("textureNormal");
-    Texture* terrainAlbedo = Textures.getTexture("terrain_diffuse");
-    terrainAlbedo->setUniform("textureDiffuse");
-    Texture* roughnessMap = Textures.getTexture("data_terrain_roughness");
-    roughnessMap->setUniform("textureRoughness");
-    Texture* occlusionMap = Textures.getTexture("data_terrain_ao");
-    occlusionMap->setUniform("textureAO");
-    Texture* displacementMap = Textures.getTexture("data_terrain_displacement");
-    displacementMap->setUniform("textureDisplacement");
-
-    chunkModel.textures = {normalMap,     tangentMap,   bitangentMap, detailNormal,
-                           terrainAlbedo, roughnessMap, occlusionMap, displacementMap};
-
-    // Shaders read EnvironmentState::normalMapMin/Max (not live worldMin/Max) for worldUV, so
-    // the maps never stretch as the window keeps moving between rebakes.
-    EnvironmentState::normalMapMin = EnvironmentState::worldMin;
-    EnvironmentState::normalMapMax = EnvironmentState::worldMax;
-
-    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-    worldMapBakeCenter = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
 }
 
 void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
@@ -296,7 +254,8 @@ TerrainMeshData ChunkGenerationPipeline::loadChunkAtPosition(const glm::ivec2& g
         TerrainConfig::gridSize, minX, maxX, minZ, maxZ, gridCoords, buildCollision);
 
     // auto afterGenerate = clock::now();
-    // std::cout << "[PROFILE] vertexGeneration (" << gridCoords.x << ", " << gridCoords.y << ") "
+    // std::cout << "[PROFILE] vertexGeneration (" << gridCoords.x << ", " << gridCoords.y << ")
+    // "
     //           << std::chrono::duration<double, std::milli>(afterGenerate - stepStart).count()
     //           << "ms" << std::endl;
 

@@ -51,11 +51,26 @@ inline float warpStrength = 300.0f;
 // Terrain > Noise tab: global noise frequencies. Spatially uniform on purpose -- a biome-blended
 // frequency samples at x*f(x), and the x*grad(f) term shears ripples/needles at transitions.
 inline float lowlandFrequency = 0.0012f;
-inline float mountainFrequency = 0.0001f;
+inline float mountainFrequency = 0.00075f;
 inline float microFrequency = 0.02f;
 
 // Terrain > Noise tab: hard cap on micro-detail amplitude, as slope budget / micro frequency.
 inline float detailSlopeBudget = 0.045f;
+
+// Terrain > Noise tab: getHeightAt()'s macro-shape parameters, fed directly into noise generation
+// instead of being blended per-biome -- tuning here has an immediate, uniform effect across the
+// whole world instead of only shaping newly-streamed terrain near a particular biome. Defaults
+// match the origin/"Fallback" biome (Biomes.cpp) so nothing changes at first boot.
+inline float macroAmplitude = 25.0f;
+inline float detailAmplitude = 3.0f;  // reserved -- feeds the currently-disabled micro-detail layer
+inline float persistence = 0.45f;
+inline float octaves = 4.0f;
+inline float mountainOctaves = 3.0f;  // mountain layer's own octave count, independent of lowland's
+inline float lacunarity = 1.8f;
+inline float biomeAmplitudeSplit = 80.0f;  // amplitude below this goes to the lowland layer, the
+                                           // rest to the mountain layer
+inline float mountainMaskMin = 80.5f;
+inline float mountainMaskMax = 1200.0f;
 
 // Per-layer submitted/rendered entity counts, refilled from scratch each frame by
 // Renderer::renderBatches() -- "submitted" is however many entities/slots/instances existed

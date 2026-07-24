@@ -331,6 +331,9 @@ void DebugPanel::renderDebugPanel() {
                     ImGui::SliderFloat("Warp Strength", &DebugState::warpStrength, 0.0f, 2048.0f);
                     ImGui::SliderFloat("Detail Slope Budget", &DebugState::detailSlopeBudget,
                                        0.005f, 0.2f, "%.3f");
+                    if (ImGui::Button("Apply##BaseNoise")) {
+                        Chunks.regenerateTerrain();
+                    }
                     ImGui::Spacing();
 
                     if (!pendingBiomesInitialized) {

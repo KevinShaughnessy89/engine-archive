@@ -280,7 +280,7 @@ InstancedModel* TerrainAssetFactory::createTreeImposter(const std::string& model
     } else {
         std::string filename = imposterName + ".png";
         TextureData atlasData(path, imposterName, filename);
-        atlasTexture = new Texture2D(std::vector<TextureData*>{&atlasData}, imposterName, "2D",
+        atlasTexture = new Texture2D(std::vector<TextureData*>{&atlasData}, imposterName,
                                      "treeAtlasTexture");
     }
 

@@ -24,7 +24,10 @@ inline float shadowFarPlane = 600.0f;
 inline int shadowCascadeCount = 4;
 inline GLuint shadowTextureArray;
 inline GLuint cascadeUBO;
-// Fixed unit past the handful terrain material samplers ever use, so it never collides with
-// TextureState::firstFreeTextureID's per-entity counter.
-inline constexpr int shadowMapTextureUnit = 8;
+// Fixed unit well past any per-entity material sampler count, so it never collides with
+// TextureState::firstFreeTextureID's per-entity counter. Global texture units (shadow map,
+// irradiance map, SSAO blur, ...) start at 20 by convention to leave headroom as per-entity
+// material texture counts grow -- see SceneState::irradianceMapTextureUnit and
+// OcclusionMapGenerator::ssaoBlurTextureUnit for the rest of the block.
+inline constexpr int shadowMapTextureUnit = 20;
 }  // namespace ShadowState

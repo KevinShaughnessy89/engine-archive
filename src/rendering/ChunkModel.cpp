@@ -1,12 +1,17 @@
 #include "ChunkModel.hpp"
 
+#include <glm/ext/vector_int2.hpp>
 #include <iostream>
 #include <tracy/Tracy.hpp>
 
+#include "TextureManager.hpp"
 #include "components/rendering/CameraState.hpp"
+#include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/TerrainConfig.hpp"
+#include "environment/TerrainMeshGenerator.hpp"
+#include "rendering/AssetFilePath.hpp"
 #include "rendering/CameraController.hpp"
 #include "rendering/ShaderProgram.hpp"
 #include "rendering/Texture.hpp"
@@ -23,6 +28,9 @@ int desiredLodForDistance(float distance) {
 }
 }  // namespace
 
+ChunkModel::ChunkModel() : initialized(false) {
+}
+
 void ChunkModel::teardown() {
     glDeleteBuffers(1, &sharedVBO_lod0);
     glDeleteBuffers(1, &sharedVBO_lod1);
@@ -33,11 +41,19 @@ void ChunkModel::teardown() {
     glDeleteVertexArrays(1, &sharedVAO_lod0);
     glDeleteVertexArrays(1, &sharedVAO_lod1);
     glDeleteVertexArrays(1, &sharedVAO_lod2);
+    delete normalMapBufferTexture;
 }
 
 void ChunkModel::initialize(int collisionChunks, int renderOnlyChunks) {
     if (initialized) teardown();
     initialized = true;
+
+    // Sized to the render-destruct hysteresis radius (renderRadius+2, see destructGrids), not
+    // renderRadius itself -- same worst-case-window reasoning as regionCount_lod2/maxLoadedChunks,
+    // so two simultaneously-loaded chunks can never wrap to overlapping texel regions.
+    normalMapBuffer.init(
+        2 * (TerrainConfig::renderRadius + 2) * (TerrainConfig::triangleCount + 3),
+        static_cast<float>(TerrainConfig::gridSize) / TerrainConfig::triangleCount);
 
     verticesPerChunk_lod0 = (TerrainConfig::triangleCount + 1) * (TerrainConfig::triangleCount + 1);
     verticesPerChunk_lod1 =
@@ -109,6 +125,32 @@ void ChunkModel::initialize(int collisionChunks, int renderOnlyChunks) {
                            // the engine, and it always uses 3 control points per patch.
 
     buildSharedIndices();
+
+    terrainDiffuseMapArray =
+        new TextureArray2D("terrain_diffuse", 4, "textureDiffuseArray");
+
+    terrainNormalMapArray =
+        new TextureDataArray2D("terrain_normal", 4, "textureNormalArray");
+
+    std::string rootPath = Config::ProjectRootDir + "/" + AssetFilePath::terrainTextures;
+    terrainDiffuseMapArray->loadTexture(rootPath + "/terrain_diffuse.png");
+    terrainDiffuseMapArray->loadTexture(rootPath + "/sand_diffuse.png");
+    terrainDiffuseMapArray->loadTexture(rootPath + "/rockyincline_diffuse.png");
+    terrainDiffuseMapArray->loadTexture(rootPath + "/mossy_diffuse.png");
+
+    terrainNormalMapArray->loadTexture(rootPath + "/data_terrain_normal.png");
+    terrainNormalMapArray->loadTexture(rootPath + "/data_sand_normal.png");
+    terrainNormalMapArray->loadTexture(rootPath + "/data_rockyincline_normal.png");
+    terrainNormalMapArray->loadTexture(rootPath + "/data_mossy_normal.png");
+
+    // Todo: put all other map types into a texture array
+    Texture* displacementMap = Textures.getTexture("data_terrain_displacement");
+    displacementMap->setUniform("textureDisplacement");
+
+    normalMapBufferTexture =
+        new Texture2D(normalMapBuffer.getTextureID(), "normalMapBuffer", "normalMapBuffer");
+
+    textures = {terrainDiffuseMapArray, terrainNormalMapArray, displacementMap};
 }
 
 void ChunkModel::setLod(ChunkSlot& slot, int lod) {
@@ -174,8 +216,9 @@ int ChunkModel::loadChunk(const std::vector<glm::vec3>& vertices, const glm::vec
     int slot = freeSlots.back();
     freeSlots.pop_back();
 
-    std::vector<int>& regions =
-        lod == 0 ? freeRegions_lod0 : lod == 1 ? freeRegions_lod1 : freeRegions_lod2;
+    std::vector<int>& regions = lod == 0   ? freeRegions_lod0
+                                : lod == 1 ? freeRegions_lod1
+                                           : freeRegions_lod2;
     size_t verticesPerChunk = lod == 0   ? verticesPerChunk_lod0
                               : lod == 1 ? verticesPerChunk_lod1
                                          : verticesPerChunk_lod2;
@@ -213,8 +256,9 @@ void ChunkModel::unloadChunk(int slot) {
     size_t verticesPerChunk = s.lod == 0   ? verticesPerChunk_lod0
                               : s.lod == 1 ? verticesPerChunk_lod1
                                            : verticesPerChunk_lod2;
-    std::vector<int>& regions =
-        s.lod == 0 ? freeRegions_lod0 : s.lod == 1 ? freeRegions_lod1 : freeRegions_lod2;
+    std::vector<int>& regions = s.lod == 0   ? freeRegions_lod0
+                                : s.lod == 1 ? freeRegions_lod1
+                                             : freeRegions_lod2;
     regions.push_back(static_cast<int>(s.baseVertex / verticesPerChunk));
 
     s.active = false;
@@ -253,33 +297,40 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
     CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
     glm::vec3 cameraPosition = cameraState.cameraPosition;
 
+    shader->setFloat("chunkWorldSize", static_cast<float>(TerrainConfig::gridSize));
+    shader->setFloat("worldTexelSize", normalMapBuffer.texelSize);
+    shader->setFloat("normalMapBufferSize", static_cast<float>(normalMapBuffer.bufferSize));
+    // Unconditional (not gated behind bindTextures) -- the gbuffer/SSAO pass calls render() with
+    // bindTextures=false to skip chunkModel's other material samplers, but still needs this one.
+    normalMapBufferTexture->bindTexture(shader, normalBufferTextureUnit);
+
     {
-    ZoneScopedN("ChunkModel::render: LOD draw submission");
-    ZoneValue(slots.size());
-    for (int Lod = 0; Lod <= 2; Lod++) {
-        if (Lod == 0) {
-            glBindVertexArray(sharedVAO_lod0);
-        } else if (Lod == 1) {
-            glBindVertexArray(sharedVAO_lod1);
-        } else if (Lod == 2) {
-            glBindVertexArray(sharedVAO_lod2);
+        ZoneScopedN("ChunkModel::render: LOD draw submission");
+        ZoneValue(slots.size());
+        for (int Lod = 0; Lod <= 2; Lod++) {
+            if (Lod == 0) {
+                glBindVertexArray(sharedVAO_lod0);
+            } else if (Lod == 1) {
+                glBindVertexArray(sharedVAO_lod1);
+            } else if (Lod == 2) {
+                glBindVertexArray(sharedVAO_lod2);
+            }
+
+            for (auto& s : slots) {
+                if (!s.active || (!ignoreCulling && !s.shouldRender) || s.lod != Lod) continue;
+
+                // XZ distance to the chunk's nearest AABB point: corner-based 3D distance made the
+                // tier rings anisotropic (diagonally scattered) and shift with camera altitude.
+                glm::vec2 camXZ(cameraPosition.x, cameraPosition.z);
+                glm::vec2 nearest = glm::clamp(camXZ, glm::vec2(s.aabbMin.x, s.aabbMin.z),
+                                               glm::vec2(s.aabbMax.x, s.aabbMax.z));
+                float distance = glm::distance(camXZ, nearest);
+                // lod2Fallback slots are a render-only chunk's sole mesh -- draw at any distance.
+                if (desiredLodForDistance(distance) != Lod && !s.lod2Fallback) continue;
+
+                glDrawElementsBaseVertex(GL_PATCHES, s.indexCount, GL_UNSIGNED_INT, nullptr,
+                                         s.baseVertex);
+            }
         }
-
-        for (auto& s : slots) {
-            if (!s.active || (!ignoreCulling && !s.shouldRender) || s.lod != Lod) continue;
-
-            // XZ distance to the chunk's nearest AABB point: corner-based 3D distance made the
-            // tier rings anisotropic (diagonally scattered) and shift with camera altitude.
-            glm::vec2 camXZ(cameraPosition.x, cameraPosition.z);
-            glm::vec2 nearest = glm::clamp(camXZ, glm::vec2(s.aabbMin.x, s.aabbMin.z),
-                                           glm::vec2(s.aabbMax.x, s.aabbMax.z));
-            float distance = glm::distance(camXZ, nearest);
-            // lod2Fallback slots are a render-only chunk's sole mesh -- draw at any distance.
-            if (desiredLodForDistance(distance) != Lod && !s.lod2Fallback) continue;
-
-            glDrawElementsBaseVertex(GL_PATCHES, s.indexCount, GL_UNSIGNED_INT, nullptr,
-                                     s.baseVertex);
-        }
-    }
     }
 }

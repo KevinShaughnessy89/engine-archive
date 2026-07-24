@@ -19,9 +19,9 @@ bool ChunkManager::sampleBakedHeight(float x, float z, float& outHeight) const {
     auto it = chunkModel.heightMaps.find(gridCoords);
     if (it == chunkModel.heightMaps.end()) return false;
 
-    outHeight =
-        HeightMapGenerator::bilerpHeightAt(it->second, x, z, gridCoords.x * TerrainConfig::gridSize,
-                                           gridCoords.y * TerrainConfig::gridSize);
+    outHeight = HeightMapGenerator::bilerpHeightAt(it->second, TerrainConfig::triangleCount + 3, x,
+                                                   z, gridCoords.x * TerrainConfig::gridSize,
+                                                   gridCoords.y * TerrainConfig::gridSize);
     return true;
 }
 
@@ -51,11 +51,8 @@ uint32_t ChunkManager::hash(uint32_t x) {
 void ChunkManager::init() {
     // Collision capacity covers destructGrids()'s 2 * lookUpRadius hysteresis window; render
     // capacity covers the wide renderRadius window (+2 rings of destruct hysteresis).
-    int collisionCapacity = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
-    int renderCapacity =
-        (2 * (TerrainConfig::renderRadius + 2)) * (2 * (TerrainConfig::renderRadius + 2));
-    chunkModel.initialize(collisionCapacity, renderCapacity);
-    Triangles.initialize(collisionCapacity);
+    chunkModel.initialize(TerrainConfig::collisionCapacity, TerrainConfig::renderCapacity);
+    Triangles.initialize(TerrainConfig::collisionCapacity);
 
     auto e = Registry.create();
     Registry.emplace<ChunkRenderable>(e, &chunkModel, Display.getTerrainShaderID(),
@@ -100,11 +97,8 @@ void ChunkManager::regenerateTerrain() {
     genPipeline.isLoaded = false;
     genPipeline.isLoading = true;
 
-    int collisionCapacity = (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
-    int renderCapacity =
-        (2 * (TerrainConfig::renderRadius + 2)) * (2 * (TerrainConfig::renderRadius + 2));
-    chunkModel.initialize(collisionCapacity, renderCapacity);
-    Triangles.initialize(collisionCapacity);
+    chunkModel.initialize(TerrainConfig::collisionCapacity, TerrainConfig::renderCapacity);
+    Triangles.initialize(TerrainConfig::collisionCapacity);
 
     lookAhead(TerrainConfig::renderRadius);
 
@@ -199,6 +193,7 @@ void ChunkManager::promoteChunkCollision(const glm::ivec2& gridCoords) {
     glm::vec3 aabbMin = chunkModel.slots[lod2Slot].aabbMin;
     glm::vec3 aabbMax = chunkModel.slots[lod2Slot].aabbMax;
 
+    // Why are we doing this again???
     std::vector<std::vector<glm::vec3>> vertices =
         TerrainMeshGenerator::generateVertices(minX, maxX, minZ, maxZ, heightIt->second);
 

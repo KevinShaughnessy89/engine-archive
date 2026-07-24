@@ -2,35 +2,35 @@
 
 #include <tinyexr.h>
 
+#include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
 #include "rendering/ShaderProgram.hpp"
+#include "rendering/TextureManager.hpp"
 
-Texture::Texture(const std::string& name, const std::string& type, const std::string& uniform)
-    : name(name), type(type), uniform(uniform) {
+Texture::Texture(const std::string& name, const std::string& uniform)
+    : name(name), uniform(uniform) {
 }
 
 Texture2D::Texture2D(const std::vector<TextureData*>& textureData, const std::string& name,
-                     const std::string& type, const std::string& uniform)
-    : Texture(name, type, uniform) {
+                     const std::string& uniform)
+    : Texture(name, uniform) {
     loadTexture(textureData);
 }
 
 TextureCube::TextureCube(const std::vector<TextureData*>& textureData, const std::string& name,
-                         const std::string& type, const std::string& uniform)
-    : Texture(name, type, uniform) {
+                         const std::string& uniform)
+    : Texture(name, uniform) {
     loadTexture(textureData);
 }
 
-TextureCube::TextureCube(GLuint texture, const std::string& name, const std::string& type,
-                         const std::string& uniform)
-    : Texture(texture, name, type, uniform) {
+TextureCube::TextureCube(GLuint texture, const std::string& name, const std::string& uniform)
+    : Texture(texture, name, uniform) {
     glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
 }
 
 TextureDataMap::TextureDataMap(const std::vector<TextureData*>& textureData,
-                               const std::string& name, const std::string& type,
-                               const std::string& uniform)
-    : Texture(name, type, uniform) {
+                               const std::string& name, const std::string& uniform)
+    : Texture(name, uniform) {
     loadTexture(textureData);
 }
 
@@ -109,12 +109,8 @@ void TextureDataMap::bindTexture(ShaderProgram* shader, unsigned int textureUnit
     glActiveTexture(GL_TEXTURE0 + textureUnit);
     glBindTexture(GL_TEXTURE_2D, textureID);
 
-    std::string finalName = uniform.empty() ? name : uniform;
-    shader->setInt(finalName, textureUnit);
-
-    // std::cout << "Binding normal map texture \"" << finalName
-    //           << "\" to unit " << textureUnit
-    //           << " with ID: " << textureID << std::endl;
+    assert(!uniform.empty() && "Texture uniform must be set before binding");
+    shader->setInt(uniform, textureUnit);
 }
 
 void Texture2D::loadTexture(const std::vector<TextureData*>& textureData) {
@@ -201,7 +197,6 @@ void Texture2D::generateFallbackTexture() {
 
     TextureData* textureData = new TextureData("fallback", "null", size, size, 3, data, false);
     this->name = "fallback";
-    this->type = "2D";
     this->uniform = "";
 
     loadTexture(std::vector<TextureData*>({textureData}));
@@ -276,9 +271,9 @@ void TextureCube::generateFallbackTexture() {
 void Texture2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
     // Activate the desired texture unit
     glActiveTexture(GL_TEXTURE0 + textureUnit);
-    std::string finalName = uniform.empty() ? name : uniform;
+    assert(!uniform.empty() && "Texture uniform must be set before binding");
     // Set the texture unit in the shader
-    shader->setInt(finalName, textureUnit);
+    shader->setInt(uniform, textureUnit);
     // Bind the texture
     glBindTexture(GL_TEXTURE_2D, textureID);
 }
@@ -286,9 +281,9 @@ void Texture2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
 void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
     // Activate the desired texture unit
     glActiveTexture(GL_TEXTURE0 + textureUnit);
-    std::string finalName = uniform.empty() ? name : uniform;
+    assert(!uniform.empty() && "Texture uniform must be set before binding");
     // Set the texture unit in the shader
-    shader->setInt(finalName, textureUnit);
+    shader->setInt(uniform, textureUnit);
 
     // Bind the texture
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
@@ -296,4 +291,117 @@ void TextureCube::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
 
 void Texture::setUniform(std::string uniform) {
     this->uniform = uniform;
+}
+
+TextureDataArray2D::TextureDataArray2D(const std::string& name, int layerCount,
+                                       const std::string& uniform)
+    : Texture(name, uniform), width(0), height(0), layerCount(layerCount), nextFreeLayer(0) {
+}
+
+void TextureDataArray2D::loadTexture(const std::string& texturePath) {
+    const std::string stupidCode = "";
+    TextureData* newTextureData = new TextureData(
+        texturePath, stupidCode, name);  // should remove the filename arg for TextureData, rethink
+                                         // name concept I've never used it
+
+    if (nextFreeLayer == 0) {
+        width = newTextureData->width;
+        height = newTextureData->height;
+        glGenTextures(1, &textureID);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, textureID);
+        glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
+        glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_RGBA8, width, height, layerCount);
+    } else {
+        glBindTexture(GL_TEXTURE_2D_ARRAY, textureID);
+    }
+
+    // Every layer shares the storage allocated for layer 0 -- uploading a layer of a different
+    // size would tell glTexSubImage3D to read width*height*channels bytes from a buffer that was
+    // only decoded to the mismatched image's (possibly smaller) actual size, reading past the end
+    // of newTextureData->data and crashing with an access violation.
+    if (newTextureData->width != width || newTextureData->height != height) {
+        std::cerr << "Texture array layer \"" << texturePath << "\" is " << newTextureData->width
+                  << "x" << newTextureData->height << ", but the array was created at " << width
+                  << "x" << height << " from its first layer -- skipping upload.\n";
+    } else {
+        GLenum format = newTextureData->nrChannels == 4 ? GL_RGBA : GL_RGB;
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY,
+                        0,                    // mip level -- storage above only has level 0
+                        0, 0, nextFreeLayer,  // xoffset, yoffset, zoffset (layer)
+                        width, height, 1,     // width, height, depth=1 layer
+                        format, GL_UNSIGNED_BYTE, newTextureData->data);
+    }
+    nextFreeLayer++;
+
+    if (newTextureData->wasCached) {
+        delete[] newTextureData->data;
+    } else {
+        stbi_image_free(newTextureData->data);
+    }
+    delete newTextureData;
+}
+
+void TextureDataArray2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
+    glActiveTexture(GL_TEXTURE0 + textureUnit);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, textureID);
+    assert(!uniform.empty() && "Texture uniform must be set before binding");
+    // Set the texture unit in the shader
+    shader->setInt(uniform, textureUnit);
+}
+
+TextureArray2D::TextureArray2D(const std::string& name, int layerCount, const std::string& uniform)
+    : Texture(name, uniform), width(0), height(0), layerCount(layerCount), nextFreeLayer(0) {
+}
+
+void TextureArray2D::loadTexture(const std::string& texturePath) {
+    const std::string stupidCode = "";
+    TextureData* newTextureData = new TextureData(
+        texturePath, stupidCode, name);  // should remove the filename arg for TextureData, rethink
+                                         // name concept I've never used it
+
+    if (nextFreeLayer == 0) {
+        width = newTextureData->width;
+        height = newTextureData->height;
+        glGenTextures(1, &textureID);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, textureID);
+        glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
+        // sRGB8_ALPHA8 belongs in the storage's internalformat, not the TexSubImage3D format arg
+        // -- format there must be an unsized enum describing the source data's layout.
+        glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_SRGB8_ALPHA8, width, height, layerCount);
+    } else {
+        glBindTexture(GL_TEXTURE_2D_ARRAY, textureID);
+    }
+
+    // Every layer shares the storage allocated for layer 0 -- uploading a layer of a different
+    // size would tell glTexSubImage3D to read width*height*channels bytes from a buffer that was
+    // only decoded to the mismatched image's (possibly smaller) actual size, reading past the end
+    // of newTextureData->data and crashing with an access violation.
+    if (newTextureData->width != width || newTextureData->height != height) {
+        std::cerr << "Texture array layer \"" << texturePath << "\" is " << newTextureData->width
+                  << "x" << newTextureData->height << ", but the array was created at " << width
+                  << "x" << height << " from its first layer -- skipping upload.\n";
+    } else {
+        GLenum format = newTextureData->nrChannels == 4 ? GL_RGBA : GL_RGB;
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY,
+                        0,                    // mip level -- storage above only has level 0
+                        0, 0, nextFreeLayer,  // xoffset, yoffset, zoffset (layer)
+                        width, height, 1,     // width, height, depth=1 layer
+                        format, GL_UNSIGNED_BYTE, newTextureData->data);
+    }
+    nextFreeLayer++;
+
+    if (newTextureData->wasCached) {
+        delete[] newTextureData->data;
+    } else {
+        stbi_image_free(newTextureData->data);
+    }
+    delete newTextureData;
+}
+
+void TextureArray2D::bindTexture(ShaderProgram* shader, unsigned int textureUnit) {
+    glActiveTexture(GL_TEXTURE0 + textureUnit);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, textureID);
+    assert(!uniform.empty() && "Texture uniform must be set before binding");
+    // Set the texture unit in the shader
+    shader->setInt(uniform, textureUnit);
 }

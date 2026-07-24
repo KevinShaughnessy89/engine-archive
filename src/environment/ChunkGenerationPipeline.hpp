@@ -66,11 +66,10 @@ class ChunkGenerationPipeline {
     TerrainMeshData loadChunkAtPosition(const glm::ivec2& gridCoords, bool buildCollision);
 
     void runPostProcessing();
-    // (Re)bakes the world normal/tangent/bitangent maps for the current world bounds (raw noise
-    // sampling, not the per-chunk eroded heightmaps -- coarse resolution, shading-only purpose).
+    // (Re)bakes the world normal/tangent/bitangent maps for the current world bounds, sampling
+    // each texel from the baked per-chunk heightmap where loaded (falls back to raw noise for
+    // chunks outside the loaded window) -- coarse resolution, shading-only purpose.
     // Safe to call repeatedly as the window moves; frees the previous bake's GL resources first.
-    void regenerateWorldMaps();
-    glm::ivec2 worldMapBakeCenter = glm::ivec2(0);
 
     std::deque<ChunkTask> creationTaskQueue;
 

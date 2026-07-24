@@ -110,18 +110,18 @@ void TextureManager::loadTextures() {
             skyboxTextures.push_back(data);
         } else if (name.substr(0, 5) == "data_") {
             texture2D.push_back(data);
-            textures.emplace(name, new TextureDataMap(texture2D, name, "data"));
+            textures.emplace(name, new TextureDataMap(texture2D, name));
             texture2D.clear();
         } else if (name.substr(0, 5) == "cube_") {
             skyboxTextures.push_back(data);
 
         } else {
             texture2D.push_back(data);
-            textures.emplace(name, new Texture2D(texture2D, name, "2D"));
+            textures.emplace(name, new Texture2D(texture2D, name));
             texture2D.clear();
         }
     }
-    textures.emplace("skyboxTexture", new TextureCube(skyboxTextures, "skyboxTexture", "cube"));
+    textures.emplace("skyboxTexture", new TextureCube(skyboxTextures, "skyboxTexture"));
 }
 
 void TextureManager::removeTexture(const std::string& name) {

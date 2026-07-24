@@ -106,13 +106,11 @@ struct TextureData {
 class Texture {
    public:
     Texture() {}
-    Texture(const std::string& name, const std::string& type, const std::string& uniform = "");
-    Texture(GLuint texture, const std::string& name, const std::string& type,
-            const std::string& uniform = "")
-        : name(name), type(type), uniform(uniform), textureID(texture) {}
+    Texture(const std::string& name, const std::string& uniform = "");
+    Texture(GLuint texture, const std::string& name, const std::string& uniform = "")
+        : name(name), uniform(uniform), textureID(texture) {}
     GLuint textureID;
     std::string name;
-    std::string type;
     std::string uniform;
     virtual void loadTexture(const std::vector<TextureData*>& textureData) = 0;
     virtual void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) = 0;
@@ -123,10 +121,9 @@ class Texture {
 class Texture2D : public Texture {
    public:
     Texture2D(const std::vector<TextureData*>& textureData, const std::string& name,
-              const std::string& type, const std::string& uniform = "");
-    Texture2D(GLuint texture, const std::string& name, const std::string& type,
-              const std::string& uniform = "")
-        : Texture(texture, name, type, uniform) {
+              const std::string& uniform = "");
+    Texture2D(GLuint texture, const std::string& name, const std::string& uniform = "")
+        : Texture(texture, name, uniform) {
         glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
     }
     Texture2D() : Texture() {}
@@ -138,9 +135,8 @@ class Texture2D : public Texture {
 class TextureCube : public Texture {
    public:
     TextureCube(const std::vector<TextureData*>& textureData, const std::string& name,
-                const std::string& type, const std::string& uniform = "");
-    TextureCube(GLuint texture, const std::string& name, const std::string& type,
                 const std::string& uniform = "");
+    TextureCube(GLuint texture, const std::string& name, const std::string& uniform = "");
     void loadTexture(const std::vector<TextureData*>& textureData) override;
     void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
     void generateFallbackTexture() override;
@@ -149,8 +145,30 @@ class TextureCube : public Texture {
 class TextureDataMap : public Texture {
    public:
     TextureDataMap(const std::vector<TextureData*>& textureData, const std::string& name,
-                   const std::string& type, const std::string& uniform = "");
+                   const std::string& uniform = "");
     void loadTexture(const std::vector<TextureData*>& textureData) override;
+    void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
+    void generateFallbackTexture() override {}
+};
+
+class TextureDataArray2D : public Texture {
+   public:
+    int width, height, layerCount, nextFreeLayer;
+    TextureDataArray2D(const std::string& name, int layerCount, const std::string& uniform = "");
+    virtual void loadTexture(const std::vector<TextureData*>& textureData) override {}
+    void loadTexture(const std::string& texturePath);
+    void loadTexture(std::vector<GLuint> textureIDs);
+    void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
+    void generateFallbackTexture() override {}
+};
+
+class TextureArray2D : public Texture {
+   public:
+    int width, height, layerCount, nextFreeLayer;
+    TextureArray2D(const std::string& name, int layerCount, const std::string& uniform = "");
+    virtual void loadTexture(const std::vector<TextureData*>& textureData) override {}
+    void loadTexture(const std::string& texturePath);
+    void loadTexture(std::vector<GLuint> textureIDs);
     void bindTexture(ShaderProgram* shader, unsigned int textureUnit = 0) override;
     void generateFallbackTexture() override {}
 };

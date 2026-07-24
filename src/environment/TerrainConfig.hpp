@@ -13,8 +13,13 @@ struct TerrainConfig {
     inline static constexpr uint32_t seed = 1337u;
     // Chunks within this radius stream in render-only (heightmap + LOD2 mesh, no collision);
     // collision triangles and full LOD meshes exist only inside lookUpRadius (see ChunkManager).
+    // additive/multiplicative factors are hysterisis terms to avoid thrashing
     inline static int renderRadius = 8;
-
+    inline static int collisionCapacity =
+        (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
+    inline static int renderCapacity =
+        (2 * (TerrainConfig::renderRadius + 2)) * (2 * (TerrainConfig::renderRadius + 2));
+    inline static int maxChunks = collisionCapacity + renderCapacity;
     // World-space distances at which ChunkModel::render switches LOD tiers (see
     // desiredLodForDistance in ChunkModel.cpp). Defaults match the original
     // 0.25/0.5 * (2 * lookUpRadius * gridSize) fractions; editable live from the debug panel's

@@ -19,8 +19,15 @@ struct TerrainMeshData {
     std::vector<glm::vec3> meshVertices_lod1;
     std::vector<glm::vec3> meshVertices_lod2;
     std::vector<unsigned int> indices;
-    std::vector<std::vector<float>> heightMap2D;
-    std::vector<float> normalHeightMap;
+    // Flat (triangleCount+3)^2 grid, 1-sample border at index 0. OpenGL/GL-texture row-major
+    // convention: z is the row, x is the contiguous column -- index = z * width + x (see
+    // TerrainMeshGenerator::generateHeightMap).
+    std::vector<float> heightMap;
+    // Same layout/width as heightMap. XZ components of the Sobel-derived per-texel normal (see
+    // TerrainMeshGenerator::calculateNormals); Y is reconstructed in-shader as
+    // sqrt(1 - x*x - z*z), which is unambiguous since heightfield-derived normals always have a
+    // positive Y (slope never reaches 90 degrees).
+    std::vector<glm::vec2> normalMap;
     std::vector<Texture*> textures;
     std::vector<TriangleEntityBuilder> triangles;
     float minHeight = std::numeric_limits<float>::max();

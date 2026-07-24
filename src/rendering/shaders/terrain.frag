@@ -9,26 +9,28 @@ layout(std140, binding = 0) uniform CascadeData {
 layout(location = 0) out vec4 FragColor;
 layout(location = 1) out vec4 BrightColor;
 
+const int DEFAULT_LAYER = 0;
+const int SAND_LAYER = 1;
+const int ROCKY_INCLINE_LAYER = 2;
+const int MOSSY_LAYER = 3;
+
 in vec3 teNormal;
+in vec3 teTangent;
+in vec3 teBitangent;
 in vec3 teWorldPos;
 in float teViewSpaceDepth;
 
 uniform vec3 viewPos;
-uniform sampler2D textureNormal;
+uniform sampler2DArray textureNormalArray;
+uniform sampler2DArray textureDiffuseArray;
 uniform sampler2D textureRoughness;
+
 uniform sampler2D ssaoBlurTexture;
-uniform sampler2D textureDiffuse;
-uniform sampler2D generatedNormalMap;
-uniform sampler2D generatedTangentMap;
-uniform sampler2D generatedBitangentMap;
 uniform sampler2DArray shadowMapArray;
 uniform samplerCube irradianceMap;
-uniform sampler2D textureAO;
 uniform float globalMinHeight;
 uniform float globalMaxHeight;
 uniform vec3 sunPosition;
-uniform vec2 worldMin;
-uniform vec2 worldMax;
 uniform float screenWidth;
 uniform float screenHeight;
 uniform vec3 lightColor;
@@ -36,7 +38,11 @@ uniform float ambientStrength;
 
 vec3 lightDir = normalize(sunPosition);
 
-float tileScale = 720.0;
+float tileScale = 4.0;
+// Continuous (non-atlas) world-space tiling coordinate for the repeating detail textures --
+// deliberately NOT chunk-relative like teAtlasUV, so the tiling pattern doesn't reset/seam at
+// chunk borders. Matches the uniform terrain.tese and compute.comp use for chunk sizing.
+uniform float chunkWorldSize;  // TerrainConfig::gridSize, set from C++ each frame
 
 const float metalness = 0.0;
 float roughness;
@@ -149,51 +155,73 @@ vec3 sampleRotatedTile(sampler2D tex, vec2 uv) {
     return texture(tex, rotated).rgb;
 }
 
-vec3 getAlbedoColor(vec2 worldUV) {
+vec3 getAlbedoColor(vec2 worldUV, vec3 geometryNormal, inout vec3 mapNormal) {
+    float slope = 1.0 - dot(geometryNormal, vec3(0.0, 1.0, 0.0));
+    float blend = smoothstep(0.1, 1.0, slope);
+
     vec2 tiledUV = worldUV * tileScale;
     vec2 tiledUVFar = worldUV * (tileScale * 0.10);  // <-- different frequency
 
-    float mipLevel = textureQueryLod(textureDiffuse, tiledUV).x;
-    float maxMip = float(textureQueryLevels(textureDiffuse) - 1);
-    float blendFactor = clamp(mipLevel / maxMip, 0.0, 1.0);
+    // slope is 0 on flat ground and grows toward 1 on steep inclines (see above), so rocky
+    // belongs at the high end and sand at the low end.
+    // The slope ranges below are mutually exclusive, so only one non-default layer is ever
+    // actually blended in per fragment -- pick it first so the other two layers are never sampled.
+    int otherLayer;
+    if (slope < 0.20) {
+        otherLayer = SAND_LAYER;
+    } else if (slope < 0.50) {
+        otherLayer = MOSSY_LAYER;
+    } else {
+        otherLayer = ROCKY_INCLINE_LAYER;
+    }
 
-    vec3 albedoNear = texture(textureDiffuse, tiledUV).rgb;
-    vec3 albedoFar =
-        texture(textureDiffuse, tiledUVFar).rgb;  // let auto-mip handle this UV's LOD too
+    vec3 defaultAlbedoNear = texture(textureDiffuseArray, vec3(tiledUV, DEFAULT_LAYER)).rgb;
+    vec3 otherAlbedoNear = texture(textureDiffuseArray, vec3(tiledUV, otherLayer)).rgb;
+
+    vec3 defaultAlbedoFar = texture(textureDiffuseArray, vec3(tiledUVFar, DEFAULT_LAYER)).rgb;
+    vec3 otherAlbedoFar = texture(textureDiffuseArray, vec3(tiledUVFar, otherLayer)).rgb;
+
+    vec3 defaultNormal = texture(textureNormalArray, vec3(tiledUV, DEFAULT_LAYER)).rgb * 2.0 - 1.0;
+    vec3 otherNormal = texture(textureNormalArray, vec3(tiledUV, otherLayer)).rgb * 2.0 - 1.0;
+
+    vec3 albedoNear = mix(defaultAlbedoNear, otherAlbedoNear, blend);
+    vec3 albedoFar = mix(defaultAlbedoFar, otherAlbedoFar, blend);
+    mapNormal = mix(defaultNormal, otherNormal, blend);
+
+    float mipLevel = textureQueryLod(textureDiffuseArray, tiledUV).x;
+    float maxMip = float(textureQueryLevels(textureDiffuseArray) - 1);
+    float blendFactor = clamp(mipLevel / maxMip, 0.0, 1.0);
 
     return mix(albedoNear, albedoFar, blendFactor);
 }
 
 void main() {
-    vec2 worldUV = (teWorldPos.xz - worldMin) / (worldMax - worldMin);
-    roughness = texture(textureRoughness, worldUV * tileScale).r;
+    vec2 tilingUV = teWorldPos.xz / chunkWorldSize;
+    roughness = texture(textureRoughness, tilingUV * tileScale).r;
     vec2 screenUV = vec2(gl_FragCoord.xy / vec2(screenWidth, screenHeight));
-    // Macro normal + full TBN basis, all sampled directly from the compute-generated maps
-    // (compute.comp builds N, T, B as an orthonormal set).
-    vec3 T = normalize(texture(generatedTangentMap, worldUV).rgb * 2.0 - 1.0);
-    vec3 B = normalize(texture(generatedBitangentMap, worldUV).rgb * 2.0 - 1.0);
-    vec3 geometryNormal = teNormal;  // already normalized in tesselation shader;
-    vec3 mapNormal = texture(textureNormal, worldUV * tileScale).rgb * 2.0 - 1.0;
-    float ao = texture(textureAO, worldUV * tileScale).r;
+
+    // Re-normalize: these are linearly interpolated across the triangle from per-vertex values,
+    // which doesn't preserve unit length even though each vertex's was already normalized.
+    vec3 geometryNormal = normalize(teNormal);
+    vec3 T = normalize(teTangent);
+    vec3 B = normalize(teBitangent);
 
     mat3 TBN = mat3(T, B, geometryNormal);
 
-    vec3 N = normalize(TBN * (texture(textureNormal, worldUV * tileScale).rgb * 2.0 - 1.0));
-
-    vec3 blendedNormal = mix(N, geometryNormal, 0.5);
-
-    vec3 baseColor = getAlbedoColor(worldUV);
-
+    vec3 mapNormal;
+    vec3 baseColor = getAlbedoColor(tilingUV, geometryNormal, mapNormal);
+    mapNormal = TBN * mapNormal;
+    vec3 blendedNormal = mix(mapNormal, geometryNormal, 0.5);
     float NdotL = max(dot(blendedNormal, lightDir), 0.0);
 
     vec3 viewDir = normalize(viewPos - teWorldPos);
     vec3 Lo = getPBRLighting(blendedNormal, viewDir, baseColor);
     vec3 ssao = texture(ssaoBlurTexture, screenUV).rgb;
-    // float fresnel = pow(1.0 - max(dot(viewDir, blendedNormal), 0.0), 5.0); commenting this out
-    // because it produces a very strong rim light effect that looks bad on terrain vec3 rimLight =
-    // lightColor * fresnel * 0.05 * NdotL;
+    // commenting this out because it produces a very strong rim light effect that looks bad
+    //  float fresnel = pow(1.0 - max(dot(viewDir, blendedNormal), 0.0), 5.0);
+    //  vec3 rimLight =  lightColor * fresnel * 0.05 * NdotL;
     vec3 irradiance = texture(irradianceMap, blendedNormal).rgb;
-    vec3 diffuseAmbient = irradiance * baseColor * ambientStrength * (1.0 - metalness) * ao * ssao;
+    vec3 diffuseAmbient = irradiance * baseColor * ambientStrength * (1.0 - metalness) * ssao;
 
     float shadow = calculateShadow(teWorldPos, geometryNormal);
     Lo *= shadow;

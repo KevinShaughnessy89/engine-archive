@@ -274,7 +274,6 @@ void ModelLoader::processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene,
     for (const auto& [textureType, uniform] : allTypes) {
         for (Texture* tex : loadMaterialTextures(material, textureType)) {
             if (tex) {
-                tex->type = aiTextureTypeToString(textureType);
                 tex->setUniform(uniform);
                 textures.push_back(tex);
             }
@@ -427,7 +426,7 @@ Texture* ModelLoader::createTextureFromEmbedded(const aiTexture* tex, unsigned i
     bool wasCached = tex->mHeight != 0;
     TextureData* textureData =
         new TextureData(name, name, width, height, channels, decoded, wasCached);
-    return new Texture2D(std::vector<TextureData*>({textureData}), name, "2D");
+    return new Texture2D(std::vector<TextureData*>({textureData}), name);
 }
 
 Renderable& ModelLoader::getRenderable(const std::string& name, int index) {

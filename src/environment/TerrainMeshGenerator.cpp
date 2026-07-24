@@ -4,8 +4,11 @@
 #include "collision/shapes/Triangle.hpp"
 #include "core/Core.hpp"
 #include "core/PrecompiledHeader.hpp"
+#include "environment/EnvironmentState.hpp"
+#include "environment/GridHelper.hpp"
 #include "environment/HeightMapGenerator.hpp"
 #include "environment/TerrainConfig.hpp"
+#include "rendering/ChunkModel.hpp"
 #include "rendering/ComputeShader.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/Model.hpp"
@@ -39,7 +42,7 @@ TerrainMeshData generateMeshData(int gridSize, int minX, int maxX, int minZ, int
     generateHeightMap(meshData, minX, minZ, maxX, maxZ);
 
     std::vector<std::vector<glm::vec3>> vertices =
-        generateVertices(minX, maxX, minZ, maxZ, meshData.heightMap2D);
+        generateVertices(minX, maxX, minZ, maxZ, meshData.heightMap);
 
     meshData.meshVertices_lod0 = vertices[0];
     meshData.meshVertices_lod1 = vertices[1];
@@ -54,27 +57,29 @@ TerrainMeshData generateMeshData(int gridSize, int minX, int maxX, int minZ, int
     return meshData;
 }
 
-std::vector<std::vector<glm::vec3>> generateVertices(
-    int minX, int maxX, int minZ, int maxZ, const std::vector<std::vector<float>>& heightMap) {
+std::vector<std::vector<glm::vec3>> generateVertices(int minX, int maxX, int minZ, int maxZ,
+                                                     const std::vector<float>& heightMap) {
     std::vector<std::vector<glm::vec3>> vertices(3);
+    int heightMapWidth = TerrainConfig::triangleCount + 3;
+    auto heightAt = [&](int x, int z) { return heightMap[z * heightMapWidth + x]; };
 
     // Chunk-border vertices off the LOD2 lattice snap onto the chord between their multiple-of-4
     // neighbors, so every LOD tier renders the identical border polyline -- without this, a finer
     // chunk's true edge heights tear away from a coarser neighbor's chords (the per-boundary seam).
-    // heightMap2D indices carry a 1-sample border: index 0 == grid coord -1.
+    // heightMap indices carry a 1-sample border: index 0 == grid coord -1.
     auto lockedBorderHeight = [&](int x, int z) -> float {
         int tc = TerrainConfig::triangleCount;
         if ((x == 0 || x == tc) && z % 4 != 0) {
             int z0 = (z / 4) * 4;
             float t = (z - z0) / 4.0f;
-            return glm::mix(heightMap[x + 1][z0 + 1], heightMap[x + 1][z0 + 5], t);
+            return glm::mix(heightAt(x + 1, z0 + 1), heightAt(x + 1, z0 + 5), t);
         }
         if ((z == 0 || z == tc) && x % 4 != 0) {
             int x0 = (x / 4) * 4;
             float t = (x - x0) / 4.0f;
-            return glm::mix(heightMap[x0 + 1][z + 1], heightMap[x0 + 5][z + 1], t);
+            return glm::mix(heightAt(x0 + 1, z + 1), heightAt(x0 + 5, z + 1), t);
         }
-        return heightMap[x + 1][z + 1];
+        return heightAt(x + 1, z + 1);
     };
 
     for (int z = 0; z <= TerrainConfig::triangleCount; z++) {
@@ -104,19 +109,14 @@ std::vector<std::vector<glm::vec3>> generateVertices(
 // Post-bake filter passes. Both filters reach 1 cell per pass, so the halo must cover their
 // combined reach (+1 for the final pass) or chunk borders diverge between neighbors -- that was
 // the seam/hole bug. Raising iterations grows the padded grid, i.e. per-chunk noise cost.
-constexpr int kThermalErosionIterations = 40;
-constexpr int kSmoothingIterations = 6;
-constexpr float kSmoothingLambda = 0.3f;
-constexpr int kFilterHalo = kThermalErosionIterations + kSmoothingIterations + 1;
+constexpr int thermalErosionIterations = 40;
+constexpr int smoothingIterations = 6;
+constexpr float smoothingLambda = 0.3f;
+constexpr int filterHalo = thermalErosionIterations + smoothingIterations + 1;
 
 void generateHeightMap(TerrainMeshData& data, int minX, int minZ, int maxX, int maxZ) {
-    data.normalHeightMap.resize((TerrainConfig::triangleCount + 3) *
-                                (TerrainConfig::triangleCount + 3));
-
-    data.heightMap2D.resize(TerrainConfig::triangleCount + 3);
-    for (auto& row : data.heightMap2D) {
-        row.resize(TerrainConfig::triangleCount + 3);
-    }
+    int width = TerrainConfig::triangleCount + 3;
+    data.heightMap.resize(width * width);
 
     if (PerlinNoise::seed != TerrainConfig::seed) {
         PerlinNoise::setSeed(TerrainConfig::seed);
@@ -124,62 +124,94 @@ void generateHeightMap(TerrainMeshData& data, int minX, int minZ, int maxX, int 
 
     // Bake into a halo-padded grid so erosion/smoothing see the same neighborhood a neighboring
     // chunk sees for the shared border samples -- the kept interior then matches bit-for-bit.
-    int paddedSize = TerrainConfig::triangleCount + 3 + 2 * kFilterHalo;
-    std::vector<std::vector<float>> padded(paddedSize, std::vector<float>(paddedSize));
+    int paddedSize = width + 2 * filterHalo;
+    std::vector<float> padded(paddedSize * paddedSize);
+    auto paddedAt = [&](int x, int z) -> float& { return padded[z * paddedSize + x]; };
 
-    for (int z = -1 - kFilterHalo; z <= TerrainConfig::triangleCount + 1 + kFilterHalo; z++) {
-        for (int x = -1 - kFilterHalo; x <= TerrainConfig::triangleCount + 1 + kFilterHalo; x++) {
+    for (int z = -1 - filterHalo; z <= TerrainConfig::triangleCount + 1 + filterHalo; z++) {
+        for (int x = -1 - filterHalo; x <= TerrainConfig::triangleCount + 1 + filterHalo; x++) {
             float t_x = static_cast<float>(x) / TerrainConfig::triangleCount;
             float t_z = static_cast<float>(z) / TerrainConfig::triangleCount;
             float posX = minX + t_x * (maxX - minX);
             float posZ = minZ + t_z * (maxZ - minZ);
-            padded[x + 1 + kFilterHalo][z + 1 + kFilterHalo] =
+            paddedAt(x + 1 + filterHalo, z + 1 + filterHalo) =
                 HeightMapGenerator::getHeightAt(posX, posZ);
         }
     }
 
-    HeightMapGenerator::thermalErode(padded, kThermalErosionIterations);
-    HeightMapGenerator::laplacianSmooth(padded, kSmoothingIterations, kSmoothingLambda);
+    HeightMapGenerator::thermalErode(padded, paddedSize, thermalErosionIterations);
+    HeightMapGenerator::laplacianSmooth(padded, paddedSize, smoothingIterations, smoothingLambda);
 
     // Crop the interior back out; cells within the halo of the padded edge are contaminated by
     // the frozen boundary and discarded.
-    for (int z = 0; z < TerrainConfig::triangleCount + 3; z++) {
-        for (int x = 0; x < TerrainConfig::triangleCount + 3; x++) {
-            float height = padded[x + kFilterHalo][z + kFilterHalo];
-            data.heightMap2D[x][z] = height;
-            data.normalHeightMap[x + z * (TerrainConfig::triangleCount + 3)] = height;
+    for (int z = 0; z < width; z++) {
+        for (int x = 0; x < width; x++) {
+            float height = paddedAt(x + filterHalo, z + filterHalo);
+            data.heightMap[z * width + x] = height;
             if (height < data.minHeight) data.minHeight = height;
             if (height > data.maxHeight) data.maxHeight = height;
-        }
-    }
-}
-
-std::vector<float> generateWorldHeightMap(int resolution, int minX, int minZ, int maxX, int maxZ) {
-    std::vector<float> heightMap((resolution + 3) * (resolution + 3));
-
-    for (int z = -1; z <= resolution + 1; z++) {
-        for (int x = -1; x <= resolution + 1; x++) {
-            float t_x = static_cast<float>(x) / resolution;
-            float t_z = static_cast<float>(z) / resolution;
-            float posX = minX + t_x * (maxX - minX);
-            float posZ = minZ + t_z * (maxZ - minZ);
-            heightMap[(x + 1) + (z + 1) * (resolution + 3)] =
-                HeightMapGenerator::getHeightAt(posX, posZ);
+            if (height < EnvironmentState::globalMinHeight)
+                EnvironmentState::globalMinHeight = height;
+            if (height > EnvironmentState::globalMaxHeight)
+                EnvironmentState::globalMaxHeight = height;
         }
     }
 
-    return heightMap;
+    // One extra texel of halo beyond heightMap's own border, so calculateNormals's Sobel kernel
+    // has real (bit-for-bit-consistent, since it comes from the same padded bake) neighbor data
+    // for every texel it produces -- without this, normals at a chunk's outer edge would either
+    // sample out of bounds or fall back to a duplicated/clamped edge value, producing a visible
+    // normal seam against the neighboring chunk's independently-baked edge. kFilterHalo (47) is
+    // far larger than the 1 extra texel needed here, so this crop is effectively free.
+    int normalSourceWidth = width + 2;
+    std::vector<float> normalSourceHeightMap(normalSourceWidth * normalSourceWidth);
+    for (int z = 0; z < normalSourceWidth; z++) {
+        for (int x = 0; x < normalSourceWidth; x++) {
+            normalSourceHeightMap[z * normalSourceWidth + x] =
+                paddedAt(x - 1 + filterHalo, z - 1 + filterHalo);
+        }
+    }
+
+    float worldTexelSize = static_cast<float>(maxX - minX) / TerrainConfig::triangleCount;
+    data.normalMap = calculateNormals(normalSourceHeightMap, normalSourceWidth, worldTexelSize);
 }
 
-std::vector<GLuint> generateHeightMapTextures(const std::vector<float>& heightMap, float minHeight,
-                                              float maxHeight, int minX, int minZ, int maxX,
-                                              int maxZ, int resolution) {
+std::vector<glm::vec2> calculateNormals(const std::vector<float>& heightMap, int width,
+                                        float worldTexelSize) {
+    int outWidth = width - 2;
+    std::vector<glm::vec2> normals(outWidth * outWidth);
+    auto heightAt = [&](int x, int z) { return heightMap[z * width + x]; };
+
+    // Identical formula to terrain.tese/gbufferTerrain.tese's Sobel gradient -- see those files
+    // for the derivation. Must stay in sync.
+    float scale = 1.0f / (8.0f * worldTexelSize);
+    for (int z = 0; z < outWidth; z++) {
+        for (int x = 0; x < outWidth; x++) {
+            int cx = x + 1, cz = z + 1;  // center in heightMap's padded coordinates
+            float h00 = heightAt(cx - 1, cz - 1);
+            float h10 = heightAt(cx, cz - 1);
+            float h20 = heightAt(cx + 1, cz - 1);
+            float h01 = heightAt(cx - 1, cz);
+            float h21 = heightAt(cx + 1, cz);
+            float h02 = heightAt(cx - 1, cz + 1);
+            float h12 = heightAt(cx, cz + 1);
+            float h22 = heightAt(cx + 1, cz + 1);
+
+            float Gx = (h20 + 2.0f * h21 + h22) - (h00 + 2.0f * h01 + h02);
+            float Gz = (h02 + 2.0f * h12 + h22) - (h00 + 2.0f * h10 + h20);
+
+            glm::vec3 normal = glm::normalize(glm::vec3(-Gx * scale, 1.0f, -Gz * scale));
+            normals[z * outWidth + x] = glm::vec2(normal.x, normal.z);
+        }
+    }
+    return normals;
+}
+
+std::vector<GLuint> generateHeightMapTextures(const std::vector<float>& heightMap) {
     GLuint heightMapTexture;
-    int chunkWidth = maxX - minX;
-    int chunkHeight = maxZ - minZ;
 
-    int heightMapSize = resolution + 3;
-    int normalMapSize = resolution;
+    int heightMapSize = TerrainConfig::triangleCount + 3;
+    int normalMapSize = TerrainConfig::triangleCount + 1;
 
     glGenTextures(1, &heightMapTexture);
 
@@ -242,8 +274,7 @@ std::vector<GLuint> generateHeightMapTextures(const std::vector<float>& heightMa
     compute->use();
 
     compute->setFloat("heightScale", 1.0f);
-    compute->setVec2("worldMin", glm::vec2(minX, minZ));
-    compute->setVec2("worldMax", glm::vec2(maxX, maxZ));
+    compute->setFloat("chunkWorldSize", static_cast<float>(TerrainConfig::gridSize));
     compute->setInt("heightfield", 0);
 
     glActiveTexture(GL_TEXTURE0);

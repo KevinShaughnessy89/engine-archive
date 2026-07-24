@@ -18,6 +18,12 @@ void InputHandler::processContinuousKeyboardInput(double deltaTime) {
 void InputHandler::keyboard_callback_(GLFWwindow* window, int key, int scancode, int action,
                                       int mods) {
     InputHandler* inputHandler = static_cast<InputHandler*>(glfwGetWindowUserPointer(window));
+
+    // ALWAYS send to ImGui first (mirrors mouseButton_callback_) -- GLFW only allows one key
+    // callback per window, and this one replaces ImGui's own during init, so without this,
+    // non-printable keys (backspace, delete, arrows, enter) never reach ImGui's text editing.
+    ImGui_ImplGlfw_KeyCallback(window, key, scancode, action, mods);
+
     inputHandler->keyboard_callback(key, scancode, action, mods);
 }
 

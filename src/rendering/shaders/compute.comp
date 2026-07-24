@@ -9,8 +9,7 @@ layout(binding = 1, rgba32f) uniform writeonly image2D normalMap;
 layout(binding = 2, rgba32f) uniform writeonly image2D tangentMap;
 layout(binding = 3, rgba32f) uniform writeonly image2D bitangentMap;
 
-uniform vec2 worldMin;  // (minX, minZ) of this chunk
-uniform vec2 worldMax;  // (maxX, maxZ) of this chunk
+uniform float chunkWorldSize;  // TerrainConfig::gridSize, set from C++ each dispatch
 uniform float minHeight;
 uniform float maxHeight;
 uniform float heightScale;
@@ -37,7 +36,7 @@ void main() {
     float hBR = texelFetch(heightfield, inCoord + ivec2(1, -1), 0).r;
 
     // World-space step: matches your vertex spacing
-    vec2 worldStep = (worldMax - worldMin) / (vec2(outSize) - vec2(1.0));
+    vec2 worldStep = vec2(chunkWorldSize) / (vec2(outSize) - vec2(1.0));
 
     // Sobel-weighted height deltas, rescaled by /4 (total one-sided kernel weight) so they stay on
     // the same scale as the plain (hR - hL) / (hU - hD) differences they replace.

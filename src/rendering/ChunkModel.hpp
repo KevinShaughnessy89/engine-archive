@@ -1,9 +1,12 @@
 #pragma once
 
 #include "common/PairHash.hpp"
+#include "core/Clipmap.hpp"
 #include "core/PrecompiledHeader.hpp"
 
 class Texture;
+class TextureArray2D;
+class TextureDataArray2D;
 class ShaderProgram;
 
 struct ChunkSlot {
@@ -20,7 +23,7 @@ struct ChunkSlot {
 
 class ChunkModel {
    public:
-    ChunkModel() = default;
+    ChunkModel();
     // Safe to call again after the first time (e.g. when TerrainConfig::triangleCount changes at
     // runtime) -- frees the previous GL buffers before reallocating at the current sizes.
     // collisionChunks sizes the LOD0/1 pools; renderOnlyChunks adds LOD2-only capacity on top.
@@ -37,17 +40,34 @@ class ChunkModel {
     // bindTextures should be false for depth-only passes, whose shader has no sampler uniforms to
     // bind against.
     void render(ShaderProgram* shader, GLuint firstFreeTextureId, bool ignoreCulling = false,
-               bool bindTextures = true);
+                bool bindTextures = true);
     std::vector<ChunkSlot> slots;  // indexed by slot number
     std::vector<Texture*> textures;
-    // Baked per-chunk heightmaps keyed by gridCoord; sampled via HeightMapGenerator::bilerpHeightAt.
-    std::unordered_map<glm::ivec2, std::vector<std::vector<float>>, PairHash_1> heightMaps;
+    // Baked per-chunk heightmaps keyed by gridCoord: flat (triangleCount+3)^2 grid, GL row-major
+    // (index = z * width + x). Sampled via HeightMapGenerator::bilerpHeightAt.
+    std::unordered_map<glm::ivec2, std::vector<float>, PairHash_1> heightMaps;
     size_t maxLoadedChunks;
+
+    // Global per-frame resource (not per-entity material data): bound directly at a fixed reserved
+    // texture unit in render() -- via the normal Texture::bindTexture() path, just called
+    // unconditionally rather than gated behind render()'s bindTextures flag -- because the gbuffer
+    // pass calls render(..., bindTextures=false) (it doesn't want chunkModel's other material
+    // samplers bound) but still needs normalMapBuffer for its own displacement/normal calculation.
+    // Precomputed per-texel normal (XZ only, Y reconstructed in-shader): baked on a worker thread
+    // in TerrainMeshGenerator::calculateNormals and uploaded per-chunk (see
+    // ChunkGenerationPipeline::createChunk). Tangent/bitangent are derived in-shader from this
+    // sampled normal rather than stored, since they're pure functions of it.
+    Texture* normalMapBufferTexture;
+    TextureDataArray2D* terrainNormalMapArray;
+    TextureArray2D* terrainDiffuseMapArray;
+    Clipmap<glm::vec2> normalMapBuffer;
 
    private:
     GLuint sharedVAO_lod0, sharedVBO_lod0, sharedEBO_lod0;
     GLuint sharedVAO_lod1, sharedVBO_lod1, sharedEBO_lod1;
     GLuint sharedVAO_lod2, sharedVBO_lod2, sharedEBO_lod2;
+
+    int normalBufferTextureUnit = 24;
 
     GLuint indirectBuffer;
 

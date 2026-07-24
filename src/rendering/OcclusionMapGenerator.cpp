@@ -176,11 +176,11 @@ void OcclusionMapGenerator::generateOcclusionMap() {
         // (textureNormal/textureDiffuse/etc.) belongs to the main terrain.frag and doesn't
         // exist in this program, so binding all of it via render(..., bindTextures=true) would
         // just cache a pile of bogus -1 uniform locations and spam UniformUpdater's warning log.
+        // normalMapBuffer itself is bound unconditionally inside ChunkModel::render(), so it
+        // doesn't need special-casing here.
         for (Texture* texture : renderable.model->textures) {
-            if (texture->uniform == "generatedNormalMap") {
+            if (texture->uniform == "textureDisplacement") {
                 texture->bindTexture(gBufferTerrainShader, 0);
-            } else if (texture->uniform == "displacementMap") {
-                texture->bindTexture(gBufferTerrainShader, 1);
             }
         }
         renderable.model->render(gBufferTerrainShader, 0, /*ignoreCulling=*/true,

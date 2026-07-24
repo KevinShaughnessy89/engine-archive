@@ -205,6 +205,7 @@ void Model::generateFallbackModel() {
 
     Texture2D* fallbackTexture = new Texture2D();
     fallbackTexture->generateFallbackTexture();
+    fallbackTexture->setUniform("textureDiffuse");
     newMesh->textures.push_back(fallbackTexture);
 
     meshes.push_back(std::move(newMesh));

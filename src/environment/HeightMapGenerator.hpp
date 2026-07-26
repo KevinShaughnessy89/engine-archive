@@ -11,6 +11,9 @@ float generateOctaveNoiseSmooth(float x, float z, float octaves, float baseFrequ
                                 float (*noiseFn)(float, float));
 float generateErosionFbm(float x, float z, float octaves, float baseFrequency, float persistence,
                          float lacunarity, float amplitude, float (*noiseFn)(float, float));
+float generateRidgedMultifractal(float x, float z, float octaves, float baseFrequency,
+                                 float persistence, float lacunarity, float amplitude,
+                                 float (*noiseFn)(float, float));
 // heightMap is a flat size*size grid; laplacianSmooth/thermalErode are isotropic 4-neighbor
 // stencils, so which axis is "row" vs "column" doesn't affect their result.
 void laplacianSmooth(std::vector<float>& heightMap, int size, int iterations, float lambda);

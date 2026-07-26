@@ -10,6 +10,7 @@ struct Biome {
     float persistence;
     int octaves;
     float lacunarity;
+    bool isMountain = false;  // currently unused by getHeightAt()
 };
 
 // targetX/targetZ are compared against Perlin noise samples normalized to [-1, 1] (see

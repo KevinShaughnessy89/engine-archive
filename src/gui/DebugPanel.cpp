@@ -147,7 +147,7 @@ void debugFramebufferRow(const char* label, GLuint fbo, GLenum readBuffer, int w
         float previewWidth = std::min(kMaxPreviewWidth, (float)width);
         float previewHeight = previewWidth * ((float)height / (float)width);
         ImGui::Image((ImTextureID)(intptr_t)previewTexture, ImVec2(previewWidth, previewHeight),
-                    ImVec2(0, 1), ImVec2(1, 0));
+                     ImVec2(0, 1), ImVec2(1, 0));
     }
     ImGui::Spacing();
 
@@ -319,77 +319,57 @@ void DebugPanel::renderDebugPanel() {
                     ImGui::EndTabItem();
                 }
                 if (ImGui::BeginTabItem("Noise")) {
+                    // These all feed HeightMapGenerator::getHeightAt() directly (see
+                    // DebugState.hpp) rather than being blended per-biome, so edits apply uniformly
+                    // across the whole world instead of only shaping newly-streamed terrain near a
+                    // particular biome.
                     ImGui::SeparatorText("Base Noise");
-                    ImGui::SliderFloat("Lowland Frequency", &DebugState::lowlandFrequency, 0.0001f,
-                                       0.005f, "%.5f");
-                    ImGui::SliderFloat("Mountain Frequency", &DebugState::mountainFrequency,
-                                       0.00002f, 0.0005f, "%.5f");
-                    ImGui::SliderFloat("Micro Frequency", &DebugState::microFrequency, 0.005f,
-                                       0.06f, "%.4f");
-                    ImGui::SliderFloat("Warp Frequency", &DebugState::warpFrequency, 0.0f, 0.01f,
-                                       "%.5f");
-                    ImGui::SliderFloat("Warp Strength", &DebugState::warpStrength, 0.0f, 2048.0f);
-                    ImGui::SliderFloat("Detail Slope Budget", &DebugState::detailSlopeBudget,
-                                       0.005f, 0.2f, "%.3f");
-                    if (ImGui::Button("Apply##BaseNoise")) {
-                        Chunks.regenerateTerrain();
-                    }
-                    ImGui::Spacing();
+                    ImGui::InputFloat("Lowland Frequency", &DebugState::lowlandFrequency, 0.0f, 0.0f,
+                                      "%.7f");
+                    ImGui::InputFloat("Mountain Frequency", &DebugState::mountainFrequency, 0.0f,
+                                      0.0f, "%.9f");
+                    ImGui::InputFloat("Warp Frequency", &DebugState::warpFrequency, 0.0f, 0.0f,
+                                      "%.5f");
+                    ImGui::InputFloat("Warp Strength", &DebugState::warpStrength, 0.0f, 0.0f,
+                                      "%.2f");
 
-                    if (!pendingBiomesInitialized) {
-                        pendingBiomes = biomes;
-                        pendingBiomesInitialized = true;
-                    }
+                    ImGui::SeparatorText("Biome Blend");
+                    ImGui::InputFloat("Moisture Frequency", &DebugState::moistureFrequency, 0.0f,
+                                      0.0f, "%.7f");
+                    ImGui::InputFloat("Temperature Frequency", &DebugState::temperatureFrequency,
+                                      0.0f, 0.0f, "%.7f");
+                    ImGui::InputFloat("Biome Sigma", &DebugState::biomeSigma, 0.0f, 0.0f, "%.3f");
 
-                    struct BiomeGroup {
-                        const char* name;
-                        int start;
-                        int count;
-                    };
-                    static const BiomeGroup groups[] = {
-                        {"Plains", 0, 3}, {"Mountains", 3, 3}, {"Hills", 6, 3},
-                        {"Desert", 9, 3}, {"Fallback", 12, 1},
-                    };
+                    ImGui::SeparatorText("Mountain Shape");
+                    ImGui::InputFloat("Lowland/Mountain Split", &DebugState::biomeAmplitudeSplit,
+                                      0.0f, 0.0f, "%.1f");
+                    ImGui::InputFloat("Mountain Sharpness", &DebugState::mountainSharpness, 0.0f,
+                                      0.0f, "%.2f");
+                    ImGui::InputFloat("Mountain Mask Threshold Low",
+                                      &DebugState::mountainMaskThresholdLow, 0.0f, 0.0f, "%.1f");
+                    ImGui::InputFloat("Mountain Mask Threshold High",
+                                      &DebugState::mountainMaskThresholdHigh, 0.0f, 0.0f, "%.1f");
+                    ImGui::InputFloat("Mountain Amplitude Scale", &DebugState::debugAmplitudeScale,
+                                      0.0f, 0.0f, "%.2f");
 
-                    for (const BiomeGroup& group : groups) {
-                        ImGui::SeparatorText(group.name);
-                        for (int i = group.start;
-                             i < group.start + group.count && i < (int)pendingBiomes.size(); i++) {
-                            Biome& b = pendingBiomes[i];
-                            ImGui::PushID(i);
-                            ImGui::SetNextItemWidth(70);
-                            ImGui::InputFloat("X", &b.targetX);
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(70);
-                            ImGui::InputFloat("Z", &b.targetZ);
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(70);
-                            ImGui::InputFloat("MacroAmp", &b.macroAmplitude);
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(80);
-                            ImGui::InputFloat("MacroFreq", &b.macroFrequency, 0.0f, 0.0f, "%.5f");
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(70);
-                            ImGui::InputFloat("DetailAmp", &b.detailAmplitude);
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(80);
-                            ImGui::InputFloat("MicroFreq", &b.microFrequency, 0.0f, 0.0f, "%.5f");
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(70);
-                            ImGui::InputFloat("Persist", &b.persistence);
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(60);
-                            ImGui::InputInt("Octaves", &b.octaves);
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(70);
-                            ImGui::InputFloat("Lacunarity", &b.lacunarity);
-                            ImGui::PopID();
-                        }
-                    }
+                    ImGui::SeparatorText("Mountain Detail");
+                    ImGui::InputFloat("Mountain Micro Cell Size",
+                                      &DebugState::mountainMicroCellSize, 0.0f, 0.0f, "%.1f");
+                    ImGui::InputFloat("Mountain Micro Smoothing",
+                                      &DebugState::mountainMicroSmoothing, 0.0f, 0.0f, "%.3f");
+                    ImGui::InputFloat("Mountain Micro Sharpness",
+                                      &DebugState::mountainMicroSharpness, 0.0f, 0.0f, "%.2f");
+                    ImGui::InputFloat("Mountain Detail Strength",
+                                      &DebugState::mountainDetailStrength, 0.0f, 0.0f, "%.2f");
+                    ImGui::InputFloat("Mountain Micro Ridge Cell Size",
+                                      &DebugState::mountainMicroRidgeCellSize, 0.0f, 0.0f, "%.1f");
+                    ImGui::InputFloat("Mountain Micro Ridge Sharpness",
+                                      &DebugState::mountainMicroRidgeSharpness, 0.0f, 0.0f, "%.2f");
+                    ImGui::InputFloat("Mountain Micro Ridge Strength",
+                                      &DebugState::mountainMicroRidgeStrength, 0.0f, 0.0f, "%.2f");
 
                     ImGui::Spacing();
                     if (ImGui::Button("Apply")) {
-                        biomes = pendingBiomes;
                         Chunks.regenerateTerrain();
                     }
                     ImGui::EndTabItem();
@@ -415,8 +395,7 @@ void DebugPanel::renderDebugPanel() {
                                         DisplayState::farPlane - 0.01f);
             changed |= ImGui::DragFloat("Far Plane", &DisplayState::farPlane, 1.0f,
                                         DisplayState::nearPlane + 0.01f, 100000.0f);
-            changed |=
-                ImGui::DragFloat("Aspect", &DisplayState::aspect, 0.01f, 0.1f, 4.0f);
+            changed |= ImGui::DragFloat("Aspect", &DisplayState::aspect, 0.01f, 0.1f, 4.0f);
 
             if (changed) {
                 Display.updateProjectionMatrices((int)DisplayState::screenWidth,
@@ -466,19 +445,18 @@ void DebugPanel::renderDebugPanel() {
                 br.sceneFBO, GL_COLOR_ATTACHMENT1, br.windowWidth, br.windowHeight,
                 /*readDepth=*/false, /*previewTexture=*/br.brightTex);
 
-            debugFramebufferRow(
-                "3. Bloom blur buffer A  (pingpongFBO[0] / pingpongTex[0])",
-                br.pingpongFBO[0], GL_COLOR_ATTACHMENT0, br.windowWidth, br.windowHeight,
-                /*readDepth=*/false, /*previewTexture=*/br.pingpongTex[0]);
+            debugFramebufferRow("3. Bloom blur buffer A  (pingpongFBO[0] / pingpongTex[0])",
+                                br.pingpongFBO[0], GL_COLOR_ATTACHMENT0, br.windowWidth,
+                                br.windowHeight,
+                                /*readDepth=*/false, /*previewTexture=*/br.pingpongTex[0]);
 
-            debugFramebufferRow(
-                "4. Bloom blur buffer B  (pingpongFBO[1] / pingpongTex[1])",
-                br.pingpongFBO[1], GL_COLOR_ATTACHMENT0, br.windowWidth, br.windowHeight,
-                /*readDepth=*/false, /*previewTexture=*/br.pingpongTex[1]);
+            debugFramebufferRow("4. Bloom blur buffer B  (pingpongFBO[1] / pingpongTex[1])",
+                                br.pingpongFBO[1], GL_COLOR_ATTACHMENT0, br.windowWidth,
+                                br.windowHeight,
+                                /*readDepth=*/false, /*previewTexture=*/br.pingpongTex[1]);
 
-            debugFramebufferRow(
-                "5. Final composited frame  (default framebuffer, after combine())",
-                0, GL_BACK, br.windowWidth, br.windowHeight, /*readDepth=*/false);
+            debugFramebufferRow("5. Final composited frame  (default framebuffer, after combine())",
+                                0, GL_BACK, br.windowWidth, br.windowHeight, /*readDepth=*/false);
 
             ImGui::Spacing();
             ImGui::Separator();
@@ -550,9 +528,9 @@ void DebugPanel::renderDebugPanel() {
                     ImGui::Text("%d", stats.submitted);
                     ImGui::TableSetColumnIndex(2);
                     bool allCulled = stats.submitted > 0 && stats.rendered == 0;
-                    ImGui::TextColored(allCulled ? ImVec4(1.0f, 0.7f, 0.3f, 1.0f)
-                                                 : ImVec4(1.0f, 1.0f, 1.0f, 1.0f),
-                                       "%d", stats.rendered);
+                    ImGui::TextColored(
+                        allCulled ? ImVec4(1.0f, 0.7f, 0.3f, 1.0f) : ImVec4(1.0f, 1.0f, 1.0f, 1.0f),
+                        "%d", stats.rendered);
                 }
                 ImGui::EndTable();
             }

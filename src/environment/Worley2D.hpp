@@ -69,6 +69,8 @@ inline float amplitudeForCell(glm::ivec2 gridCoords) {
 
 // Smooth [0,1] dome per cell; smoothing rounds Voronoi-boundary creases, sharpness narrows domes.
 // Skips amplitudeForCell() on purpose (it steps at boundaries); modulate with smooth noise instead.
+// Takes raw world coordinates (not pre-scaled by an fBm frequency loop) -- cellSize IS the
+// frequency here, so call this directly rather than through generateErosionFbm/generateOctaveNoise.
 inline float massifEnvelope(float x, float z, float cellSize, float smoothing, float sharpness) {
     WorleyResult result = getDistancesResult(x, z, cellSize);
     float d1 = result.f1 / cellSize;

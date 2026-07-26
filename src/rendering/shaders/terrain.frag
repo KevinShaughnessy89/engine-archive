@@ -10,9 +10,7 @@ layout(location = 0) out vec4 FragColor;
 layout(location = 1) out vec4 BrightColor;
 
 const int DEFAULT_LAYER = 0;
-const int SAND_LAYER = 1;
-const int ROCKY_INCLINE_LAYER = 2;
-const int MOSSY_LAYER = 3;
+const int ROCKY_INCLINE_LAYER = 1;
 
 in vec3 teNormal;
 in vec3 teTangent;
@@ -157,43 +155,56 @@ vec3 sampleRotatedTile(sampler2D tex, vec2 uv) {
 
 vec3 getAlbedoColor(vec2 worldUV, vec3 geometryNormal, inout vec3 mapNormal) {
     float slope = 1.0 - dot(geometryNormal, vec3(0.0, 1.0, 0.0));
-    float blend = smoothstep(0.1, 1.0, slope);
 
     vec2 tiledUV = worldUV * tileScale;
     vec2 tiledUVFar = worldUV * (tileScale * 0.10);  // <-- different frequency
 
-    // slope is 0 on flat ground and grows toward 1 on steep inclines (see above), so rocky
-    // belongs at the high end and sand at the low end.
-    // The slope ranges below are mutually exclusive, so only one non-default layer is ever
-    // actually blended in per fragment -- pick it first so the other two layers are never sampled.
-    int otherLayer;
-    if (slope < 0.20) {
-        otherLayer = SAND_LAYER;
-    } else if (slope < 0.50) {
-        otherLayer = MOSSY_LAYER;
+    const float centerDefault = 0.15;
+    const float centerRocky = 0.3;
+
+    int layerA, layerB;
+    float t;
+    if (slope >= centerRocky) {
+        layerA = DEFAULT_LAYER;
+        layerB = ROCKY_INCLINE_LAYER;
+        t = smoothstep(centerDefault, centerRocky, slope);
     } else {
-        otherLayer = ROCKY_INCLINE_LAYER;
+        layerA = DEFAULT_LAYER;
+        layerB = DEFAULT_LAYER;
+        t = smoothstep(centerDefault, centerDefault, slope);
     }
 
-    vec3 defaultAlbedoNear = texture(textureDiffuseArray, vec3(tiledUV, DEFAULT_LAYER)).rgb;
-    vec3 otherAlbedoNear = texture(textureDiffuseArray, vec3(tiledUV, otherLayer)).rgb;
+    vec3 albedoNearA = texture(textureDiffuseArray, vec3(tiledUV, layerA)).rgb;
+    vec3 albedoNearB = texture(textureDiffuseArray, vec3(tiledUV, layerB)).rgb;
 
-    vec3 defaultAlbedoFar = texture(textureDiffuseArray, vec3(tiledUVFar, DEFAULT_LAYER)).rgb;
-    vec3 otherAlbedoFar = texture(textureDiffuseArray, vec3(tiledUVFar, otherLayer)).rgb;
+    vec3 albedoFarA = texture(textureDiffuseArray, vec3(tiledUVFar, layerA)).rgb;
+    vec3 albedoFarB = texture(textureDiffuseArray, vec3(tiledUVFar, layerB)).rgb;
 
-    vec3 defaultNormal = texture(textureNormalArray, vec3(tiledUV, DEFAULT_LAYER)).rgb * 2.0 - 1.0;
-    vec3 otherNormal = texture(textureNormalArray, vec3(tiledUV, otherLayer)).rgb * 2.0 - 1.0;
+    vec3 normalA = texture(textureNormalArray, vec3(tiledUV, layerA)).rgb * 2.0 - 1.0;
+    vec3 normalB = texture(textureNormalArray, vec3(tiledUV, layerB)).rgb * 2.0 - 1.0;
 
-    vec3 albedoNear = mix(defaultAlbedoNear, otherAlbedoNear, blend);
-    vec3 albedoFar = mix(defaultAlbedoFar, otherAlbedoFar, blend);
-    mapNormal = mix(defaultNormal, otherNormal, blend);
+    vec3 albedoNear = mix(albedoNearA, albedoNearB, t);
+    vec3 albedoFar = mix(albedoFarA, albedoFarB, t);
+    mapNormal = normalize(mix(normalA, normalB, t));
 
     float mipLevel = textureQueryLod(textureDiffuseArray, tiledUV).x;
     float maxMip = float(textureQueryLevels(textureDiffuseArray) - 1);
     float blendFactor = clamp(mipLevel / maxMip, 0.0, 1.0);
 
-    return mix(albedoNear, albedoFar, blendFactor);
+    vec3 dryTint = vec3(0.55, 0.45, 0.35);  // exposed soil/rock tint
+
+    vec3 mixColor = mix(albedoNear, albedoFar, blendFactor);
+    return mix(mixColor, mixColor * dryTint * 1.4, slope);
 }
+
+// Debug: bypasses all lighting/texture blending and outputs raw slope as grayscale (0 = flat,
+// 1 = vertical) so the underlying slope signal can be inspected directly, decoupled from whatever
+// the blend logic does with it. Flip to false and relaunch to go back to normal shading.
+const bool DEBUG_SHOW_SLOPE = false;
+// Debug: bypasses lighting/shadow/ambient entirely and outputs raw getAlbedoColor() output --
+// isolates whether the near/far distance blend is going black at distance, independent of
+// lighting, shadow cascades, or SSAO. Flip to false and relaunch to go back to normal shading.
+const bool DEBUG_SHOW_ALBEDO = true;
 
 void main() {
     vec2 tilingUV = teWorldPos.xz / chunkWorldSize;
@@ -203,6 +214,14 @@ void main() {
     // Re-normalize: these are linearly interpolated across the triangle from per-vertex values,
     // which doesn't preserve unit length even though each vertex's was already normalized.
     vec3 geometryNormal = normalize(teNormal);
+
+    if (DEBUG_SHOW_SLOPE) {
+        float debugSlope = 1.0 - dot(geometryNormal, vec3(0.0, 1.0, 0.0));
+        FragColor = vec4(vec3(debugSlope), 1.0);
+        BrightColor = vec4(0.0);
+        return;
+    }
+
     vec3 T = normalize(teTangent);
     vec3 B = normalize(teBitangent);
 
@@ -210,13 +229,20 @@ void main() {
 
     vec3 mapNormal;
     vec3 baseColor = getAlbedoColor(tilingUV, geometryNormal, mapNormal);
+
+    if (DEBUG_SHOW_ALBEDO) {
+        FragColor = vec4(baseColor, 1.0);
+        BrightColor = vec4(0.0);
+        return;
+    }
+
     mapNormal = TBN * mapNormal;
     vec3 blendedNormal = mix(mapNormal, geometryNormal, 0.5);
     float NdotL = max(dot(blendedNormal, lightDir), 0.0);
 
     vec3 viewDir = normalize(viewPos - teWorldPos);
     vec3 Lo = getPBRLighting(blendedNormal, viewDir, baseColor);
-    vec3 ssao = texture(ssaoBlurTexture, screenUV).rgb;
+    float ssao = texture(ssaoBlurTexture, screenUV).r;
     // commenting this out because it produces a very strong rim light effect that looks bad
     //  float fresnel = pow(1.0 - max(dot(viewDir, blendedNormal), 0.0), 5.0);
     //  vec3 rimLight =  lightColor * fresnel * 0.05 * NdotL;

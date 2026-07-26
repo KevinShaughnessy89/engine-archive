@@ -2,8 +2,10 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "Biomes.hpp"
 #include "EnvironmentState.hpp"
 #include "TerrainConfig.hpp"
+#include "Worley2D.hpp"
 #include "rendering/DebugState.hpp"
 
 /**
@@ -37,8 +39,43 @@
 
 namespace HeightMapGenerator {
 
+float pseudoNoise(float x, float z, float baseFreq) {
+    float sum = 0.0f;
+    sum += std::sin(x * baseFreq * 1.00f + z * baseFreq * 0.31f);
+    sum += std::sin(x * baseFreq * 0.57f - z * baseFreq * 0.83f) * 0.6f;
+    sum += std::sin(x * baseFreq * -0.72f + z * baseFreq * 0.44f) * 0.35f;
+    return sum / (1.0f + 0.6f + 0.35f);  // normalize to roughly [-1, 1]
+}
+
 float getHeightAt(float worldX, float worldZ) {
-    float persistence = std::min(DebugState::persistence, 0.5f);
+    float moisture = pseudoNoise(worldX, worldZ, DebugState::moistureFrequency);
+    float temperature = pseudoNoise(worldX, worldZ, DebugState::temperatureFrequency);
+
+    std::vector<float> weights(biomes.size());
+    float totalWeight = 0.0f;
+    for (int i = 0; i < biomes.size(); i++) {
+        float distance = glm::distance(glm::vec2(moisture, temperature),
+                                       glm::vec2(biomes[i].targetX, biomes[i].targetZ));
+        float sigma = DebugState::biomeSigma;
+        weights[i] = std::exp(-(distance * distance) / (2.0f * sigma * sigma));
+        totalWeight += weights[i];
+    }
+
+    for (auto& weight : weights) weight /= totalWeight;  // normalize
+
+    // Blend amplitude-like params ONLY. Frequencies/lacunarity must stay spatially uniform:
+    // noise samples at x*f(x), so a varying f adds x*grad(f) to the local frequency -- confirmed
+    // as the source of the tight sinusoidal ripples along biome transitions.
+    float finalMacroAmplitude = 0.0f;
+    float finalDetailAmplitude = 0.0f;
+    float finalPersistence = 0.0f;
+    float finalOctaves = 0.0f;
+    for (int i = 0; i < biomes.size(); i++) {
+        finalMacroAmplitude += weights[i] * biomes[i].macroAmplitude;
+        finalDetailAmplitude += weights[i] * biomes[i].detailAmplitude;
+        finalPersistence += weights[i] * biomes[i].persistence;
+        finalOctaves += weights[i] * biomes[i].octaves;
+    }
 
     float warpX = worldX + generateOctaveNoise(worldX, worldZ, 2, DebugState::warpFrequency, 0.5f,
                                                2.0f, 1.0f, &PerlinNoise::perlin2D) *
@@ -49,45 +86,30 @@ float getHeightAt(float worldX, float worldZ) {
                                                &PerlinNoise::perlin2D) *
                                DebugState::warpStrength;
 
-    // Scale contrast comes from splitting the macro amplitude across two fixed-frequency layers
-    // at the split mark, never from varying frequency itself.
-    float lowlandAmplitude = std::min(DebugState::macroAmplitude, DebugState::biomeAmplitudeSplit);
-    float mountainAmplitude =
-        std::max(DebugState::macroAmplitude - DebugState::biomeAmplitudeSplit, 0.0f);
+    float lowland = generateOctaveNoiseSmooth(
+        warpX, warpZ, finalOctaves, DebugState::lowlandFrequency, std::min(finalPersistence, 0.5f),
+        2.0f, 1.0f, &PerlinNoise::perlin2D);
 
-    float lowland = generateOctaveNoiseSmooth(warpX, warpZ, DebugState::octaves,
-                                              DebugState::lowlandFrequency, persistence,
-                                              DebugState::lacunarity, 1.0f, &PerlinNoise::perlin2D);
+    float mountain =
+        generateErosionFbm(warpX, warpZ, finalOctaves, DebugState::mountainFrequency,
+                           std::min(finalPersistence, 0.5f), 2.0f, 1.0f, &PerlinNoise::perlin2D);
 
-    float mountain = 0.0f;
-    if (mountainAmplitude > 0.5f) {
-        // The "amplitude" arg here is a no-op: generateOctaveNoiseSmooth normalizes its result by
-        // dividing the accumulated total by the accumulated amplitude, so any constant positive
-        // scale cancels out of the ratio -- kept at 1.0 rather than exposed as a slider.
-        mountain = generateOctaveNoiseSmooth(warpX, warpZ, DebugState::mountainOctaves,
-                                             DebugState::mountainFrequency, persistence,
-                                             DebugState::lacunarity, 1.0f, &PerlinNoise::perlin2D);
+    mountain = std::copysign(std::pow(std::abs(mountain), DebugState::mountainSharpness), mountain);
 
-        mountain = std::abs(mountain);
+    float mountainMicro =
+        WorleyNoise::massifEnvelope(warpX, warpZ, DebugState::mountainMicroCellSize,
+                                    DebugState::mountainMicroSmoothing,
+                                    DebugState::mountainMicroSharpness) *
+        DebugState::mountainDetailStrength;
 
-        float mountainMask = glm::smoothstep(
-            DebugState::mountainMaskMin, DebugState::mountainMaskMax, DebugState::macroAmplitude);
+    float mountainMicroRidge =
+        WorleyNoise::worleyRidge(warpX, warpZ, DebugState::mountainMicroRidgeCellSize,
+                                 DebugState::mountainMicroRidgeSharpness) *
+        DebugState::mountainMicroRidgeStrength;
 
-        float mountainMicro = generateErosionFbm(warpX, warpZ, 10, 0.01f, 0.5f, 2.0f, 10.0f,
-                                                 &PerlinNoise::ridgeNoise) *
-                              mountainMask * std::abs(mountain);
+    mountain += mountainMicro + mountainMicroRidge;
 
-        // mountain += mountainMicro;
-    }
-
-    // Micro detail, slope-budgeted so its amplitude can't out-slope its own wavelength.
-    // float micro =
-    //     generateErosionFbm(warpX, warpZ, 10, 0.001f, 0.5f, 2.0f, 1.0f, &PerlinNoise::perlin2D);
-    // float detailAmplitude =
-    //     std::min(DebugState::detailAmplitude, DebugState::detailSlopeBudget /
-    //     DebugState::microFrequency);
-
-    float h = lowland * lowlandAmplitude + mountain * mountainAmplitude;
+    float h = (lowland + mountain) * finalMacroAmplitude * DebugState::debugAmplitudeScale;
 
     if (h < EnvironmentState::globalMinHeight) EnvironmentState::globalMinHeight = h;
     if (h > EnvironmentState::globalMaxHeight) EnvironmentState::globalMaxHeight = h;
@@ -167,6 +189,47 @@ float generateErosionFbm(float x, float z, float octaves, float baseFrequency, f
     return maxValue > 0.0f ? total / maxValue : 0.0f;
 }
 
+// Musgrave's ridged-multifractal: each octave is folded to a ridge (offset - |signal|, squared)
+// then weighted by the previous octave's ridge strength, so ridges beget sharper ridges nearby
+// while valleys stay smooth. Fractional `octaves` fades the last layer in, matching the other
+// accumulators here, so biome-blended octave counts don't seam at integer crossings.
+float generateRidgedMultifractal(float x, float z, float octaves, float baseFrequency,
+                                 float persistence, float lacunarity, float amplitude,
+                                 float (*noiseFn)(float, float)) {
+    constexpr float kOffset = 1.0f;   // fold distance from the ridge line; higher flattens ridges
+    constexpr float kGain = 0.0001f;  // how strongly a ridge amplifies the next octave's weight
+
+    // octaves: layer count; fractional part fades the last layer in so blended counts don't pop
+    int fullOctaves = static_cast<int>(octaves);
+    float lastOctaveFade = octaves - fullOctaves;
+
+    // baseFrequency: starting sample frequency -- lower spreads ridges out, higher packs them in
+    float frequency = baseFrequency;
+    float total = 0.0f;
+    float maxValue = 0.0f;
+    float weight = 1.0f;  // carries the previous octave's ridge strength into the next octave
+
+    auto sampleOctave = [&](float octaveWeight) {
+        float signal = noiseFn(x * frequency, z * frequency);
+        signal = kOffset - std::abs(signal);  // fold: zero-crossings of the raw noise become peaks
+        signal *= signal;                     // square: sharpens ridges, widens valleys
+        signal *= weight;                     // scale by inherited ridge strength from last octave
+
+        weight = std::clamp(signal * kGain, 0.0f, 1.0f);
+
+        total += signal * amplitude * octaveWeight;
+        maxValue += amplitude * octaveWeight;
+
+        amplitude *= persistence;  // how much amplitude shrinks per octave; lower favors low freq
+        frequency *= lacunarity;   // how much frequency grows per octave
+    };
+
+    for (int i = 0; i < fullOctaves; i++) sampleOctave(1.0f);
+    if (lastOctaveFade > 0.0f) sampleOctave(lastOctaveFade);
+
+    return maxValue > 0.0f ? total / maxValue : 0.0f;
+}
+
 // Fades in a fractional last octave so the biome-blended octave count varies without seams.
 float generateOctaveNoiseSmooth(float x, float z, float octaves, float baseFrequency,
                                 float persistence, float lacunarity, float amplitude,
@@ -181,10 +244,8 @@ float generateOctaveNoiseSmooth(float x, float z, float octaves, float baseFrequ
 
     for (int i = 0; i < fullOctaves; i++) {
         float noise = noiseFn(x * frequency, z * frequency) * amplitude;
-        noise *= weight;
-        weight = std::clamp(noise * gain, 0.0f, 1.0f);  // gain is usually ~2.0
-        maxValue += amplitude;
         total += noise;
+        maxValue += amplitude;
         amplitude *= persistence;
         frequency *= lacunarity;
     }

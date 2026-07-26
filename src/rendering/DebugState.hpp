@@ -45,32 +45,53 @@ inline bool sunManualOverride = false;
 inline bool shouldGenerateFoliage = false;
 
 // Terrain > Noise tab: domain-warp params for getHeightAt() (strength is a world-space offset).
-inline float warpFrequency = 0.0001f;
-inline float warpStrength = 300.0f;
+inline float warpFrequency = 0.00001f;
+inline float warpStrength = 3000.0f;
 
 // Terrain > Noise tab: global noise frequencies. Spatially uniform on purpose -- a biome-blended
 // frequency samples at x*f(x), and the x*grad(f) term shears ripples/needles at transitions.
-inline float lowlandFrequency = 0.0012f;
-inline float mountainFrequency = 0.00075f;
-inline float microFrequency = 0.02f;
+inline float lowlandFrequency = 0.0002f;
+inline float mountainFrequency = 0.000001f;
 
-// Terrain > Noise tab: hard cap on micro-detail amplitude, as slope budget / micro frequency.
-inline float detailSlopeBudget = 0.045f;
+// Terrain > Noise tab: moisture/temperature pseudoNoise frequencies and the Gaussian falloff
+// (sigma) used to weight each biome's distance from getHeightAt()'s moisture/temperature sample --
+// smaller sigma makes biome transitions sharper, larger blends them more gradually.
+inline float moistureFrequency = 0.00005f;
+inline float temperatureFrequency = 0.00025f;
+inline float biomeSigma = 0.35f;
 
-// Terrain > Noise tab: getHeightAt()'s macro-shape parameters, fed directly into noise generation
-// instead of being blended per-biome -- tuning here has an immediate, uniform effect across the
-// whole world instead of only shaping newly-streamed terrain near a particular biome. Defaults
-// match the origin/"Fallback" biome (Biomes.cpp) so nothing changes at first boot.
-inline float macroAmplitude = 25.0f;
-inline float detailAmplitude = 3.0f;  // reserved -- feeds the currently-disabled micro-detail layer
-inline float persistence = 0.45f;
-inline float octaves = 4.0f;
-inline float mountainOctaves = 3.0f;  // mountain layer's own octave count, independent of lowland's
-inline float lacunarity = 1.8f;
-inline float biomeAmplitudeSplit = 80.0f;  // amplitude below this goes to the lowland layer, the
-                                           // rest to the mountain layer
-inline float mountainMaskMin = 80.5f;
-inline float mountainMaskMax = 1200.0f;
+// Terrain > Noise tab: amplitude (in world units) below which blended macro amplitude goes to the
+// lowland layer, with the remainder going to the mountain layer.
+inline float biomeAmplitudeSplit = 80.0f;
+
+// Terrain > Noise tab: exponent sharpening the raw mountain fBm (sign-preserving pow) -- higher
+// values carve flatter valleys and sharper peaks.
+inline float mountainSharpness = 4.0f;
+
+// Terrain > Noise tab: smoothstep thresholds (on blended macro amplitude) controlling where the
+// mountain-micro erosion detail fades in.
+inline float mountainMaskThresholdLow = 80.5f;
+inline float mountainMaskThresholdHigh = 1200.0f;
+
+// Terrain > Noise tab: Worley/cellular massif detail layered on top of the mountain shape for fine
+// peak roughness. Called directly with raw world coordinates (see HeightMapGenerator::getHeightAt)
+// rather than through an fBm octave loop, since cellSize IS the frequency for cellular noise.
+inline float mountainMicroCellSize = 400.0f;
+inline float mountainMicroSmoothing = 1.0f;  // 0 = sharp Voronoi creases, 1 = fully smooth
+inline float mountainMicroSharpness = 1.0f;  // 1 = linear falloff, >1 = sharper peak, <1 = flatter
+inline float mountainDetailStrength = 0.04f;
+
+// Terrain > Noise tab: second Worley/cellular detail signal, tracing the cell-boundary ridge
+// network (F2-F1) instead of massifEnvelope's per-cell dome -- also called directly with raw world
+// coordinates (see HeightMapGenerator::getHeightAt).
+inline float mountainMicroRidgeCellSize = 400.0f;
+inline float mountainMicroRidgeSharpness = 1.0f;
+inline float mountainMicroRidgeStrength = 0.04f;
+
+// Terrain > Noise tab: multiplies the mountain layer's contribution to the final height (h =
+// lowland*lowlandAmplitude + mountain*mountainAmplitude*debugAmplitudeScale), independent of
+// biome-blended amplitude.
+inline float debugAmplitudeScale = 0.7f;
 
 // Per-layer submitted/rendered entity counts, refilled from scratch each frame by
 // Renderer::renderBatches() -- "submitted" is however many entities/slots/instances existed

@@ -35,13 +35,13 @@ struct CameraState {
 
     // Special positions
     glm::vec3 cameraBarycentricPosition = glm::vec3(0.0f);
-    float headHeight = 0.75f;  // There is a minimum head height needed to clear steep slopes
-                               // without losing grounding
+    float headHeight = 20.75f;  // There is a minimum head height needed to clear steep slopes
+                                // without losing grounding
 
     // Existing members
     double deltaTime = 0.0f;
     bool isValid = false;
-    float cameraSpeed = 2000.f;
+    float cameraSpeed = 4000.f;
 
     float sphereRadius = 0.5f;
 

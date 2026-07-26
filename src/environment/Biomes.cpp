@@ -19,9 +19,9 @@ std::vector<Biome> biomes = {
 
     // MOUNTAINS - tall but broad: amplitude stays a modest fraction of wavelength (1/freq) so the
     // raw fBm base slopes ~45 deg worst-case instead of shearing into needles; erosion adds drama.
-    {-0.45f, 0.45f, 8000.0f, 0.00003f, 1000.0f, 0.001f, 0.5f, 3, 2.0f},
-    {-0.675f, 0.675f, 12000.0f, 0.000025f, 1000.0f, 0.001f, 0.5f, 3, 2.0f},
-    {-0.9f, 0.9f, 16000.0f, 0.0000225f, 1000.0f, 0.001f, 0.5f, 3, 2.0f},
+    {-0.45f, 0.45f, 8000.0f, 0.00003f, 1000.0f, 0.001f, 0.5f, 3, 2.0f, true},
+    {-0.675f, 0.675f, 12000.0f, 0.000025f, 1000.0f, 0.001f, 0.5f, 3, 2.0f, true},
+    {-0.9f, 0.9f, 16000.0f, 0.0000225f, 1000.0f, 0.001f, 0.5f, 3, 2.0f, true},
 
     // HILLS - moderate rolling terrain (quadrant: south)
     {0.0f, -0.3f, 30.0f, 0.0012f, 3.0f, 0.02f, 0.5f, 3, 1.9f},

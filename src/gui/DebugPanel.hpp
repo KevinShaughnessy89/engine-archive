@@ -4,7 +4,6 @@
 #include <imgui.h>
 
 #include "components/rendering/SunState.hpp"
-#include "environment/Biomes.hpp"
 
 class DebugPanel {
    public:
@@ -27,10 +26,6 @@ class DebugPanel {
     // but the regen this triggers (ChunkManager::regenerateTerrain()) is far more expensive, so
     // it's even more important not to fire it on every slider tick.
     int pendingTriangleCount = -1;
-    // Terrain > Noise sub-tab: local scratch copy of the `biomes` vector (Biomes.hpp), edited
-    // in-place by the text boxes and only written back (+ terrain regenerated) on Apply.
-    std::vector<Biome> pendingBiomes;
-    bool pendingBiomesInitialized = false;
     // Sky tab: snapshot of SunState taken the first time the tab is opened (before any edits),
     // restored verbatim by the Revert button. DebugState::sunManualOverride freezes the per-frame
     // sun simulation from the moment this is taken, so it stays a meaningful baseline.

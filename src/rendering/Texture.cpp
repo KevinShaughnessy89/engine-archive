@@ -367,7 +367,13 @@ void TextureArray2D::loadTexture(const std::string& texturePath) {
         glObjectLabel(GL_TEXTURE, textureID, -1, name.c_str());
         // sRGB8_ALPHA8 belongs in the storage's internalformat, not the TexSubImage3D format arg
         // -- format there must be an unsized enum describing the source data's layout.
-        glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, GL_SRGB8_ALPHA8, width, height, layerCount);
+        // Full mip chain (not just level 0) -- terrain.frag's near/far distance blend divides by
+        // (textureQueryLevels() - 1), which was always 0 with a single-level allocation, so that
+        // blendFactor was NaN/inf per-fragment depending on textureQueryLod's sign.
+        int mipLevels = static_cast<int>(std::floor(std::log2(std::max(width, height)))) + 1;
+        glTexStorage3D(GL_TEXTURE_2D_ARRAY, mipLevels, GL_SRGB8_ALPHA8, width, height, layerCount);
+        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     } else {
         glBindTexture(GL_TEXTURE_2D_ARRAY, textureID);
     }
@@ -389,6 +395,13 @@ void TextureArray2D::loadTexture(const std::string& texturePath) {
                         format, GL_UNSIGNED_BYTE, newTextureData->data);
     }
     nextFreeLayer++;
+
+    // Regenerate after every layer rather than waiting for nextFreeLayer == layerCount -- that
+    // gate silently never fired (and left every mip above 0 as black, zero-initialized storage)
+    // whenever fewer layers get loaded than the array was constructed for, e.g. while testing with
+    // a subset of layers commented out in ChunkModel.cpp. This is load-time only, not a per-frame
+    // cost, so regenerating a few extra times is free correctness insurance.
+    glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
 
     if (newTextureData->wasCached) {
         delete[] newTextureData->data;

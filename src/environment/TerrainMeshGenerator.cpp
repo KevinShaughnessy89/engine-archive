@@ -109,8 +109,8 @@ std::vector<std::vector<glm::vec3>> generateVertices(int minX, int maxX, int min
 // Post-bake filter passes. Both filters reach 1 cell per pass, so the halo must cover their
 // combined reach (+1 for the final pass) or chunk borders diverge between neighbors -- that was
 // the seam/hole bug. Raising iterations grows the padded grid, i.e. per-chunk noise cost.
-constexpr int thermalErosionIterations = 40;
-constexpr int smoothingIterations = 6;
+constexpr int thermalErosionIterations = 100;
+constexpr int smoothingIterations = 1;
 constexpr float smoothingLambda = 0.3f;
 constexpr int filterHalo = thermalErosionIterations + smoothingIterations + 1;
 

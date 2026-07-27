@@ -91,7 +91,7 @@ inline float mountainMicroRidgeStrength = 0.04f;
 // Terrain > Noise tab: multiplies the mountain layer's contribution to the final height (h =
 // lowland*lowlandAmplitude + mountain*mountainAmplitude*debugAmplitudeScale), independent of
 // biome-blended amplitude.
-inline float debugAmplitudeScale = 0.7f;
+inline float debugAmplitudeScale = 2.0f;
 
 // Per-layer submitted/rendered entity counts, refilled from scratch each frame by
 // Renderer::renderBatches() -- "submitted" is however many entities/slots/instances existed

@@ -10,7 +10,8 @@ layout(location = 0) out vec4 FragColor;
 layout(location = 1) out vec4 BrightColor;
 
 const int DEFAULT_LAYER = 0;
-const int ROCKY_INCLINE_LAYER = 1;
+const int ROCKY_INCLINE = 1;
+const int MOSSY_LAYER = 2;
 
 in vec3 teNormal;
 in vec3 teTangent;
@@ -36,7 +37,7 @@ uniform float ambientStrength;
 
 vec3 lightDir = normalize(sunPosition);
 
-float tileScale = 4.0;
+float tileScale = 1.0;
 // Continuous (non-atlas) world-space tiling coordinate for the repeating detail textures --
 // deliberately NOT chunk-relative like teAtlasUV, so the tiling pattern doesn't reset/seam at
 // chunk borders. Matches the uniform terrain.tese and compute.comp use for chunk sizing.
@@ -159,20 +160,19 @@ vec3 getAlbedoColor(vec2 worldUV, vec3 geometryNormal, inout vec3 mapNormal) {
     vec2 tiledUV = worldUV * tileScale;
     vec2 tiledUVFar = worldUV * (tileScale * 0.10);  // <-- different frequency
 
-    const float centerDefault = 0.15;
-    const float centerRocky = 0.3;
+    const float centerDefault = 0.0;
+    const float centerRocky = 0.30;
 
-    int layerA, layerB;
+    int layerA = DEFAULT_LAYER, layerB = MOSSY_LAYER;
     float t;
     if (slope >= centerRocky) {
         layerA = DEFAULT_LAYER;
-        layerB = ROCKY_INCLINE_LAYER;
-        t = smoothstep(centerDefault, centerRocky, slope);
-    } else {
-        layerA = DEFAULT_LAYER;
-        layerB = DEFAULT_LAYER;
-        t = smoothstep(centerDefault, centerDefault, slope);
+        layerB = MOSSY_LAYER;
+        t = smoothstep(0.0, 1.0, slope);
     }
+
+    vec3 red = vec3(1.0, 0.0, 0.0);
+    vec3 blue = vec3(0.0, 0.0, 1.0);
 
     vec3 albedoNearA = texture(textureDiffuseArray, vec3(tiledUV, layerA)).rgb;
     vec3 albedoNearB = texture(textureDiffuseArray, vec3(tiledUV, layerB)).rgb;
@@ -192,9 +192,10 @@ vec3 getAlbedoColor(vec2 worldUV, vec3 geometryNormal, inout vec3 mapNormal) {
     float blendFactor = clamp(mipLevel / maxMip, 0.0, 1.0);
 
     vec3 dryTint = vec3(0.55, 0.45, 0.35);  // exposed soil/rock tint
-
+    float tintFactor = 1.4;
+    // vec3 dryTint = vec3(1.0, 0.0, 0.0);
     vec3 mixColor = mix(albedoNear, albedoFar, blendFactor);
-    return mix(mixColor, mixColor * dryTint * 1.4, slope);
+    return mix(mixColor, mixColor * dryTint * tintFactor, slope);
 }
 
 // Debug: bypasses all lighting/texture blending and outputs raw slope as grayscale (0 = flat,
@@ -204,7 +205,7 @@ const bool DEBUG_SHOW_SLOPE = false;
 // Debug: bypasses lighting/shadow/ambient entirely and outputs raw getAlbedoColor() output --
 // isolates whether the near/far distance blend is going black at distance, independent of
 // lighting, shadow cascades, or SSAO. Flip to false and relaunch to go back to normal shading.
-const bool DEBUG_SHOW_ALBEDO = true;
+const bool DEBUG_SHOW_ALBEDO = false;
 
 void main() {
     vec2 tilingUV = teWorldPos.xz / chunkWorldSize;

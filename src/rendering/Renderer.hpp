@@ -63,7 +63,8 @@ class Renderer {
                     std::unordered_map<RenderLayer, std::vector<entt::entity>>& instancedBatches,
                     bool shouldCull = true);
 
-    // cullInstances() output buffer; a member so it stays warm across frames, not realloc'd each one.
+    // cullInstances() output buffer; a member so it stays warm across frames, not realloc'd each
+    // one.
     std::vector<InstancedMeshVertex> visibleInstancesScratch;
     void initializeQuad();
     void drawQuad();
@@ -75,8 +76,12 @@ class Renderer {
     GLuint rbo;
     GLuint quadVAO, quadVBO;
     GLuint sceneFBO, brightFBO, sceneTex, brightTex;
+    GLuint boneSSBO;
     GLuint pingpongFBO[2], pingpongTex[2];
     bool horizontal = true;
+
+    int MAX_BONES_PER_SKELETON = 100;
+    int MAX_ANIMATED_ENTITIES = 64;
 
     void setCascadeCount(int count) { ShadowMapGenerator::setCascadeCount(count); }
 

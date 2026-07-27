@@ -6,11 +6,14 @@
 #include <assimp/DefaultLogger.hpp>
 #include <assimp/LogStream.hpp>
 
+#include "components/rendering/AnimationComponent.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
+#include "rendering/AnimationModelLoader.hpp"
+#include "rendering/AnimationRenderer.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedMesh.hpp"
 #include "rendering/InstancedModel.hpp"
@@ -40,11 +43,25 @@ void ModelLoader::createModel(std::unique_ptr<Model>& modelPtr, const aiScene* s
                       ->mChildren[i];  // not all files organize meshes under the root node,
                                        // so we check if the root node has meshes first
         materialCache.clear();
+
+        unsigned int totalNumVertices = 0;
+        for (unsigned int i = 0; i < scene->mNumMeshes; ++i) {
+            totalNumVertices += scene->mMeshes[i]->mNumVertices;
+        }
+        AnimationBoneLoader::clear();
+        AnimationBoneLoader::size(totalNumVertices);
+
         processNode(modelPtr.get(), firstNode, scene);
     }
     if (!modelPtr->meshes.empty()) {
         auto e = Registry.create();
         Registry.emplace<Renderable>(e, modelPtr.get(), shaderID, renderLayer, true);
+        if (scene->mNumAnimations > 0) {
+            std::vector<BoneInfo> skeleton = AnimationBoneLoader::processNode(scene->mRootNode, -1);
+            Registry.emplace<AnimationComponent>(e, &AnimationRenderer::registry[name]);
+            Registry.emplace<SkeletonComponent>(e, skeleton);
+            Registry.emplace<AnimationState>(e, )
+        }
         entities[name].push_back(e);
 
         models.push_back(std::move(modelPtr));
@@ -68,6 +85,7 @@ void ModelLoader::createInstancedModel(std::unique_ptr<InstancedModel>& instance
                                                    // if the root node has meshes first
         materialCache.clear();
         processNode(instancedModelPtr.get(), firstNode, scene);
+        // AnimationBoneLoader::processNode(scene->mRootNode, -1);
     }
     if (!instancedModelPtr->instancedMeshes.empty()) {
         auto e = Registry.create();
@@ -190,12 +208,12 @@ void ModelLoader::processNode(ModelT* model, aiNode* node, const aiScene* scene)
 template <typename ModelT>
 void ModelLoader::processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene,
                               const glm::mat4& transform, const glm::mat3& normalMatrix) {
-    // data to fill
     std::vector<MeshVertex> vertices;
     std::vector<unsigned int> indices;
     std::vector<Texture*> textures;
 
-    // walk through each of the mesh's vertices
+    if (mesh->HasBones()) AnimationBoneLoader::populateAccumulator(mesh);
+
     for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
         MeshVertex vertex;
         glm::vec3 vector;
@@ -229,7 +247,6 @@ void ModelLoader::processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene,
             vector.z = mesh->mNormals[i].z;
             vertex.normal = glm::normalize(normalMatrix * vector);
         }
-        // texture coordinates
         if (mesh->mTextureCoords[0])  // does the mesh contain texture coordinates?
         {
             glm::vec2 vec;
@@ -251,12 +268,15 @@ void ModelLoader::processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene,
 
         vertices.push_back(vertex);
     }
-    // now walk through each of the mesh's faces and retrieve the corresponding vertex indices.
+
     for (unsigned int i = 0; i < mesh->mNumFaces; i++) {
         aiFace face = mesh->mFaces[i];
         for (unsigned int j = 0; j < face.mNumIndices; j++) indices.push_back(face.mIndices[j]);
     }
-    // process materials
+
+    // Bones yo
+    if (mesh->HasBones()) AnimationBoneLoader::addBoneWeights(mesh, vertices);
+
     aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
     aiString name;
     material->Get(AI_MATKEY_NAME, name);
@@ -382,6 +402,16 @@ std::vector<Texture*> ModelLoader::loadMaterialTextures(aiMaterial* mat, aiTextu
         if (texture != nullptr) textures.push_back(texture);
     }
     return textures;
+}
+
+void ModelLoader::processAnimations(const aiScene* scene, const std::string& name) {
+    for (unsigned int i = 0; i < scene->mNumAnimations; i++) {
+        const aiAnimation* anim = scene->mAnimations[i];
+        AnimationClip clip = AnimationBoneLoader::loadClip(anim);
+        AnimationRenderer::registry[name].clips.push_back(clip);
+        AnimationRenderer::registry[name].nameToID[clip.name] =
+            static_cast<int>(AnimationRenderer::registry[name].clips.size() - 1);
+    }
 }
 
 void ModelLoader::loadEmbeddedTextures(const aiScene* scene) {

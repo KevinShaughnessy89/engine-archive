@@ -31,6 +31,7 @@ class ModelLoader {
                               const aiScene* scene, const std::string& name,
                               const std::string& path, GLuint shaderID, RenderLayer renderLayer,
                               ModelType type);
+    void processAnimations(const aiScene* scene, const std::string& name);
     Renderable& getRenderable(const std::string& name, int index = 0);
     InstancedRenderable& getInstancedRenderable(const std::string& name, int index = 0);
     entt::entity getEntity(const std::string& name, int index = 0);

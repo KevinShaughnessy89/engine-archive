@@ -26,6 +26,7 @@ Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indic
       EBO(0),
       meshSetup(false) {
     hasNormalMap = hasNormalMapTexture(this->textures);
+    hasAlphaMapTexture(this->textures);
     if (std::any_of(this->textures.begin(), this->textures.end(),
                     [](Texture* t) { return t == nullptr; })) {
         std::cout << "Warning: texture is null or textures vector is empty." << std::endl;
@@ -44,6 +45,7 @@ Mesh::Mesh(std::vector<MeshVertex>&& vertices, std::vector<unsigned int>&& indic
       meshSetup(false) {
     this->textures.push_back(texture);
     hasNormalMap = hasNormalMapTexture(this->textures);
+    hasAlphaMapTexture(this->textures);
     setupMesh();
 }
 
@@ -184,30 +186,32 @@ void Mesh::setupMesh() {
                      GL_STATIC_DRAW);
     }
 
-    // position coords
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
                           (void*)offsetof(MeshVertex, position));
 
-    // vertex normals
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
                           (void*)offsetof(MeshVertex, normal));
 
-    // vertex texture coords
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
                           (void*)offsetof(MeshVertex, texCoords));
 
-    // tangent coords
     glEnableVertexAttribArray(3);
     glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
                           (void*)offsetof(MeshVertex, tangent));
 
-    // bitangent coords
     glEnableVertexAttribArray(4);
     glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
                           (void*)offsetof(MeshVertex, bitangent));
+
+    glEnableVertexAttribArray(5);
+    glVertexAttribIPointer(5, 4, GL_INT, sizeof(MeshVertex), (void*)offsetof(MeshVertex, boneIDs));
+
+    glEnableVertexAttribArray(6);
+    glVertexAttribPointer(6, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVertex),
+                          (void*)offsetof(MeshVertex, boneWeights));
 
     GLenum err = glGetError();
     if (err != GL_NO_ERROR) {

@@ -34,6 +34,14 @@ void Renderer::init() {
     ShadowMapGenerator::init();
     OcclusionMapGenerator::init();
     imageBasedLighting.init();
+
+    GLuint boneSSBO;
+    glGenBuffers(1, &boneSSBO);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, boneSSBO);
+    glBufferData(GL_SHADER_STORAGE_BUFFER,
+                 MAX_ANIMATED_ENTITIES * MAX_BONES_PER_SKELETON * sizeof(glm::mat4), nullptr,
+                 GL_DYNAMIC_DRAW);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, boneSSBO);
 }
 
 void Renderer::updateFramebufferWindowSize() {
@@ -142,60 +150,60 @@ void Renderer::cullInstances(InstancedRenderable& renderable, entt::entity entit
     InstanceLOD* lod;
     std::array<glm::vec3, 6> planeNormals;
     {
-    ZoneScopedN("cullInstances: setup (bounding sphere + LOD lookup + plane normals)");
-    // A bounding sphere centered on the instance's own placement point is rotation-invariant
-    // (instancedModel.vert only yaws the mesh around that point), so one radius computed
-    // from the model's local-space AABB covers every instance regardless of its rotation.
-    glm::vec3 localMin = renderable.model->getMinCoordinates();
-    glm::vec3 localMax = renderable.model->getMaxCoordinates();
-    localExtent = glm::vec3(std::max(std::abs(localMin.x), std::abs(localMax.x)),
-                            std::max(std::abs(localMin.y), std::abs(localMax.y)),
-                            std::max(std::abs(localMin.z), std::abs(localMax.z)));
-    localRadius = glm::length(localExtent);
+        ZoneScopedN("cullInstances: setup (bounding sphere + LOD lookup + plane normals)");
+        // A bounding sphere centered on the instance's own placement point is rotation-invariant
+        // (instancedModel.vert only yaws the mesh around that point), so one radius computed
+        // from the model's local-space AABB covers every instance regardless of its rotation.
+        glm::vec3 localMin = renderable.model->getMinCoordinates();
+        glm::vec3 localMax = renderable.model->getMaxCoordinates();
+        localExtent = glm::vec3(std::max(std::abs(localMin.x), std::abs(localMax.x)),
+                                std::max(std::abs(localMin.y), std::abs(localMax.y)),
+                                std::max(std::abs(localMin.z), std::abs(localMax.z)));
+        localRadius = glm::length(localExtent);
 
-    lod = Registry.try_get<InstanceLOD>(entity);
+        lod = Registry.try_get<InstanceLOD>(entity);
 
-    // frustumPlanes is fixed for the whole call, so truncate to vec3 once here instead of
-    // once per plane per instance in the hot loop below.
-    for (int i = 0; i < 6; ++i) planeNormals[i] = glm::vec3(frustumPlanes[i]);
+        // frustumPlanes is fixed for the whole call, so truncate to vec3 once here instead of
+        // once per plane per instance in the hot loop below.
+        for (int i = 0; i < 6; ++i) planeNormals[i] = glm::vec3(frustumPlanes[i]);
     }
 
     {
-    ZoneScopedN("cullInstances: per-instance loop (frustum + LOD test)");
-    ZoneValue(visibleInstances.capacity());
-    for (const auto& instance : renderable.model->allInstances) {
-        float worldRadius = localRadius * instance.size.x;
+        ZoneScopedN("cullInstances: per-instance loop (frustum + LOD test)");
+        ZoneValue(visibleInstances.capacity());
+        for (const auto& instance : renderable.model->allInstances) {
+            float worldRadius = localRadius * instance.size.x;
 
-        // Cheap coarse reject against the frustum's world-space X/Z bounds before the precise
-        // per-plane test below. This can only ever be looser than the real frustum (it's the
-        // AABB of the frustum's corners projected onto X/Z, expanded by the instance's own
-        // radius), so it never rejects something the precise test would have kept.
-        if (instance.position.x + worldRadius < frustumXZBounds.minX ||
-            instance.position.x - worldRadius > frustumXZBounds.maxX ||
-            instance.position.z + worldRadius < frustumXZBounds.minZ ||
-            instance.position.z - worldRadius > frustumXZBounds.maxZ) {
-            continue;
-        }
-
-        bool outside = false;
-        for (int i = 0; i < 6; ++i) {
-            float distance = glm::dot(planeNormals[i], instance.position) + frustumPlanes[i].w;
-            if (distance < -worldRadius) {
-                outside = true;
-                break;
+            // Cheap coarse reject against the frustum's world-space X/Z bounds before the precise
+            // per-plane test below. This can only ever be looser than the real frustum (it's the
+            // AABB of the frustum's corners projected onto X/Z, expanded by the instance's own
+            // radius), so it never rejects something the precise test would have kept.
+            if (instance.position.x + worldRadius < frustumXZBounds.minX ||
+                instance.position.x - worldRadius > frustumXZBounds.maxX ||
+                instance.position.z + worldRadius < frustumXZBounds.minZ ||
+                instance.position.z - worldRadius > frustumXZBounds.maxZ) {
+                continue;
             }
-        }
-        if (outside) continue;
 
-        if (lod) {
-            bool isFar = glm::distance2(cameraPosition, instance.position) >=
-                         lod->switchDistance * lod->switchDistance;
-            if (isFar != lod->isFarVariant) continue;
-        }
+            bool outside = false;
+            for (int i = 0; i < 6; ++i) {
+                float distance = glm::dot(planeNormals[i], instance.position) + frustumPlanes[i].w;
+                if (distance < -worldRadius) {
+                    outside = true;
+                    break;
+                }
+            }
+            if (outside) continue;
 
-        visibleInstances.push_back(instance);
-    }
-    ZoneValue(visibleInstances.size());
+            if (lod) {
+                bool isFar = glm::distance2(cameraPosition, instance.position) >=
+                             lod->switchDistance * lod->switchDistance;
+                if (isFar != lod->isFarVariant) continue;
+            }
+
+            visibleInstances.push_back(instance);
+        }
+        ZoneValue(visibleInstances.size());
     }
 }
 
@@ -213,61 +221,61 @@ void Renderer::getBatches(
     auto view3 = Registry.view<ChunkRenderable>();
 
     {
-    ZoneScopedN("getBatches: Renderable cull");
-    for (auto entity : view1) {
-        auto& t = view1.get<Renderable>(entity);
-        // Sun/Skybox are positioned via a dynamic transform in UniformUpdater rather than the
-        // model's own static geometry
-        if (t.layer == RenderLayer::Sun || t.layer == RenderLayer::Skybox) {
-            t.shouldRender = true;
-        } else if (shouldCull && shouldFrustrumCull(frustumPlanes, t.model->getMinCoordinates(),
-                                                    t.model->getMaxCoordinates())) {
-            t.shouldRender = false;
-        } else {
-            t.shouldRender = true;
-        }
-        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
-        stats.submitted++;
-        if (t.shouldRender) stats.rendered++;
-        batches[t.layer].push_back(entity);
-    }
-    }
-
-    {
-    ZoneScopedN("getBatches: InstancedRenderable cull");
-    for (auto instancedEntity : view2) {
-        auto& renderData = view2.get<InstancedRenderable>(instancedEntity);
-        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[renderData.layer];
-
-        if (shouldCull && !renderData.model->allInstances.empty()) {
-            cullInstances(renderData, instancedEntity, frustumPlanes, frustumXZBounds,
-                          cameraPosition, visibleInstancesScratch);
-            renderData.model->updateVisibleInstances(visibleInstancesScratch);
-
-        } else {
-            renderData.model->updateVisibleInstances(renderData.model->allInstances);
-        }
-        stats.submitted += shouldCull ? visibleInstancesScratch.size()
-                                      : renderData.model->allInstances.size();
-        stats.rendered += shouldCull ? (int)visibleInstancesScratch.size()
-                                     : (int)renderData.model->allInstances.size();
-        instancedBatches[renderData.layer].push_back(instancedEntity);
-    }
-    }
-
-    {
-    ZoneScopedN("getBatches: ChunkRenderable cull");
-    for (auto chunkEntity : view3) {
-        auto& t = view3.get<ChunkRenderable>(chunkEntity);
-        DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
-        for (auto& slot : t.model->slots) {
-            if (!slot.active) continue;
-            slot.shouldRender = !shouldFrustrumCull(frustumPlanes, slot.aabbMin, slot.aabbMax);
+        ZoneScopedN("getBatches: Renderable cull");
+        for (auto entity : view1) {
+            auto& t = view1.get<Renderable>(entity);
+            // Sun/Skybox are positioned via a dynamic transform in UniformUpdater rather than the
+            // model's own static geometry
+            if (t.layer == RenderLayer::Sun || t.layer == RenderLayer::Skybox) {
+                t.shouldRender = true;
+            } else if (shouldCull && shouldFrustrumCull(frustumPlanes, t.model->getMinCoordinates(),
+                                                        t.model->getMaxCoordinates())) {
+                t.shouldRender = false;
+            } else {
+                t.shouldRender = true;
+            }
+            DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
             stats.submitted++;
-            if (slot.shouldRender) stats.rendered++;
+            if (t.shouldRender) stats.rendered++;
+            batches[t.layer].push_back(entity);
         }
-        batches[t.layer].push_back(chunkEntity);
     }
+
+    {
+        ZoneScopedN("getBatches: InstancedRenderable cull");
+        for (auto instancedEntity : view2) {
+            auto& renderData = view2.get<InstancedRenderable>(instancedEntity);
+            DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[renderData.layer];
+
+            if (shouldCull && !renderData.model->allInstances.empty()) {
+                cullInstances(renderData, instancedEntity, frustumPlanes, frustumXZBounds,
+                              cameraPosition, visibleInstancesScratch);
+                renderData.model->updateVisibleInstances(visibleInstancesScratch);
+
+            } else {
+                renderData.model->updateVisibleInstances(renderData.model->allInstances);
+            }
+            stats.submitted +=
+                shouldCull ? visibleInstancesScratch.size() : renderData.model->allInstances.size();
+            stats.rendered += shouldCull ? (int)visibleInstancesScratch.size()
+                                         : (int)renderData.model->allInstances.size();
+            instancedBatches[renderData.layer].push_back(instancedEntity);
+        }
+    }
+
+    {
+        ZoneScopedN("getBatches: ChunkRenderable cull");
+        for (auto chunkEntity : view3) {
+            auto& t = view3.get<ChunkRenderable>(chunkEntity);
+            DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[t.layer];
+            for (auto& slot : t.model->slots) {
+                if (!slot.active) continue;
+                slot.shouldRender = !shouldFrustrumCull(frustumPlanes, slot.aabbMin, slot.aabbMax);
+                stats.submitted++;
+                if (slot.shouldRender) stats.rendered++;
+            }
+            batches[t.layer].push_back(chunkEntity);
+        }
     }
 }
 

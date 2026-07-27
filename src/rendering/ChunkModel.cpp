@@ -133,13 +133,13 @@ void ChunkModel::initialize(int collisionChunks, int renderOnlyChunks) {
     std::string rootPath = Config::ProjectRootDir + "/" + AssetFilePath::terrainTextures;
     // terrainDiffuseMapArray->loadTexture(rootPath + "/terrain_diffuse.png");
     terrainDiffuseMapArray->loadTexture(rootPath + "/forest_diffuse.png");
-    terrainDiffuseMapArray->loadTexture(rootPath + "/rockyincline_diffuse.png");
-    // terrainDiffuseMapArray->loadTexture(rootPath + "/mossy_diffuse.png");
+    terrainDiffuseMapArray->loadTexture(rootPath + "/rock_wall_diffuse.png");
+    terrainDiffuseMapArray->loadTexture(rootPath + "/mossy_diffuse.png");
 
     // terrainNormalMapArray->loadTexture(rootPath + "/data_terrain_normal.png");
     terrainNormalMapArray->loadTexture(rootPath + "/data_forest_normal.png");
-    terrainNormalMapArray->loadTexture(rootPath + "/data_rockyincline_normal.png");
-    // terrainNormalMapArray->loadTexture(rootPath + "/data_mossy_normal.png");
+    terrainNormalMapArray->loadTexture(rootPath + "/data_rock_wall_normal.png");
+    terrainNormalMapArray->loadTexture(rootPath + "/data_mossy_normal.png");
 
     // Todo: put all other map types into a texture array
     Texture* displacementMap = Textures.getTexture("data_terrain_displacement");

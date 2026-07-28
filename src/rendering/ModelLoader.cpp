@@ -43,13 +43,7 @@ void ModelLoader::createModel(std::unique_ptr<Model>& modelPtr, const aiScene* s
                       ->mChildren[i];  // not all files organize meshes under the root node,
                                        // so we check if the root node has meshes first
         materialCache.clear();
-
-        unsigned int totalNumVertices = 0;
-        for (unsigned int i = 0; i < scene->mNumMeshes; ++i) {
-            totalNumVertices += scene->mMeshes[i]->mNumVertices;
-        }
         AnimationBoneLoader::clear();
-        AnimationBoneLoader::size(totalNumVertices);
 
         processNode(modelPtr.get(), firstNode, scene);
     }
@@ -57,10 +51,13 @@ void ModelLoader::createModel(std::unique_ptr<Model>& modelPtr, const aiScene* s
         auto e = Registry.create();
         Registry.emplace<Renderable>(e, modelPtr.get(), shaderID, renderLayer, true);
         if (scene->mNumAnimations > 0) {
+            processAnimations(scene, name);
             std::vector<BoneInfo> skeleton = AnimationBoneLoader::processNode(scene->mRootNode, -1);
-            Registry.emplace<AnimationComponent>(e, &AnimationRenderer::registry[name]);
+            Registry.emplace<AnimationComponent>(e,
+                                                 &AnimationRenderer::registry[trimmedName(name)]);
             Registry.emplace<SkeletonComponent>(e, skeleton);
-            Registry.emplace<AnimationState>(e, )
+            Registry.emplace<AnimationState>(
+                e, AnimationRenderer::registry[trimmedName(name)].nameToID["Idle"]);
         }
         entities[name].push_back(e);
 
@@ -104,7 +101,9 @@ void ModelLoader::create(const std::string& name, const std::string& path, Shade
     const aiScene* scene = importer.ReadFile(
         path.c_str(), aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_GlobalScale |
                           aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
-    if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
+    // Animation-only FBX exports have no meshes, which Assimp flags as an incomplete scene even
+    // though the import succeeded; only bail if there's neither mesh nor animation data.
+    if (!scene || !scene->mRootNode || (scene->mNumMeshes == 0 && scene->mNumAnimations == 0)) {
         std::cout << "ERROR::ASSIMP:: " << importer.GetErrorString() << std::endl;
         std::cout << "Skipping scene entry \"" << name << "\" (" << path << ")" << std::endl;
         return;
@@ -194,9 +193,11 @@ void ModelLoader::processNode(ModelT* model, aiNode* node, const aiScene* scene)
     model->transform = transform;
     // Correct matrix for normals/tangents under non-uniform scale:
     glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(transform)));
-    for (unsigned int i = 0; i < node->mNumMeshes; i++) {
-        aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-        processMesh(model, mesh, scene, transform, normalMatrix);
+    if (node->mNumMeshes > 0) {
+        for (unsigned int i = 0; i < node->mNumMeshes; i++) {
+            aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
+            processMesh(model, mesh, scene, transform, normalMatrix);
+        }
     }
     // after we've processed all of the meshes (if any) we then recursively process each of the
     // children nodes
@@ -212,7 +213,11 @@ void ModelLoader::processMesh(ModelT* model, aiMesh* mesh, const aiScene* scene,
     std::vector<unsigned int> indices;
     std::vector<Texture*> textures;
 
-    if (mesh->HasBones()) AnimationBoneLoader::populateAccumulator(mesh);
+    if (mesh->HasBones()) {
+        AnimationBoneLoader::prepareNewMesh();
+        AnimationBoneLoader::size(mesh->mNumVertices);
+        AnimationBoneLoader::populateAccumulator(mesh);
+    }
 
     for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
         MeshVertex vertex;
@@ -405,12 +410,14 @@ std::vector<Texture*> ModelLoader::loadMaterialTextures(aiMaterial* mat, aiTextu
 }
 
 void ModelLoader::processAnimations(const aiScene* scene, const std::string& name) {
+    auto& registryEntry = AnimationRenderer::registry[trimmedName(name)];
     for (unsigned int i = 0; i < scene->mNumAnimations; i++) {
         const aiAnimation* anim = scene->mAnimations[i];
+        std::cout << "Anim " << i << " raw name: '" << anim->mName.C_Str() << "'\n";
         AnimationClip clip = AnimationBoneLoader::loadClip(anim);
-        AnimationRenderer::registry[name].clips.push_back(clip);
-        AnimationRenderer::registry[name].nameToID[clip.name] =
-            static_cast<int>(AnimationRenderer::registry[name].clips.size() - 1);
+        registryEntry.clips.push_back(clip);
+        registryEntry.nameToID[trimmedClipName(clip.name)] =
+            static_cast<int>(registryEntry.clips.size() - 1);
     }
 }
 

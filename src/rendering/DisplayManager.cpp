@@ -44,6 +44,8 @@ void DisplayManager::setAspectValues(float frameBufferWidth, float frameBufferHe
 
 void DisplayManager::loadShaders() {
     modelShader = new ShaderProgram(Config::modelVertexPath, Config::modelFragmentPath);
+    animatedModelShader =
+        new ShaderProgram(Config::animatedModelVertexPath, Config::modelFragmentPath);
     lightShader = new ShaderProgram(Config::lightVertexPath, Config::lightFragmentPath);
     terrainShader = new ShaderProgram(Config::terrainVertexPath, Config::terrainFragmentPath,
                                       Config::terrainTessControlPath,
@@ -145,6 +147,7 @@ void DisplayManager::render(double currentTime) {
 
 ShaderProgram* DisplayManager::getShaderProgramFromID(GLuint id) {
     if (modelShader && id == modelShader->ID) return modelShader;
+    if (animatedModelShader && id == animatedModelShader->ID) return animatedModelShader;
     if (lightShader && id == lightShader->ID) return lightShader;
     if (terrainShader && id == terrainShader->ID) return terrainShader;
     if (skyShader && id == skyShader->ID) return skyShader;
@@ -157,6 +160,9 @@ ShaderProgram* DisplayManager::getShaderProgramFromID(GLuint id) {
 
 GLuint DisplayManager::getModelShaderID() {
     return modelShader->ID;
+};
+GLuint DisplayManager::getAnimatedModelShaderID() {
+    return animatedModelShader->ID;
 };
 GLuint DisplayManager::getLightShaderID() {
     return lightShader->ID;
@@ -184,6 +190,8 @@ ShaderProgram* DisplayManager::getShaderProgramFromType(ShaderType shaderType) {
     switch (shaderType) {
         case ShaderType::Model:
             return modelShader;
+        case ShaderType::AnimatedModel:
+            return animatedModelShader;
         case ShaderType::Light:
             return lightShader;
         case ShaderType::Terrain:
@@ -217,6 +225,8 @@ GLuint DisplayManager::getShaderIdFromShaderType(ShaderType shaderType) {
     switch (shaderType) {
         case ShaderType::Model:
             return modelShader->ID;
+        case ShaderType::AnimatedModel:
+            return animatedModelShader->ID;
         case ShaderType::Light:
             return lightShader->ID;
         case ShaderType::Terrain:

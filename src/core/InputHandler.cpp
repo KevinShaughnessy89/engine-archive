@@ -5,7 +5,6 @@
 #include "core/PrecompiledHeader.hpp"
 #include "gui/ImGuiFrameScope.hpp"
 
-
 InputHandler::InputHandler() {
     m_KeyHandler = new KeyHandling();
     m_MouseHandler = new MouseHandling();
@@ -24,7 +23,7 @@ void InputHandler::keyboard_callback_(GLFWwindow* window, int key, int scancode,
     // non-printable keys (backspace, delete, arrows, enter) never reach ImGui's text editing.
     ImGui_ImplGlfw_KeyCallback(window, key, scancode, action, mods);
 
-    inputHandler->keyboard_callback(key, scancode, action, mods);
+    inputHandler->m_KeyHandler->keyboard_callback(key, scancode, action, mods);
 }
 
 void InputHandler::mouseButton_callback_(GLFWwindow* window, int button, int action, int mods) {
@@ -36,7 +35,7 @@ void InputHandler::mouseButton_callback_(GLFWwindow* window, int button, int act
     // 2. Debug AFTER forwarding (not before gating)
     ImGuiIO& io = ImGui::GetIO();
 
-    inputHandler->mouseButton_callback(button, action, mods);
+    inputHandler->m_MouseHandler->mouseButton_callback(button, action, mods);
 }
 
 void InputHandler::mouseCursor_callback_(GLFWwindow* window, double xposIn, double yposIn) {
@@ -46,31 +45,31 @@ void InputHandler::mouseCursor_callback_(GLFWwindow* window, double xposIn, doub
 
     ImGui_ImplGlfw_CursorPosCallback(window, xposIn, yposIn);
 
-    inputHandler->mouseCursor_callback(xposIn, yposIn);
+    inputHandler->m_MouseHandler->mouseCursor_callback(xposIn, yposIn);
 }
 
-void InputHandler::keyboard_callback(int key, int scancode, int action, int mods) {
-    auto now = std::chrono::steady_clock::now();
+// void InputHandler::keyboard_callback(int key, int scancode, int action, int mods) {
+//     auto now = std::chrono::steady_clock::now();
 
-    std::pair<int, int> keyPress = std::make_pair(key, action);
+//     std::pair<int, int> keyPress = std::make_pair(key, action);
 
-    auto it = lastKeyTime.find(keyPress);
-    if (it != lastKeyTime.end() && now - it->second < debounceTime) {
-        return;
-    }
+//     auto it = lastKeyTime.find(keyPress);
+//     if (it != lastKeyTime.end() && now - it->second < debounceTime) {
+//         return;
+//     }
 
-    lastKeyTime[keyPress] = now;
+//     lastKeyTime[keyPress] = now;
 
-    m_KeyHandler->keyboard_callback(key, scancode, action, mods);
-}
+//     m_KeyHandler->keyboard_callback(key, scancode, action, mods);
+// }
 
-void InputHandler::mouseButton_callback(int button, int action, int mods) {
-    m_MouseHandler->mouseButton_callback(button, action, mods);
-}
+// void InputHandler::mouseButton_callback(int button, int action, int mods) {
+//     m_MouseHandler->mouseButton_callback(button, action, mods);
+// }
 
-void InputHandler::mouseCursor_callback(double xposIn, double yposIn) {
-    m_MouseHandler->mouseCursor_callback(xposIn, yposIn);
-}
+// void InputHandler::mouseCursor_callback(double xposIn, double yposIn) {
+//     m_MouseHandler->mouseCursor_callback(xposIn, yposIn);
+// }
 
 void InputHandler::addMouseObserver(MouseObserver* observer) {
     m_MouseHandler->addObserver(observer);

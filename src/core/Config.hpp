@@ -7,6 +7,7 @@ namespace Config {
 // Use JSON to set up configuration data (implement soon)
 extern const std::string modelVertexPath;
 extern const std::string modelFragmentPath;
+extern const std::string animatedModelVertexPath;
 extern const std::string lightVertexPath;
 extern const std::string lightFragmentPath;
 extern const std::string terrainVertexPath;

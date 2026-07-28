@@ -80,9 +80,6 @@ class Renderer {
     GLuint pingpongFBO[2], pingpongTex[2];
     bool horizontal = true;
 
-    int MAX_BONES_PER_SKELETON = 100;
-    int MAX_ANIMATED_ENTITIES = 64;
-
     void setCascadeCount(int count) { ShadowMapGenerator::setCascadeCount(count); }
 
     void setWindowHeight(int height) { this->windowHeight = height; };

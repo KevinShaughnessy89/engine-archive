@@ -3,6 +3,7 @@
 
 const std::string Config::modelVertexPath = "src/rendering/shaders/model.vert";
 const std::string Config::modelFragmentPath = "src/rendering/shaders/model.frag";
+const std::string Config::animatedModelVertexPath = "src/rendering/shaders/animatedModel.vert";
 const std::string Config::lightVertexPath = "src/rendering/shaders/light.vert";
 const std::string Config::lightFragmentPath = "src/rendering/shaders/light.frag";
 const std::string Config::terrainVertexPath = "src/rendering/shaders/terrain.vert";

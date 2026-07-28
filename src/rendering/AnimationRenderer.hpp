@@ -16,6 +16,9 @@ struct AnimationRegistry {
 
 namespace AnimationRenderer {
 
+inline int MAX_BONES_PER_SKELETON = 100;
+inline int MAX_ANIMATED_ENTITIES = 64;
+
 inline std::unordered_map<std::string, AnimationRegistry> registry;
 
 inline glm::vec3 interpolatePosition(const std::vector<Vec3Key>& keys, float time) {
@@ -101,7 +104,7 @@ inline glm::mat4 sampleChannel(const AnimationChannel& channel, float time) {
 
 inline void computeSkinMatrices(const SkeletonComponent& skeleton, const AnimationClip& clip,
                                 const AnimationState& animationState,
-                                std::vector<glm::mat4>& skinMatrices) {
+                                std::span<glm::mat4> skinMatrices) {
     const int numBones = skeleton.bones.size();
 
     // Scratch space for this entity's global animated transforms.
@@ -133,16 +136,39 @@ inline void computeSkinMatrices(const SkeletonComponent& skeleton, const Animati
     }
 }
 
-inline void updateAnimationState(float deltaTime, const int MAX_ANIMATED_ENTITIES,
-                                 const int MAX_BONES_PER_ENTITY) {
+inline void updateAnimationState(float deltaTime, GLuint ssbo) {
     auto view = Registry.view<AnimationState, SkeletonComponent, AnimationComponent>();
 
+    std::vector<glm::mat4> allSkinMatrices(
+        AnimationRenderer::MAX_BONES_PER_SKELETON * AnimationRenderer::MAX_ANIMATED_ENTITIES,
+        glm::mat4(1.0f));
+
+    int entityIndex = 0;
     for (auto entity : view) {
-        auto& animState = view.get<AnimationState>(entity);
+        auto& animationState = view.get<AnimationState>(entity);
         auto& skeleton = view.get<SkeletonComponent>(entity);
         auto& animationComponent = view.get<AnimationComponent>(entity);
 
         std::vector<glm::mat4> skinMatrices(skeleton.bones.size());
+
+        const AnimationClip& animationClip =
+            animationComponent.registry->clips[animationState.clipID];
+        animationState.currentTime += deltaTime * animationClip.ticksPerSecond;
+        animationState.currentTime = fmod(animationState.currentTime, animationClip.duration);
+
+        animationState.skinSlot = entityIndex;
+
+        glm::mat4* slice =
+            allSkinMatrices.data() + entityIndex * AnimationRenderer::MAX_BONES_PER_SKELETON;
+        std::span<glm::mat4> skinMatricesSpan(slice, skeleton.bones.size());
+        computeSkinMatrices(skeleton, animationClip, animationState, skinMatricesSpan);
+
+        entityIndex++;
     }
+
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ssbo);
+    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, allSkinMatrices.size() * sizeof(glm::mat4),
+                    allSkinMatrices.data());
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 }
 }  // namespace AnimationRenderer

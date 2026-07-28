@@ -18,6 +18,7 @@
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
+#include "rendering/AnimationRenderer.hpp"
 #include "rendering/ChunkModel.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
@@ -35,12 +36,12 @@ void Renderer::init() {
     OcclusionMapGenerator::init();
     imageBasedLighting.init();
 
-    GLuint boneSSBO;
     glGenBuffers(1, &boneSSBO);
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, boneSSBO);
     glBufferData(GL_SHADER_STORAGE_BUFFER,
-                 MAX_ANIMATED_ENTITIES * MAX_BONES_PER_SKELETON * sizeof(glm::mat4), nullptr,
-                 GL_DYNAMIC_DRAW);
+                 AnimationRenderer::MAX_ANIMATED_ENTITIES *
+                     AnimationRenderer::MAX_BONES_PER_SKELETON * sizeof(glm::mat4),
+                 nullptr, GL_DYNAMIC_DRAW);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, boneSSBO);
 }
 

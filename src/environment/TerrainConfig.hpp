@@ -14,7 +14,7 @@ struct TerrainConfig {
     // Chunks within this radius stream in render-only (heightmap + LOD2 mesh, no collision);
     // collision triangles and full LOD meshes exist only inside lookUpRadius (see ChunkManager).
     // additive/multiplicative factors are hysterisis terms to avoid thrashing
-    inline static int renderRadius = 64;
+    inline static int renderRadius = 8;
     inline static int collisionCapacity =
         (4 * TerrainConfig::lookUpRadius) * (4 * TerrainConfig::lookUpRadius);
     inline static int renderCapacity =

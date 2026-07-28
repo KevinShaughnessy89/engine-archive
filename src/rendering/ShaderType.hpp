@@ -4,6 +4,7 @@
 
 enum class ShaderType {
     Model,
+    AnimatedModel,
     Light,
     Terrain,
     Sky,
@@ -20,6 +21,7 @@ enum class ShaderType {
 
 inline ShaderType shaderTypeFromString(const std::string& typeStr) {
     if (typeStr == "model") return ShaderType::Model;
+    if (typeStr == "animatedModel") return ShaderType::AnimatedModel;
     if (typeStr == "light") return ShaderType::Light;
     if (typeStr == "terrain") return ShaderType::Terrain;
     if (typeStr == "sky") return ShaderType::Sky;

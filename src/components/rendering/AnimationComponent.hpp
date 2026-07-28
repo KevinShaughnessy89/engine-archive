@@ -1,8 +1,7 @@
 #pragma once
-#pragma once
 
-#include "rendering/AnimationRenderer.hpp"
+struct AnimationRegistry;
 
 struct AnimationComponent {
-    AnimationRegistry* clips;
+    AnimationRegistry* registry;
 };

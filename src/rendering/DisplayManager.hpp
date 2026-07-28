@@ -15,6 +15,7 @@ class DisplayManager {
     ~DisplayManager();
     Renderer renderer;
     ShaderProgram* getModelShader();
+    ShaderProgram* getAnimatedModelShader() { return animatedModelShader; }
     ShaderProgram* getLightShader();
     ShaderProgram* getTerrainShader();
     ShaderProgram* getSkyShader();
@@ -49,6 +50,7 @@ class DisplayManager {
     void updateProjectionMatrices(int screenWidth, int screenHeight);
     glm::mat4 getShaderViewMatrix();
     GLuint getModelShaderID();
+    GLuint getAnimatedModelShaderID();
     GLuint getLightShaderID();
     GLuint getTerrainShaderID();
     GLuint getSkyShaderID();
@@ -61,6 +63,7 @@ class DisplayManager {
     ShaderProgram* getShaderProgramFromType(ShaderType shaderType);
 
     ShaderProgram* modelShader;
+    ShaderProgram* animatedModelShader;
     ShaderProgram* lightShader;
     ShaderProgram* terrainShader;
     ShaderProgram* skyShader;

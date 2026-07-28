@@ -51,7 +51,7 @@ inline float warpStrength = 3000.0f;
 // Terrain > Noise tab: global noise frequencies. Spatially uniform on purpose -- a biome-blended
 // frequency samples at x*f(x), and the x*grad(f) term shears ripples/needles at transitions.
 inline float lowlandFrequency = 0.0002f;
-inline float mountainFrequency = 0.000001f;
+inline float mountainFrequency = 0.0000001f;
 
 // Terrain > Noise tab: moisture/temperature pseudoNoise frequencies and the Gaussian falloff
 // (sigma) used to weight each biome's distance from getHeightAt()'s moisture/temperature sample --

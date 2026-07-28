@@ -15,6 +15,21 @@ struct BoneInfo {
     glm::mat4 offsetMatrix;
 };
 
+static std::string stripMaximoBullshit(const std::string& name) {
+    auto pos = name.find(":");
+    return pos == std::string::npos ? name : name.substr(pos + 1);
+}
+
+static std::string trimmedName(const std::string& name) {
+    auto pos = name.find("::");
+    return pos == std::string::npos ? name : name.substr(0, pos);
+}
+
+static std::string trimmedClipName(const std::string& name) {
+    auto pos = name.find("::");
+    return pos == std::string::npos ? name : name.substr(pos + 2);
+}
+
 namespace AnimationBoneLoader {
 
 inline std::vector<struct BoneWeightData> tempBoneData;
@@ -58,10 +73,14 @@ inline void clear() {
     boneOffsets.clear();
 }
 
+inline void prepareNewMesh() {
+    tempBoneData.clear();
+}
+
 inline void populateAccumulator(const aiMesh* mesh) {
     for (unsigned int i = 0; i < mesh->mNumBones; i++) {
         aiBone* bone = mesh->mBones[i];
-        std::string boneName = bone->mName.C_Str();
+        std::string boneName = stripMaximoBullshit(bone->mName.C_Str());
 
         int boneID;
 
@@ -107,11 +126,11 @@ inline void addBoneWeights(const aiMesh* mesh, std::vector<MeshVertex>& vertices
         vertices[i].boneIDs = boneIDs;
         vertices[i].boneWeights = boneWeights;
 
-        if (boneIDs.x == 0 && boneIDs.y == 0 && boneIDs.z == 0 && boneIDs.w == 0) {
+        if (weights.empty()) {
             std::cout << "Warning: Vertex " << i << " has no bone weights assigned." << std::endl;
         }
 
-        if (boneWeights.x + boneWeights.y + boneWeights.z + boneWeights.w > 1.0f) {
+        if (boneWeights.x + boneWeights.y + boneWeights.z + boneWeights.w > 1.0f + 1e-3f) {
             std::cout << "Warning: Vertex " << i << " has bone weights that sum to more than 1."
                       << std::endl;
         }
@@ -126,7 +145,7 @@ inline void addBoneWeights(const aiMesh* mesh, std::vector<MeshVertex>& vertices
 inline std::vector<BoneInfo> processNode(const aiNode* node, int parentID) {
     std::vector<BoneInfo> skeleton;
     int boneID = -1;
-    std::string boneName = node->mName.C_Str();
+    std::string boneName = stripMaximoBullshit(node->mName.C_Str());
     auto it = boneNameToID.find(boneName);
     int currentParent = parentID;
 
@@ -154,14 +173,14 @@ inline std::vector<BoneInfo> processNode(const aiNode* node, int parentID) {
 
 inline AnimationClip loadClip(const aiAnimation* anim) {
     AnimationClip clip;
-    clip.name = anim->mName.C_Str();
+    clip.name = trimmedClipName(anim->mName.C_Str());
     clip.ticksPerSecond = (anim->mTicksPerSecond != 0) ? anim->mTicksPerSecond : 25.0f;
     clip.duration = anim->mDuration / clip.ticksPerSecond;  // convert ticks -> seconds
 
     for (unsigned int c = 0; c < anim->mNumChannels; c++) {
         aiNodeAnim* nodeAnim = anim->mChannels[c];
         AnimationChannel channel;
-        channel.boneName = nodeAnim->mNodeName.C_Str();
+        channel.boneName = stripMaximoBullshit(nodeAnim->mNodeName.C_Str());
 
         for (unsigned int k = 0; k < nodeAnim->mNumPositionKeys; k++) {
             auto& key = nodeAnim->mPositionKeys[k];
@@ -181,8 +200,16 @@ inline AnimationClip loadClip(const aiAnimation* anim) {
                                          glm::vec3(key.mValue.x, key.mValue.y, key.mValue.z)});
         }
 
+        std::cout << "  Channel '" << channel.boneName << "': " << nodeAnim->mNumPositionKeys
+                  << " pos keys, " << nodeAnim->mNumRotationKeys << " rot keys, "
+                  << nodeAnim->mNumScalingKeys << " scale keys" << std::endl;
+
         clip.channels[channel.boneName] = channel;
     }
+
+    std::cout << "Loaded clip '" << clip.name << "': duration=" << clip.duration
+              << "s ticksPerSecond=" << clip.ticksPerSecond << " channels=" << clip.channels.size()
+              << std::endl;
 
     return clip;
 }

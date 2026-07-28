@@ -4,6 +4,7 @@
 #include "ShaderProgram.hpp"
 #include "components/environment/SkyState.hpp"
 #include "components/physics/PhysicsComponents.hpp"
+#include "components/rendering/AnimationState.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/SunState.hpp"
 #include "components/rendering/TerrainTreeImposter.hpp"
@@ -143,6 +144,12 @@ void updateUniforms(ShaderProgram* shader, entt::entity entity) {
         if (name == toCString(UniformName::GridRes)) {
             if (terrainTreeImposter) {
                 updateUniform(UniformData(UniformName::GridRes, terrainTreeImposter->gridRes),
+                              shader);
+            }
+        }
+        if (name == toCString(UniformName::SkinSlot)) {
+            if (auto* animationState = Registry.try_get<AnimationState>(entity)) {
+                updateUniform(UniformData(UniformName::SkinSlot, animationState->skinSlot),
                               shader);
             }
         }

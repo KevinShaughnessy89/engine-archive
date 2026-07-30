@@ -39,6 +39,7 @@ class Renderer {
         {RenderLayer::Sun, ShaderType::Sun},
         {RenderLayer::Terrain, ShaderType::Terrain},
         {RenderLayer::Objects, ShaderType::Model},
+        {RenderLayer::Animated, ShaderType::AnimatedModel},
         {RenderLayer::Skybox, ShaderType::Sky},
         {RenderLayer::TreeImposters, ShaderType::ImposterModel},
         {RenderLayer::Projectiles, ShaderType::Model},

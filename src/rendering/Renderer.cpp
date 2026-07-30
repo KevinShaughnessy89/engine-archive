@@ -9,7 +9,9 @@
 #include "CameraController.hpp"
 #include "TextureState.hpp"
 #include "UniformUpdater.hpp"
+#include "character/AnimationRenderer.hpp"
 #include "components/rendering/CameraState.hpp"
+#include "components/rendering/ViewState.hpp"
 #include "components/rendering/ChunkRenderable.hpp"
 #include "components/rendering/InstanceLOD.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
@@ -18,7 +20,6 @@
 #include "core/PrecompiledHeader.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/ChunkManager.hpp"
-#include "rendering/AnimationRenderer.hpp"
 #include "rendering/ChunkModel.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
@@ -215,7 +216,7 @@ void Renderer::getBatches(
     std::array<glm::vec4, 6> frustumPlanes = getFrustrumPlanes();
     FrustumXZBounds frustumXZBounds = getFrustumXZBounds();
     glm::vec3 cameraPosition =
-        CameraController::getCameraState(CameraController::activeCamera).cameraPosition;
+        CameraController::getCameraState(CameraController::activeCamera).position;
 
     auto view1 = Registry.view<Renderable>();
     auto view2 = Registry.view<InstancedRenderable>();
@@ -312,15 +313,19 @@ void Renderer::renderBatches(double currentTime) {
     GLuint attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDrawBuffers(2, attachments);  // Enable MRT for this draw call
 
-    for (const auto currentLayer : renderOrder) {
+    for (const auto currentBatch : renderOrder) {
         ZoneScopedN("renderBatches: layer");
-        const char* layerName = renderLayerToString(currentLayer.layer);
+        const char* layerName = renderLayerToString(currentBatch.layer);
         ZoneText(layerName, strlen(layerName));
 
-        auto& renderableEntities = batches[currentLayer.layer];
-        auto& instancedRenderableEntities = instancedBatches[currentLayer.layer];
+        auto& renderableEntities = batches[currentBatch.layer];
+        auto& instancedRenderableEntities = instancedBatches[currentBatch.layer];
 
-        ShaderProgram* shader = useShader(currentLayer.shaderType);
+        ShaderProgram* shader = useShader(currentBatch.shaderType);
+
+        if (currentBatch.layer == RenderLayer::Animated) {
+            AnimationRenderer::updateAnimationState(currentTime, boneSSBO);
+        }
 
         for (auto entity : renderableEntities) {
             auto [renderable, chunkRenderable] =
@@ -331,7 +336,7 @@ void Renderer::renderBatches(double currentTime) {
             UniformUpdater::updateUniforms(shader, entity);
             UniformUpdater::updateTextureUniform(shader, entity);
 
-            GLState::applyState(currentLayer.layer, renderable ? renderable->glStateFlags
+            GLState::applyState(currentBatch.layer, renderable ? renderable->glStateFlags
                                                                : chunkRenderable->glStateFlags);
 
             if (renderable) {
@@ -351,7 +356,7 @@ void Renderer::renderBatches(double currentTime) {
                 UniformUpdater::updateUniforms(shader, entity);
                 UniformUpdater::updateTextureUniform(shader, entity);
 
-                GLState::applyState(currentLayer.layer, renderData.glStateFlags);
+                GLState::applyState(currentBatch.layer, renderData.glStateFlags);
                 for (auto& mesh : renderData.model->instancedMeshes) {
                     UniformUpdater::updateNormalMapUniform(shader, mesh);
                     UniformUpdater::updateAlphaMapUniform(shader, mesh);
@@ -565,9 +570,10 @@ bool Renderer::shouldFrustrumCull(const std::array<glm::vec4, 6>& frustumPlanes,
 }
 
 std::array<glm::vec4, 6> Renderer::getFrustrumPlanes() {
-    CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
+    CameraState& camState = CameraController::getCameraState(CameraController::activeCamera);
+    ViewState& view = CameraController::getViewState(CameraController::activeCamera);
 
-    glm::mat4 viewMatrix = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
+    glm::mat4 viewMatrix = glm::lookAtRH(camState.position, camState.position + view.forward,
                                          CameraConstants::WORLD_UP_AXIS);
 
     glm::mat4 vp = DisplayState::perspectiveMatrix * viewMatrix;
@@ -589,9 +595,10 @@ std::array<glm::vec4, 6> Renderer::getFrustrumPlanes() {
 }
 
 std::array<glm::vec3, 8> Renderer::getFrustumCornersWorldSpace() {
-    CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
+    CameraState& camState = CameraController::getCameraState(CameraController::activeCamera);
+    ViewState& view = CameraController::getViewState(CameraController::activeCamera);
 
-    glm::mat4 viewMatrix = glm::lookAtRH(cam.cameraPosition, cam.cameraPosition + cam.cameraForward,
+    glm::mat4 viewMatrix = glm::lookAtRH(camState.position, camState.position + view.forward,
                                          CameraConstants::WORLD_UP_AXIS);
 
     // Build corners from the projection's near/far tangent extents and rotate them into world
@@ -651,8 +658,8 @@ bool Renderer::aabbOutsidePlane(const glm::vec4& plane, const glm::vec3& min,
 }
 
 bool Renderer::shouldOccludeCull(const glm::vec3& targetPoint) {
-    CameraState& cam = CameraController::getCameraState(CameraController::activeCamera);
-    glm::vec3 cameraPosition = cam.cameraPosition;
+    CameraState& camState = CameraController::getCameraState(CameraController::activeCamera);
+    glm::vec3 cameraPosition = camState.position;
     int numSamples = 8;
     glm::vec3 toChunk = targetPoint - cameraPosition;
 

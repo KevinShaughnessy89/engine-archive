@@ -20,19 +20,19 @@ enum class ShaderType {
 };
 
 inline ShaderType shaderTypeFromString(const std::string& typeStr) {
-    if (typeStr == "model") return ShaderType::Model;
-    if (typeStr == "animatedModel") return ShaderType::AnimatedModel;
-    if (typeStr == "light") return ShaderType::Light;
-    if (typeStr == "terrain") return ShaderType::Terrain;
-    if (typeStr == "sky") return ShaderType::Sky;
-    if (typeStr == "particle") return ShaderType::Particle;
-    if (typeStr == "blur") return ShaderType::Blur;
-    if (typeStr == "combine") return ShaderType::Combine;
-    if (typeStr == "sun") return ShaderType::Sun;
-    if (typeStr == "normalMap") return ShaderType::NormalMap;
-    if (typeStr == "shadowDepth") return ShaderType::ShadowDepth;
-    if (typeStr == "instancedModel") return ShaderType::InstancedModel;
-    if (typeStr == "imposterModel") return ShaderType::ImposterModel;
+    if (typeStr == "Model") return ShaderType::Model;
+    if (typeStr == "AnimatedModel") return ShaderType::AnimatedModel;
+    if (typeStr == "Light") return ShaderType::Light;
+    if (typeStr == "Terrain") return ShaderType::Terrain;
+    if (typeStr == "Sky") return ShaderType::Sky;
+    if (typeStr == "Particle") return ShaderType::Particle;
+    if (typeStr == "Blur") return ShaderType::Blur;
+    if (typeStr == "Combine") return ShaderType::Combine;
+    if (typeStr == "Sun") return ShaderType::Sun;
+    if (typeStr == "NormalMap") return ShaderType::NormalMap;
+    if (typeStr == "ShadowDepth") return ShaderType::ShadowDepth;
+    if (typeStr == "InstancedModel") return ShaderType::InstancedModel;
+    if (typeStr == "ImposterModel") return ShaderType::ImposterModel;
 
     std::cout << "Cannot find shader " << typeStr << std::endl;
     return ShaderType::Model;

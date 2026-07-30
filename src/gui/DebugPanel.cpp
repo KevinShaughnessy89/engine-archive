@@ -226,7 +226,7 @@ void DebugPanel::renderDebugPanel() {
             }
             ImGui::PopID();
 
-            for (RenderLayer layer : kAllRenderLayers) {
+            for (RenderLayer layer : allRenderLayers) {
                 DebugState::LayerDebugState& state = DebugState::layerStates[layer];
 
                 ImGui::PushID(static_cast<int>(layer));
@@ -324,8 +324,8 @@ void DebugPanel::renderDebugPanel() {
                     // across the whole world instead of only shaping newly-streamed terrain near a
                     // particular biome.
                     ImGui::SeparatorText("Base Noise");
-                    ImGui::InputFloat("Lowland Frequency", &DebugState::lowlandFrequency, 0.0f, 0.0f,
-                                      "%.7f");
+                    ImGui::InputFloat("Lowland Frequency", &DebugState::lowlandFrequency, 0.0f,
+                                      0.0f, "%.7f");
                     ImGui::InputFloat("Mountain Frequency", &DebugState::mountainFrequency, 0.0f,
                                       0.0f, "%.9f");
                     ImGui::InputFloat("Warp Frequency", &DebugState::warpFrequency, 0.0f, 0.0f,
@@ -379,11 +379,11 @@ void DebugPanel::renderDebugPanel() {
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Camera")) {
-            CameraState& camState =
-                CameraController::getCameraState(CameraController::activeCamera);
-            ImGui::Text("Camera Position: (%.2f, %.2f, %.2f)", camState.cameraPosition.x,
-                        camState.cameraPosition.y, camState.cameraPosition.z);
-            ImGui::DragFloat("Camera Speed", &camState.cameraSpeed, 1.0f, 0.0f, 2000.0f);
+            KinematicBody& camBody =
+                CameraController::getKinematicBody(CameraController::activeCamera);
+            ImGui::Text("Camera Position: (%.2f, %.2f, %.2f)", camBody.position.x,
+                        camBody.position.y, camBody.position.z);
+            ImGui::DragFloat("Camera Speed", &camBody.speed, 1.0f, 0.0f, 2000.0f);
 
             ImGui::Spacing();
             ImGui::Separator();
@@ -519,7 +519,7 @@ void DebugPanel::renderDebugPanel() {
                 ImGui::TableSetupColumn("Rendered");
                 ImGui::TableHeadersRow();
 
-                for (RenderLayer layer : kAllRenderLayers) {
+                for (RenderLayer layer : allRenderLayers) {
                     const DebugState::LayerRenderStats& stats = DebugState::layerRenderStats[layer];
                     ImGui::TableNextRow();
                     ImGui::TableSetColumnIndex(0);

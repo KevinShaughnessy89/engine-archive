@@ -31,10 +31,11 @@ inline RenderLayer renderLayerFromString(const std::string& typeStr) {
     return RenderLayer::Objects;
 }
 
-inline constexpr std::array<RenderLayer, 9> kAllRenderLayers = {
-    RenderLayer::Skybox,          RenderLayer::Sun,     RenderLayer::Terrain,
-    RenderLayer::Objects,         RenderLayer::InstancedObjects,
-    RenderLayer::Weather,         RenderLayer::Projectiles, RenderLayer::TreeImposters,
+inline constexpr std::array<RenderLayer, 9> allRenderLayers = {
+    RenderLayer::Skybox,           RenderLayer::Sun,
+    RenderLayer::Terrain,          RenderLayer::Objects,
+    RenderLayer::InstancedObjects, RenderLayer::Weather,
+    RenderLayer::Projectiles,      RenderLayer::TreeImposters,
     RenderLayer::Animated,
 };
 

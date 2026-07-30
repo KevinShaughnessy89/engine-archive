@@ -5,7 +5,7 @@
 #include <tracy/Tracy.hpp>
 
 #include "TextureManager.hpp"
-#include "components/rendering/CameraState.hpp"
+#include "components/physics/KinematicBody.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
@@ -292,8 +292,8 @@ void ChunkModel::render(ShaderProgram* shader, GLuint firstFreeTextureId, bool i
         }
     }
 
-    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-    glm::vec3 cameraPosition = cameraState.cameraPosition;
+    KinematicBody& cameraBody = Registry.get<KinematicBody>(CameraController::activeCamera);
+    glm::vec3 cameraPosition = cameraBody.position;
 
     shader->setFloat("chunkWorldSize", static_cast<float>(TerrainConfig::gridSize));
     shader->setFloat("worldTexelSize", normalMapBuffer.texelSize);

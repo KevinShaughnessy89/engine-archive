@@ -11,6 +11,7 @@
 #include "components/collision/ShapeData.hpp"
 #include "components/environment/SkyState.hpp"
 #include "components/physics/JustCreated.hpp"
+#include "components/physics/KinematicBody.hpp"
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
@@ -27,11 +28,11 @@
 #include "imgui.h"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "rendering/Camera.hpp"
 #include "rendering/CameraController.hpp"
 #include "rendering/DebugState.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/DisplayState.hpp"
+#include "rendering/KinematicController.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/ModelLoader.hpp"
 #include "rendering/ResourceManager.hpp"
@@ -265,11 +266,11 @@ bool Game::init() {
     });
 
     // EVENT HANDLING
-    Input.addKeyObserver(&systemCore->cameraKeyBinder);
+    Input.addKeyObserver(&systemCore->kinematicController);
     Input.addKeyObserver(&systemCore->systemKeyBinder);
     Input.addKeyObserver(&Projectiles);
     Input.addMouseObserver(&Projectiles);
-    Input.addMouseObserver(&systemCore->cameraKeyBinder);
+    Input.addMouseObserver(&systemCore->kinematicController);
 
     // ASSET MANAGEMENT
 
@@ -281,6 +282,7 @@ bool Game::init() {
     // Collision.initOctTree();
     //  m_ResourceManager.buildEnvironmentRegistry(m_EnvironmentManager);
     CameraController::init();
+    systemCore->kinematicController.activeKinematicBody = CameraController::activeCamera;
     Physics.init();
     // WINDOW AND CALLBACKS
     mainMenu.init(window);
@@ -321,6 +323,7 @@ bool Game::init() {
 // the main thread before any worker threads start accessing the registry.
 void Game::prewarmComponentStorage() {
     Registry.storage<CameraState>();
+    Registry.storage<KinematicBody>();
     Registry.storage<ShapeData>();
     Registry.storage<Renderable>();
     Registry.storage<Position>();
@@ -337,6 +340,12 @@ void Game::prewarmComponentStorage() {
     Registry.storage<SkyState>();
     Registry.storage<InstancedRenderable>();
     Registry.storage<JustCreated>();
+    Registry.storage<ChunkRenderable>();
+    // Registry.storage<AnimationState>();
+    // Registry.storage<AnimationRegistryComponent>();
+    // Registry.storage<SkeletonComponent>();
+    Registry.storage<ViewState>();
+    // Registry.storage<AnimationClip>();
 }
 
 void Game::runMainMenu() {
@@ -368,23 +377,25 @@ void Game::updateWorldState(double deltaTime, double currentTime) {
     ImGuiIO& io = ImGui::GetIO();
 
     {
-    ZoneScopedN("updateWorldState: input + camera");
-    Input.processContinuousKeyboardInput(deltaTime);
-    if (!io.WantCaptureMouse) {
-        CameraController::Update(deltaTime);
-    }
-    }
-    {
-    ZoneScopedN("updateWorldState: Chunks.update");
-    Chunks.update();
+        ZoneScopedN("updateWorldState: input + camera");
+        Input.processContinuousKeyboardInput(deltaTime);
+        if (!io.WantCaptureMouse) {
+            CameraController::update(deltaTime);
+            systemCore->kinematicController.update(deltaTime);
+            systemCore->characterController.update(deltaTime);
+        }
     }
     {
-    ZoneScopedN("updateWorldState: Environment.update");
-    Environment.update(deltaTime);
+        ZoneScopedN("updateWorldState: Chunks.update");
+        Chunks.update();
     }
     {
-    ZoneScopedN("updateWorldState: Commands.processEntityCreation");
-    Commands.processEntityCreation();
+        ZoneScopedN("updateWorldState: Environment.update");
+        Environment.update(deltaTime);
+    }
+    {
+        ZoneScopedN("updateWorldState: Commands.processEntityCreation");
+        Commands.processEntityCreation();
     }
 
     if (!DebugState::sunManualOverride) {
@@ -424,12 +435,12 @@ void Game::updateMainThread(double deltaTime, double currentTime) {
                 stepRequested = false;
             }
             {
-            ZoneScopedN("updateMainThread: Display.render");
-            Display.render(currentTime);
+                ZoneScopedN("updateMainThread: Display.render");
+                Display.render(currentTime);
             }
             {
-            ZoneScopedN("updateMainThread: Registry.clear<JustCreated>");
-            Registry.clear<JustCreated>();
+                ZoneScopedN("updateMainThread: Registry.clear<JustCreated>");
+                Registry.clear<JustCreated>();
             }
             double now = glfwGetTime();
             renderTime = now - lastRenderTime;
@@ -453,10 +464,10 @@ void Game::run() {
     while (!glfwWindowShouldClose(window)) {
         ZoneScopedN("Game::run: frame");
         {
-        ZoneScopedN("Game::run: ImGui new frame");
-        ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplGlfw_NewFrame();
-        ImGui::NewFrame();
+            ZoneScopedN("Game::run: ImGui new frame");
+            ImGui_ImplOpenGL3_NewFrame();
+            ImGui_ImplGlfw_NewFrame();
+            ImGui::NewFrame();
         }
         double currentTime = glfwGetTime();
         double deltaTime = currentTime - lastFrameTime;
@@ -466,30 +477,30 @@ void Game::run() {
         }
         updateMainThread(deltaTime, currentTime);
         {
-        ZoneScopedN("Game::run: debug panel");
-        if (showDebugPanel) {
-            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-            debugPanel.renderDebugPanel();
-        } else {
-            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-        }
-        debugPanel.renderOverlay();
+            ZoneScopedN("Game::run: debug panel");
+            if (showDebugPanel) {
+                glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+                debugPanel.renderDebugPanel();
+            } else {
+                glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+            }
+            debugPanel.renderOverlay();
         }
         double now = glfwGetTime();
         double dtUpdate = now - lastUpdateTime;
         lastUpdateTime = now;
         {
-        ZoneScopedN("Game::run: glfwPollEvents");
-        glfwPollEvents();
+            ZoneScopedN("Game::run: glfwPollEvents");
+            glfwPollEvents();
         }
         {
-        ZoneScopedN("Game::run: ImGui render");
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+            ZoneScopedN("Game::run: ImGui render");
+            ImGui::Render();
+            ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         }
         {
-        ZoneScopedN("Game::run: glfwSwapBuffers");
-        glfwSwapBuffers(window);
+            ZoneScopedN("Game::run: glfwSwapBuffers");
+            glfwSwapBuffers(window);
         }
         now = glfwGetTime();
         double swapTime = now - lastSwapTime;

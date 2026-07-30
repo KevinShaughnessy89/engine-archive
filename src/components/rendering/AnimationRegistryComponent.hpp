@@ -2,6 +2,6 @@
 
 struct AnimationRegistry;
 
-struct AnimationComponent {
+struct AnimationRegistryComponent {
     AnimationRegistry* registry;
 };

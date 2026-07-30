@@ -1,6 +1,6 @@
 #pragma once
 
-#include "rendering/AnimationModelLoader.hpp"
+#include "character/AnimationModelLoader.hpp"
 
 struct SkeletonComponent {
     std::vector<BoneInfo> bones;

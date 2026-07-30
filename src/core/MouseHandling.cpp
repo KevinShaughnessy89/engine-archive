@@ -1,6 +1,6 @@
 #include "core/PrecompiledHeader.hpp"
 #include "core/MouseHandling.hpp"
-#include "rendering/Camera.hpp"
+#include "rendering/KinematicController.hpp"
 #include "physics/ProjectileManager.hpp"
 #include "MouseObserver.hpp"
 

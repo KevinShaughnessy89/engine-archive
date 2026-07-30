@@ -1,7 +1,9 @@
 #pragma once
+#include "character/CharacterController.hpp"
 #include "core/SystemKeyBinder.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "rendering/Camera.hpp"
+#include "rendering/KinematicController.hpp"
+
 
 class AudioManager;
 class CollisionManager;
@@ -31,7 +33,8 @@ class Core {
     Core(Core&&) = delete;
     Core& operator=(Core&&) = delete;
 
-    CameraKeyBinder cameraKeyBinder;
+    KinematicController kinematicController;
+    CharacterController characterController;
     SystemKeyBinder systemKeyBinder;
 
     static TextureManager& Textures();

@@ -1,120 +1,70 @@
 #include "CameraController.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <vector>
-
 #include "CameraConstants.hpp"
-#include "collision/CollisionManager.hpp"
-#include "collision/shapes/ColliderFactory.hpp"
-#include "components/collision/ShapeData.hpp"
+#include "components/physics/KinematicBody.hpp"
 #include "components/rendering/CameraState.hpp"
+#include "components/rendering/ViewState.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 
 entt::entity CameraController::activeCamera = entt::null;
 
-void CameraController::Update(double deltaTime) {
-    float stopThreshold = 0.01f;
-    float lerpFactor = 150.f;
+// Purely ViewState: derive orientation/forward/right/up from yaw/pitch for whatever's looking
+// through this camera. Movement, gravity, and collision resolution live on KinematicBody and are
+// handled by KinematicController -- this only produces the direction that body is facing.
+void CameraController::update(double deltaTime) {
+    auto entityView = Registry.view<ViewState>();
 
-    static int framesSinceGrounded = 0;
+    for (auto& cameraEntity : entityView) {
+        auto& view = Registry.get<ViewState>(cameraEntity);
 
-    auto view = Registry.view<CameraState>();
-
-    for (auto& cameraEntity : view) {
-        auto& state = Registry.get<CameraState>(cameraEntity);
-
-        glm::quat yawQuat = glm::angleAxis(state.yaw, CameraConstants::WORLD_UP_AXIS);
+        glm::quat yawQuat = glm::angleAxis(view.yaw, CameraConstants::WORLD_UP_AXIS);
 
         glm::vec3 localRight = glm::rotate(yawQuat, CameraConstants::WORLD_RIGHT_AXIS);
 
-        glm::quat pitchQuat = glm::angleAxis(state.pitch, localRight);
+        glm::quat pitchQuat = glm::angleAxis(view.pitch, localRight);
 
-        state.orientation = glm::normalize(pitchQuat * yawQuat);
+        view.orientation = glm::normalize(pitchQuat * yawQuat);
 
-        state.cameraForward =
-            glm::normalize(glm::rotate(state.orientation, CameraConstants::WORLD_FORWARD_AXIS));
+        view.forward =
+            glm::normalize(glm::rotate(view.orientation, CameraConstants::WORLD_FORWARD_AXIS));
 
-        state.cameraRight =
-            glm::normalize(glm::rotate(state.orientation, CameraConstants::WORLD_RIGHT_AXIS));
+        view.right =
+            glm::normalize(glm::rotate(view.orientation, CameraConstants::WORLD_RIGHT_AXIS));
 
-        state.cameraUp = glm::normalize(glm::cross(state.cameraRight, state.cameraForward));
-
-        if (state.cameraMode == CameraMode::FIXED) {
-            if (state.modeChangedFlag) {
-                state.isGrounded = false;
-                state.wasGrounded = false;
-                state.modeChangedFlag = false;
-            }
-
-            if (!state.isGrounded) {
-                state.wasGrounded = false;
-                state.verticalVelocity += CameraConstants::gravity * (deltaTime / 10);
-                state.verticalVelocity =
-                    std::clamp(state.verticalVelocity, CameraConstants::terminalVelocity, 0.0f);
-                state.cameraTarget.y =
-                    state.cameraPosition.y + state.verticalVelocity * (deltaTime / 10);
-            }
-
-            if (state.isGrounded && state.wasGrounded) {
-                state.cameraTarget = state.cameraPosition + state.deltaCameraPOS;
-            }
-
-            if (state.isGrounded && !state.wasGrounded) {
-                state.verticalVelocity = 0.0f;
-                state.cameraTarget = state.cameraPosition;
-                state.wasGrounded = true;
-            }
-
-            CandidateSet candidates = Collision.getCandidates(state.cameraTarget);
-
-            std::vector<uint32_t> combinedCandidates;
-            for (auto entity : candidates.dynamicCandidates) {
-                combinedCandidates.push_back(static_cast<uint32_t>(entity));
-            }
-            combinedCandidates.insert(combinedCandidates.end(),
-                                      candidates.triangleCandidates.begin(),
-                                      candidates.triangleCandidates.end());
-
-            ResolvedConstraint resolvedConstraint = KinematicResolver::resolveCollisionConstraint(
-                state.cameraTarget, combinedCandidates, state, deltaTime);
-
-            state.isGrounded = resolvedConstraint.isGrounded;
-            glm::vec3 diff = resolvedConstraint.position - state.cameraPosition;
-
-            if (glm::dot(diff, diff) > stopThreshold * stopThreshold) {
-                float alpha = 1.0f - std::exp(-lerpFactor * deltaTime);
-                state.cameraPosition += diff * alpha;
-            } else {
-                state.cameraPosition = resolvedConstraint.position;
-            }
-        } else if (state.cameraMode == CameraMode::FREE) {
-            state.cameraPosition += state.deltaCameraPOS;
-            state.cameraTarget = state.cameraPosition;
-            if (state.modeChangedFlag) state.modeChangedFlag = false;
-        }
-
-        // if (state.cameraPosition == state.previousPosition) {
-        //     std::cout << "Camera Position: " << glm::to_string(state.cameraPosition) <<
-        //     std::endl;
-        // }
-
-        state.cameraLookAt = state.cameraPosition + state.cameraForward;
-        state.cameraVelocity = (state.cameraPosition - state.previousPosition) / float(deltaTime);
-        state.cameraSphere.currentCenter = state.cameraPosition;
-        if (state.previousPosition != state.cameraPosition)
-            state.previousPosition = state.cameraPosition;
-        state.deltaCameraPOS = glm::vec3(0.0f);
+        view.up = glm::normalize(glm::cross(view.right, view.forward));
     }
 }
 
 void CameraController::init() {
     auto cameraEntity = Registry.create();
     Registry.emplace<CameraState>(cameraEntity);
+    Registry.emplace<KinematicBody>(cameraEntity);
+    Registry.emplace<ViewState>(cameraEntity);
     activeCamera = cameraEntity;
 }
 
 CameraState& CameraController::getCameraState(entt::entity cameraEntity) {
     return Registry.get<CameraState>(cameraEntity);
+}
+
+KinematicBody& CameraController::getKinematicBody(entt::entity cameraEntity) {
+    return Registry.get<KinematicBody>(cameraEntity);
+}
+
+ViewState& CameraController::getViewState(entt::entity cameraEntity) {
+    return Registry.get<ViewState>(cameraEntity);
+}
+
+void CameraController::toggleFreelook() {
+    auto& state = CameraController::getCameraState(CameraController::activeCamera);
+    state.modeChangedFlag = true;
+
+    if (state.cameraMode == CameraMode::FIXED) {
+        state.cameraMode = CameraMode::FREE;
+        std::cout << "cameraMode " << "CameraMode::FREE" << std::endl;
+    } else {
+        std::cout << "cameraMode " << "CameraMode::FIXED" << std::endl;
+        state.cameraMode = CameraMode::FIXED;
+    }
 }

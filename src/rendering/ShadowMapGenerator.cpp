@@ -119,7 +119,7 @@ void computeLightSpaceMatrices() {
                                        ShadowState::shadowFarPlane, 0.3f);
 
     for (int i = 0; i < ShadowState::shadowCascadeCount; i++) {
-        glm::vec3 cameraPosition = cam.cameraPosition;
+        glm::vec3 cameraPosition = cam.position;
 
         // Fixed radius (this cascade's far split distance), independent of camera
         // orientation/FOV/aspect -- reconstructing it by inverting cascadeProj*viewMatrix

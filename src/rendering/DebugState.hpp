@@ -106,7 +106,7 @@ inline std::unordered_map<RenderLayer, LayerRenderStats> layerRenderStats;
 
 inline std::unordered_map<RenderLayer, LayerDebugState> layerStates = [] {
     std::unordered_map<RenderLayer, LayerDebugState> states;
-    for (RenderLayer layer : kAllRenderLayers) {
+    for (RenderLayer layer : allRenderLayers) {
         GLStateFlags defaults = GLStateFlags::forLayer(layer);
         LayerDebugState state;
         state.depthTest = defaults.depthTest;

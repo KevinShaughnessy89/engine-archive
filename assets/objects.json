@@ -10,7 +10,7 @@
             0.0
         ],
         "boundingVolume": "OBB",
-        "shaderType": "model",
+        "shaderType": "Model",
         "textures": {}
     }
 ]

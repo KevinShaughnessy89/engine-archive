@@ -2,7 +2,7 @@
 
 #include <tracy/Tracy.hpp>
 
-#include "components/rendering/CameraState.hpp"
+#include "components/physics/KinematicBody.hpp"
 #include "components/rendering/ChunkRenderable.hpp"
 #include "core/Core.hpp"
 #include "core/Game.hpp"
@@ -140,9 +140,9 @@ void ChunkManager::update() {
 }
 void ChunkManager::lookAhead(int lookUpRadius) {
     ZoneScoped;
-    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+    KinematicBody& cameraBody = Registry.get<KinematicBody>(CameraController::activeCamera);
 
-    glm::vec3 cameraPosition = cameraState.cameraPosition;
+    glm::vec3 cameraPosition = cameraBody.position;
     glm::ivec2 initialGridCoords = GridHelper::worldToChunkIndex(cameraPosition);
 
     int tasksAdded = 0;
@@ -211,9 +211,9 @@ void ChunkManager::promoteChunkCollision(const glm::ivec2& gridCoords) {
 
 void ChunkManager::destructGrids() {
     ZoneScoped;
-    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
+    KinematicBody& cameraBody = Registry.get<KinematicBody>(CameraController::activeCamera);
 
-    glm::vec3 cameraPosition = cameraState.cameraPosition;
+    glm::vec3 cameraPosition = cameraBody.position;
     glm::ivec2 initialGridCoords = GridHelper::worldToChunkIndex(cameraPosition);
 
     // Two hysteresis rings: collision demotes at 2 * lookUpRadius (chunk keeps rendering), the

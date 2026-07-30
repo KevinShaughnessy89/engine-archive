@@ -4,6 +4,7 @@
 #include "Damping.hpp"
 #include "Force.hpp"
 #include "Inertia.hpp"
+#include "KinematicBody.hpp"
 #include "Position.hpp"
 #include "Sleep.hpp"
 #include "Torque.hpp"

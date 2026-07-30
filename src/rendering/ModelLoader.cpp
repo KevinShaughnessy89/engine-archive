@@ -6,14 +6,14 @@
 #include <assimp/DefaultLogger.hpp>
 #include <assimp/LogStream.hpp>
 
-#include "components/rendering/AnimationComponent.hpp"
+#include "character/AnimationModelLoader.hpp"
+#include "character/AnimationRenderer.hpp"
+#include "components/rendering/AnimationRegistryComponent.hpp"
 #include "components/rendering/InstancedRenderable.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/Config.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
-#include "rendering/AnimationModelLoader.hpp"
-#include "rendering/AnimationRenderer.hpp"
 #include "rendering/DisplayManager.hpp"
 #include "rendering/InstancedMesh.hpp"
 #include "rendering/InstancedModel.hpp"
@@ -53,8 +53,8 @@ void ModelLoader::createModel(std::unique_ptr<Model>& modelPtr, const aiScene* s
         if (scene->mNumAnimations > 0) {
             processAnimations(scene, name);
             std::vector<BoneInfo> skeleton = AnimationBoneLoader::processNode(scene->mRootNode, -1);
-            Registry.emplace<AnimationComponent>(e,
-                                                 &AnimationRenderer::registry[trimmedName(name)]);
+            Registry.emplace<AnimationRegistryComponent>(
+                e, &AnimationRenderer::registry[trimmedName(name)]);
             Registry.emplace<SkeletonComponent>(e, skeleton);
             Registry.emplace<AnimationState>(
                 e, AnimationRenderer::registry[trimmedName(name)].nameToID["Idle"]);

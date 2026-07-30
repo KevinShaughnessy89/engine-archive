@@ -9,7 +9,7 @@
 #include "HeightMapGenerator.hpp"
 #include "TerrainMeshGenerator.hpp"
 #include "TerrainMeshGeneratorStructs.hpp"
-#include "components/rendering/CameraState.hpp"
+#include "components/physics/KinematicBody.hpp"
 #include "core/Core.hpp"
 #include "entt-main/src/entt/entt.hpp"
 #include "environment/GridHelper.hpp"
@@ -49,8 +49,8 @@ void ChunkGenerationPipeline::runIfNeeded() {
 
     completeAttributeGenerationQueue();
 
-    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-    glm::ivec2 gridCoords = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
+    KinematicBody& cameraBody = Registry.get<KinematicBody>(CameraController::activeCamera);
+    glm::ivec2 gridCoords = GridHelper::worldToChunkIndex(cameraBody.position);
 
     auto afterCameraLookup = clock::now();
 
@@ -146,8 +146,8 @@ void ChunkGenerationPipeline::processAttributeGenerationQueue() {
     ZoneScoped;
     if (attributeGenerationQueue.empty()) return;
 
-    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-    glm::ivec2 center = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
+    KinematicBody& cameraBody = Registry.get<KinematicBody>(CameraController::activeCamera);
+    glm::ivec2 center = GridHelper::worldToChunkIndex(cameraBody.position);
     auto chebyshev = [&](const glm::ivec2& coords) {
         return std::max(std::abs(coords.x - center.x), std::abs(coords.y - center.y));
     };
@@ -197,8 +197,8 @@ void ChunkGenerationPipeline::completeAttributeGenerationQueue() {
     ZoneValue(attributeGenerationFutures.size());
     currentChunkIteration = 0;
 
-    CameraState& cameraState = Registry.get<CameraState>(CameraController::activeCamera);
-    glm::ivec2 center = GridHelper::worldToChunkIndex(cameraState.cameraPosition);
+    KinematicBody& cameraBody = Registry.get<KinematicBody>(CameraController::activeCamera);
+    glm::ivec2 center = GridHelper::worldToChunkIndex(cameraBody.position);
 
     for (auto it = attributeGenerationFutures.begin(); it != attributeGenerationFutures.end();) {
         if (currentChunkIteration == maxChunksPerIteration) return;

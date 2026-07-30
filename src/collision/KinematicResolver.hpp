@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ResolvedConstraint.hpp"
-#include "components/rendering/CameraState.hpp"
+#include "components/physics/KinematicBody.hpp"
 #include "entt-main/src/entt/entt.hpp"
 
 struct KinematicResolverConfig {
@@ -12,8 +12,11 @@ struct KinematicResolverConfig {
 class KinematicResolver {
    public:
     // Terrain grounding samples the chunk's baked heightmap; candidates only ground entity shapes.
-    static ResolvedConstraint resolveCollisionConstraint(
-        glm::vec3 position, const std::vector<uint32_t>& candidates, const CameraState& state,
-        double deltaTime);
+    static ResolvedConstraint resolveCollisionConstraint(glm::vec3 position,
+                                                         const std::vector<uint32_t>& candidates,
+                                                         const KinematicBody& body,
+                                                         double deltaTime);
+    static ResolvedConstraint fromHeightMap(glm::vec3 position, const KinematicBody& body,
+                                            double deltaTime);
     static bool checkIsGrounded(const glm::vec3& normal);
 };

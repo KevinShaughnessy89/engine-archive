@@ -1,6 +1,5 @@
 #include "Core.hpp"
 
-#include "Config.hpp"
 #include "ai/EnemyManager.hpp"
 #include "audio/AudioManager.hpp"
 #include "collision/CollisionManager.hpp"
@@ -10,18 +9,18 @@
 #include "core/KeyHandling.hpp"
 #include "core/ModuleManager.hpp"
 #include "core/MouseHandling.hpp"
-#include "core/PrecompiledHeader.hpp"
 #include "environment/ChunkManager.hpp"
 #include "environment/EnvironmentManager.hpp"
 #include "environment/TriangleManager.hpp"
 #include "physics/PhysicsManager.hpp"
 #include "physics/ProjectileManager.hpp"
-#include "rendering/Camera.hpp"
 #include "rendering/DisplayManager.hpp"
+#include "rendering/KinematicController.hpp"
 #include "rendering/LightManager.hpp"
 #include "rendering/ModelLoader.hpp"
 #include "rendering/ResourceManager.hpp"
 #include "rendering/TextureManager.hpp"
+
 
 CollisionManager& Collision = Core::Collision();
 EnvironmentManager& Environment = Core::Environment();

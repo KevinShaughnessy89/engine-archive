@@ -10,4 +10,6 @@ inline float gravity = -240.f;
 inline float maxYawRate = 10.f;
 inline float headHeight = 1.5f;
 inline float maxPitchRate = 10.f;
+inline float thirdPersonDistance = 5.f;  // how far behind the body the camera trails
+inline float thirdPersonHeight = 2.f;    // how far above the body the camera sits
 };  // namespace CameraConstants

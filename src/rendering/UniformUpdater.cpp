@@ -8,6 +8,7 @@
 #include "components/rendering/CameraState.hpp"
 #include "components/rendering/SunState.hpp"
 #include "components/rendering/TerrainTreeImposter.hpp"
+#include "components/rendering/ViewState.hpp"
 #include "core/Core.hpp"
 #include "environment/EnvironmentState.hpp"
 #include "rendering/CameraController.hpp"
@@ -21,6 +22,7 @@
 #include "rendering/Texture.hpp"
 #include "rendering/sky/SunHelper.hpp"
 
+
 namespace UniformUpdater {
 
 glm::mat4 calculateModelMatrix(entt::entity entity) {
@@ -30,6 +32,12 @@ glm::mat4 calculateModelMatrix(entt::entity entity) {
         model = glm::translate(model, sunState.position);
         model = glm::scale(model, glm::vec3(SunHelper::radius));
         return model;
+    }
+    if (Registry.all_of<KinematicBody>(entity)) {
+        auto& body = Registry.get<KinematicBody>(entity);
+        glm::mat4 T = glm::translate(glm::mat4(1.0f), body.position);
+        glm::mat4 R = glm::mat4_cast(body.orientation);
+        return T * R;
     }
     if (Registry.all_of<Position, Orientation>(entity)) {
         auto& position = Registry.get<Position>(entity).current;
@@ -44,7 +52,8 @@ glm::mat4 calculateModelMatrix(entt::entity entity) {
 
 void updateUniforms(ShaderProgram* shader, entt::entity entity) {
     auto uniforms = shader->uniformLocationCache;
-    auto& cam = Registry.get<CameraState>(CameraController::activeCamera);
+    auto& camState = Registry.get<CameraState>(CameraController::activeCamera);
+    auto& view = Registry.get<ViewState>(CameraController::activeCamera);
     auto& sunState = Registry.get<SunState>(ModelRegistry.getEntity("sun"));
 
     auto [renderable, instancedRenderable, chunkRenderable] =
@@ -62,9 +71,9 @@ void updateUniforms(ShaderProgram* shader, entt::entity entity) {
 
         if (name == toCString(UniformName::View)) {
             updateUniform(
-                UniformData(UniformName::View, glm::lookAtRH(cam.cameraPosition,
-                                                             cam.cameraPosition + cam.cameraForward,
-                                                             CameraConstants::WORLD_UP_AXIS)),
+                UniformData(UniformName::View,
+                            glm::lookAtRH(camState.position, camState.position + view.forward,
+                                          CameraConstants::WORLD_UP_AXIS)),
                 shader);
         }
         if (name == toCString(UniformName::Projection)) {
@@ -72,7 +81,7 @@ void updateUniforms(ShaderProgram* shader, entt::entity entity) {
                           shader);
         }
         if (name == toCString(UniformName::ViewPos)) {
-            updateUniform(UniformData(UniformName::ViewPos, cam.cameraPosition), shader);
+            updateUniform(UniformData(UniformName::ViewPos, camState.position), shader);
         }
         if (name == toCString(UniformName::ScreenWidth)) {
             updateUniform(UniformData(UniformName::ScreenWidth, DisplayState::screenWidth), shader);
@@ -149,8 +158,7 @@ void updateUniforms(ShaderProgram* shader, entt::entity entity) {
         }
         if (name == toCString(UniformName::SkinSlot)) {
             if (auto* animationState = Registry.try_get<AnimationState>(entity)) {
-                updateUniform(UniformData(UniformName::SkinSlot, animationState->skinSlot),
-                              shader);
+                updateUniform(UniformData(UniformName::SkinSlot, animationState->skinSlot), shader);
             }
         }
         if (name == toCString(UniformName::Model)) {

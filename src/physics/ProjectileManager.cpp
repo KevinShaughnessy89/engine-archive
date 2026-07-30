@@ -6,7 +6,8 @@
 #include "collision/shapes/Sphere.hpp"
 #include "components/physics/JustCreated.hpp"
 #include "components/physics/PhysicsComponents.hpp"
-#include "components/rendering/CameraState.hpp"
+#include "components/physics/KinematicBody.hpp"
+#include "components/rendering/ViewState.hpp"
 #include "components/rendering/Renderable.hpp"
 #include "core/CommandBuffer.hpp"
 #include "core/Core.hpp"
@@ -37,11 +38,13 @@ void ProjectileManager::addProjectileAsset(const ProjectileAsset& projectile) {
 void ProjectileManager::fireProjectile() {
     for (const auto& projectileType : projectileTemplates)
         if (projectileType.UID == currentProjectileType) {
-            CameraState cameraState =
-                CameraController::getCameraState(CameraController::activeCamera);
+            const auto& cameraBody =
+                CameraController::getKinematicBody(CameraController::activeCamera);
+            const auto& cameraView =
+                CameraController::getViewState(CameraController::activeCamera);
 
-            const auto cameraPos = cameraState.cameraPosition;
-            const auto cameraForward = cameraState.cameraForward;
+            const auto cameraPos = cameraBody.position;
+            const auto cameraForward = cameraView.forward;
 
             std::cout << "Projectile fired - Position: " << glm::to_string(cameraPos)
                       << ", Direction: " << glm::to_string(cameraForward) << std::endl;
